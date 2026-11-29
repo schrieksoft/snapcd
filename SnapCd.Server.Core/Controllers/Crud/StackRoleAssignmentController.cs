@@ -37,6 +37,10 @@ public class StackRoleAssignmentController : ControllerBase
             var createdEntity = await Service.Create(dto, organizationId);
             return Ok(createdEntity);
         }
+        catch (EntityNotFoundException e)
+        {
+            return StatusCode(CustomStatusCodes.Status441EntityNotFound, e.Message);
+        }
         catch (UniqueConstraintException e)
         {
             return StatusCode(CustomStatusCodes.Status442EntityAlreadyExists, e.Message);
@@ -136,6 +140,10 @@ public class StackRoleAssignmentController : ControllerBase
         {
             await Service.Delete(id, organizationId);
             return NoContent();
+        }
+        catch (EntityNotFoundException e)
+        {
+            return StatusCode(CustomStatusCodes.Status441EntityNotFound, e.Message);
         }
         catch (PrincipalNotAuthorizedException e)
         {
