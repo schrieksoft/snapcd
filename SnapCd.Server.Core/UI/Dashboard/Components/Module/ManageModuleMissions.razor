@@ -125,13 +125,13 @@
 
         @if (_stackRows.Count > 0)
         {
-            <MudTabPanel Text="Inherited from Stack" Style="text-transform: none">
+            <MudTabPanel Text="Inherited from the namespaces above" Style="text-transform: none">
                 <div style="opacity: 0.6;">
                     <MudText Typo="Typo.caption" Class="mb-2">
                         Manage these from <MudLink Typo="Typo.caption" Style="font-weight: bold; color: var(--snap-accent, #E85D1A); text-decoration: underline;" Href="@($"/Tree?stack={StackName}&action=configure&section=missions")">here</MudLink>.
                     </MudText>
                     <MudDivider Class="mb-3"/>
-                    <AgentGroupedMissions TRow="StackMission"
+                    <AgentGroupedMissions TRow="NamespaceMission"
                                           Rows="_stackRows"
                                           AgentIdSelector="@(r => r.AgentId)"
                                           MissionTypeSelector="@(r => r.MissionType.ToString())"
@@ -139,7 +139,7 @@
                                           SidecarNameSelector="@(r => r.SidecarName)"
                                           AgentNameLookup="@LookupAgentName"
                                           OrganizationId="OrganizationId"
-                                          Scope="AgentSupplyBadge.SupplyScope.Stack"
+                                          Scope="AgentSupplyBadge.SupplyScope.Namespace"
                                           ScopeId="_stackId"/>
                 </div>
             </MudTabPanel>
@@ -176,7 +176,6 @@
 
     [Inject] private ModuleMissionSecuredRepositoryFactory ModuleMissionRepoFactory { get; set; } = null!;
     [Inject] private NamespaceMissionSecuredRepositoryFactory NsMissionRepoFactory { get; set; } = null!;
-    [Inject] private StackMissionSecuredRepositoryFactory StackMissionRepoFactory { get; set; } = null!;
     [Inject] private OrganizationMissionSecuredRepositoryFactory OrgMissionRepoFactory { get; set; } = null!;
     [Inject] private NamespaceSecuredRepositoryFactory NamespaceRepoFactory { get; set; } = null!;
     [Inject] private AgentSecuredRepositoryFactory AgentRepoFactory { get; set; } = null!;
@@ -202,7 +201,7 @@
     private bool _showCreateForm;
     private List<ModuleMission> _moduleRows = new();
     private List<NamespaceMission> _nsRows = new();
-    private List<StackMission> _stackRows = new();
+    private List<NamespaceMission> _stackRows = new();
     private List<OrganizationMission> _orgRows = new();
     private List<AgentMetadata> _agents = new();
     private Guid? _stackId;
@@ -235,12 +234,9 @@
             _nsRows = (await repo.ListByNamespace(NamespaceId, OrganizationId))
                 .OrderBy(m => m.AgentId).ThenBy(m => m.MissionType).ToList();
 
-        if (_stackId is { } stackId)
-        {
-            using var repo = StackMissionRepoFactory.Create();
-            _stackRows = (await repo.ListByStack(stackId, OrganizationId))
+        using (var repo = NsMissionRepoFactory.Create())
+            _stackRows = (await repo.ListAbove(NamespaceId, OrganizationId))
                 .OrderBy(m => m.AgentId).ThenBy(m => m.MissionType).ToList();
-        }
 
         using (var repo = OrgMissionRepoFactory.Create())
             _orgRows = (await repo.List(OrganizationId))

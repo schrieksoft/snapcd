@@ -30,7 +30,6 @@
 @inject HttpContextPrincipalProvider HttpContextPrincipalProvider
 @inject ModuleSecuredRepositoryFactory ModuleRepoFactory
 @inject ModuleJobSecuredRepositoryFactory JobRepoFactory
-@inject StackSecuredRepositoryFactory StackRepoFactory
 @inject NamespaceSecuredRepositoryFactory NamespaceRepoFactory
 @inject RunnerConnectionRepositoryFactory RunnerConnectionRepoFactory
 @inject AgentConnectionRepositoryFactory AgentConnectionRepoFactory
@@ -50,7 +49,6 @@
 @inject AgentRepositoryFactory NonsecuredAgentRepoFactory
 @inject StateStoreRepositoryFactory NonsecuredStateStoreRepoFactory
 @inject IntegrationRepositoryFactory NonsecuredIntegrationRepoFactory
-@inject StackRepositoryFactory NonsecuredStackRepoFactory
 @inject NamespaceRepositoryFactory NonsecuredNamespaceRepoFactory
 
 <PageTitle>Dashboard</PageTitle>
@@ -83,14 +81,14 @@ else
             <div class="pa-4">
                 @if (_fleetTotal == 0)
                 {
-                    <MudText Typo="Typo.body2">No modules yet. Create a stack, namespace and module to get started.</MudText>
+                    <MudText Typo="Typo.body2">No modules yet. Create a namespace and a module to get started.</MudText>
                 }
                 else
                 {
                     <div class="fleet-topline">
                         <span class="fleet-count">@_fleetTotal module@(_fleetTotal == 1 ? "" : "s")</span>
                         <span class="fleet-scope">
-                            <a href="/Tree">@_stackCount stack@(_stackCount == 1 ? "" : "s")</a> · @_namespaceCount namespace@(_namespaceCount == 1 ? "" : "s")
+                            <a href="/Tree">@_namespaceCount namespace@(_namespaceCount == 1 ? "" : "s")</a>
                         </span>
                     </div>
                     <div class="fleet-bar">
@@ -200,7 +198,7 @@ else
                 {
                     <div class="attn-row">
                         <MudIcon Icon="@SnapCdIcons.Star" Size="Size.Small" Style="color: var(--mud-palette-text-secondary);"/>
-                        <span class="attn-main" style="color: var(--mud-palette-text-secondary);">Star modules, namespaces or stacks to pin them here.</span>
+                        <span class="attn-main" style="color: var(--mud-palette-text-secondary);">Star modules or namespaces to pin them here.</span>
                     </div>
                 }
                 else
@@ -222,7 +220,7 @@ else
                                     case FavoriteTargetType.Module:
                                         @PathLinks(favorite.StackName, favorite.NamespaceName!, favorite.ModuleName!)
                                         break;
-                                    case FavoriteTargetType.Namespace:
+                                    case FavoriteTargetType.Namespace when favorite.NamespaceName != null:
                                         <span class="dash-path"><a href="@($"/Tree?stack={favorite.StackName}")">@favorite.StackName</a><span class="dash-path-sep">/</span><a href="@($"/Tree?stack={favorite.StackName}&namespace={favorite.NamespaceName}")">@favorite.NamespaceName</a></span>
                                         break;
                                     default:
@@ -723,7 +721,6 @@ else
     private Guid _principalId;
     private PrincipalDiscriminator _principalDiscriminator;
 
-    private int _stackCount;
     private int _namespaceCount;
     private int _runnerCount;
     private int _connectedRunnerCount;
@@ -1076,10 +1073,10 @@ else
             return;
         }
 
-        // Namespace and stack favorites need name resolution through the secured repos;
-        // module favorites resolve against the already-loaded (secured) module list.
-        var namespaceIds = favorites.Where(f => f.TargetType == FavoriteTargetType.Namespace).Select(f => f.TargetId).ToList();
-        var stackIds = favorites.Where(f => f.TargetType == FavoriteTargetType.Stack).Select(f => f.TargetId).ToList();
+        // Namespace favorites need name resolution through the secured repos; module favorites
+        // resolve against the already-loaded (secured) module list. A favorite stored against a
+        // Stack names the Namespace that carries the Stack's id.
+        var namespaceIds = favorites.Where(f => f.TargetType != FavoriteTargetType.Module).Select(f => f.TargetId).Distinct().ToList();
 
         var namespaceLookup = new Dictionary<Guid, NamespaceNameRow>();
         if (namespaceIds.Any())
@@ -1087,18 +1084,8 @@ else
             using var namespaceRepo = NamespaceRepoFactory.Create(Principal());
             var namespaces = await namespaceRepo.List(OrganizationId, q => q
                 .Where(n => namespaceIds.Contains(n.Id))
-                .Select(n => new NamespaceNameRow { Id = n.Id, Name = n.Name, StackName = n.Stack.Name }));
+                .Select(n => new NamespaceNameRow { Id = n.Id, Name = n.Name, StackName = n.Stack.Name, IsRoot = n.ParentNamespaceId == null }));
             namespaceLookup = namespaces.ToDictionary(n => n.Id);
-        }
-
-        var stackLookup = new Dictionary<Guid, string>();
-        if (stackIds.Any())
-        {
-            using var stackRepo = StackRepoFactory.Create(Principal());
-            var stacks = await stackRepo.List(OrganizationId, q => q
-                .Where(s => stackIds.Contains(s.Id))
-                .Select(s => new StackNameRow { Id = s.Id, Name = s.Name }));
-            stackLookup = stacks.ToDictionary(s => s.Id, s => s.Name);
         }
 
         var moduleLookup = _modules.ToDictionary(m => m.Id);
@@ -1118,21 +1105,13 @@ else
                         ModuleFleetState = Classify(module)
                     });
                     break;
-                case FavoriteTargetType.Namespace when namespaceLookup.TryGetValue(favorite.TargetId, out var ns):
+                case FavoriteTargetType.Namespace or FavoriteTargetType.Stack when namespaceLookup.TryGetValue(favorite.TargetId, out var ns):
                     rows.Add(new FavoriteRow
                     {
                         Id = favorite.Id,
                         TargetType = FavoriteTargetType.Namespace,
-                        StackName = ns.StackName,
-                        NamespaceName = ns.Name
-                    });
-                    break;
-                case FavoriteTargetType.Stack when stackLookup.TryGetValue(favorite.TargetId, out var stackName):
-                    rows.Add(new FavoriteRow
-                    {
-                        Id = favorite.Id,
-                        TargetType = FavoriteTargetType.Stack,
-                        StackName = stackName
+                        StackName = ns.IsRoot ? ns.Name : ns.StackName,
+                        NamespaceName = ns.IsRoot ? null : ns.Name
                     });
                     break;
                 // Unresolvable favorites (target deleted or no longer readable) are silently omitted
@@ -1301,9 +1280,6 @@ else
 
     private async Task LoadCounts()
     {
-        using var stackRepo = NonsecuredStackRepoFactory.Create(Principal());
-        _stackCount = await stackRepo.Count(OrganizationId);
-
         using var namespaceRepo = NonsecuredNamespaceRepoFactory.Create(Principal());
         _namespaceCount = await namespaceRepo.Count(OrganizationId);
     }
@@ -1361,14 +1337,12 @@ else
 
     private static string GetFavoriteGroupLabel(FavoriteTargetType targetType) => targetType switch
     {
-        FavoriteTargetType.Stack => "Stacks",
         FavoriteTargetType.Namespace => "Namespaces",
         _ => "Modules"
     };
 
     private static string GetFavoriteIcon(FavoriteTargetType targetType) => targetType switch
     {
-        FavoriteTargetType.Stack => SnapCdIcons.Layers,
         FavoriteTargetType.Namespace => SnapCdIcons.Columns,
         _ => SnapCdIcons.ViewModule
     };
@@ -1517,12 +1491,7 @@ else
         public Guid Id { get; set; }
         public string Name { get; set; } = null!;
         public string StackName { get; set; } = null!;
-    }
-
-    private class StackNameRow
-    {
-        public Guid Id { get; set; }
-        public string Name { get; set; } = null!;
+        public bool IsRoot { get; set; }
     }
 
     private class WeekBucket

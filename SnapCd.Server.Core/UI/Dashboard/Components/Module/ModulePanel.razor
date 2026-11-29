@@ -79,9 +79,9 @@
                 </div>
                 <MudText Typo="Typo.body2" Class="module-page-subtitle">
                     <span class="module-page-parents">
-                        Stack: <MudLink Href="@($"/Tree?stack={StackName}{_parentQuery}")">@StackName</MudLink>
-                        ·
-                        Namespace: <MudLink
+                        In: <MudLink Href="@($"/Tree?stack={StackName}{_parentQuery}")">@StackName</MudLink>
+                        /
+                        <MudLink
                             Href="@($"/Tree?stack={StackName}&namespace={NamespaceName}{_parentQuery}")">@NamespaceName</MudLink>
                     </span>
                     @if (_moduleSaga?.ActualResourceCount.HasValue == true
@@ -259,7 +259,7 @@
         font-size: 0.85em;
     }
 
-    /* Parent links (Stack / Namespace) in the subtitle line, replacing the old
+    /* Parent links in the subtitle line, replacing the old
        breadcrumb trail. */
     .module-page-parents .mud-link {
         color: var(--mud-palette-text-secondary);

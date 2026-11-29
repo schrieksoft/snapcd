@@ -49,6 +49,15 @@
                 </MudItem>
 
                 <MudItem xs="12" md="12">
+                    <MudCheckBox T="bool"
+                                 @bind-Value="_inheritedByDescendants"
+                                 Label="Also supply the namespaces below this one"
+                                 Color="Color.Secondary"
+                                 Dense="true"
+                                 Disabled="@(!_canCreate)"/>
+                </MudItem>
+
+                <MudItem xs="12" md="12">
                     <MudAlert Severity="Severity.Info" ContentAlignment="HorizontalAlignment.Left" Dense="true">
                         Only Namespaces that you have at least ReadMetadata permissions on will appear here.
                     </MudAlert>
@@ -91,6 +100,7 @@
     [Inject] private RunnerSecuredRepositoryFactory RunnerRepoFactory { get; set; } = null!;
 
     private MudForm? _form;
+    private bool _inheritedByDescendants;
     private QualifiedNamespace? _selectedNamespace;
     private RunnerMetadata? _selectedRunnerBacking;
     private RunnerMetadata? _selectedRunner
@@ -173,7 +183,8 @@
                 Id = Guid.NewGuid(),
                 NamespaceId = NamespaceId ?? _selectedNamespace?.Id ?? Guid.Empty,
                 RunnerId = RunnerId ?? _selectedRunner?.Id ?? Guid.Empty,
-                OrganizationId = OrganizationId
+                OrganizationId = OrganizationId,
+                InheritedByDescendants = _inheritedByDescendants
             };
 
             if (supply.NamespaceId == Guid.Empty || supply.RunnerId == Guid.Empty)

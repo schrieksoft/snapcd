@@ -252,7 +252,6 @@
     [Inject] private ModuleSecuredRepositoryFactory ModuleRepoFactory { get; set; } = null!;
     [Inject] private ModuleSecretSecuredRepositoryFactory ModuleSecretRepoFactory { get; set; } = null!;
     [Inject] private NamespaceSecretSecuredRepositoryFactory NamespaceSecretRepoFactory { get; set; } = null!;
-    [Inject] private StackSecretSecuredRepositoryFactory StackSecretRepoFactory { get; set; } = null!;
 
     private string? DeleteDisabledReason => _canDelete ? null : "You do not have permission to delete this.";
 
@@ -324,12 +323,9 @@
             _allSecrets.Add(new SecretItem { Id = secret.Id, Name = secret.Name, Source = "Namespace" });
         }
 
-        // Load Stack secrets
-        using var stackSecretRepo = StackSecretRepoFactory.Create(PrincipalProvider);
-        var stackSecrets = await stackSecretRepo.ListByParentId(StackId, OrganizationId);
-        foreach (var secret in stackSecrets)
+        foreach (var secret in await namespaceSecretRepo.ListAbove(NamespaceId, OrganizationId))
         {
-            _allSecrets.Add(new SecretItem { Id = secret.Id, Name = secret.Name, Source = "Stack" });
+            _allSecrets.Add(new SecretItem { Id = secret.Id, Name = secret.Name, Source = "Namespace above" });
         }
     }
 
@@ -431,8 +427,7 @@
     {
         using var repo = ModuleRepoFactory.Create(PrincipalProvider);
         return await repo.List<Module>(OrganizationId, q => q
-            .Where(m => m.Namespace.StackId == StackId
-                        && (string.IsNullOrWhiteSpace(value) || m.Name.Contains(value)))
+            .Where(m => string.IsNullOrWhiteSpace(value) || m.Name.Contains(value))
             .Include(m => m.Namespace)
             .ThenInclude(n => n.Stack));
     }

@@ -20,8 +20,11 @@ public class SuppliedScopeRow
 
     public string StackName { get; set; } = null!;
 
-    /// <summary>Null on a Stack supply.</summary>
+    /// <summary>Null where the supply is to a Namespace with nothing above it.</summary>
     public string? NamespaceName { get; set; }
+
+    /// <summary>Whether a supply to a Namespace also reaches the Namespaces below it.</summary>
+    public bool InheritedByDescendants { get; set; }
 
     /// <summary>Null unless the supply is to a Module.</summary>
     public string? ModuleName { get; set; }
@@ -29,7 +32,7 @@ public class SuppliedScopeRow
     /// <summary>The scope's own name, which is the last of the three that is set.</summary>
     public string ScopeName => ModuleName ?? NamespaceName ?? StackName;
 
-    /// <summary>The names above the scope, as a path, or null for a Stack.</summary>
+    /// <summary>The names above the scope, as a path, or null where nothing is above it.</summary>
     public string? ParentPath => ModuleName is not null
         ? $"{StackName} / {NamespaceName}"
         : NamespaceName is not null

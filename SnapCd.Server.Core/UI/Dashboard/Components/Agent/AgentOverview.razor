@@ -36,9 +36,6 @@
         else
         {
             <div class="mb-2">
-                <MudChip T="string" Variant="Variant.Outlined" Size="Size.Small" Icon="@SnapCdIcons.Layers">
-                    Stacks: @_stackAssignments.Count
-                </MudChip>
                 <MudChip T="string" Variant="Variant.Outlined" Size="Size.Small" Icon="@SnapCdIcons.FolderOpen">
                     Namespaces: @_namespaceAssignments.Count
                 </MudChip>
@@ -47,7 +44,7 @@
                 </MudChip>
             </div>
 
-            @if (_stackAssignments.Count + _namespaceAssignments.Count + _moduleAssignments.Count == 0)
+            @if (_namespaceAssignments.Count + _moduleAssignments.Count == 0)
             {
                 <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined" Class="mb-3" Dense="true">
                     No supplies configured. Until the Agent owner adds a supply (or sets <code>IsSuppliedToAllModules</code>),
@@ -64,13 +61,6 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach (var a in _stackAssignments)
-                        {
-                            <tr>
-                                <td>Stack</td>
-                                <td>@LookupStackName(a.StackId)</td>
-                            </tr>
-                        }
                         @foreach (var a in _namespaceAssignments)
                         {
                             <tr>
@@ -176,23 +166,18 @@
     [CascadingParameter] public Guid OrganizationId { get; set; }
 
     [Inject] private AgentSecuredRepositoryFactory AgentRepoFactory { get; set; } = null!;
-    [Inject] private AgentStackSupplySecuredRepositoryFactory StackAssignRepoFactory { get; set; } = null!;
     [Inject] private AgentNamespaceSupplySecuredRepositoryFactory NsAssignRepoFactory { get; set; } = null!;
     [Inject] private AgentModuleSupplySecuredRepositoryFactory ModAssignRepoFactory { get; set; } = null!;
     [Inject] private OrganizationMissionSecuredRepositoryFactory OrgMissionRepoFactory { get; set; } = null!;
-    [Inject] private StackMissionSecuredRepositoryFactory StackMissionRepoFactory { get; set; } = null!;
     [Inject] private NamespaceMissionSecuredRepositoryFactory NsMissionRepoFactory { get; set; } = null!;
     [Inject] private ModuleMissionSecuredRepositoryFactory ModMissionRepoFactory { get; set; } = null!;
-    [Inject] private StackSecuredRepositoryFactory StackRepoFactory { get; set; } = null!;
     [Inject] private NamespaceSecuredRepositoryFactory NamespaceRepoFactory { get; set; } = null!;
     [Inject] private ModuleSecuredRepositoryFactory ModuleRepoFactory { get; set; } = null!;
 
     private bool _loading = true;
     private Agent? _agent;
-    private List<AgentStackSupply> _stackAssignments = new();
     private List<AgentNamespaceSupply> _namespaceAssignments = new();
     private List<AgentModuleSupply> _moduleAssignments = new();
-    private List<Stack> _stacks = new();
     private List<Namespace> _namespaces = new();
     private List<Module> _modules = new();
     private List<MissionRow> _rows = new();
@@ -216,15 +201,11 @@
             using (var agentRepo = AgentRepoFactory.Create())
                 _agent = await agentRepo.Get(AgentId, OrganizationId);
 
-            using (var sRepo = StackRepoFactory.Create())
-                _stacks = await sRepo.List(OrganizationId);
             using (var nRepo = NamespaceRepoFactory.Create())
                 _namespaces = await nRepo.List(OrganizationId);
             using (var mRepo = ModuleRepoFactory.Create())
                 _modules = await mRepo.List(OrganizationId);
 
-            using (var r = StackAssignRepoFactory.Create())
-                _stackAssignments = await r.ListByAgent(AgentId, OrganizationId);
             using (var r = NsAssignRepoFactory.Create())
                 _namespaceAssignments = await r.ListByAgent(AgentId, OrganizationId);
             using (var r = ModAssignRepoFactory.Create())
@@ -261,24 +242,6 @@
                     IsDisabled = m.IsDisabled,
                     Supplied = supplied,
                     ResolutionHint = supplied ? string.Empty : OrgResolutionHint()
-                });
-            }
-        }
-
-        using (var repo = StackMissionRepoFactory.Create())
-        {
-            foreach (var m in await repo.ListByAgent(AgentId, OrganizationId))
-            {
-                var supplied = await agentSupply.IsAgentSuppliedToStack(AgentId, m.StackId, OrganizationId);
-                rows.Add(new MissionRow
-                {
-                    Id = m.Id,
-                    Scope = "Stack",
-                    ScopeTargetLabel = LookupStackName(m.StackId),
-                    MissionType = m.MissionType,
-                    IsDisabled = m.IsDisabled,
-                    Supplied = supplied,
-                    ResolutionHint = supplied ? string.Empty : StackResolutionHint(m.StackId)
                 });
             }
         }
@@ -322,8 +285,6 @@
         _rows = rows;
     }
 
-    private string LookupStackName(Guid id) =>
-        _stacks.FirstOrDefault(s => s.Id == id)?.Name ?? id.ToString();
     private string LookupNamespaceName(Guid id) =>
         _namespaces.FirstOrDefault(n => n.Id == id)?.Name ?? id.ToString();
     private string LookupModuleName(Guid id) =>
@@ -333,20 +294,11 @@
         "Resolve by setting IsSuppliedToAllModules=true on this Agent. " +
         "Org-wide missions require org-wide supply; per-scope assignments don't cover them.";
 
-    private string StackResolutionHint(Guid stackId)
-    {
-        var stack = LookupStackName(stackId);
-        return $"Resolve by adding an AgentStackSupply for stack '{stack}', " +
-               $"or by setting IsSuppliedToAllModules on this Agent.";
-    }
-
     private string NamespaceResolutionHint(Guid nsId)
     {
-        var ns = _namespaces.FirstOrDefault(n => n.Id == nsId);
-        var nsName = ns?.Name ?? nsId.ToString();
-        var stackName = ns is null ? "?" : LookupStackName(ns.StackId);
+        var nsName = _namespaces.FirstOrDefault(n => n.Id == nsId)?.Name ?? nsId.ToString();
         return $"Resolve by adding an AgentNamespaceSupply for namespace '{nsName}', " +
-               $"or an AgentStackSupply for its parent stack '{stackName}', " +
+               $"or for a namespace above it that the namespaces below inherit, " +
                $"or by setting IsSuppliedToAllModules on this Agent.";
     }
 
@@ -356,10 +308,8 @@
         var moduleName = module?.Name ?? moduleId.ToString();
         var ns = module is null ? null : _namespaces.FirstOrDefault(n => n.Id == module.NamespaceId);
         var nsName = ns?.Name ?? "?";
-        var stackName = ns is null ? "?" : LookupStackName(ns.StackId);
         return $"Resolve by adding an AgentModuleSupply for module '{moduleName}', " +
-               $"or an AgentNamespaceSupply for namespace '{nsName}', " +
-               $"or an AgentStackSupply for stack '{stackName}', " +
+               $"or an AgentNamespaceSupply for namespace '{nsName}' or one above it that the namespaces below inherit, " +
                $"or by setting IsSuppliedToAllModules on this Agent.";
     }
 

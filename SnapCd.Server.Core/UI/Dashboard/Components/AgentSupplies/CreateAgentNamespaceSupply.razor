@@ -47,6 +47,15 @@
                 </MudItem>
 
                 <MudItem xs="12" md="12">
+                    <MudCheckBox T="bool"
+                                 @bind-Value="_inheritedByDescendants"
+                                 Label="Also supply the namespaces below this one"
+                                 Color="Color.Secondary"
+                                 Dense="true"
+                                 Disabled="@(!_canCreate)"/>
+                </MudItem>
+
+                <MudItem xs="12" md="12">
                     <MudAlert Severity="Severity.Info" ContentAlignment="HorizontalAlignment.Left" Dense="true">
                         Only Namespaces that you have at least ReadMetadata permissions on will appear here.
                     </MudAlert>
@@ -88,6 +97,7 @@
     [Inject] private AgentSecuredRepositoryFactory AgentRepoFactory { get; set; } = null!;
 
     private MudForm? _form;
+    private bool _inheritedByDescendants;
     private QualifiedNamespace? _selectedNamespace;
     private AgentMetadata? _selectedAgentBacking;
     private AgentMetadata? _selectedAgent
@@ -170,7 +180,8 @@
                 Id = Guid.NewGuid(),
                 NamespaceId = NamespaceId ?? _selectedNamespace?.Id ?? Guid.Empty,
                 AgentId = AgentId ?? _selectedAgent?.Id ?? Guid.Empty,
-                OrganizationId = OrganizationId
+                OrganizationId = OrganizationId,
+                InheritedByDescendants = _inheritedByDescendants
             };
 
             if (supply.NamespaceId == Guid.Empty || supply.AgentId == Guid.Empty)

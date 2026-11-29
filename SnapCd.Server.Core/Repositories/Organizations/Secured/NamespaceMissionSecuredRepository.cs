@@ -163,6 +163,15 @@ public class NamespaceMissionSecuredRepository : GenericNamespaceChildSecuredRep
             .ToListAsync();
     }
 
+    /// <summary>What the Namespaces above this one declare, which everything in it inherits.</summary>
+    public async Task<List<NamespaceMission>> ListAbove(Guid namespaceId, Guid organizationId)
+    {
+        return await ReadQuery(organizationId)
+            .Where(m => Repository.DbContext.NamespaceAncestors.Any(a =>
+                a.NamespaceId == namespaceId && a.AncestorNamespaceId == m.NamespaceId && a.Depth >= 1))
+            .ToListAsync();
+    }
+
     public async Task<List<NamespaceMission>> ListByNamespace(Guid namespaceId, Guid organizationId)
     {
         return await ReadQuery(organizationId)

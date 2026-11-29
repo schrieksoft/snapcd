@@ -17,54 +17,6 @@
 @inject ISnackbar Snackbar
 
 <MudTabs Elevation="2" Rounded="true" ApplyEffectsToContainer="true" PanelClass="pa-6">
-    <MudTabPanel Text="Stack Supplies" Style="text-transform: none">
-        @if (!_showCreateStackSupply)
-        {
-            <MudButton Variant="Variant.Filled"
-                       Color="Color.Secondary"
-                       Size="Size.Small"
-                       Class="mt-2 mb-2"
-                       OnClick="ShowCreateStackSupply">
-                Create New
-            </MudButton>
-        }
-        @if (_showCreateStackSupply)
-        {
-            <CreateRunnerStackSupply
-                RunnerId="@RunnerId"
-                OnSaved="async () => { 
-                    _showCreateStackSupply = false;
-                    await ReloadSupplies();
-                }"
-                OnCancel="() => _showCreateStackSupply = false"/>
-        }
-        @if (!_runnerStackSupplies.Any())
-        {
-            <MudText Typo="Typo.body2" Class="mt-2">No stack supplies yet.</MudText>
-        }
-        <MudExpansionPanels>
-            @foreach (var supply in _runnerStackSupplies)
-            {
-                <MudExpansionPanel>
-                    <TitleContent>
-                        <MudStack Row Spacing="2" AlignItems="AlignItems.Baseline">
-                            <MudLink Href="@supply.Href" @onclick:stopPropagation="true">@supply.ScopeName</MudLink>
-                            @if (supply.ParentPath is not null)
-                            {
-                                <MudText Typo="Typo.caption">in @supply.ParentPath</MudText>
-                            }
-                        </MudStack>
-                    </TitleContent>
-                    <ChildContent>
-                        <MudTooltip Text="Delete supply">
-                            <MudIconButton Icon="@SnapCdIcons.Delete" Color="Color.Primary" Size="Size.Small"
-                                           OnClick="() => DeleteStackSupply(supply)"/>
-                        </MudTooltip>
-                    </ChildContent>
-                </MudExpansionPanel>
-            }
-        </MudExpansionPanels>
-    </MudTabPanel>
     <MudTabPanel Text="Namespace Supplies" Style="text-transform: none">
         @if (!_showCreateNamespaceSupply)
         {
@@ -101,6 +53,10 @@
                             @if (supply.ParentPath is not null)
                             {
                                 <MudText Typo="Typo.caption">in @supply.ParentPath</MudText>
+                            }
+                            @if (supply.InheritedByDescendants)
+                            {
+                                <MudText Typo="Typo.caption">and the namespaces below</MudText>
                             }
                         </MudStack>
                     </TitleContent>
@@ -170,16 +126,13 @@
     [Parameter] public required EventCallback OnClose { get; set; }
     [CascadingParameter] public Guid OrganizationId { get; set; }
 
-    [Inject] private RunnerStackSupplySecuredRepositoryFactory StackSupplyRepoFactory { get; set; } = null!;
     [Inject] private RunnerModuleSupplySecuredRepositoryFactory ModuleSupplyRepoFactory { get; set; } = null!;
     [Inject] private RunnerNamespaceSupplySecuredRepositoryFactory NamespaceSupplyRepoFactory { get; set; } = null!;
 
 
-    private bool _showCreateStackSupply;
     private bool _showCreateNamespaceSupply;
     private bool _showCreateModuleSupply;
 
-    private List<SuppliedScopeRow> _runnerStackSupplies = new();
     private List<SuppliedScopeRow> _runnerModuleSupplies = new();
     private List<SuppliedScopeRow> _runnerNamespaceSupplies = new();
 
@@ -188,11 +141,6 @@
         await ReloadSupplies();
     }
 
-
-    private void ShowCreateStackSupply()
-    {
-        _showCreateStackSupply = true;
-    }
 
 
     private void ShowCreateModuleSupply()
@@ -211,16 +159,6 @@
     {
         // Projected rather than loaded: the list needs the names above the scope to tell one
         // "default" from another, not the entities themselves.
-        using var stackSupplyRepo = StackSupplyRepoFactory.Create();
-        _runnerStackSupplies = await stackSupplyRepo.ListByParentId(
-            RunnerId, OrganizationId,
-            x => x.Select(y => new SuppliedScopeRow
-            {
-                SupplyId = y.Id,
-                OwnerName = y.Runner.Name,
-                StackName = y.Stack.Name
-            }));
-
         using var moduleSupplyRepo = ModuleSupplyRepoFactory.Create();
         _runnerModuleSupplies = await moduleSupplyRepo.ListByParentId(
             RunnerId, OrganizationId,
@@ -241,35 +179,14 @@
                 SupplyId = y.Id,
                 OwnerName = y.Runner.Name,
                 StackName = y.Namespace.Stack.Name,
-                NamespaceName = y.Namespace.Name
+                NamespaceName = y.Namespace.ParentNamespaceId == null ? null : y.Namespace.Name,
+                InheritedByDescendants = y.InheritedByDescendants
             }));
     }
 
     private async Task Close()
     {
         await OnClose.InvokeAsync();
-    }
-
-    private async Task DeleteStackSupply(SuppliedScopeRow supply)
-    {
-        var parameters = new DialogParameters<DeleteRunnerStackSupplyDialog>
-        {
-            { x => x.RunnerStackSupplyId, supply.SupplyId },
-            { x => x.StackName, supply.ScopeName },
-            { x => x.RunnerName, supply.OwnerName },
-            { x => x.OrganizationId, OrganizationId }
-        };
-
-        var options = new DialogOptions { CloseButton = true, MaxWidth = MaxWidth.ExtraSmall, CloseOnEscapeKey = true };
-        var dialog = await DialogService.ShowAsync<DeleteRunnerStackSupplyDialog>("Delete", parameters, options);
-        var result = await dialog.Result;
-
-        if (result is { Canceled: false })
-        {
-            Guid.TryParse(result.Data?.ToString(), out var id);
-            Snackbar.Add($"Successfully deleted RunnerStackSupply \"{id}\"", Severity.Success);
-            await ReloadSupplies();
-        }
     }
 
     private async Task DeleteNamespaceSupply(SuppliedScopeRow supply)

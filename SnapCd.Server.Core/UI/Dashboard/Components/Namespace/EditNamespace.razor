@@ -31,12 +31,15 @@
                               AdornmentAriaLabel="Copy Namespace ID"
                               OnAdornmentClick="@(() => CopyId("Namespace ID", Namespace.Id))"/>
             </MudItem>
-            <MudItem md="12">
-                <MudTextField Label="Stack ID" @bind-Value="Namespace.StackId" Variant="Variant.Outlined" ReadOnly
-                              Adornment="Adornment.End" AdornmentIcon="@SnapCdIcons.ContentCopy"
-                              AdornmentAriaLabel="Copy Stack ID"
-                              OnAdornmentClick="@(() => CopyId("Stack ID", Namespace.StackId))"/>
-            </MudItem>
+            @if (Namespace.ParentNamespaceId is { } parentId)
+            {
+                <MudItem md="12">
+                    <MudTextField T="Guid" Label="Parent Namespace ID" Value="parentId" Variant="Variant.Outlined" ReadOnly
+                                  Adornment="Adornment.End" AdornmentIcon="@SnapCdIcons.ContentCopy"
+                                  AdornmentAriaLabel="Copy Parent Namespace ID"
+                                  OnAdornmentClick="@(() => CopyId("Parent Namespace ID", parentId))"/>
+                </MudItem>
+            }
 
             <!-- Core Properties -->
             <MudItem md="12">

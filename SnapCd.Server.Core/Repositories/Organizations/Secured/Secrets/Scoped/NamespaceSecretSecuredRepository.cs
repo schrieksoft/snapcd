@@ -57,6 +57,15 @@ public class NamespaceSecretSecuredRepository : GenericNamespaceChildSecuredRepo
     {
     }
 
+    /// <summary>The Secrets of the Namespaces above this one, which an input in it may use.</summary>
+    public async Task<List<NamespaceSecret>> ListAbove(Guid namespaceId, Guid organizationId)
+    {
+        return await ReadQuery(organizationId)
+            .Where(s => Repository.DbContext.NamespaceAncestors.Any(a =>
+                a.NamespaceId == namespaceId && a.AncestorNamespaceId == s.NamespaceId && a.Depth >= 1))
+            .ToListAsync();
+    }
+
     public async Task<NamespaceSecret> GetByName(string name, Guid organizationId,
         Func<IQueryable<NamespaceSecret>, IQueryable<NamespaceSecret>>? include = null)
     {

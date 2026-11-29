@@ -163,6 +163,15 @@ public class NamespaceIntegrationEventSecuredRepository : GenericNamespaceChildS
             .ToListAsync();
     }
 
+    /// <summary>What the Namespaces above this one declare, which everything in it inherits.</summary>
+    public async Task<List<NamespaceIntegrationEvent>> ListAbove(Guid namespaceId, Guid organizationId)
+    {
+        return await ReadQuery(organizationId)
+            .Where(e => Repository.DbContext.NamespaceAncestors.Any(a =>
+                a.NamespaceId == namespaceId && a.AncestorNamespaceId == e.NamespaceId && a.Depth >= 1))
+            .ToListAsync();
+    }
+
     public async Task<List<NamespaceIntegrationEvent>> ListByNamespace(Guid namespaceId, Guid organizationId)
     {
         return await ReadQuery(organizationId)

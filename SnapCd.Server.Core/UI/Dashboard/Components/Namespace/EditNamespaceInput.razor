@@ -184,7 +184,6 @@
 
     [Inject] private ISnackbar Snackbar { get; set; } = null!;
     [Inject] private NamespaceSecretSecuredRepositoryFactory NamespaceSecretRepoFactory { get; set; } = null!;
-    [Inject] private StackSecretSecuredRepositoryFactory StackSecretRepoFactory { get; set; } = null!;
 
     private string? DeleteDisabledReason => _canDelete ? null : "You do not have permission to delete this.";
 
@@ -233,12 +232,9 @@
             _allSecrets.Add(new SecretItem { Id = secret.Id, Name = secret.Name, Source = "Namespace" });
         }
 
-        // Load Stack secrets
-        using var stackSecretRepo = StackSecretRepoFactory.Create(PrincipalProvider);
-        var stackSecrets = await stackSecretRepo.ListByParentId(StackId, OrganizationId);
-        foreach (var secret in stackSecrets)
+        foreach (var secret in await namespaceSecretRepo.ListAbove(NamespaceId, OrganizationId))
         {
-            _allSecrets.Add(new SecretItem { Id = secret.Id, Name = secret.Name, Source = "Stack" });
+            _allSecrets.Add(new SecretItem { Id = secret.Id, Name = secret.Name, Source = "Namespace above" });
         }
     }
 

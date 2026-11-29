@@ -40,7 +40,6 @@
 @inject UserFavoriteSecuredRepositoryFactory FavoriteRepoFactory
 @inject ModuleSecuredRepositoryFactory ModuleRepoFactory
 @inject NamespaceSecuredRepositoryFactory NamespaceRepoFactory
-@inject StackSecuredRepositoryFactory StackRepoFactory
 @inject FavoritesModifiedNotificationService FavoritesModifiedNotificationService
 @inject ILogger<NavMenu> Logger
 @inject ISnackbar Snackbar
@@ -360,7 +359,6 @@
 
     private static string GetStarredGroupLabel(FavoriteTargetType targetType) => targetType switch
     {
-        FavoriteTargetType.Stack => "Stacks",
         FavoriteTargetType.Namespace => "Namespaces",
         _ => "Modules"
     };
@@ -377,8 +375,8 @@
         if (favorites.Count > 0)
         {
             var moduleIds = favorites.Where(f => f.TargetType == FavoriteTargetType.Module).Select(f => f.TargetId).ToList();
-            var namespaceIds = favorites.Where(f => f.TargetType == FavoriteTargetType.Namespace).Select(f => f.TargetId).ToList();
-            var stackIds = favorites.Where(f => f.TargetType == FavoriteTargetType.Stack).Select(f => f.TargetId).ToList();
+            // A favorite stored against a Stack names the Namespace that carries the Stack's id.
+            var namespaceIds = favorites.Where(f => f.TargetType != FavoriteTargetType.Module).Select(f => f.TargetId).Distinct().ToList();
 
             var moduleLookup = new Dictionary<Guid, FavoriteLink>();
             if (moduleIds.Any())
@@ -402,29 +400,16 @@
                 using var namespaceRepo = NamespaceRepoFactory.Create(principal);
                 var namespaces = await namespaceRepo.List(orgId, q => q
                     .Where(n => namespaceIds.Contains(n.Id))
-                    .Select(n => new { n.Id, n.Name, StackName = n.Stack.Name }));
+                    .Select(n => new { n.Id, n.Name, StackName = n.Stack.Name, IsRoot = n.ParentNamespaceId == null }));
                 namespaceLookup = namespaces.ToDictionary(
                     n => n.Id,
-                    n => new FavoriteLink(
-                        FavoriteTargetType.Namespace,
-                        n.Name,
-                        $"/Tree?stack={n.StackName}&namespace={n.Name}",
-                        $"{n.StackName}/{n.Name}"));
-            }
-
-            var stackLookup = new Dictionary<Guid, FavoriteLink>();
-            if (stackIds.Any())
-            {
-                using var stackRepo = StackRepoFactory.Create(principal);
-                var stacks = await stackRepo.ListMetadata(orgId, q => q
-                    .Where(s => stackIds.Contains(s.Id)));
-                stackLookup = stacks.ToDictionary(
-                    s => s.Id,
-                    s => new FavoriteLink(
-                        FavoriteTargetType.Stack,
-                        s.Name,
-                        $"/Tree?stack={s.Name}",
-                        s.Name));
+                    n => n.IsRoot
+                        ? new FavoriteLink(FavoriteTargetType.Namespace, n.Name, $"/Tree?stack={n.Name}", n.Name)
+                        : new FavoriteLink(
+                            FavoriteTargetType.Namespace,
+                            n.Name,
+                            $"/Tree?stack={n.StackName}&namespace={n.Name}",
+                            $"{n.StackName}/{n.Name}"));
             }
 
             foreach (var favorite in favorites)
@@ -432,8 +417,7 @@
                 var lookup = favorite.TargetType switch
                 {
                     FavoriteTargetType.Module => moduleLookup,
-                    FavoriteTargetType.Namespace => namespaceLookup,
-                    _ => stackLookup
+                    _ => namespaceLookup
                 };
                 if (lookup.TryGetValue(favorite.TargetId, out var link))
                     links.Add(link);

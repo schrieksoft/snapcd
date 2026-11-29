@@ -109,13 +109,13 @@
 
         @if (_stackRows.Count > 0)
         {
-            <MudTabPanel Text="Inherited from Stack" Style="text-transform: none">
+            <MudTabPanel Text="Inherited from the namespaces above" Style="text-transform: none">
                 <div style="opacity: 0.6;">
                     <MudText Typo="Typo.caption" Class="mb-2">
                         Manage these from <MudLink Typo="Typo.caption" Style="font-weight: bold; color: var(--snap-accent, #E85D1A); text-decoration: underline;" Href="@($"/Tree?stack={StackName}&action=configure&section=integrationevents")">here</MudLink>.
                     </MudText>
                     <MudDivider Class="mb-3"/>
-                    <IntegrationGroupedEvents TRow="StackIntegrationEvent"
+                    <IntegrationGroupedEvents TRow="NamespaceIntegrationEvent"
                                               Rows="_stackRows"
                                               IntegrationIdSelector="@(r => r.IntegrationId)"
                                               TriggerSelector="@(r => r.Trigger.ToString())"
@@ -155,7 +155,6 @@
     [CascadingParameter] public Guid OrganizationId { get; set; }
 
     [Inject] private NamespaceIntegrationEventSecuredRepositoryFactory NsEventRepoFactory { get; set; } = null!;
-    [Inject] private StackIntegrationEventSecuredRepositoryFactory StackEventRepoFactory { get; set; } = null!;
     [Inject] private OrganizationIntegrationEventSecuredRepositoryFactory OrgEventRepoFactory { get; set; } = null!;
     [Inject] private IntegrationSecuredRepositoryFactory IntegrationRepoFactory { get; set; } = null!;
 
@@ -180,7 +179,7 @@
     private NamespaceIntegrationEvent? _editing;
     private bool _showCreateForm;
     private List<NamespaceIntegrationEvent> _namespaceRows = new();
-    private List<StackIntegrationEvent> _stackRows = new();
+    private List<NamespaceIntegrationEvent> _stackRows = new();
     private List<OrganizationIntegrationEvent> _orgRows = new();
     private List<IntegrationMetadata> _integrations = new();
 
@@ -202,8 +201,8 @@
             _namespaceRows = (await repo.ListByNamespace(NamespaceId, OrganizationId))
                 .OrderBy(e => e.IntegrationId).ThenBy(e => e.Trigger).ToList();
 
-        using (var repo = StackEventRepoFactory.Create())
-            _stackRows = (await repo.ListByStack(StackId, OrganizationId))
+        using (var repo = NsEventRepoFactory.Create())
+            _stackRows = (await repo.ListAbove(NamespaceId, OrganizationId))
                 .OrderBy(e => e.IntegrationId).ThenBy(e => e.Trigger).ToList();
 
         using (var repo = OrgEventRepoFactory.Create())

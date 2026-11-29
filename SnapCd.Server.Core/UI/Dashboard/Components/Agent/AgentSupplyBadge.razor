@@ -65,7 +65,6 @@
 
     private string ScopeLabel => Scope switch
     {
-        SupplyScope.Stack => "Stack",
         SupplyScope.Namespace => "Namespace",
         SupplyScope.Module => "Module",
         SupplyScope.Organization => "Organization",
@@ -78,22 +77,15 @@
         {
             "<code>Agent.IsSuppliedToAllModules = true</code> (the only org-wide supply mechanism)"
         },
-        SupplyScope.Stack => new[]
-        {
-            "<code>Agent.IsSuppliedToAllModules = true</code> (org-wide)",
-            "<code>AgentStackSupply</code> for this Stack"
-        },
         SupplyScope.Namespace => new[]
         {
             "<code>Agent.IsSuppliedToAllModules = true</code> (org-wide)",
-            "<code>AgentStackSupply</code> for the parent Stack",
-            "<code>AgentNamespaceSupply</code> for this Namespace"
+            "<code>AgentNamespaceSupply</code> for this Namespace, or for one above it that the Namespaces below inherit"
         },
         SupplyScope.Module => new[]
         {
             "<code>Agent.IsSuppliedToAllModules = true</code> (org-wide)",
-            "<code>AgentStackSupply</code> for the parent Stack",
-            "<code>AgentNamespaceSupply</code> for the parent Namespace",
+            "<code>AgentNamespaceSupply</code> for the Module's Namespace, or for one above it that the Namespaces below inherit",
             "<code>AgentModuleSupply</code> for this Module"
         },
         _ => Array.Empty<string>()
@@ -106,7 +98,6 @@
         _assigned = Scope switch
         {
             SupplyScope.Organization => await supplyResolver.IsAgentSuppliedOrgWide(AgentId, OrganizationId),
-            SupplyScope.Stack       => await supplyResolver.IsAgentSuppliedToStack(AgentId, ScopeId ?? Guid.Empty, OrganizationId),
             SupplyScope.Namespace   => await supplyResolver.IsAgentSuppliedToNamespace(AgentId, ScopeId ?? Guid.Empty, OrganizationId),
             SupplyScope.Module      => await supplyResolver.IsAgentSuppliedToModule(AgentId, ScopeId ?? Guid.Empty, OrganizationId),
             _ => false
