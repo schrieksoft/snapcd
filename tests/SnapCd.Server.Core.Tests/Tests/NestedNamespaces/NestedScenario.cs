@@ -65,6 +65,8 @@ public sealed class NestedScenario(Fixture fixture) : IAsyncDisposable
     /// <summary>A Namespace the code under test created, so that it is removed with the rest.</summary>
     public void Track(Namespace ns) => _namespaces.Add(ns.Id);
 
+    public void TrackId(Guid namespaceId) => _namespaces.Add(namespaceId);
+
     public async Task<Module> AddModule(Guid namespaceId, Action<Module>? configure = null)
     {
         await using var db = fixture.CreateDbContext();

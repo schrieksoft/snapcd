@@ -6,66 +6,106 @@
 // Snap CD Source-Available License (including any Competing Product as defined therein). Contact info@snapcd.io
 // for terms covering either use.
 
+using System.Linq.Expressions;
+using Microsoft.EntityFrameworkCore;
+using SnapCd.Contracts;
 using SnapCd.Contracts.Dto.Stacks;
 using SnapCd.Server.Core.Entities.Definition;
-using SnapCd.Server.Core.Events.Repository.Organization;
-using SnapCd.Server.Core.Mappers;
-using SnapCd.Server.Core.Repositories.Organizations.Nonsecured;
+using SnapCd.Server.Core.Misc.Exceptions;
 using SnapCd.Server.Core.Repositories.Organizations.Secured;
-using SnapCd.Server.Core.Services.Secured.Crud.Generic;
-using SnapCd.Server.Core.Settings.Repositories;
 using SnapCd.Server.Core.Views.Metadata;
 
 namespace SnapCd.Server.Core.Services.Secured.Crud;
 
-public class StackService : GenericCrudService<
-    Stack, StackMetadata,
-    StackCreateDto,
-    StackUpdateDto,
-    StackReadDto,
-    StackMetadataReadDto,
-    StackSecuredRepository,
-    StackRepository,
-    StackCreatedEvent,
-    StackUpdatedEvent,
-    StackDeletedEvent,
-    StackRepositorySettings>
+/// <summary>
+/// The Stack surface, answered from root Namespaces. A Stack is the root Namespace that carries its
+/// id, and a Namespace that is not a root is not found here.
+/// </summary>
+public class StackService(NamespaceSecuredRepository namespaces) : IDisposable
 {
-    public StackService(
-        StackSecuredRepository securedRepository
-    ) : base(securedRepository)
+    private static readonly Expression<Func<Namespace, bool>> IsRoot =
+        n => n.ParentNamespaceId == null && n.Id == n.StackId;
+
+    public void Dispose() => namespaces.Dispose();
+
+    public async Task<StackReadDto> Create(StackCreateDto dto, Guid organizationId)
     {
+        var root = await namespaces.Create(new Namespace
+        {
+            Id = Guid.NewGuid(),
+            OrganizationId = organizationId,
+            Name = dto.Name,
+            TriggerBehaviourOnModified = (NamespaceTriggerBehaviour?)dto.TriggerBehaviourOnModified,
+            // What a Stack's boundary was: everything inside reads everything inside, nothing outside does.
+            DefaultOutputSetDownstreamRestriction = OutputSetDownstreamRestriction.All,
+            DefaultOutputRestrictionExemption = OutputRestrictionExemption.OwnNamespaceAndDescendants
+        });
+
+        return ToDto(root);
     }
 
-    protected override Stack MapToEntity(StackCreateDto dto, Guid organizationId)
+    public async Task<List<StackReadDto>> List(Guid organizationId) =>
+        (await namespaces.List(organizationId, q => q.Where(IsRoot))).Select(ToDto).ToList();
+
+    public async Task<StackReadDto> Get(Guid id, Guid organizationId) =>
+        ToDto(await namespaces.Get(id, organizationId, q => q.Where(IsRoot)));
+
+    public async Task<StackReadDto> GetByName(string name, Guid organizationId) =>
+        await Get(await IdByName(name, organizationId), organizationId);
+
+    public async Task<List<StackMetadataReadDto>> ListMetadata(Guid organizationId) =>
+        (await namespaces.ListMetadata(organizationId, q => q.Where(IsRoot))).Select(ToMetadataDto).ToList();
+
+    public async Task<StackMetadataReadDto> GetMetadata(Guid id, Guid organizationId)
     {
-        return StackMapper.ToEntity(dto, organizationId);
+        await EnsureIsRoot(id, organizationId);
+        return ToMetadataDto(await namespaces.GetMetadata(id, organizationId));
     }
 
-    protected override StackReadDto MapToDto(Stack entity)
+    public async Task<StackMetadataReadDto> GetMetadataByName(string name, Guid organizationId) =>
+        ToMetadataDto(await namespaces.GetMetadata(await IdByName(name, organizationId), organizationId));
+
+    public async Task<StackReadDto> Update(StackUpdateDto dto, Guid id, Guid organizationId)
     {
-        return StackMapper.ToDto(entity);
+        var root = await namespaces.Get(id, organizationId, q => q.Where(IsRoot));
+        root.Name = dto.Name;
+        root.TriggerBehaviourOnModified = (NamespaceTriggerBehaviour?)dto.TriggerBehaviourOnModified;
+
+        return ToDto(await namespaces.Update(root));
     }
 
-    protected override StackMetadataReadDto MapToMetadataDto(StackMetadata view)
+    public async Task Delete(Guid id, Guid organizationId)
     {
-        return StackMapper.ToMetadataDto(view);
+        await EnsureIsRoot(id, organizationId);
+        await namespaces.Delete(id, organizationId);
     }
 
-    protected override void UpdateEntityFromDto(Stack entity, StackUpdateDto dto)
+    private async Task<Guid> IdByName(string name, Guid organizationId)
     {
-        StackMapper.UpdateEntity(entity, dto);
+        var id = await namespaces.Repository.DbContext.Namespaces
+            .Where(n => n.OrganizationId == organizationId && n.Name == name)
+            .Where(IsRoot)
+            .Select(n => (Guid?)n.Id)
+            .SingleOrDefaultAsync();
+
+        return id ?? throw new EntityNotFoundException($"Stack with Name {name} not found.");
     }
 
-    public async Task<StackReadDto> GetByName(string name, Guid organizationId)
+    private async Task EnsureIsRoot(Guid id, Guid organizationId)
     {
-        return await GetByCriteria(repo => repo.GetByName(name, organizationId));
+        var isRoot = await namespaces.Repository.DbContext.Namespaces
+            .Where(n => n.Id == id && n.OrganizationId == organizationId)
+            .AnyAsync(IsRoot);
+
+        if (!isRoot) throw new EntityNotFoundException($"Stack with ID {id} not found.");
     }
 
-    public async Task<StackMetadataReadDto> GetMetadataByName(string name, Guid organizationId)
+    private static StackReadDto ToDto(Namespace root) => new()
     {
-        var view = await SecuredRepository.GetMetadataByName(name, organizationId);
-        return StackMapper.ToMetadataDto(view);
-    }
+        Id = root.Id,
+        Name = root.Name,
+        TriggerBehaviourOnModified = (StackTriggerBehaviour?)root.TriggerBehaviourOnModified
+    };
 
+    private static StackMetadataReadDto ToMetadataDto(NamespaceMetadata root) => new() { Id = root.Id, Name = root.Name };
 }

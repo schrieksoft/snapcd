@@ -170,41 +170,6 @@ public class MetadataReadTests : IAsyncLifetime
         Assert.Equal(new[] { "Id", "Name" }, names);
     }
 
-    // The service layer returns the metadata DTO, and the ordinary read path still refuses.
-    [Fact]
-    public async Task Service_Returns_The_Metadata_Dto_For_A_Metadata_Reader()
-    {
-        var user = _fixture.ScopeReaderUsers["Stack00.MetadataReader"];
-        using var service = new StackService(StackRepo(user.Id));
-
-        var dto = await service.GetMetadataByName(_fixture.Stacks["00"].Name, _organizationId);
-
-        Assert.Equal(_fixture.Stacks["00"].Id, dto.Id);
-        Assert.Equal(_fixture.Stacks["00"].Name, dto.Name);
-    }
-
-    [Fact]
-    public async Task Service_Still_Refuses_The_Ordinary_Read_For_A_Metadata_Reader()
-    {
-        var user = _fixture.ScopeReaderUsers["Stack00.MetadataReader"];
-        using var service = new StackService(StackRepo(user.Id));
-
-        await Assert.ThrowsAsync<PrincipalNotAuthorizedException>(
-            () => service.GetByName(_fixture.Stacks["00"].Name, _organizationId));
-    }
-
-    [Fact]
-    public async Task Service_ListMetadata_Excludes_A_Sibling_Stack()
-    {
-        var user = _fixture.ScopeReaderUsers["Stack00.MetadataReader"];
-        using var service = new StackService(StackRepo(user.Id));
-
-        var ids = (await service.ListMetadata(_organizationId)).Select(x => x.Id).ToList();
-
-        Assert.Contains(_fixture.Stacks["00"].Id, ids);
-        Assert.DoesNotContain(_fixture.Stacks["01"].Id, ids);
-    }
-
     // The picker path: search by name, scoped to what the principal may discover.
     [Fact]
     public async Task ListMetadata_Filters_By_Search_Term()

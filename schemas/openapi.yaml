@@ -36740,193 +36740,6 @@ paths:
         - Organization.Reader
         - Organization.SourceRefresherPreselectionContributor
         - Organization.SourceRefresherPreselectionReader
-  /api/{organizationId}/Stack/ByName/{name}:
-    get:
-      tags:
-      - Stack
-      summary: Get a single Stack
-      description: |-
-        ##### Required permissions
-
-        ---
-
-        Any of:
-        - `Organization.Contributor`
-        - `Organization.Owner`
-        - `Organization.Reader`
-        - `Organization.StackContributor`
-        - `Organization.StackReader`
-        - `Stack.Contributor`
-        - `Stack.Owner`
-        - `Stack.Reader`
-      parameters:
-      - name: organizationId
-        in: path
-        description: Organization ID
-        required: true
-        schema:
-          type: string
-          format: uuid
-      - name: name
-        in: path
-        required: true
-        schema:
-          type: string
-      responses:
-        '200':
-          description: OK
-          content:
-            text/plain:
-              schema:
-                $ref: '#/components/schemas/StackReadDto'
-            application/json:
-              schema:
-                $ref: '#/components/schemas/StackReadDto'
-            text/json:
-              schema:
-                $ref: '#/components/schemas/StackReadDto'
-      x-snapcd-permissions:
-        verb: Read
-        anyOf:
-        - Organization.Contributor
-        - Organization.Owner
-        - Organization.Reader
-        - Organization.StackContributor
-        - Organization.StackReader
-        - Stack.Contributor
-        - Stack.Owner
-        - Stack.Reader
-  /api/{organizationId}/Stack/Metadata:
-    get:
-      tags:
-      - Stack
-      summary: List all Stacks
-      description: |-
-        ##### Required permissions
-
-        ---
-
-        Any of:
-        - `Organization.Contributor`
-        - `Organization.Owner`
-        - `Organization.Reader`
-        - `Organization.StackContributor`
-        - `Organization.StackMetadataReader`
-        - `Organization.StackReader`
-        - `Stack.Contributor`
-        - `Stack.MetadataReader`
-        - `Stack.Owner`
-        - `Stack.Reader`
-        - *any* role on a contained Namespace (`Namespace.*`)
-        - *any* role on a contained Module (`Module.*`)
-      parameters:
-      - name: organizationId
-        in: path
-        description: Organization ID
-        required: true
-        schema:
-          type: string
-          format: uuid
-      responses:
-        '200':
-          description: OK
-          content:
-            text/plain:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/StackMetadataReadDto'
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/StackMetadataReadDto'
-            text/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/StackMetadataReadDto'
-      x-snapcd-permissions:
-        verb: ReadMetadata
-        anyOf:
-        - Organization.Contributor
-        - Organization.Owner
-        - Organization.Reader
-        - Organization.StackContributor
-        - Organization.StackMetadataReader
-        - Organization.StackReader
-        - Stack.Contributor
-        - Stack.MetadataReader
-        - Stack.Owner
-        - Stack.Reader
-        reverseInheritedAnyOf:
-        - Namespace.*
-        - Module.*
-  /api/{organizationId}/Stack/Metadata/ByName/{name}:
-    get:
-      tags:
-      - Stack
-      summary: Get a single Stack
-      description: |-
-        ##### Required permissions
-
-        ---
-
-        Any of:
-        - `Organization.Contributor`
-        - `Organization.Owner`
-        - `Organization.Reader`
-        - `Organization.StackContributor`
-        - `Organization.StackMetadataReader`
-        - `Organization.StackReader`
-        - `Stack.Contributor`
-        - `Stack.MetadataReader`
-        - `Stack.Owner`
-        - `Stack.Reader`
-        - *any* role on a contained Namespace (`Namespace.*`)
-        - *any* role on a contained Module (`Module.*`)
-      parameters:
-      - name: organizationId
-        in: path
-        description: Organization ID
-        required: true
-        schema:
-          type: string
-          format: uuid
-      - name: name
-        in: path
-        required: true
-        schema:
-          type: string
-      responses:
-        '200':
-          description: OK
-          content:
-            text/plain:
-              schema:
-                $ref: '#/components/schemas/StackMetadataReadDto'
-            application/json:
-              schema:
-                $ref: '#/components/schemas/StackMetadataReadDto'
-            text/json:
-              schema:
-                $ref: '#/components/schemas/StackMetadataReadDto'
-      x-snapcd-permissions:
-        verb: ReadMetadata
-        anyOf:
-        - Organization.Contributor
-        - Organization.Owner
-        - Organization.Reader
-        - Organization.StackContributor
-        - Organization.StackMetadataReader
-        - Organization.StackReader
-        - Stack.Contributor
-        - Stack.MetadataReader
-        - Stack.Owner
-        - Stack.Reader
-        reverseInheritedAnyOf:
-        - Namespace.*
-        - Module.*
   /api/{organizationId}/Stack:
     post:
       tags:
@@ -36941,7 +36754,13 @@ paths:
         - `Organization.Contributor`
         - `Organization.Owner`
         - `Organization.StackContributor`
-        - `Organization.StackCreator`
+        - `Stack.Contributor`
+        - `Stack.NamespaceCreator`
+        - `Stack.Owner`
+        - `Namespace.Contributor`
+        - `Namespace.NestedNamespaceContributor`
+        - `Namespace.NestedNamespaceCreator`
+        - `Namespace.Owner`
       parameters:
       - name: organizationId
         in: path
@@ -36982,7 +36801,13 @@ paths:
         - Organization.Contributor
         - Organization.Owner
         - Organization.StackContributor
-        - Organization.StackCreator
+        - Stack.Contributor
+        - Stack.NamespaceCreator
+        - Stack.Owner
+        - Namespace.Contributor
+        - Namespace.NestedNamespaceContributor
+        - Namespace.NestedNamespaceCreator
+        - Namespace.Owner
     get:
       tags:
       - Stack
@@ -37001,6 +36826,11 @@ paths:
         - `Stack.Contributor`
         - `Stack.Owner`
         - `Stack.Reader`
+        - `Namespace.Contributor`
+        - `Namespace.NestedNamespaceContributor`
+        - `Namespace.NestedNamespaceReader`
+        - `Namespace.Owner`
+        - `Namespace.Reader`
       parameters:
       - name: organizationId
         in: path
@@ -37039,6 +36869,11 @@ paths:
         - Stack.Contributor
         - Stack.Owner
         - Stack.Reader
+        - Namespace.Contributor
+        - Namespace.NestedNamespaceContributor
+        - Namespace.NestedNamespaceReader
+        - Namespace.Owner
+        - Namespace.Reader
   /api/{organizationId}/Stack/{id}:
     get:
       tags:
@@ -37058,6 +36893,11 @@ paths:
         - `Stack.Contributor`
         - `Stack.Owner`
         - `Stack.Reader`
+        - `Namespace.Contributor`
+        - `Namespace.NestedNamespaceContributor`
+        - `Namespace.NestedNamespaceReader`
+        - `Namespace.Owner`
+        - `Namespace.Reader`
       parameters:
       - name: organizationId
         in: path
@@ -37097,6 +36937,11 @@ paths:
         - Stack.Contributor
         - Stack.Owner
         - Stack.Reader
+        - Namespace.Contributor
+        - Namespace.NestedNamespaceContributor
+        - Namespace.NestedNamespaceReader
+        - Namespace.Owner
+        - Namespace.Reader
     put:
       tags:
       - Stack
@@ -37112,6 +36957,8 @@ paths:
         - `Organization.StackContributor`
         - `Stack.Contributor`
         - `Stack.Owner`
+        - `Namespace.NestedNamespaceContributor`
+        - `Namespace.Owner`
       parameters:
       - name: organizationId
         in: path
@@ -37161,6 +37008,8 @@ paths:
         - Organization.StackContributor
         - Stack.Contributor
         - Stack.Owner
+        - Namespace.NestedNamespaceContributor
+        - Namespace.Owner
     delete:
       tags:
       - Stack
@@ -37176,6 +37025,8 @@ paths:
         - `Organization.StackContributor`
         - `Stack.Contributor`
         - `Stack.Owner`
+        - `Namespace.NestedNamespaceContributor`
+        - `Namespace.Owner`
       parameters:
       - name: organizationId
         in: path
@@ -37202,6 +37053,154 @@ paths:
         - Organization.StackContributor
         - Stack.Contributor
         - Stack.Owner
+        - Namespace.NestedNamespaceContributor
+        - Namespace.Owner
+  /api/{organizationId}/Stack/ByName/{name}:
+    get:
+      tags:
+      - Stack
+      summary: Get a single Stack
+      description: |-
+        ##### Required permissions
+
+        ---
+
+        Any of:
+        - `Organization.Contributor`
+        - `Organization.Owner`
+        - `Organization.Reader`
+        - `Organization.StackContributor`
+        - `Organization.StackReader`
+        - `Stack.Contributor`
+        - `Stack.Owner`
+        - `Stack.Reader`
+        - `Namespace.Contributor`
+        - `Namespace.NestedNamespaceContributor`
+        - `Namespace.NestedNamespaceReader`
+        - `Namespace.Owner`
+        - `Namespace.Reader`
+      parameters:
+      - name: organizationId
+        in: path
+        description: Organization ID
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: name
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/StackReadDto'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StackReadDto'
+            text/json:
+              schema:
+                $ref: '#/components/schemas/StackReadDto'
+      x-snapcd-permissions:
+        verb: Read
+        anyOf:
+        - Organization.Contributor
+        - Organization.Owner
+        - Organization.Reader
+        - Organization.StackContributor
+        - Organization.StackReader
+        - Stack.Contributor
+        - Stack.Owner
+        - Stack.Reader
+        - Namespace.Contributor
+        - Namespace.NestedNamespaceContributor
+        - Namespace.NestedNamespaceReader
+        - Namespace.Owner
+        - Namespace.Reader
+  /api/{organizationId}/Stack/Metadata:
+    get:
+      tags:
+      - Stack
+      summary: List all Stacks
+      description: |-
+        ##### Required permissions
+
+        ---
+
+        Any of:
+        - `Organization.Contributor`
+        - `Organization.Owner`
+        - `Organization.Reader`
+        - `Organization.StackContributor`
+        - `Organization.StackMetadataReader`
+        - `Organization.StackReader`
+        - `Stack.Contributor`
+        - `Stack.MetadataReader`
+        - `Stack.Owner`
+        - `Stack.Reader`
+        - `Namespace.Contributor`
+        - `Namespace.MetadataReader`
+        - `Namespace.NestedNamespaceContributor`
+        - `Namespace.NestedNamespaceMetadataReader`
+        - `Namespace.NestedNamespaceReader`
+        - `Namespace.Owner`
+        - `Namespace.Reader`
+        - *any* role on a contained Namespace (`Namespace.*`)
+        - *any* role on a contained Module (`Module.*`)
+      parameters:
+      - name: organizationId
+        in: path
+        description: Organization ID
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/StackMetadataReadDto'
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/StackMetadataReadDto'
+            text/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/StackMetadataReadDto'
+      x-snapcd-permissions:
+        verb: ReadMetadata
+        anyOf:
+        - Organization.Contributor
+        - Organization.Owner
+        - Organization.Reader
+        - Organization.StackContributor
+        - Organization.StackMetadataReader
+        - Organization.StackReader
+        - Stack.Contributor
+        - Stack.MetadataReader
+        - Stack.Owner
+        - Stack.Reader
+        - Namespace.Contributor
+        - Namespace.MetadataReader
+        - Namespace.NestedNamespaceContributor
+        - Namespace.NestedNamespaceMetadataReader
+        - Namespace.NestedNamespaceReader
+        - Namespace.Owner
+        - Namespace.Reader
+        reverseInheritedAnyOf:
+        - Namespace.*
+        - Module.*
   /api/{organizationId}/Stack/Metadata/{id}:
     get:
       tags:
@@ -37223,6 +37222,13 @@ paths:
         - `Stack.MetadataReader`
         - `Stack.Owner`
         - `Stack.Reader`
+        - `Namespace.Contributor`
+        - `Namespace.MetadataReader`
+        - `Namespace.NestedNamespaceContributor`
+        - `Namespace.NestedNamespaceMetadataReader`
+        - `Namespace.NestedNamespaceReader`
+        - `Namespace.Owner`
+        - `Namespace.Reader`
         - *any* role on a contained Namespace (`Namespace.*`)
         - *any* role on a contained Module (`Module.*`)
       parameters:
@@ -37266,6 +37272,92 @@ paths:
         - Stack.MetadataReader
         - Stack.Owner
         - Stack.Reader
+        - Namespace.Contributor
+        - Namespace.MetadataReader
+        - Namespace.NestedNamespaceContributor
+        - Namespace.NestedNamespaceMetadataReader
+        - Namespace.NestedNamespaceReader
+        - Namespace.Owner
+        - Namespace.Reader
+        reverseInheritedAnyOf:
+        - Namespace.*
+        - Module.*
+  /api/{organizationId}/Stack/Metadata/ByName/{name}:
+    get:
+      tags:
+      - Stack
+      summary: Get a single Stack
+      description: |-
+        ##### Required permissions
+
+        ---
+
+        Any of:
+        - `Organization.Contributor`
+        - `Organization.Owner`
+        - `Organization.Reader`
+        - `Organization.StackContributor`
+        - `Organization.StackMetadataReader`
+        - `Organization.StackReader`
+        - `Stack.Contributor`
+        - `Stack.MetadataReader`
+        - `Stack.Owner`
+        - `Stack.Reader`
+        - `Namespace.Contributor`
+        - `Namespace.MetadataReader`
+        - `Namespace.NestedNamespaceContributor`
+        - `Namespace.NestedNamespaceMetadataReader`
+        - `Namespace.NestedNamespaceReader`
+        - `Namespace.Owner`
+        - `Namespace.Reader`
+        - *any* role on a contained Namespace (`Namespace.*`)
+        - *any* role on a contained Module (`Module.*`)
+      parameters:
+      - name: organizationId
+        in: path
+        description: Organization ID
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: name
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/StackMetadataReadDto'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StackMetadataReadDto'
+            text/json:
+              schema:
+                $ref: '#/components/schemas/StackMetadataReadDto'
+      x-snapcd-permissions:
+        verb: ReadMetadata
+        anyOf:
+        - Organization.Contributor
+        - Organization.Owner
+        - Organization.Reader
+        - Organization.StackContributor
+        - Organization.StackMetadataReader
+        - Organization.StackReader
+        - Stack.Contributor
+        - Stack.MetadataReader
+        - Stack.Owner
+        - Stack.Reader
+        - Namespace.Contributor
+        - Namespace.MetadataReader
+        - Namespace.NestedNamespaceContributor
+        - Namespace.NestedNamespaceMetadataReader
+        - Namespace.NestedNamespaceReader
+        - Namespace.Owner
+        - Namespace.Reader
         reverseInheritedAnyOf:
         - Namespace.*
         - Module.*
