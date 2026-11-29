@@ -27,7 +27,6 @@ public class SecretSecuredRepositoryFactory(
     IDbContextFactory<SnapCdDbContext> dbFactory,
     IPublishEndpoint bus,
     IOptions<SecretRepositorySettings> secretOptions,
-    IOptions<StackSecretRepositorySettings> stackOptions,
     IOptions<NamespaceSecretRepositorySettings> namespaceOptions,
     IOptions<ModuleSecretRepositorySettings> moduleOptions)
 {
@@ -39,11 +38,9 @@ public class SecretSecuredRepositoryFactory(
         // Create a single DbContext shared by all repositories
         var dbContext = dbFactory.CreateDbContext();
 
-        // Create the SecretSecuredRepository with all three secured repositories
         return new SecretSecuredRepository(
             new SecretRepository(dbContext, principalProvider, bus, secretOptions),
             principalProvider,
-            new StackSecretSecuredRepository(new StackSecretRepository(dbContext, principalProvider, bus, stackOptions), principalProvider),
             new NamespaceSecretSecuredRepository(new NamespaceSecretRepository(dbContext, principalProvider, bus, namespaceOptions), principalProvider),
             new ModuleSecretSecuredRepository(new ModuleSecretRepository(dbContext, principalProvider, bus, moduleOptions), principalProvider));
     }
@@ -59,19 +56,16 @@ public class SecretSecuredRepository : GenericSecuredRepository<
     SecretDeletedEvent,
     SecretRepositorySettings>
 {
-    private readonly StackSecretSecuredRepository _stackSecuredRepository;
     private readonly NamespaceSecretSecuredRepository _namespaceSecuredRepository;
     private readonly ModuleSecretSecuredRepository _moduleSecuredRepository;
 
     public SecretSecuredRepository(
         SecretRepository repository,
         IPrincipalProvider principalProvider,
-        StackSecretSecuredRepository stackSecuredRepository,
         NamespaceSecretSecuredRepository namespaceSecuredRepository,
         ModuleSecretSecuredRepository moduleSecuredRepository)
         : base(repository, principalProvider)
     {
-        _stackSecuredRepository = stackSecuredRepository;
         _namespaceSecuredRepository = namespaceSecuredRepository;
         _moduleSecuredRepository = moduleSecuredRepository;
     }
@@ -100,89 +94,68 @@ public class SecretSecuredRepository : GenericSecuredRepository<
 
     public override IQueryable<Secret> CreateQuery(Guid organizationId)
     {
-        var stackSecrets = _stackSecuredRepository.CreateQuery(organizationId).Cast<Secret>();
         var namespaceSecrets = _namespaceSecuredRepository.CreateQuery(organizationId).Cast<Secret>();
         var moduleSecrets = _moduleSecuredRepository.CreateQuery(organizationId).Cast<Secret>();
 
-        return stackSecrets
-            .Concat(namespaceSecrets)
-            .Concat(moduleSecrets);
+        return namespaceSecrets.Concat(moduleSecrets);
     }
 
     public override IQueryable<Secret> ReadQuery(Guid organizationId)
     {
-        var stackSecrets = _stackSecuredRepository.ReadQuery(organizationId).Cast<Secret>();
         var namespaceSecrets = _namespaceSecuredRepository.ReadQuery(organizationId).Cast<Secret>();
         var moduleSecrets = _moduleSecuredRepository.ReadQuery(organizationId).Cast<Secret>();
 
-        return stackSecrets
-            .Concat(namespaceSecrets)
-            .Concat(moduleSecrets);
+        return namespaceSecrets.Concat(moduleSecrets);
     }
 
     /// <summary>No metadata roles are declared for this entity, so this is empty
     /// until one is: identifying a row is not something anyone may do by default.</summary>
     public override IQueryable<Secret> ReadMetadataQuery(Guid organizationId)
     {
-        var stackSecrets = _stackSecuredRepository.ReadQuery(organizationId).Cast<Secret>();
         var namespaceSecrets = _namespaceSecuredRepository.ReadQuery(organizationId).Cast<Secret>();
         var moduleSecrets = _moduleSecuredRepository.ReadQuery(organizationId).Cast<Secret>();
 
-        return stackSecrets
-            .Concat(namespaceSecrets)
-            .Concat(moduleSecrets);
+        return namespaceSecrets.Concat(moduleSecrets);
     }
 
     public override IQueryable<Secret> UpdateQuery(Guid organizationId)
     {
-        var stackSecrets = _stackSecuredRepository.UpdateQuery(organizationId).Cast<Secret>();
         var namespaceSecrets = _namespaceSecuredRepository.UpdateQuery(organizationId).Cast<Secret>();
         var moduleSecrets = _moduleSecuredRepository.UpdateQuery(organizationId).Cast<Secret>();
 
-        return stackSecrets
-            .Concat(namespaceSecrets)
-            .Concat(moduleSecrets);
+        return namespaceSecrets.Concat(moduleSecrets);
     }
 
     public override IQueryable<Secret> DeleteQuery(Guid organizationId)
     {
-        var stackSecrets = _stackSecuredRepository.DeleteQuery(organizationId).Cast<Secret>();
         var namespaceSecrets = _namespaceSecuredRepository.DeleteQuery(organizationId).Cast<Secret>();
         var moduleSecrets = _moduleSecuredRepository.DeleteQuery(organizationId).Cast<Secret>();
 
-        return stackSecrets
-            .Concat(namespaceSecrets)
-            .Concat(moduleSecrets);
+        return namespaceSecrets.Concat(moduleSecrets);
     }
 
     public override bool CanCreate(Guid parentId, Guid organizationId)
     {
-        // For Secret, parentId represents the scope-specific parent (StackId, NamespaceId, or ModuleId)
-        // We need to check all three possible parent types since we don't know the concrete type at this point
-        // The caller should ensure the correct parentId is passed based on the Secret type being created
-        return _stackSecuredRepository.CanCreate(parentId, organizationId) ||
-               _namespaceSecuredRepository.CanCreate(parentId, organizationId) ||
+        // The parent is a Namespace or a Module, and which one is not known here.
+        return _namespaceSecuredRepository.CanCreate(parentId, organizationId) ||
                _moduleSecuredRepository.CanCreate(parentId, organizationId);
     }
 
     public override bool CanRead(Guid id, Guid organizationId)
     {
-        return _stackSecuredRepository.CanRead(id, organizationId) ||
-               _namespaceSecuredRepository.CanRead(id, organizationId) ||
+        return _namespaceSecuredRepository.CanRead(id, organizationId) ||
                _moduleSecuredRepository.CanRead(id, organizationId);
     }
 
     public override bool CanUpdate(Guid id, Guid organizationId)
     {
-        return _stackSecuredRepository.CanUpdate(id, organizationId) ||
-               _namespaceSecuredRepository.CanUpdate(id, organizationId) ||
+        return _namespaceSecuredRepository.CanUpdate(id, organizationId) ||
                _moduleSecuredRepository.CanUpdate(id, organizationId);
     }
 
     public override bool CanDelete(Guid id, Guid organizationId)
     {
-        return _stackSecuredRepository.CanDelete(id, organizationId) ||
-               _namespaceSecuredRepository.CanDelete(id, organizationId) ||
+        return _namespaceSecuredRepository.CanDelete(id, organizationId) ||
                _moduleSecuredRepository.CanDelete(id, organizationId);
     }
 
@@ -193,7 +166,6 @@ public class SecretSecuredRepository : GenericSecuredRepository<
 
     public override void Dispose()
     {
-        _stackSecuredRepository.Dispose();
         _namespaceSecuredRepository.Dispose();
         _moduleSecuredRepository.Dispose();
         base.Dispose();

@@ -23,20 +23,17 @@ public class ModuleHoldService
     private readonly ModuleHoldStore _store;
     private readonly ModuleSecuredRepositoryFactory _moduleRepositoryFactory;
     private readonly NamespaceSecuredRepositoryFactory _namespaceRepositoryFactory;
-    private readonly StackSecuredRepositoryFactory _stackRepositoryFactory;
     private readonly IPrincipalProvider _principalProvider;
 
     public ModuleHoldService(
         ModuleHoldStore store,
         ModuleSecuredRepositoryFactory moduleRepositoryFactory,
         NamespaceSecuredRepositoryFactory namespaceRepositoryFactory,
-        StackSecuredRepositoryFactory stackRepositoryFactory,
         IPrincipalProvider principalProvider)
     {
         _store = store;
         _moduleRepositoryFactory = moduleRepositoryFactory;
         _namespaceRepositoryFactory = namespaceRepositoryFactory;
-        _stackRepositoryFactory = stackRepositoryFactory;
         _principalProvider = principalProvider;
     }
 
@@ -81,7 +78,6 @@ public class ModuleHoldService
 
         using var modules = _moduleRepositoryFactory.Create(_principalProvider);
         using var namespaces = _namespaceRepositoryFactory.Create(_principalProvider);
-        using var stacks = _stackRepositoryFactory.Create(_principalProvider);
 
         return new ModuleHoldHeartbeatResponseDto
         {
@@ -93,7 +89,7 @@ public class ModuleHoldService
             NotHeldNamespaceIds = await HoldEach(request.NamespaceIds, id => ModuleHoldKey.Namespace(organizationId, id),
                 id => namespaces.CanUpdate(id, organizationId), timing.ExpirySeconds),
             NotHeldStackIds = await HoldEach(request.StackIds, id => ModuleHoldKey.Stack(organizationId, id),
-                id => stacks.CanUpdate(id, organizationId), timing.ExpirySeconds)
+                id => namespaces.CanUpdate(id, organizationId), timing.ExpirySeconds)
         };
     }
 

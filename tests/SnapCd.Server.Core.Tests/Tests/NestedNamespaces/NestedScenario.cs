@@ -211,12 +211,12 @@ public sealed class NestedScenario(Fixture fixture) : IAsyncDisposable
     public ResolvedConfigurationService Resolver()
     {
         var secretService = new Mock<SecretService>(
-            null!, null!, null!, null!, null!, null!, Options.Create(new SecretStoreSettings()));
+            null!, null!, null!, null!, null!, Options.Create(new SecretStoreSettings()));
         secretService
             .Setup(s => s.GetRemoteNonsecured(It.IsAny<Guid>(), It.IsAny<Guid>()))
             .ReturnsAsync("secret-value");
 
-        var secretServiceFactory = new Mock<SecretServiceFactory>(null!, null!, null!, null!, null!, null!, null!);
+        var secretServiceFactory = new Mock<SecretServiceFactory>(null!, null!, null!, null!, null!, null!);
         secretServiceFactory
             .Setup(f => f.Create(It.IsAny<IPrincipalProvider?>()))
             .Returns(secretService.Object);

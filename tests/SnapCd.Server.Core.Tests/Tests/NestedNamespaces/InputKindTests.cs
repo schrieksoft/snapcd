@@ -115,7 +115,7 @@ public class InputKindTests(Fixture fixture) : IAsyncLifetime
             .ToListAsync();
 
         Assert.Equal(
-            ["ModuleSecret|Module", "NamespaceSecret|Namespace", "StackSecret|Stack"],
+            ["ModuleSecret|Module", "NamespaceSecret|Namespace"],
             stored.Order().ToList());
     }
 }

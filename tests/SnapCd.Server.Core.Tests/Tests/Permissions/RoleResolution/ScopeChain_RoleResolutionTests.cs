@@ -203,15 +203,15 @@ public class ScopeChain_RoleResolutionTests : IAsyncLifetime
         Assert.NotEmpty(visible);
     }
 
-    private async Task<List<Views.Metadata.StackMetadata>> ListStackMetadata(Guid principalId)
+    /// <summary>The Namespaces with nothing above them, which is what a Stack is.</summary>
+    private async Task<List<Views.Metadata.NamespaceMetadata>> ListStackMetadata(Guid principalId)
     {
         var orgId = _fixture.Organizations["0"].Id;
         var pp = _fixture.CreatePrincipalProvider(principalId, PrincipalDiscriminator.User, orgId);
-        var repo = new StackSecuredRepository(
-            new StackRepository(_dbContext, pp, _fixture.CreateMockBus(),
-                Options.Create(new StackRepositorySettings())),
+        var repo = new NamespaceSecuredRepository(
+            new NamespaceRepository(_dbContext, pp, _fixture.CreateMockBus(), _fixture.CreateNamespaceSettings()),
             pp);
-        return await repo.ListMetadata(orgId);
+        return await repo.ListMetadata(orgId, q => q.Where(n => n.ParentNamespaceId == null));
     }
 
     private async Task<List<Views.Metadata.NamespaceMetadata>> ListNamespaceMetadata(Guid principalId)
@@ -225,15 +225,16 @@ public class ScopeChain_RoleResolutionTests : IAsyncLifetime
         return await repo.ListMetadata(orgId);
     }
 
-    private async Task<List<Entities.Definition.Stack>> ListStacks(Guid principalId)
+    /// <summary>The Namespaces with nothing above them, which is what a Stack is.</summary>
+    private async Task<List<Entities.Definition.Namespace>> ListStacks(Guid principalId)
     {
         var orgId = _fixture.Organizations["0"].Id;
         var pp = _fixture.CreatePrincipalProvider(principalId, PrincipalDiscriminator.User, orgId);
-        var repo = new StackSecuredRepository(
-            new StackRepository(_dbContext, pp, _fixture.CreateMockBus(),
-                Options.Create(new StackRepositorySettings())),
+        var repo = new NamespaceSecuredRepository(
+            new NamespaceRepository(_dbContext, pp, _fixture.CreateMockBus(),
+                Options.Create(new NamespaceRepositorySettings())),
             pp);
-        return await repo.List(orgId);
+        return await repo.List(orgId, q => q.Where(n => n.ParentNamespaceId == null));
     }
 
     private async Task<List<Entities.Definition.Namespace>> ListNamespaces(Guid principalId)

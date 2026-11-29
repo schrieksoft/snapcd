@@ -44,17 +44,18 @@ public class DeletedRowReadsAsNotFoundTests : IAsyncLifetime
     public async Task DisposeAsync()
     {
         await using var db = _fixture.CreateDbContext();
+        await db.Namespaces.Where(n => _stacks.Contains(n.Id)).ExecuteDeleteAsync();
         await db.Stacks.Where(s => _stacks.Contains(s.Id)).ExecuteDeleteAsync();
     }
 
     [Fact]
-    public async Task A_Deleted_Stack_Reads_As_Not_Found()
+    public async Task A_Deleted_Namespace_Reads_As_Not_Found()
     {
         var stackId = await SeedStack();
 
         await using (var db = _fixture.CreateDbContext())
         {
-            await db.Stacks.Where(s => s.Id == stackId).ExecuteDeleteAsync();
+            await db.Namespaces.Where(n => n.Id == stackId).ExecuteDeleteAsync();
         }
 
         using var repository = Owned();
@@ -81,7 +82,7 @@ public class DeletedRowReadsAsNotFoundTests : IAsyncLifetime
     /// keeps the two answers apart from each other rather than collapsing both into "gone".
     /// </summary>
     [Fact]
-    public async Task A_Stack_The_Principal_Cannot_Read_Still_Refuses_On_Permission()
+    public async Task A_Namespace_The_Principal_Cannot_Read_Still_Refuses_On_Permission()
     {
         var stackId = await SeedStack();
 
@@ -92,7 +93,7 @@ public class DeletedRowReadsAsNotFoundTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task A_Stack_That_Is_There_And_Readable_Is_Returned()
+    public async Task A_Namespace_That_Is_There_And_Readable_Is_Returned()
     {
         var stackId = await SeedStack();
 
@@ -103,23 +104,23 @@ public class DeletedRowReadsAsNotFoundTests : IAsyncLifetime
         Assert.Equal(stackId, stack.Id);
     }
 
-    private StackSecuredRepository Owned() =>
+    private NamespaceSecuredRepository Owned() =>
         Secured(_fixture.OrganizationPrincipals["0"][OrganizationRole.Owner].DirectUser.Id);
 
     /// <summary>A principal of the organization holding no role that grants a read.</summary>
-    private StackSecuredRepository Unprivileged() => Secured(Guid.NewGuid());
+    private NamespaceSecuredRepository Unprivileged() => Secured(Guid.NewGuid());
 
-    private StackSecuredRepository Secured(Guid principalId)
+    private NamespaceSecuredRepository Secured(Guid principalId)
     {
         var principalProvider = _fixture.CreatePrincipalProvider(
             principalId, PrincipalDiscriminator.User, _organizationId);
 
-        return new StackSecuredRepository(
-            new StackRepository(
+        return new NamespaceSecuredRepository(
+            new NamespaceRepository(
                 _fixture.CreateDbContext(),
                 principalProvider,
                 _fixture.CreateMockBus(),
-                Options.Create(new StackRepositorySettings())),
+                _fixture.CreateNamespaceSettings()),
             principalProvider);
     }
 
@@ -137,6 +138,10 @@ public class DeletedRowReadsAsNotFoundTests : IAsyncLifetime
 
         await using var db = _fixture.CreateDbContext();
         db.Stacks.Add(stack);
+        db.Namespaces.Add(new Namespace
+        {
+            Id = stack.Id, Name = stack.Name, StackId = stack.Id, OrganizationId = _organizationId, CreatedDateTime = DateTime.UtcNow
+        });
         await db.SaveChangesAsync();
 
         return stack.Id;

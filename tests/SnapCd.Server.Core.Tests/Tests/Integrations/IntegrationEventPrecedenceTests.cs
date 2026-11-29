@@ -130,6 +130,7 @@ public class IntegrationEventPrecedenceTests : IAsyncLifetime
         await using var db = _fixture.CreateDbContext();
         await db.Namespaces
             .Where(n => n.Id == namespaceId)
-            .ExecuteUpdateAsync(s => s.SetProperty(n => n.ParentNamespaceId, parentId));
+            // With no parent given, back to where the fixture has it: under the root of its Stack.
+            .ExecuteUpdateAsync(s => s.SetProperty(n => n.ParentNamespaceId, n => parentId ?? (Guid?)n.StackId));
     }
 }

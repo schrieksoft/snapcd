@@ -35808,8 +35808,8 @@ paths:
         Any of:
         - `Organization.IdentityAccessManager`
         - `Organization.Owner`
-        - `Stack.IdentityAccessManager`
-        - `Stack.Owner`
+        - `Namespace.IdentityAccessManager`
+        - `Namespace.Owner`
       parameters:
       - name: organizationId
         in: path
@@ -35849,8 +35849,8 @@ paths:
         anyOf:
         - Organization.IdentityAccessManager
         - Organization.Owner
-        - Stack.IdentityAccessManager
-        - Stack.Owner
+        - Namespace.IdentityAccessManager
+        - Namespace.Owner
     get:
       tags:
       - StackRoleAssignment
@@ -35863,8 +35863,8 @@ paths:
         Any of:
         - `Organization.IdentityAccessManager`
         - `Organization.Owner`
-        - `Stack.IdentityAccessManager`
-        - `Stack.Owner`
+        - `Namespace.IdentityAccessManager`
+        - `Namespace.Owner`
       parameters:
       - name: organizationId
         in: path
@@ -35897,8 +35897,8 @@ paths:
         anyOf:
         - Organization.IdentityAccessManager
         - Organization.Owner
-        - Stack.IdentityAccessManager
-        - Stack.Owner
+        - Namespace.IdentityAccessManager
+        - Namespace.Owner
   /api/{organizationId}/StackRoleAssignment/{id}:
     get:
       tags:
@@ -35912,8 +35912,8 @@ paths:
         Any of:
         - `Organization.IdentityAccessManager`
         - `Organization.Owner`
-        - `Stack.IdentityAccessManager`
-        - `Stack.Owner`
+        - `Namespace.IdentityAccessManager`
+        - `Namespace.Owner`
       parameters:
       - name: organizationId
         in: path
@@ -35947,8 +35947,8 @@ paths:
         anyOf:
         - Organization.IdentityAccessManager
         - Organization.Owner
-        - Stack.IdentityAccessManager
-        - Stack.Owner
+        - Namespace.IdentityAccessManager
+        - Namespace.Owner
     put:
       tags:
       - StackRoleAssignment
@@ -35961,8 +35961,8 @@ paths:
         Any of:
         - `Organization.IdentityAccessManager`
         - `Organization.Owner`
-        - `Stack.IdentityAccessManager`
-        - `Stack.Owner`
+        - `Namespace.IdentityAccessManager`
+        - `Namespace.Owner`
       parameters:
       - name: organizationId
         in: path
@@ -36009,8 +36009,8 @@ paths:
         anyOf:
         - Organization.IdentityAccessManager
         - Organization.Owner
-        - Stack.IdentityAccessManager
-        - Stack.Owner
+        - Namespace.IdentityAccessManager
+        - Namespace.Owner
     delete:
       tags:
       - StackRoleAssignment
@@ -36023,8 +36023,8 @@ paths:
         Any of:
         - `Organization.IdentityAccessManager`
         - `Organization.Owner`
-        - `Stack.IdentityAccessManager`
-        - `Stack.Owner`
+        - `Namespace.IdentityAccessManager`
+        - `Namespace.Owner`
       parameters:
       - name: organizationId
         in: path
@@ -36048,8 +36048,8 @@ paths:
         anyOf:
         - Organization.IdentityAccessManager
         - Organization.Owner
-        - Stack.IdentityAccessManager
-        - Stack.Owner
+        - Namespace.IdentityAccessManager
+        - Namespace.Owner
   /api/{organizationId}/StateFile:
     post:
       tags:

@@ -65,56 +65,6 @@ public class OrganizationIntegrationEventRepository : GenericIntegrationChildRep
     }
 }
 
-// ── Stack ──
-
-public class StackIntegrationEventRepositoryFactory(IDbContextFactory<SnapCdDbContext> dbFactory, IPublishEndpoint bus, IOptions<StackIntegrationEventRepositorySettings> options)
-{
-    public StackIntegrationEventRepository Create(IPrincipalProvider? principalProvider = null)
-    {
-        if (principalProvider == null)
-            principalProvider = new HttpContextPrincipalProvider(new HttpContextAccessor());
-        var dbContext = dbFactory.CreateDbContext();
-        return new StackIntegrationEventRepository(dbContext, principalProvider, bus, options);
-    }
-}
-
-public class StackIntegrationEventRepository : GenericStackChildRepository<StackIntegrationEvent, StackIntegrationEventReadDto, StackIntegrationEventMetadata, StackIntegrationEventCreatedEvent, StackIntegrationEventUpdatedEvent, StackIntegrationEventDeletedEvent, StackIntegrationEventRepositorySettings>
-{
-    protected override Expression<Func<StackIntegrationEvent, StackIntegrationEventMetadata>> MetadataProjection =>
-        e => new StackIntegrationEventMetadata
-        {
-            Id = e.Id,
-            OrganizationId = e.OrganizationId,
-            IntegrationId = e.IntegrationId,
-            StackId = e.StackId
-        };
-
-    public StackIntegrationEventRepository(
-        SnapCdDbContext dbContext,
-        IPrincipalProvider principalProvider,
-        IPublishEndpoint bus,
-        IOptions<StackIntegrationEventRepositorySettings> options)
-        : base(dbContext, principalProvider, bus, options)
-    {
-    }
-
-    protected override StackIntegrationEventReadDto MapToDto(StackIntegrationEvent entity) => StackIntegrationEventMapper.ToDto(entity);
-
-    public async Task<List<StackIntegrationEvent>> ListByIntegration(Guid integrationId, Guid organizationId)
-    {
-        return await DbContext.StackIntegrationEvents
-            .Where(e => e.OrganizationId == organizationId && e.IntegrationId == integrationId)
-            .ToListAsync();
-    }
-
-    public async Task<List<StackIntegrationEvent>> ListByStack(Guid stackId, Guid organizationId)
-    {
-        return await DbContext.StackIntegrationEvents
-            .Where(e => e.OrganizationId == organizationId && e.StackId == stackId)
-            .ToListAsync();
-    }
-}
-
 // ── Namespace ──
 
 public class NamespaceIntegrationEventRepositoryFactory(IDbContextFactory<SnapCdDbContext> dbFactory, IPublishEndpoint bus, IOptions<NamespaceIntegrationEventRepositorySettings> options)

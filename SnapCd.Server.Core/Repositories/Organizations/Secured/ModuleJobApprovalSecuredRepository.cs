@@ -122,7 +122,6 @@ public class ModuleJobApprovalSecuredRepository : GenericSecuredRepository<
         return ApprovalQueryDispatch(
             organizationId,
             CreatePermissionMap.OrganizationRoles,
-            CreatePermissionMap.StackRoles,
             CreatePermissionMap.NamespaceRoles,
             CreatePermissionMap.ModuleRoles);
     }
@@ -132,7 +131,6 @@ public class ModuleJobApprovalSecuredRepository : GenericSecuredRepository<
         return ApprovalQueryDispatch(
             organizationId,
             ReadPermissionMap.OrganizationRoles,
-            ReadPermissionMap.StackRoles,
             ReadPermissionMap.NamespaceRoles,
             ReadPermissionMap.ModuleRoles);
     }
@@ -144,7 +142,6 @@ public class ModuleJobApprovalSecuredRepository : GenericSecuredRepository<
         return ApprovalQueryDispatch(
             organizationId,
             ReadMetadataPermissionMap.OrganizationRoles,
-            ReadMetadataPermissionMap.StackRoles,
             ReadMetadataPermissionMap.NamespaceRoles,
             ReadMetadataPermissionMap.ModuleRoles);
     }
@@ -154,7 +151,6 @@ public class ModuleJobApprovalSecuredRepository : GenericSecuredRepository<
         return ApprovalQueryDispatch(
             organizationId,
             UpdatePermissionMap.OrganizationRoles,
-            UpdatePermissionMap.StackRoles,
             UpdatePermissionMap.NamespaceRoles,
             UpdatePermissionMap.ModuleRoles);
     }
@@ -164,7 +160,6 @@ public class ModuleJobApprovalSecuredRepository : GenericSecuredRepository<
         return ApprovalQueryDispatch(
             organizationId,
             DeletePermissionMap.OrganizationRoles,
-            DeletePermissionMap.StackRoles,
             DeletePermissionMap.NamespaceRoles,
             DeletePermissionMap.ModuleRoles);
     }
@@ -186,13 +181,11 @@ public class ModuleJobApprovalSecuredRepository : GenericSecuredRepository<
         {
             PrincipalDiscriminator.User => CanCreateApprovalInModule<
                 UserOrganizationRoleAssignment,
-                UserStackRoleAssignment,
                 UserNamespaceRoleAssignment,
                 UserModuleRoleAssignment>(
                 organizationId, principalId, job.ModuleId),
             PrincipalDiscriminator.ServicePrincipal => CanCreateApprovalInModule<
                 ServicePrincipalOrganizationRoleAssignment,
-                ServicePrincipalStackRoleAssignment,
                 ServicePrincipalNamespaceRoleAssignment,
                 ServicePrincipalModuleRoleAssignment>(
                 organizationId, principalId, job.ModuleId),
@@ -200,12 +193,11 @@ public class ModuleJobApprovalSecuredRepository : GenericSecuredRepository<
         };
     }
 
-    private bool CanCreateApprovalInModule<TOrganizationRoleAssignment, TStackRoleAssignment, TNamespaceRoleAssignment, TModuleRoleAssignment>(
+    private bool CanCreateApprovalInModule<TOrganizationRoleAssignment, TNamespaceRoleAssignment, TModuleRoleAssignment>(
         Guid organizationId,
         Guid principalId,
         Guid moduleId)
         where TOrganizationRoleAssignment : class, IOrganizationRoleAssignment
-        where TStackRoleAssignment : class, IStackRoleAssignment
         where TNamespaceRoleAssignment : class, INamespaceRoleAssignment
         where TModuleRoleAssignment : class, IModuleRoleAssignment
     {
@@ -228,19 +220,6 @@ public class ModuleJobApprovalSecuredRepository : GenericSecuredRepository<
             select assignment
         ).Any();
         if (hasNamespaceRole) return true;
-
-        var hasStackRole = (
-            from module in Repository.DbContext.Modules
-            where module.Id == moduleId && module.OrganizationId == organizationId
-            join ns in Repository.DbContext.Namespaces
-                on new { NamespaceId = module.NamespaceId, module.OrganizationId } equals new { NamespaceId = ns.Id, ns.OrganizationId }
-            join assignment in Repository.DbContext.Set<TStackRoleAssignment>()
-                on new { StackId = ns.StackId, ns.OrganizationId } equals new { assignment.StackId, assignment.OrganizationId }
-            where assignment.PrincipalId == principalId
-                  && CreatePermissionMap.StackRoles.Contains(assignment.RoleName)
-            select assignment
-        ).Any();
-        if (hasStackRole) return true;
 
         var hasOrgRole = Repository.DbContext.Set<TOrganizationRoleAssignment>()
             .Any(ra => ra.OrganizationId == organizationId
@@ -329,7 +308,6 @@ public class ModuleJobApprovalSecuredRepository : GenericSecuredRepository<
     protected IQueryable<ModuleJobApproval> ApprovalQueryDispatch(
         Guid organizationId,
         List<OrganizationRole> organizationRoles,
-        List<StackRole> stackRoles,
         List<NamespaceRole> namespaceRoles,
         List<ModuleRole> moduleRoles)
     {
@@ -339,31 +317,27 @@ public class ModuleJobApprovalSecuredRepository : GenericSecuredRepository<
         {
             PrincipalDiscriminator.User => ApprovalRoleQuery<
                 UserOrganizationRoleAssignment,
-                UserStackRoleAssignment,
                 UserNamespaceRoleAssignment,
                 UserModuleRoleAssignment,
                 UserGroupMember>(
-                organizationId, principalId, organizationRoles, stackRoles, namespaceRoles, moduleRoles),
+                organizationId, principalId, organizationRoles, namespaceRoles, moduleRoles),
             PrincipalDiscriminator.ServicePrincipal => ApprovalRoleQuery<
                 ServicePrincipalOrganizationRoleAssignment,
-                ServicePrincipalStackRoleAssignment,
                 ServicePrincipalNamespaceRoleAssignment,
                 ServicePrincipalModuleRoleAssignment,
                 ServicePrincipalGroupMember>(
-                organizationId, principalId, organizationRoles, stackRoles, namespaceRoles, moduleRoles),
+                organizationId, principalId, organizationRoles, namespaceRoles, moduleRoles),
             _ => throw new InvalidOperationException($"Unsupported principal discriminator: {PrincipalDiscriminator}")
         };
     }
 
-    protected IQueryable<ModuleJobApproval> ApprovalRoleQuery<TOrganizationRoleAssignment, TStackRoleAssignment, TNamespaceRoleAssignment, TModuleRoleAssignment, TGroupMember>(
+    protected IQueryable<ModuleJobApproval> ApprovalRoleQuery<TOrganizationRoleAssignment, TNamespaceRoleAssignment, TModuleRoleAssignment, TGroupMember>(
         Guid organizationId,
         Guid principalId,
         List<OrganizationRole> organizationRoles,
-        List<StackRole> stackRoles,
         List<NamespaceRole> namespaceRoles,
         List<ModuleRole> moduleRoles)
         where TOrganizationRoleAssignment : class, IOrganizationRoleAssignment
-        where TStackRoleAssignment : class, IStackRoleAssignment
         where TNamespaceRoleAssignment : class, INamespaceRoleAssignment
         where TModuleRoleAssignment : class, IModuleRoleAssignment
         where TGroupMember : class, IGroupMember
@@ -397,22 +371,6 @@ public class ModuleJobApprovalSecuredRepository : GenericSecuredRepository<
             select approval;
 
         // Role assignment on Stack (through ModuleJob -> Module -> Namespace)
-        var approvalsFromStackRoles =
-            from approval in Repository.DbContext.Set<ModuleJobApproval>()
-            join job in Repository.DbContext.ModuleJobs
-                on new { ModuleJobId = approval.ModuleJobId, approval.OrganizationId } equals new { ModuleJobId = job.Id, job.OrganizationId }
-            join module in Repository.DbContext.Modules
-                on new { ModuleId = job.ModuleId, job.OrganizationId } equals new { ModuleId = module.Id, module.OrganizationId }
-            join ns in Repository.DbContext.Namespaces
-                on new { NamespaceId = module.NamespaceId, module.OrganizationId } equals new { NamespaceId = ns.Id, ns.OrganizationId }
-            join stack in Repository.DbContext.Stacks
-                on new { StackId = ns.StackId, ns.OrganizationId } equals new { StackId = stack.Id, stack.OrganizationId }
-            join assignment in Repository.DbContext.Set<TStackRoleAssignment>()
-                on new { StackId = stack.Id, stack.OrganizationId } equals new { assignment.StackId, assignment.OrganizationId }
-            where approval.OrganizationId == organizationId
-                  && assignment.PrincipalId == principalId
-                  && stackRoles.Contains(assignment.RoleName)
-            select approval;
 
         // Role assignment on Organization
         var approvalsFromOrganizationRoles =
@@ -430,7 +388,6 @@ public class ModuleJobApprovalSecuredRepository : GenericSecuredRepository<
 
         return approvalsFromModuleRoles
             .Concat(approvalsFromNamespaceRoles)
-            .Concat(approvalsFromStackRoles)
             .Concat(approvalsFromOrganizationRoles);
     }
 

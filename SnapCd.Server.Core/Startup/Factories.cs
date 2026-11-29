@@ -59,8 +59,6 @@ public static class Factories
 {
     public static IServiceCollection AddSnapCdFactories(this IServiceCollection services)
     {
-        services.AddScoped<StackRepositoryFactory>();
-        services.AddScoped<StackSecuredRepositoryFactory>();
         services.AddScoped<ModuleRepositoryFactory>();
         services.AddScoped<ModuleSecuredRepositoryFactory>();
         services.AddScoped<ModuleSagaSecuredRepositoryFactory>();
@@ -92,49 +90,41 @@ public static class Factories
         services.AddScoped<GroupGroupMemberSecuredRepositoryFactory>();
 
         services.AddScoped<OrganizationRoleAssignmentRepositoryFactory>();
-        services.AddScoped<StackRoleAssignmentRepositoryFactory>();
         services.AddScoped<NamespaceRoleAssignmentRepositoryFactory>();
         services.AddScoped<ModuleRoleAssignmentRepositoryFactory>();
         services.AddScoped<RunnerRoleAssignmentRepositoryFactory>();
         
         services.AddScoped<UserOrganizationRoleAssignmentRepositoryFactory>();
-        services.AddScoped<UserStackRoleAssignmentRepositoryFactory>();
         services.AddScoped<UserNamespaceRoleAssignmentRepositoryFactory>();
         services.AddScoped<UserModuleRoleAssignmentRepositoryFactory>();
         services.AddScoped<UserRunnerRoleAssignmentRepositoryFactory>();
         
         services.AddScoped<ServicePrincipalOrganizationRoleAssignmentRepositoryFactory>();
-        services.AddScoped<ServicePrincipalStackRoleAssignmentRepositoryFactory>();
         services.AddScoped<ServicePrincipalNamespaceRoleAssignmentRepositoryFactory>();
         services.AddScoped<ServicePrincipalModuleRoleAssignmentRepositoryFactory>();
         services.AddScoped<ServicePrincipalRunnerRoleAssignmentRepositoryFactory>();
             ;
         services.AddScoped<GroupOrganizationRoleAssignmentRepositoryFactory>();
-        services.AddScoped<GroupStackRoleAssignmentRepositoryFactory>();
         services.AddScoped<GroupNamespaceRoleAssignmentRepositoryFactory>();
         services.AddScoped<GroupModuleRoleAssignmentRepositoryFactory>();
         services.AddScoped<GroupRunnerRoleAssignmentRepositoryFactory>();
         
         services.AddScoped<OrganizationRoleAssignmentSecuredRepositoryFactory>();
-        services.AddScoped<StackRoleAssignmentSecuredRepositoryFactory>();
         services.AddScoped<NamespaceRoleAssignmentSecuredRepositoryFactory>();
         services.AddScoped<ModuleRoleAssignmentSecuredRepositoryFactory>();
         services.AddScoped<RunnerRoleAssignmentSecuredRepositoryFactory>();
         
         services.AddScoped<UserOrganizationRoleAssignmentSecuredRepositoryFactory>();
-        services.AddScoped<UserStackRoleAssignmentSecuredRepositoryFactory>();
         services.AddScoped<UserNamespaceRoleAssignmentSecuredRepositoryFactory>();
         services.AddScoped<UserModuleRoleAssignmentSecuredRepositoryFactory>();
         services.AddScoped<UserRunnerRoleAssignmentSecuredRepositoryFactory>();
         
         services.AddScoped<ServicePrincipalOrganizationRoleAssignmentSecuredRepositoryFactory>();
-        services.AddScoped<ServicePrincipalStackRoleAssignmentSecuredRepositoryFactory>();
         services.AddScoped<ServicePrincipalNamespaceRoleAssignmentSecuredRepositoryFactory>();
         services.AddScoped<ServicePrincipalModuleRoleAssignmentSecuredRepositoryFactory>();
         services.AddScoped<ServicePrincipalRunnerRoleAssignmentSecuredRepositoryFactory>();
         
         services.AddScoped<GroupOrganizationRoleAssignmentSecuredRepositoryFactory>();
-        services.AddScoped<GroupStackRoleAssignmentSecuredRepositoryFactory>();
         services.AddScoped<GroupNamespaceRoleAssignmentSecuredRepositoryFactory>();
         services.AddScoped<GroupModuleRoleAssignmentSecuredRepositoryFactory>();
         services.AddScoped<GroupRunnerRoleAssignmentSecuredRepositoryFactory>();
@@ -171,16 +161,12 @@ public static class Factories
         services.AddScoped<NamespaceInputFromDefinitionSecuredRepositoryFactory<NamespaceEnvVarFromDefinition>>();
         services.AddScoped<NamespaceInputFromSecretSecuredRepositoryFactory<NamespaceParamFromSecret>>();
         services.AddScoped<NamespaceInputFromSecretSecuredRepositoryFactory<NamespaceEnvVarFromSecret>>();
-        services.AddScoped<RunnerStackSupplySecuredRepositoryFactory>();
         services.AddScoped<RunnerNamespaceSupplySecuredRepositoryFactory>();
         services.AddScoped<RunnerModuleSupplySecuredRepositoryFactory>();
-        services.AddScoped<AgentStackSupplySecuredRepositoryFactory>();
         services.AddScoped<AgentNamespaceSupplySecuredRepositoryFactory>();
         services.AddScoped<AgentModuleSupplySecuredRepositoryFactory>();
-        services.AddScoped<StackSecretRepositoryFactory>();
         services.AddScoped<NamespaceSecretRepositoryFactory>();
         services.AddScoped<ModuleSecretRepositoryFactory>();
-        services.AddScoped<StackSecretSecuredRepositoryFactory>();
         services.AddScoped<NamespaceSecretSecuredRepositoryFactory>();
         services.AddScoped<ModuleSecretSecuredRepositoryFactory>();
         services.AddScoped<SecretRepositoryFactory>();
@@ -306,8 +292,6 @@ public static class Factories
         services.AddMemoryCache();
         services.AddSingleton<IntegrationConnectionCache>();
         // Phase 3 — supply (assignments + resolver), mirroring agents.
-        services.AddScoped<IntegrationStackSupplyRepositoryFactory>();
-        services.AddScoped<IntegrationStackSupplySecuredRepositoryFactory>();
         services.AddScoped<IntegrationNamespaceSupplyRepositoryFactory>();
         services.AddScoped<IntegrationNamespaceSupplySecuredRepositoryFactory>();
         services.AddScoped<IntegrationModuleSupplyRepositoryFactory>();
@@ -327,8 +311,6 @@ public static class Factories
         // Phase 4 — IntegrationEvent (demand): per-scope repos + service + matcher.
         services.AddScoped<OrganizationIntegrationEventRepositoryFactory>();
         services.AddScoped<OrganizationIntegrationEventSecuredRepositoryFactory>();
-        services.AddScoped<StackIntegrationEventRepositoryFactory>();
-        services.AddScoped<StackIntegrationEventSecuredRepositoryFactory>();
         services.AddScoped<NamespaceIntegrationEventRepositoryFactory>();
         services.AddScoped<NamespaceIntegrationEventSecuredRepositoryFactory>();
         services.AddScoped<ModuleIntegrationEventRepositoryFactory>();
@@ -339,8 +321,6 @@ public static class Factories
         // Mission family (4 scopes, raw + secured)
         services.AddScoped<OrganizationMissionRepositoryFactory>();
         services.AddScoped<OrganizationMissionSecuredRepositoryFactory>();
-        services.AddScoped<StackMissionRepositoryFactory>();
-        services.AddScoped<StackMissionSecuredRepositoryFactory>();
         services.AddScoped<NamespaceMissionRepositoryFactory>();
         services.AddScoped<NamespaceMissionSecuredRepositoryFactory>();
         services.AddScoped<ModuleMissionRepositoryFactory>();

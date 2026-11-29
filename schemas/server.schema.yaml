@@ -1336,29 +1336,6 @@ properties:
               whose downstream consumers might be offline long enough to miss the default window.
         description: Per-AgentRoleAssignment repository tuning. Almost always left at defaults — operators override only when
           they need to opt out of bus events or change the event TTL for the AgentRoleAssignment entity specifically.
-      AgentStackSupply:
-        type: object
-        properties:
-          EmitCreateEvents:
-            type: boolean
-            description: When true (default), publish a CreatedEvent on the bus when a AgentStackSupply is created.
-            default: true
-          EmitUpdateEvents:
-            type: boolean
-            description: When true (default), publish an UpdatedEvent on the bus when a AgentStackSupply is updated.
-            default: true
-          EmitDeleteEvents:
-            type: boolean
-            description: When true (default), publish a DeletedEvent on the bus when a AgentStackSupply is deleted.
-            default: true
-          EventTtl:
-            $comment: Represents a System.TimeSpan value.
-            type: string
-            pattern: ^-?(\d+\.)?\d{2}:\d{2}:\d{2}(\.\d{1,7})?$
-            description: Time-to-live for emitted events from this entity. Defaults to 30 minutes — increase only for entities
-              whose downstream consumers might be offline long enough to miss the default window.
-        description: Per-AgentStackSupply repository tuning. Almost always left at defaults — operators override only when
-          they need to opt out of bus events or change the event TTL for the AgentStackSupply entity specifically.
       DependsOnModule:
         type: object
         properties:
@@ -1571,29 +1548,6 @@ properties:
               whose downstream consumers might be offline long enough to miss the default window.
         description: Per-GroupRunnerRoleAssignment repository tuning. Almost always left at defaults — operators override
           only when they need to opt out of bus events or change the event TTL for the GroupRunnerRoleAssignment entity specifically.
-      GroupStackRoleAssignment:
-        type: object
-        properties:
-          EmitCreateEvents:
-            type: boolean
-            description: When true (default), publish a CreatedEvent on the bus when a GroupStackRoleAssignment is created.
-            default: true
-          EmitUpdateEvents:
-            type: boolean
-            description: When true (default), publish an UpdatedEvent on the bus when a GroupStackRoleAssignment is updated.
-            default: true
-          EmitDeleteEvents:
-            type: boolean
-            description: When true (default), publish a DeletedEvent on the bus when a GroupStackRoleAssignment is deleted.
-            default: true
-          EventTtl:
-            $comment: Represents a System.TimeSpan value.
-            type: string
-            pattern: ^-?(\d+\.)?\d{2}:\d{2}:\d{2}(\.\d{1,7})?$
-            description: Time-to-live for emitted events from this entity. Defaults to 30 minutes — increase only for entities
-              whose downstream consumers might be offline long enough to miss the default window.
-        description: Per-GroupStackRoleAssignment repository tuning. Almost always left at defaults — operators override only
-          when they need to opt out of bus events or change the event TTL for the GroupStackRoleAssignment entity specifically.
       GroupStateStoreRoleAssignment:
         type: object
         properties:
@@ -1694,22 +1648,6 @@ properties:
             type: string
             pattern: ^-?(\d+\.)?\d{2}:\d{2}:\d{2}(\.\d{1,7})?$
         description: Shared tuning for the integration role-assignment repositories (base + per-principal).
-      IntegrationStackSupply:
-        type: object
-        properties:
-          EmitCreateEvents:
-            type: boolean
-            default: true
-          EmitUpdateEvents:
-            type: boolean
-            default: true
-          EmitDeleteEvents:
-            type: boolean
-            default: true
-          EventTtl:
-            $comment: Represents a System.TimeSpan value.
-            type: string
-            pattern: ^-?(\d+\.)?\d{2}:\d{2}:\d{2}(\.\d{1,7})?$
       IntegrationSupply:
         type: object
         properties:
@@ -3355,29 +3293,6 @@ properties:
               whose downstream consumers might be offline long enough to miss the default window.
         description: Per-RunnerRoleAssignment repository tuning. Almost always left at defaults — operators override only
           when they need to opt out of bus events or change the event TTL for the RunnerRoleAssignment entity specifically.
-      RunnerStackSupply:
-        type: object
-        properties:
-          EmitCreateEvents:
-            type: boolean
-            description: When true (default), publish a CreatedEvent on the bus when a RunnerStackSupply is created.
-            default: true
-          EmitUpdateEvents:
-            type: boolean
-            description: When true (default), publish an UpdatedEvent on the bus when a RunnerStackSupply is updated.
-            default: true
-          EmitDeleteEvents:
-            type: boolean
-            description: When true (default), publish a DeletedEvent on the bus when a RunnerStackSupply is deleted.
-            default: true
-          EventTtl:
-            $comment: Represents a System.TimeSpan value.
-            type: string
-            pattern: ^-?(\d+\.)?\d{2}:\d{2}:\d{2}(\.\d{1,7})?$
-            description: Time-to-live for emitted events from this entity. Defaults to 30 minutes — increase only for entities
-              whose downstream consumers might be offline long enough to miss the default window.
-        description: Per-RunnerStackSupply repository tuning. Almost always left at defaults — operators override only when
-          they need to opt out of bus events or change the event TTL for the RunnerStackSupply entity specifically.
       Secret:
         type: object
         properties:
@@ -3610,33 +3525,6 @@ properties:
         description: Per-ServicePrincipalRunnerRoleAssignment repository tuning. Almost always left at defaults — operators
           override only when they need to opt out of bus events or change the event TTL for the ServicePrincipalRunnerRoleAssignment
           entity specifically.
-      ServicePrincipalStackRoleAssignment:
-        type: object
-        properties:
-          EmitCreateEvents:
-            type: boolean
-            description: When true (default), publish a CreatedEvent on the bus when a ServicePrincipalStackRoleAssignment
-              is created.
-            default: true
-          EmitUpdateEvents:
-            type: boolean
-            description: When true (default), publish an UpdatedEvent on the bus when a ServicePrincipalStackRoleAssignment
-              is updated.
-            default: true
-          EmitDeleteEvents:
-            type: boolean
-            description: When true (default), publish a DeletedEvent on the bus when a ServicePrincipalStackRoleAssignment
-              is deleted.
-            default: true
-          EventTtl:
-            $comment: Represents a System.TimeSpan value.
-            type: string
-            pattern: ^-?(\d+\.)?\d{2}:\d{2}:\d{2}(\.\d{1,7})?$
-            description: Time-to-live for emitted events from this entity. Defaults to 30 minutes — increase only for entities
-              whose downstream consumers might be offline long enough to miss the default window.
-        description: Per-ServicePrincipalStackRoleAssignment repository tuning. Almost always left at defaults — operators
-          override only when they need to opt out of bus events or change the event TTL for the ServicePrincipalStackRoleAssignment
-          entity specifically.
       ServicePrincipalStateStoreRoleAssignment:
         type: object
         properties:
@@ -3700,114 +3588,6 @@ properties:
         description: Per-SourceRefresherPreselection repository tuning. Almost always left at defaults — operators override
           only when they need to opt out of bus events or change the event TTL for the SourceRefresherPreselection entity
           specifically.
-      StackIntegrationEvent:
-        type: object
-        properties:
-          EmitCreateEvents:
-            type: boolean
-            default: true
-          EmitUpdateEvents:
-            type: boolean
-            default: true
-          EmitDeleteEvents:
-            type: boolean
-            default: true
-          EventTtl:
-            $comment: Represents a System.TimeSpan value.
-            type: string
-            pattern: ^-?(\d+\.)?\d{2}:\d{2}:\d{2}(\.\d{1,7})?$
-      StackMission:
-        type: object
-        properties:
-          EmitCreateEvents:
-            type: boolean
-            description: When true (default), publish a CreatedEvent on the bus when a StackMission is created.
-            default: true
-          EmitUpdateEvents:
-            type: boolean
-            description: When true (default), publish an UpdatedEvent on the bus when a StackMission is updated.
-            default: true
-          EmitDeleteEvents:
-            type: boolean
-            description: When true (default), publish a DeletedEvent on the bus when a StackMission is deleted.
-            default: true
-          EventTtl:
-            $comment: Represents a System.TimeSpan value.
-            type: string
-            pattern: ^-?(\d+\.)?\d{2}:\d{2}:\d{2}(\.\d{1,7})?$
-            description: Time-to-live for emitted events from this entity. Defaults to 30 minutes — increase only for entities
-              whose downstream consumers might be offline long enough to miss the default window.
-        description: Per-StackMission repository tuning. Almost always left at defaults — operators override only when they
-          need to opt out of bus events or change the event TTL for the StackMission entity specifically.
-      Stack:
-        type: object
-        properties:
-          EmitCreateEvents:
-            type: boolean
-            description: When true (default), publish a CreatedEvent on the bus when a Stack is created.
-            default: true
-          EmitUpdateEvents:
-            type: boolean
-            description: When true (default), publish an UpdatedEvent on the bus when a Stack is updated.
-            default: true
-          EmitDeleteEvents:
-            type: boolean
-            description: When true (default), publish a DeletedEvent on the bus when a Stack is deleted.
-            default: true
-          EventTtl:
-            $comment: Represents a System.TimeSpan value.
-            type: string
-            pattern: ^-?(\d+\.)?\d{2}:\d{2}:\d{2}(\.\d{1,7})?$
-            description: Time-to-live for emitted events from this entity. Defaults to 30 minutes — increase only for entities
-              whose downstream consumers might be offline long enough to miss the default window.
-        description: Per-Stack repository tuning. Almost always left at defaults — operators override only when they need
-          to opt out of bus events or change the event TTL for the Stack entity specifically.
-      StackRoleAssignment:
-        type: object
-        properties:
-          EmitCreateEvents:
-            type: boolean
-            description: When true (default), publish a CreatedEvent on the bus when a StackRoleAssignment is created.
-            default: true
-          EmitUpdateEvents:
-            type: boolean
-            description: When true (default), publish an UpdatedEvent on the bus when a StackRoleAssignment is updated.
-            default: true
-          EmitDeleteEvents:
-            type: boolean
-            description: When true (default), publish a DeletedEvent on the bus when a StackRoleAssignment is deleted.
-            default: true
-          EventTtl:
-            $comment: Represents a System.TimeSpan value.
-            type: string
-            pattern: ^-?(\d+\.)?\d{2}:\d{2}:\d{2}(\.\d{1,7})?$
-            description: Time-to-live for emitted events from this entity. Defaults to 30 minutes — increase only for entities
-              whose downstream consumers might be offline long enough to miss the default window.
-        description: Per-StackRoleAssignment repository tuning. Almost always left at defaults — operators override only when
-          they need to opt out of bus events or change the event TTL for the StackRoleAssignment entity specifically.
-      StackSecret:
-        type: object
-        properties:
-          EmitCreateEvents:
-            type: boolean
-            description: When true (default), publish a CreatedEvent on the bus when a StackSecret is created.
-            default: true
-          EmitUpdateEvents:
-            type: boolean
-            description: When true (default), publish an UpdatedEvent on the bus when a StackSecret is updated.
-            default: true
-          EmitDeleteEvents:
-            type: boolean
-            description: When true (default), publish a DeletedEvent on the bus when a StackSecret is deleted.
-            default: true
-          EventTtl:
-            $comment: Represents a System.TimeSpan value.
-            type: string
-            pattern: ^-?(\d+\.)?\d{2}:\d{2}:\d{2}(\.\d{1,7})?$
-            description: Time-to-live for emitted events from this entity. Defaults to 30 minutes — increase only for entities
-              whose downstream consumers might be offline long enough to miss the default window.
-        description: Per-StackSecret repository tuning. Almost always left at defaults — operators override only when they
-          need to opt out of bus events or change the event TTL for the StackSecret entity specifically.
       StateFile:
         type: object
         properties:
@@ -4020,29 +3800,6 @@ properties:
               whose downstream consumers might be offline long enough to miss the default window.
         description: Per-UserRunnerRoleAssignment repository tuning. Almost always left at defaults — operators override only
           when they need to opt out of bus events or change the event TTL for the UserRunnerRoleAssignment entity specifically.
-      UserStackRoleAssignment:
-        type: object
-        properties:
-          EmitCreateEvents:
-            type: boolean
-            description: When true (default), publish a CreatedEvent on the bus when a UserStackRoleAssignment is created.
-            default: true
-          EmitUpdateEvents:
-            type: boolean
-            description: When true (default), publish an UpdatedEvent on the bus when a UserStackRoleAssignment is updated.
-            default: true
-          EmitDeleteEvents:
-            type: boolean
-            description: When true (default), publish a DeletedEvent on the bus when a UserStackRoleAssignment is deleted.
-            default: true
-          EventTtl:
-            $comment: Represents a System.TimeSpan value.
-            type: string
-            pattern: ^-?(\d+\.)?\d{2}:\d{2}:\d{2}(\.\d{1,7})?$
-            description: Time-to-live for emitted events from this entity. Defaults to 30 minutes — increase only for entities
-              whose downstream consumers might be offline long enough to miss the default window.
-        description: Per-UserStackRoleAssignment repository tuning. Almost always left at defaults — operators override only
-          when they need to opt out of bus events or change the event TTL for the UserStackRoleAssignment entity specifically.
       UserStateStoreRoleAssignment:
         type: object
         properties:

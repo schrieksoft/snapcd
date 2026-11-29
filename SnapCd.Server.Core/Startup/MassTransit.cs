@@ -339,7 +339,6 @@ public static class MassTransit
     [
         // System consumers
         // A delete is a SQL cascade that makes no vault call, so these remove what it left behind.
-        typeof(StackDeletedVaultConsumer),
         typeof(NamespaceDeletedVaultConsumer),
         typeof(ModuleDeletedVaultConsumer),
         typeof(IntegrationDeletedVaultConsumer),
@@ -381,7 +380,6 @@ public static class MassTransit
         typeof(ProbeWaveCullConsumer),
         typeof(ModuleModifiedCompetingConsumer),
         typeof(NamespaceModifiedCompetingConsumer),
-        typeof(StackModifiedCompetingConsumer),
         typeof(SourceRefreshCompletedCompetingConsumer),
         typeof(NamespaceApprovalThresholdModifiedCompetingConsumer),
         typeof(ModuleApprovalThresholdModifiedCompetingConsumer),
@@ -420,7 +418,6 @@ public static class MassTransit
         typeof(ModuleApprovalThresholdModifiedFanoutConsumer),
         typeof(ModuleResourceCountUpdatedFanoutConsumer),
         typeof(NamespaceModifiedFavoritesFanoutConsumer),
-        typeof(StackModifiedFavoritesFanoutConsumer),
         typeof(ModuleModifiedFavoritesFanoutConsumer),
         typeof(IntegrationUpdatedCacheInvalidationConsumer),
         typeof(IntegrationDeletedCacheInvalidationConsumer),

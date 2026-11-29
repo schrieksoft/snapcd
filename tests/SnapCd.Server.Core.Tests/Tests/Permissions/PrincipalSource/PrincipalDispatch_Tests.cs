@@ -28,7 +28,7 @@ public class PrincipalDispatch_Tests : IAsyncLifetime
 {
     private readonly Fixture _fixture;
     private SnapCdDbContext _dbContext = null!;
-    private StackTestActions _stackActions = null!;
+    private NamespaceTestActions _stackActions = null!;
 
     public PrincipalDispatch_Tests(Fixture fixture)
     {
@@ -38,7 +38,7 @@ public class PrincipalDispatch_Tests : IAsyncLifetime
     public Task InitializeAsync()
     {
         _dbContext = _fixture.CreateDbContext();
-        _stackActions = new StackTestActions(_fixture, _dbContext);
+        _stackActions = new NamespaceTestActions(_fixture, _dbContext);
         return Task.CompletedTask;
     }
 

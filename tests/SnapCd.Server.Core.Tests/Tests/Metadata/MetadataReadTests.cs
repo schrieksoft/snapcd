@@ -134,8 +134,8 @@ public class MetadataReadTests : IAsyncLifetime
     {
         var sp = _fixture.NoPermissionServicePrincipal;
         var pp = _fixture.CreatePrincipalProvider(sp.Id, PrincipalDiscriminator.ServicePrincipal, _organizationId);
-        var repo = new StackSecuredRepository(
-            new StackRepository(_dbContext, pp, _fixture.CreateMockBus(), Options.Create(new StackRepositorySettings())),
+        var repo = new NamespaceSecuredRepository(
+            new NamespaceRepository(_dbContext, pp, _fixture.CreateMockBus(), Options.Create(new NamespaceRepositorySettings())),
             pp);
 
         Assert.Empty(await repo.ReadMetadataQuery(_organizationId).Select(x => x.Id).ToListAsync());
@@ -145,7 +145,7 @@ public class MetadataReadTests : IAsyncLifetime
     public async Task GetMetadata_Resolves_For_A_Metadata_Reader()
     {
         var user = _fixture.ScopeReaderUsers["Stack00.MetadataReader"];
-        var result = await StackRepo(user.Id).GetMetadataByName(_fixture.Stacks["00"].Name, _organizationId);
+        var result = await StackRepo(user.Id).GetRootMetadata(_fixture.Stacks["00"].Name, _organizationId);
 
         Assert.Equal(_fixture.Stacks["00"].Id, result.Id);
         Assert.Equal(_fixture.Stacks["00"].Name, result.Name);
@@ -157,7 +157,7 @@ public class MetadataReadTests : IAsyncLifetime
         var user = _fixture.ScopeReaderUsers["Stack00.MetadataReader"];
 
         await Assert.ThrowsAsync<PrincipalNotAuthorizedException>(
-            () => StackRepo(user.Id).GetMetadataByName(_fixture.Stacks["01"].Name, _organizationId));
+            () => StackRepo(user.Id).GetRootMetadata(_fixture.Stacks["01"].Name, _organizationId));
     }
 
     // The projection is the point: what leaves the API cannot carry the full record.
@@ -228,8 +228,8 @@ public class MetadataReadTests : IAsyncLifetime
         var user = _fixture.ScopeReaderUsers[userKey];
         var pp = _fixture.CreatePrincipalProvider(user.Id, PrincipalDiscriminator.User, _organizationId);
 
-        using var stackRepo = new StackSecuredRepository(
-            new StackRepository(_dbContext, pp, _fixture.CreateMockBus(), Options.Create(new StackRepositorySettings())), pp);
+        using var stackRepo = new NamespaceSecuredRepository(
+            new NamespaceRepository(_dbContext, pp, _fixture.CreateMockBus(), Options.Create(new NamespaceRepositorySettings())), pp);
         using var namespaceRepo = new NamespaceSecuredRepository(
             new NamespaceRepository(_dbContext, pp, _fixture.CreateMockBus(), Options.Create(new NamespaceRepositorySettings())), pp);
         using var moduleRepo = new ModuleSecuredRepository(
@@ -250,11 +250,11 @@ public class MetadataReadTests : IAsyncLifetime
         Assert.True(StackRepo(user.Id).CanReadMetadata(_fixture.Stacks["00"].Id, _organizationId));
     }
 
-    private StackSecuredRepository StackRepo(Guid principalId)
+    private NamespaceSecuredRepository StackRepo(Guid principalId)
     {
         var pp = _fixture.CreatePrincipalProvider(principalId, PrincipalDiscriminator.User, _organizationId);
-        return new StackSecuredRepository(
-            new StackRepository(_dbContext, pp, _fixture.CreateMockBus(), Options.Create(new StackRepositorySettings())),
+        return new NamespaceSecuredRepository(
+            new NamespaceRepository(_dbContext, pp, _fixture.CreateMockBus(), Options.Create(new NamespaceRepositorySettings())),
             pp);
     }
 

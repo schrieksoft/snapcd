@@ -92,9 +92,9 @@ public abstract class
 
         return PrincipalDiscriminator switch
         {
-            PrincipalDiscriminator.User => CanCreateInNamespace<UserOrganizationRoleAssignment, UserStackRoleAssignment, UserNamespaceRoleAssignment, UserGroupMember>(
+            PrincipalDiscriminator.User => CanCreateInNamespace<UserOrganizationRoleAssignment, UserNamespaceRoleAssignment, UserGroupMember>(
                 organizationId, principalId, parentId),
-            PrincipalDiscriminator.ServicePrincipal => CanCreateInNamespace<ServicePrincipalOrganizationRoleAssignment, ServicePrincipalStackRoleAssignment, ServicePrincipalNamespaceRoleAssignment,
+            PrincipalDiscriminator.ServicePrincipal => CanCreateInNamespace<ServicePrincipalOrganizationRoleAssignment, ServicePrincipalNamespaceRoleAssignment,
                 ServicePrincipalGroupMember>(
                 organizationId, principalId, parentId),
             _ => throw new InvalidOperationException($"Unsupported principal discriminator: {PrincipalDiscriminator}")
@@ -150,23 +150,21 @@ public abstract class
     /// <summary>The rows a map's organization, stack and namespace roles reach.</summary>
     private IQueryable<TEntity> ScopeQuery(Guid organizationId, PermissionMap map)
     {
-        return RoleQueryDispatch(organizationId, map.OrganizationRoles, map.StackRoles, map.NamespaceRoles, []);
+        return RoleQueryDispatch(organizationId, map.OrganizationRoles, map.NamespaceRoles, []);
     }
 
     protected virtual IQueryable<TEntity> RoleQueryDispatch(
         Guid organizationId,
         List<OrganizationRole> organizationRoles,
-        List<StackRole> stackRoles,
         List<NamespaceRole> namespaceRoles,
         List<ModuleRole> moduleRoles)
     {
-        return Dispatch(organizationId, organizationRoles, stackRoles, namespaceRoles, moduleRoles);
+        return Dispatch(organizationId, organizationRoles, namespaceRoles, moduleRoles);
     }
 
     private IQueryable<TEntity> Dispatch(
         Guid organizationId,
         List<OrganizationRole> organizationRoles,
-        List<StackRole> stackRoles,
         List<NamespaceRole> namespaceRoles,
         List<ModuleRole> moduleRoles)
     {
@@ -176,32 +174,28 @@ public abstract class
         {
             PrincipalDiscriminator.User => RoleQuery<
                 UserOrganizationRoleAssignment,
-                UserStackRoleAssignment,
                 UserNamespaceRoleAssignment,
                 UserModuleRoleAssignment,
                 UserGroupMember>(
-                organizationId, principalId, organizationRoles, stackRoles, namespaceRoles, moduleRoles),
+                organizationId, principalId, organizationRoles, namespaceRoles, moduleRoles),
             PrincipalDiscriminator.ServicePrincipal => RoleQuery<
                 ServicePrincipalOrganizationRoleAssignment,
-                ServicePrincipalStackRoleAssignment,
                 ServicePrincipalNamespaceRoleAssignment,
                 ServicePrincipalModuleRoleAssignment,
                 ServicePrincipalGroupMember>(
-                organizationId, principalId, organizationRoles, stackRoles, namespaceRoles, moduleRoles),
+                organizationId, principalId, organizationRoles, namespaceRoles, moduleRoles),
             _ => throw new InvalidOperationException($"Unsupported principal discriminator: {PrincipalDiscriminator}")
         };
     }
 
 
-    protected IQueryable<TEntity> RoleQuery<TOrganizationRoleAssignment, TStackRoleAssignment, TNamespaceRoleAssignment, TModuleRoleAssignment, TGroupMember>(
+    protected IQueryable<TEntity> RoleQuery<TOrganizationRoleAssignment, TNamespaceRoleAssignment, TModuleRoleAssignment, TGroupMember>(
         Guid organizationId,
         Guid principalId,
         List<OrganizationRole> organizationRoles,
-        List<StackRole> stackRoles,
         List<NamespaceRole> namespaceRoles,
         List<ModuleRole> moduleRoles)
         where TOrganizationRoleAssignment : class, IOrganizationRoleAssignment
-        where TStackRoleAssignment : class, IStackRoleAssignment
         where TNamespaceRoleAssignment : class, INamespaceRoleAssignment
         where TModuleRoleAssignment : class, IModuleRoleAssignment
         where TGroupMember : class, IGroupMember
@@ -223,18 +217,6 @@ public abstract class
                   && namespaceRoles.Contains(assignment.RoleName)
             select module;
 
-        var modulesFromStackRoles =
-            from module in Repository.DbContext.Set<TEntity>()
-            join ns in Repository.DbContext.Namespaces
-                on new { NamespaceId = module.NamespaceId, module.OrganizationId } equals new { NamespaceId = ns.Id, ns.OrganizationId }
-            join stack in Repository.DbContext.Stacks
-                on new { StackId = ns.StackId, ns.OrganizationId } equals new { StackId = stack.Id, stack.OrganizationId }
-            join assignment in Repository.DbContext.Set<TStackRoleAssignment>()
-                on new { StackId = stack.Id, stack.OrganizationId } equals new { assignment.StackId, assignment.OrganizationId }
-            where module.OrganizationId == organizationId
-                  && assignment.PrincipalId == principalId
-                  && stackRoles.Contains(assignment.RoleName)
-            select module;
 
         var modulesFromOrganizationRoles =
             from module in Repository.DbContext.Set<TEntity>()
@@ -262,8 +244,6 @@ public abstract class
         var modulesFromGroupNamespaceRoles = NamespaceRolesFromGroupQuery<TGroupMember, TNamespaceRoleAssignment>(
             organizationId, principalId, namespaceRoles);
 
-        var modulesFromGroupStackRoles = StackRolesFromGroupQuery<TGroupMember, TStackRoleAssignment>(
-            organizationId, principalId, stackRoles);
 
         var modulesFromGroupOrganizationRoles = OrganizationRolesFromGroupQuery<TGroupMember, TOrganizationRoleAssignment>(
             organizationId, principalId, organizationRoles);
@@ -273,11 +253,9 @@ public abstract class
 
 
         return modulesFromNamespaceRoles
-            .Concat(modulesFromStackRoles)
             .Concat(modulesFromOrganizationRoles)
             .Concat(modulesFromModuleRoles)
             .Concat(modulesFromGroupNamespaceRoles)
-            .Concat(modulesFromGroupStackRoles)
             .Concat(modulesFromGroupOrganizationRoles)
             .Concat(modulesFromGroupModuleRoles);
     }
@@ -308,31 +286,6 @@ public abstract class
             select module;
     }
 
-    private IQueryable<TEntity> StackRolesFromGroupQuery<TGroupMember, TStackRoleAssignment>(
-        Guid organizationId,
-        Guid principalId,
-        List<StackRole> stackRoles)
-        where TGroupMember : class, IGroupMember
-        where TStackRoleAssignment : class, IStackRoleAssignment
-    {
-        return from module in Repository.DbContext.Set<TEntity>()
-            join ns in Repository.DbContext.Namespaces
-                on new { NamespaceId = module.NamespaceId, module.OrganizationId } equals new { NamespaceId = ns.Id, ns.OrganizationId }
-            join stack in Repository.DbContext.Stacks
-                on new { StackId = ns.StackId, ns.OrganizationId } equals new { StackId = stack.Id, stack.OrganizationId }
-            join groupMember in Repository.DbContext.Set<TGroupMember>()
-                .Where(gm => gm.PrincipalId == principalId && gm.OrganizationId == organizationId)
-                on module.OrganizationId equals groupMember.OrganizationId
-            join rgm in Repository.DbContext.RecursiveGroupMembers
-                on new { RootGroupId = groupMember.GroupId, RootOrganizationId = groupMember.OrganizationId }
-                equals new { rgm.RootGroupId, rgm.RootOrganizationId }
-            join assignment in Repository.DbContext.GroupStackRoleAssignments
-                on new { StackId = stack.Id, OrganizationId = rgm.OrganizationId, PrincipalId = rgm.GroupId }
-                equals new { assignment.StackId, assignment.OrganizationId, assignment.PrincipalId }
-            where module.OrganizationId == organizationId
-                  && stackRoles.Contains(assignment.RoleName)
-            select module;
-    }
 
     private IQueryable<TEntity> OrganizationRolesFromGroupQuery<TGroupMember, TOrganizationRoleAssignment>(
         Guid organizationId,
@@ -386,11 +339,10 @@ public abstract class
     /// Returns a query for namespaces where the principal can create entities.
     /// This checks if the principal has create permissions via org/stack/namespace roles.
     /// </summary>
-    protected IQueryable<Namespace> NamespaceRoleQuery<TOrganizationRoleAssignment, TStackRoleAssignment, TNamespaceRoleAssignment, TGroupMember>(
+    protected IQueryable<Namespace> NamespaceRoleQuery<TOrganizationRoleAssignment, TNamespaceRoleAssignment, TGroupMember>(
         Guid organizationId,
         Guid principalId)
         where TOrganizationRoleAssignment : class, IOrganizationRoleAssignment
-        where TStackRoleAssignment : class, IStackRoleAssignment
         where TNamespaceRoleAssignment : class, INamespaceRoleAssignment
         where TGroupMember : class, IGroupMember
     {
@@ -421,30 +373,8 @@ public abstract class
             select ns;
 
         // Direct stack role assignment
-        var namespacesFromStackPermission =
-            from ns in Repository.DbContext.Namespaces
-            where ns.OrganizationId == organizationId
-            join assignment in Repository.DbContext.Set<TStackRoleAssignment>()
-                on new { StackId = ns.StackId, ns.OrganizationId } equals new { assignment.StackId, assignment.OrganizationId }
-            where assignment.PrincipalId == principalId
-                  && (assignment.RoleName == StackRole.Owner || assignment.RoleName == StackRole.Contributor)
-            select ns;
 
         // Group-based stack role assignment
-        var namespacesFromStackPermissionViaGroup =
-            from ns in Repository.DbContext.Namespaces
-            where ns.OrganizationId == organizationId
-            join groupMember in Repository.DbContext.Set<TGroupMember>()
-                .Where(gm => gm.PrincipalId == principalId && gm.OrganizationId == organizationId)
-                on ns.OrganizationId equals groupMember.OrganizationId
-            join rgm in Repository.DbContext.RecursiveGroupMembers
-                on new { RootGroupId = groupMember.GroupId, RootOrganizationId = groupMember.OrganizationId }
-                equals new { rgm.RootGroupId, rgm.RootOrganizationId }
-            join assignment in Repository.DbContext.GroupStackRoleAssignments
-                on new { StackId = ns.StackId, OrganizationId = rgm.OrganizationId, PrincipalId = rgm.GroupId }
-                equals new { assignment.StackId, assignment.OrganizationId, assignment.PrincipalId }
-            where assignment.RoleName == StackRole.Owner || assignment.RoleName == StackRole.Contributor
-            select ns;
 
         // Direct namespace role assignment
         var namespacesFromNamespacePermission =
@@ -480,8 +410,6 @@ public abstract class
 
         return namespacesFromOrgPermission
             .Concat(namespacesFromOrgPermissionViaGroup)
-            .Concat(namespacesFromStackPermission)
-            .Concat(namespacesFromStackPermissionViaGroup)
             .Concat(namespacesFromNamespacePermission)
             .Concat(namespacesFromNamespacePermissionViaGroup);
     }
@@ -489,16 +417,15 @@ public abstract class
     /// <summary>
     /// Checks if the principal can create entities in the specified namespace.
     /// </summary>
-    protected bool CanCreateInNamespace<TOrganizationRoleAssignment, TStackRoleAssignment, TNamespaceRoleAssignment, TGroupMember>(
+    protected bool CanCreateInNamespace<TOrganizationRoleAssignment, TNamespaceRoleAssignment, TGroupMember>(
         Guid organizationId,
         Guid principalId,
         Guid namespaceId)
         where TOrganizationRoleAssignment : class, IOrganizationRoleAssignment
-        where TStackRoleAssignment : class, IStackRoleAssignment
         where TNamespaceRoleAssignment : class, INamespaceRoleAssignment
         where TGroupMember : class, IGroupMember
     {
-        return NamespaceRoleQuery<TOrganizationRoleAssignment, TStackRoleAssignment, TNamespaceRoleAssignment, TGroupMember>(
+        return NamespaceRoleQuery<TOrganizationRoleAssignment, TNamespaceRoleAssignment, TGroupMember>(
             organizationId, principalId).Any(ns => ns.Id == namespaceId && ns.OrganizationId == organizationId);
     }
 }

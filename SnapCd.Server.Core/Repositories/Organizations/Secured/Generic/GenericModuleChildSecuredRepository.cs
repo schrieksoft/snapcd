@@ -73,14 +73,12 @@ public abstract class GenericModuleChildSecuredRepository<TEntity, TDto, TMetada
         {
             PrincipalDiscriminator.User => CanCreateInModule<
                 UserOrganizationRoleAssignment,
-                UserStackRoleAssignment,
                 UserNamespaceRoleAssignment,
                 UserModuleRoleAssignment,
                 UserGroupMember>(
                 organizationId, principalId, parentId),
             PrincipalDiscriminator.ServicePrincipal => CanCreateInModule<
                 ServicePrincipalOrganizationRoleAssignment,
-                ServicePrincipalStackRoleAssignment,
                 ServicePrincipalNamespaceRoleAssignment,
                 ServicePrincipalModuleRoleAssignment,
                 ServicePrincipalGroupMember>(
@@ -109,7 +107,6 @@ public abstract class GenericModuleChildSecuredRepository<TEntity, TDto, TMetada
         return RoleQueryDispatch(
             organizationId,
             CreatePermissionMap.OrganizationRoles,
-            CreatePermissionMap.StackRoles,
             CreatePermissionMap.NamespaceRoles,
             CreatePermissionMap.ModuleRoles);
     }
@@ -119,7 +116,6 @@ public abstract class GenericModuleChildSecuredRepository<TEntity, TDto, TMetada
         return RoleQueryDispatch(
             organizationId,
             ReadPermissionMap.OrganizationRoles,
-            ReadPermissionMap.StackRoles,
             ReadPermissionMap.NamespaceRoles,
             ReadPermissionMap.ModuleRoles);
     }
@@ -130,7 +126,6 @@ public abstract class GenericModuleChildSecuredRepository<TEntity, TDto, TMetada
         return RoleQueryDispatch(
             organizationId,
             ReadMetadataPermissionMap.OrganizationRoles,
-            ReadMetadataPermissionMap.StackRoles,
             ReadMetadataPermissionMap.NamespaceRoles,
             ReadMetadataPermissionMap.ModuleRoles);
     }
@@ -140,7 +135,6 @@ public abstract class GenericModuleChildSecuredRepository<TEntity, TDto, TMetada
         return RoleQueryDispatch(
             organizationId,
             UpdatePermissionMap.OrganizationRoles,
-            UpdatePermissionMap.StackRoles,
             UpdatePermissionMap.NamespaceRoles,
             UpdatePermissionMap.ModuleRoles);
     }
@@ -150,7 +144,6 @@ public abstract class GenericModuleChildSecuredRepository<TEntity, TDto, TMetada
         return RoleQueryDispatch(
             organizationId,
             DeletePermissionMap.OrganizationRoles,
-            DeletePermissionMap.StackRoles,
             DeletePermissionMap.NamespaceRoles,
             DeletePermissionMap.ModuleRoles);
     }
@@ -163,7 +156,6 @@ public abstract class GenericModuleChildSecuredRepository<TEntity, TDto, TMetada
     protected IQueryable<TEntity> RoleQueryDispatch(
         Guid organizationId,
         List<OrganizationRole> organizationRoles,
-        List<StackRole> stackRoles,
         List<NamespaceRole> namespaceRoles,
         List<ModuleRole> moduleRoles)
     {
@@ -173,31 +165,27 @@ public abstract class GenericModuleChildSecuredRepository<TEntity, TDto, TMetada
         {
             PrincipalDiscriminator.User => RoleQuery<
                 UserOrganizationRoleAssignment,
-                UserStackRoleAssignment,
                 UserNamespaceRoleAssignment,
                 UserModuleRoleAssignment,
                 UserGroupMember>(
-                organizationId, principalId, organizationRoles, stackRoles, namespaceRoles, moduleRoles),
+                organizationId, principalId, organizationRoles, namespaceRoles, moduleRoles),
             PrincipalDiscriminator.ServicePrincipal => RoleQuery<
                 ServicePrincipalOrganizationRoleAssignment,
-                ServicePrincipalStackRoleAssignment,
                 ServicePrincipalNamespaceRoleAssignment,
                 ServicePrincipalModuleRoleAssignment,
                 ServicePrincipalGroupMember>(
-                organizationId, principalId, organizationRoles, stackRoles, namespaceRoles, moduleRoles),
+                organizationId, principalId, organizationRoles, namespaceRoles, moduleRoles),
             _ => throw new InvalidOperationException($"Unsupported principal discriminator: {PrincipalDiscriminator}")
         };
     }
 
-    protected IQueryable<TEntity> RoleQuery<TOrganizationRoleAssignment, TStackRoleAssignment, TNamespaceRoleAssignment, TModuleRoleAssignment, TGroupMember>(
+    protected IQueryable<TEntity> RoleQuery<TOrganizationRoleAssignment, TNamespaceRoleAssignment, TModuleRoleAssignment, TGroupMember>(
         Guid organizationId,
         Guid principalId,
         List<OrganizationRole> organizationRoles,
-        List<StackRole> stackRoles,
         List<NamespaceRole> namespaceRoles,
         List<ModuleRole> moduleRoles)
         where TOrganizationRoleAssignment : class, IOrganizationRoleAssignment
-        where TStackRoleAssignment : class, IStackRoleAssignment
         where TNamespaceRoleAssignment : class, INamespaceRoleAssignment
         where TModuleRoleAssignment : class, IModuleRoleAssignment
         where TGroupMember : class, IGroupMember
@@ -225,20 +213,6 @@ public abstract class GenericModuleChildSecuredRepository<TEntity, TDto, TMetada
                   && namespaceRoles.Contains(assignment.RoleName)
             select entity;
 
-        var entitiesFromStackRoles =
-            from entity in Repository.DbContext.Set<TEntity>()
-            join module in Repository.DbContext.Modules
-                on new { ModuleId = entity.ModuleId, entity.OrganizationId } equals new { ModuleId = module.Id, module.OrganizationId }
-            join ns in Repository.DbContext.Namespaces
-                on new { NamespaceId = module.NamespaceId, module.OrganizationId } equals new { NamespaceId = ns.Id, ns.OrganizationId }
-            join stack in Repository.DbContext.Stacks
-                on new { StackId = ns.StackId, ns.OrganizationId } equals new { StackId = stack.Id, stack.OrganizationId }
-            join assignment in Repository.DbContext.Set<TStackRoleAssignment>()
-                on new { StackId = stack.Id, stack.OrganizationId } equals new { assignment.StackId, assignment.OrganizationId }
-            where entity.OrganizationId == organizationId
-                  && assignment.PrincipalId == principalId
-                  && stackRoles.Contains(assignment.RoleName)
-            select entity;
 
         var entitiesFromOrganizationRoles =
             from entity in Repository.DbContext.Set<TEntity>()
@@ -256,8 +230,6 @@ public abstract class GenericModuleChildSecuredRepository<TEntity, TDto, TMetada
         var entitiesFromGroupUserNamespaceRoles = NamespaceRolesFromGroupQuery<TGroupMember, TNamespaceRoleAssignment>(
             organizationId, principalId, namespaceRoles);
 
-        var entitiesFromGroupUserStackRoles = StackRolesFromGroupQuery<TGroupMember, TStackRoleAssignment>(
-            organizationId, principalId, stackRoles);
 
         var entitiesFromGroupUserOrganizationRoles = OrganizationRolesFromGroupQuery<TGroupMember, TOrganizationRoleAssignment>(
             organizationId, principalId, organizationRoles);
@@ -266,11 +238,9 @@ public abstract class GenericModuleChildSecuredRepository<TEntity, TDto, TMetada
         // Concat all queries
         return entitiesFromModuleRoles
             .Concat(entitiesFromNamespaceRoles)
-            .Concat(entitiesFromStackRoles)
             .Concat(entitiesFromOrganizationRoles)
             .Concat(entitiesFromGroupUserModuleRoles)
             .Concat(entitiesFromGroupUserNamespaceRoles)
-            .Concat(entitiesFromGroupUserStackRoles)
             .Concat(entitiesFromGroupUserOrganizationRoles);
     }
 
@@ -322,33 +292,6 @@ public abstract class GenericModuleChildSecuredRepository<TEntity, TDto, TMetada
             select entity;
     }
 
-    private IQueryable<TEntity> StackRolesFromGroupQuery<TGroupMember, TStackRoleAssignment>(
-        Guid organizationId,
-        Guid principalId,
-        List<StackRole> stackRoles)
-        where TGroupMember : class, IGroupMember
-        where TStackRoleAssignment : class, IStackRoleAssignment
-    {
-        return from entity in Repository.DbContext.Set<TEntity>()
-            join module in Repository.DbContext.Modules
-                on new { ModuleId = entity.ModuleId, entity.OrganizationId } equals new { ModuleId = module.Id, module.OrganizationId }
-            join ns in Repository.DbContext.Namespaces
-                on new { NamespaceId = module.NamespaceId, module.OrganizationId } equals new { NamespaceId = ns.Id, ns.OrganizationId }
-            join stack in Repository.DbContext.Stacks
-                on new { StackId = ns.StackId, ns.OrganizationId } equals new { StackId = stack.Id, stack.OrganizationId }
-            join groupMember in Repository.DbContext.Set<TGroupMember>()
-                .Where(gm => gm.PrincipalId == principalId && gm.OrganizationId == organizationId)
-                on entity.OrganizationId equals groupMember.OrganizationId
-            join rgm in Repository.DbContext.RecursiveGroupMembers
-                on new { RootGroupId = groupMember.GroupId, RootOrganizationId = groupMember.OrganizationId }
-                equals new { rgm.RootGroupId, rgm.RootOrganizationId }
-            join assignment in Repository.DbContext.GroupStackRoleAssignments
-                on new { StackId = stack.Id, OrganizationId = rgm.OrganizationId, PrincipalId = rgm.GroupId }
-                equals new { assignment.StackId, assignment.OrganizationId, assignment.PrincipalId }
-            where entity.OrganizationId == organizationId
-                  && stackRoles.Contains(assignment.RoleName)
-            select entity;
-    }
 
     private IQueryable<TEntity> OrganizationRolesFromGroupQuery<TGroupMember, TOrganizationRoleAssignment>(
         Guid organizationId,
@@ -372,15 +315,13 @@ public abstract class GenericModuleChildSecuredRepository<TEntity, TDto, TMetada
             select entity;
     }
 
-    protected IQueryable<Module> ModuleRoleQuery<TOrganizationRoleAssignment, TStackRoleAssignment, TNamespaceRoleAssignment, TModuleRoleAssignment, TGroupMember>(
+    protected IQueryable<Module> ModuleRoleQuery<TOrganizationRoleAssignment, TNamespaceRoleAssignment, TModuleRoleAssignment, TGroupMember>(
         Guid organizationId,
         Guid principalId,
         List<OrganizationRole> organizationRoles,
-        List<StackRole> stackRoles,
         List<NamespaceRole> namespaceRoles,
         List<ModuleRole> moduleRoles)
         where TOrganizationRoleAssignment : class, IOrganizationRoleAssignment
-        where TStackRoleAssignment : class, IStackRoleAssignment
         where TNamespaceRoleAssignment : class, INamespaceRoleAssignment
         where TModuleRoleAssignment : class, IModuleRoleAssignment
         where TGroupMember : class, IGroupMember
@@ -408,16 +349,6 @@ public abstract class GenericModuleChildSecuredRepository<TEntity, TDto, TMetada
             select module;
 
         // Direct stack role assignment
-        var modulesFromStackRoles =
-            from module in Repository.DbContext.Modules
-            where module.OrganizationId == organizationId
-            join ns in Repository.DbContext.Namespaces
-                on new { NamespaceId = module.NamespaceId, module.OrganizationId } equals new { NamespaceId = ns.Id, ns.OrganizationId }
-            join assignment in Repository.DbContext.Set<TStackRoleAssignment>()
-                on new { StackId = ns.StackId, ns.OrganizationId } equals new { assignment.StackId, assignment.OrganizationId }
-            where assignment.PrincipalId == principalId
-                  && stackRoles.Contains(assignment.RoleName)
-            select module;
 
         // Direct organization role assignment
         var modulesFromOrganizationRoles =
@@ -464,22 +395,6 @@ public abstract class GenericModuleChildSecuredRepository<TEntity, TDto, TMetada
             select module;
 
         // Group-based stack role assignment
-        var modulesFromGroupStackRoles =
-            from module in Repository.DbContext.Modules
-            where module.OrganizationId == organizationId
-            join ns in Repository.DbContext.Namespaces
-                on new { NamespaceId = module.NamespaceId, module.OrganizationId } equals new { NamespaceId = ns.Id, ns.OrganizationId }
-            join groupMember in Repository.DbContext.Set<TGroupMember>()
-                .Where(gm => gm.PrincipalId == principalId && gm.OrganizationId == organizationId)
-                on module.OrganizationId equals groupMember.OrganizationId
-            join rgm in Repository.DbContext.RecursiveGroupMembers
-                on new { RootGroupId = groupMember.GroupId, RootOrganizationId = groupMember.OrganizationId }
-                equals new { rgm.RootGroupId, rgm.RootOrganizationId }
-            join assignment in Repository.DbContext.GroupStackRoleAssignments
-                on new { StackId = ns.StackId, OrganizationId = rgm.OrganizationId, PrincipalId = rgm.GroupId }
-                equals new { assignment.StackId, assignment.OrganizationId, assignment.PrincipalId }
-            where stackRoles.Contains(assignment.RoleName)
-            select module;
 
         // Group-based organization role assignment
         var modulesFromGroupOrganizationRoles =
@@ -500,29 +415,25 @@ public abstract class GenericModuleChildSecuredRepository<TEntity, TDto, TMetada
         // Concat all queries
         return modulesFromModuleRoles
             .Concat(modulesFromNamespaceRoles)
-            .Concat(modulesFromStackRoles)
             .Concat(modulesFromOrganizationRoles)
             .Concat(modulesFromGroupModuleRoles)
             .Concat(modulesFromGroupNamespaceRoles)
-            .Concat(modulesFromGroupStackRoles)
             .Concat(modulesFromGroupOrganizationRoles);
     }
 
-    protected bool CanCreateInModule<TOrganizationRoleAssignment, TStackRoleAssignment, TNamespaceRoleAssignment, TModuleRoleAssignment, TGroupMember>(
+    protected bool CanCreateInModule<TOrganizationRoleAssignment, TNamespaceRoleAssignment, TModuleRoleAssignment, TGroupMember>(
         Guid organizationId,
         Guid principalId,
         Guid moduleId)
         where TOrganizationRoleAssignment : class, IOrganizationRoleAssignment
-        where TStackRoleAssignment : class, IStackRoleAssignment
         where TNamespaceRoleAssignment : class, INamespaceRoleAssignment
         where TModuleRoleAssignment : class, IModuleRoleAssignment
         where TGroupMember : class, IGroupMember
     {
-        return ModuleRoleQuery<TOrganizationRoleAssignment, TStackRoleAssignment, TNamespaceRoleAssignment, TModuleRoleAssignment, TGroupMember>(
+        return ModuleRoleQuery<TOrganizationRoleAssignment, TNamespaceRoleAssignment, TModuleRoleAssignment, TGroupMember>(
             organizationId,
             principalId,
             CreatePermissionMap.OrganizationRoles,
-            CreatePermissionMap.StackRoles,
             CreatePermissionMap.NamespaceRoles,
             CreatePermissionMap.ModuleRoles).Any(m => m.Id == moduleId && m.OrganizationId == organizationId);
     }

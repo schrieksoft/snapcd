@@ -126,13 +126,11 @@ public class ModuleJobSecuredRepository : GenericModuleChildSecuredRepository<
         {
             PrincipalDiscriminator.User => CanRunJobInModule<
                 UserOrganizationRoleAssignment,
-                UserStackRoleAssignment,
                 UserNamespaceRoleAssignment,
                 UserModuleRoleAssignment>(
                 organizationId, principalId, parentId),
             PrincipalDiscriminator.ServicePrincipal => CanRunJobInModule<
                 ServicePrincipalOrganizationRoleAssignment,
-                ServicePrincipalStackRoleAssignment,
                 ServicePrincipalNamespaceRoleAssignment,
                 ServicePrincipalModuleRoleAssignment>(
                 organizationId, principalId, parentId),
@@ -140,12 +138,11 @@ public class ModuleJobSecuredRepository : GenericModuleChildSecuredRepository<
         };
     }
 
-    protected bool CanRunJobInModule<TOrganizationRoleAssignment, TStackRoleAssignment, TNamespaceRoleAssignment, TModuleRoleAssignment>(
+    protected bool CanRunJobInModule<TOrganizationRoleAssignment, TNamespaceRoleAssignment, TModuleRoleAssignment>(
         Guid organizationId,
         Guid principalId,
         Guid moduleId)
         where TOrganizationRoleAssignment : class, IOrganizationRoleAssignment
-        where TStackRoleAssignment : class, IStackRoleAssignment
         where TNamespaceRoleAssignment : class, INamespaceRoleAssignment
         where TModuleRoleAssignment : class, IModuleRoleAssignment
     {
@@ -173,22 +170,6 @@ public class ModuleJobSecuredRepository : GenericModuleChildSecuredRepository<
         ).Any();
 
         if (hasNamespacePermission)
-            return true;
-
-        // Check direct stack role assignment
-        var hasStackPermission = (
-            from module in Repository.DbContext.Modules
-            where module.Id == moduleId && module.OrganizationId == organizationId
-            join ns in Repository.DbContext.Namespaces
-                on new { NamespaceId = module.NamespaceId, module.OrganizationId } equals new { NamespaceId = ns.Id, ns.OrganizationId }
-            join assignment in Repository.DbContext.Set<TStackRoleAssignment>()
-                on new { StackId = ns.StackId, ns.OrganizationId } equals new { assignment.StackId, assignment.OrganizationId }
-            where assignment.PrincipalId == principalId
-                  && RunJobPermissionMap.StackRoles.Contains(assignment.RoleName)
-            select assignment
-        ).Any();
-
-        if (hasStackPermission)
             return true;
 
         // Check direct organization role assignment
@@ -233,23 +214,6 @@ public class ModuleJobSecuredRepository : GenericModuleChildSecuredRepository<
                 where RunJobPermissionMap.NamespaceRoles.Contains(assignment.RoleName)
                 select assignment
             ).Any() || (
-                // Stack role via group
-                from module in Repository.DbContext.Modules
-                where module.Id == moduleId && module.OrganizationId == organizationId
-                join ns in Repository.DbContext.Namespaces
-                    on new { NamespaceId = module.NamespaceId, module.OrganizationId } equals new { NamespaceId = ns.Id, ns.OrganizationId }
-                join gum in Repository.DbContext.UserGroupMembers
-                    on module.OrganizationId equals gum.OrganizationId
-                where gum.UserId == principalId
-                join rgm in Repository.DbContext.RecursiveGroupMembers
-                    on new { RootGroupId = gum.GroupId, RootOrganizationId = gum.OrganizationId }
-                    equals new { rgm.RootGroupId, rgm.RootOrganizationId }
-                join assignment in Repository.DbContext.GroupStackRoleAssignments
-                    on new { StackId = ns.StackId, OrganizationId = rgm.OrganizationId, GroupId = rgm.GroupId }
-                    equals new { assignment.StackId, assignment.OrganizationId, GroupId = assignment.PrincipalId }
-                where RunJobPermissionMap.StackRoles.Contains(assignment.RoleName)
-                select assignment
-            ).Any() || (
                 // Organization role via group
                 from gum in Repository.DbContext.UserGroupMembers
                 where gum.UserId == principalId && gum.OrganizationId == organizationId
@@ -292,23 +256,6 @@ public class ModuleJobSecuredRepository : GenericModuleChildSecuredRepository<
                 where RunJobPermissionMap.NamespaceRoles.Contains(assignment.RoleName)
                 select assignment
             ).Any() || (
-                // Stack role via group
-                from module in Repository.DbContext.Modules
-                where module.Id == moduleId && module.OrganizationId == organizationId
-                join ns in Repository.DbContext.Namespaces
-                    on new { NamespaceId = module.NamespaceId, module.OrganizationId } equals new { NamespaceId = ns.Id, ns.OrganizationId }
-                join gspm in Repository.DbContext.ServicePrincipalGroupMembers
-                    on module.OrganizationId equals gspm.OrganizationId
-                where gspm.ServicePrincipalId == principalId
-                join rgm in Repository.DbContext.RecursiveGroupMembers
-                    on new { RootGroupId = gspm.GroupId, RootOrganizationId = gspm.OrganizationId }
-                    equals new { rgm.RootGroupId, rgm.RootOrganizationId }
-                join assignment in Repository.DbContext.GroupStackRoleAssignments
-                    on new { StackId = ns.StackId, OrganizationId = rgm.OrganizationId, GroupId = rgm.GroupId }
-                    equals new { assignment.StackId, assignment.OrganizationId, GroupId = assignment.PrincipalId }
-                where RunJobPermissionMap.StackRoles.Contains(assignment.RoleName)
-                select assignment
-            ).Any() || (
                 // Organization role via group
                 from gspm in Repository.DbContext.ServicePrincipalGroupMembers
                 where gspm.ServicePrincipalId == principalId && gspm.OrganizationId == organizationId
@@ -332,7 +279,6 @@ public class ModuleJobSecuredRepository : GenericModuleChildSecuredRepository<
         return RoleQueryDispatch(
             organizationId,
             RunJobPermissionMap.OrganizationRoles,
-            RunJobPermissionMap.StackRoles,
             RunJobPermissionMap.NamespaceRoles,
             RunJobPermissionMap.ModuleRoles);
     }
@@ -368,23 +314,20 @@ public class ModuleJobSecuredRepository : GenericModuleChildSecuredRepository<
         {
             PrincipalDiscriminator.User => RunJobModuleQuery<
                 UserOrganizationRoleAssignment,
-                UserStackRoleAssignment,
                 UserNamespaceRoleAssignment,
                 UserModuleRoleAssignment>(organizationId, principalId),
             PrincipalDiscriminator.ServicePrincipal => RunJobModuleQuery<
                 ServicePrincipalOrganizationRoleAssignment,
-                ServicePrincipalStackRoleAssignment,
                 ServicePrincipalNamespaceRoleAssignment,
                 ServicePrincipalModuleRoleAssignment>(organizationId, principalId),
             _ => throw new InvalidOperationException($"Unsupported principal discriminator: {PrincipalDiscriminator}")
         };
     }
 
-    private IQueryable<Module> RunJobModuleQuery<TOrganizationRoleAssignment, TStackRoleAssignment, TNamespaceRoleAssignment, TModuleRoleAssignment>(
+    private IQueryable<Module> RunJobModuleQuery<TOrganizationRoleAssignment, TNamespaceRoleAssignment, TModuleRoleAssignment>(
         Guid organizationId,
         Guid principalId)
         where TOrganizationRoleAssignment : class, IOrganizationRoleAssignment
-        where TStackRoleAssignment : class, IStackRoleAssignment
         where TNamespaceRoleAssignment : class, INamespaceRoleAssignment
         where TModuleRoleAssignment : class, IModuleRoleAssignment
     {
@@ -408,15 +351,6 @@ public class ModuleJobSecuredRepository : GenericModuleChildSecuredRepository<
                   && RunJobPermissionMap.NamespaceRoles.Contains(assignment.RoleName)
             select module;
 
-        var fromStackRoles =
-            from module in modules
-            join ns in Repository.DbContext.Namespaces
-                on new { NamespaceId = module.NamespaceId, module.OrganizationId } equals new { NamespaceId = ns.Id, ns.OrganizationId }
-            join assignment in Repository.DbContext.Set<TStackRoleAssignment>()
-                on new { ns.StackId, ns.OrganizationId } equals new { assignment.StackId, assignment.OrganizationId }
-            where assignment.PrincipalId == principalId
-                  && RunJobPermissionMap.StackRoles.Contains(assignment.RoleName)
-            select module;
 
         var fromOrganizationRoles =
             from module in modules
@@ -430,7 +364,6 @@ public class ModuleJobSecuredRepository : GenericModuleChildSecuredRepository<
 
         return fromModuleRoles
             .Concat(fromNamespaceRoles)
-            .Concat(fromStackRoles)
             .Concat(fromOrganizationRoles)
             .Concat(fromGroupRoles);
     }
@@ -468,16 +401,6 @@ public class ModuleJobSecuredRepository : GenericModuleChildSecuredRepository<
             where RunJobPermissionMap.NamespaceRoles.Contains(assignment.RoleName)
             select module;
 
-        var fromStackRoles =
-            from module in modules
-            join ns in Repository.DbContext.Namespaces
-                on new { NamespaceId = module.NamespaceId, module.OrganizationId } equals new { NamespaceId = ns.Id, ns.OrganizationId }
-            join assignment in Repository.DbContext.GroupStackRoleAssignments
-                on new { ns.StackId, ns.OrganizationId } equals new { assignment.StackId, assignment.OrganizationId }
-            join grp in groups
-                on new { GroupId = assignment.PrincipalId, assignment.OrganizationId } equals new { grp.GroupId, grp.OrganizationId }
-            where RunJobPermissionMap.StackRoles.Contains(assignment.RoleName)
-            select module;
 
         var fromOrganizationRoles =
             from module in modules
@@ -490,7 +413,6 @@ public class ModuleJobSecuredRepository : GenericModuleChildSecuredRepository<
 
         return fromModuleRoles
             .Concat(fromNamespaceRoles)
-            .Concat(fromStackRoles)
             .Concat(fromOrganizationRoles);
     }
 }

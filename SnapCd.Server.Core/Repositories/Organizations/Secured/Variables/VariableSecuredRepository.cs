@@ -93,7 +93,6 @@ public class VariableSecuredRepository : GenericSecuredRepository<
         return RoleQueryDispatch(
             organizationId,
             ReadPermissionMap.OrganizationRoles,
-            ReadPermissionMap.StackRoles,
             ReadPermissionMap.NamespaceRoles,
             ReadPermissionMap.ModuleRoles);
     }
@@ -105,7 +104,6 @@ public class VariableSecuredRepository : GenericSecuredRepository<
         return RoleQueryDispatch(
             organizationId,
             ReadMetadataPermissionMap.OrganizationRoles,
-            ReadMetadataPermissionMap.StackRoles,
             ReadMetadataPermissionMap.NamespaceRoles,
             ReadMetadataPermissionMap.ModuleRoles);
     }
@@ -115,7 +113,6 @@ public class VariableSecuredRepository : GenericSecuredRepository<
         return RoleQueryDispatch(
             organizationId,
             CreatePermissionMap.OrganizationRoles,
-            CreatePermissionMap.StackRoles,
             CreatePermissionMap.NamespaceRoles,
             CreatePermissionMap.ModuleRoles);
     }
@@ -131,7 +128,6 @@ public class VariableSecuredRepository : GenericSecuredRepository<
         return RoleQueryDispatch(
             organizationId,
             DeletePermissionMap.OrganizationRoles,
-            DeletePermissionMap.StackRoles,
             DeletePermissionMap.NamespaceRoles,
             DeletePermissionMap.ModuleRoles);
     }
@@ -180,7 +176,6 @@ public class VariableSecuredRepository : GenericSecuredRepository<
     private IQueryable<Variable> RoleQueryDispatch(
         Guid organizationId,
         List<OrganizationRole> organizationRoles,
-        List<StackRole> stackRoles,
         List<NamespaceRole> namespaceRoles,
         List<ModuleRole> moduleRoles)
     {
@@ -190,31 +185,27 @@ public class VariableSecuredRepository : GenericSecuredRepository<
         {
             PrincipalDiscriminator.User => RoleQuery<
                 UserOrganizationRoleAssignment,
-                UserStackRoleAssignment,
                 UserNamespaceRoleAssignment,
                 UserModuleRoleAssignment,
                 UserGroupMember>(
-                organizationId, principalId, organizationRoles, stackRoles, namespaceRoles, moduleRoles),
+                organizationId, principalId, organizationRoles, namespaceRoles, moduleRoles),
             PrincipalDiscriminator.ServicePrincipal => RoleQuery<
                 ServicePrincipalOrganizationRoleAssignment,
-                ServicePrincipalStackRoleAssignment,
                 ServicePrincipalNamespaceRoleAssignment,
                 ServicePrincipalModuleRoleAssignment,
                 ServicePrincipalGroupMember>(
-                organizationId, principalId, organizationRoles, stackRoles, namespaceRoles, moduleRoles),
+                organizationId, principalId, organizationRoles, namespaceRoles, moduleRoles),
             _ => throw new InvalidOperationException($"Unsupported principal discriminator: {PrincipalDiscriminator}")
         };
     }
 
-    private IQueryable<Variable> RoleQuery<TOrganizationRoleAssignment, TStackRoleAssignment, TNamespaceRoleAssignment, TModuleRoleAssignment, TGroupMember>(
+    private IQueryable<Variable> RoleQuery<TOrganizationRoleAssignment, TNamespaceRoleAssignment, TModuleRoleAssignment, TGroupMember>(
         Guid organizationId,
         Guid principalId,
         List<OrganizationRole> organizationRoles,
-        List<StackRole> stackRoles,
         List<NamespaceRole> namespaceRoles,
         List<ModuleRole> moduleRoles)
         where TOrganizationRoleAssignment : class, IOrganizationRoleAssignment
-        where TStackRoleAssignment : class, IStackRoleAssignment
         where TNamespaceRoleAssignment : class, INamespaceRoleAssignment
         where TModuleRoleAssignment : class, IModuleRoleAssignment
         where TGroupMember : class, IGroupMember
@@ -246,22 +237,6 @@ public class VariableSecuredRepository : GenericSecuredRepository<
                   && namespaceRoles.Contains(assignment.RoleName)
             select input;
 
-        var entitiesFromStackRoles =
-            from input in Repository.DbContext.Variables
-            join variableSet in Repository.DbContext.VariableSets
-                on input.VariableSetId equals variableSet.Id
-            join module in Repository.DbContext.Modules
-                on new { ModuleId = variableSet.ModuleId, variableSet.OrganizationId } equals new { ModuleId = module.Id, module.OrganizationId }
-            join ns in Repository.DbContext.Namespaces
-                on new { NamespaceId = module.NamespaceId, module.OrganizationId } equals new { NamespaceId = ns.Id, ns.OrganizationId }
-            join stack in Repository.DbContext.Stacks
-                on new { StackId = ns.StackId, ns.OrganizationId } equals new { StackId = stack.Id, stack.OrganizationId }
-            join assignment in Repository.DbContext.Set<TStackRoleAssignment>()
-                on new { StackId = stack.Id, stack.OrganizationId } equals new { assignment.StackId, assignment.OrganizationId }
-            where input.OrganizationId == organizationId
-                  && assignment.PrincipalId == principalId
-                  && stackRoles.Contains(assignment.RoleName)
-            select input;
 
         var entitiesFromOrganizationRoles =
             from input in Repository.DbContext.Variables
@@ -279,19 +254,15 @@ public class VariableSecuredRepository : GenericSecuredRepository<
         var entitiesFromGroupNamespaceRoles = NamespaceRolesFromGroupQuery<TGroupMember, TNamespaceRoleAssignment>(
             organizationId, principalId, namespaceRoles);
 
-        var entitiesFromGroupStackRoles = StackRolesFromGroupQuery<TGroupMember, TStackRoleAssignment>(
-            organizationId, principalId, stackRoles);
 
         var entitiesFromGroupOrganizationRoles = OrganizationRolesFromGroupQuery<TGroupMember, TOrganizationRoleAssignment>(
             organizationId, principalId, organizationRoles);
 
         return entitiesFromModuleRoles
             .Concat(entitiesFromNamespaceRoles)
-            .Concat(entitiesFromStackRoles)
             .Concat(entitiesFromOrganizationRoles)
             .Concat(entitiesFromGroupModuleRoles)
             .Concat(entitiesFromGroupNamespaceRoles)
-            .Concat(entitiesFromGroupStackRoles)
             .Concat(entitiesFromGroupOrganizationRoles);
     }
 
@@ -347,35 +318,6 @@ public class VariableSecuredRepository : GenericSecuredRepository<
             select input;
     }
 
-    private IQueryable<Variable> StackRolesFromGroupQuery<TGroupMember, TStackRoleAssignment>(
-        Guid organizationId,
-        Guid principalId,
-        List<StackRole> stackRoles)
-        where TGroupMember : class, IGroupMember
-        where TStackRoleAssignment : class, IStackRoleAssignment
-    {
-        return from input in Repository.DbContext.Variables
-            join variableSet in Repository.DbContext.VariableSets
-                on input.VariableSetId equals variableSet.Id
-            join module in Repository.DbContext.Modules
-                on new { ModuleId = variableSet.ModuleId, variableSet.OrganizationId } equals new { ModuleId = module.Id, module.OrganizationId }
-            join ns in Repository.DbContext.Namespaces
-                on new { NamespaceId = module.NamespaceId, module.OrganizationId } equals new { NamespaceId = ns.Id, ns.OrganizationId }
-            join stack in Repository.DbContext.Stacks
-                on new { StackId = ns.StackId, ns.OrganizationId } equals new { StackId = stack.Id, stack.OrganizationId }
-            join groupMember in Repository.DbContext.Set<TGroupMember>()
-                .Where(gm => gm.PrincipalId == principalId && gm.OrganizationId == organizationId)
-                on input.OrganizationId equals groupMember.OrganizationId
-            join rgm in Repository.DbContext.RecursiveGroupMembers
-                on new { RootGroupId = groupMember.GroupId, RootOrganizationId = groupMember.OrganizationId }
-                equals new { rgm.RootGroupId, rgm.RootOrganizationId }
-            join assignment in Repository.DbContext.GroupStackRoleAssignments
-                on new { StackId = stack.Id, OrganizationId = rgm.OrganizationId, PrincipalId = rgm.GroupId }
-                equals new { assignment.StackId, assignment.OrganizationId, assignment.PrincipalId }
-            where input.OrganizationId == organizationId
-                  && stackRoles.Contains(assignment.RoleName)
-            select input;
-    }
 
     private IQueryable<Variable> OrganizationRolesFromGroupQuery<TGroupMember, TOrganizationRoleAssignment>(
         Guid organizationId,

@@ -63,7 +63,6 @@ public class ModuleInputFromSecretSecuredRepository<TEntity> : GenericModuleChil
     public override PermissionMap ReadPermissionMap => new()
     {
         OrganizationRoles = base.ReadPermissionMap.OrganizationRoles,
-        StackRoles = base.ReadPermissionMap.StackRoles,
         NamespaceRoles = base.ReadPermissionMap.NamespaceRoles,
         ModuleRoles = base.ReadPermissionMap.ModuleRoles
     };

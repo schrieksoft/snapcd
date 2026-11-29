@@ -78,21 +78,25 @@ public class ModuleHoldStore
             new DistributedCacheEntryOptions { AbsoluteExpirationRelativeToNow = expiresAt - Now + TimeSpan.FromSeconds(expirySeconds) });
     }
 
-    /// <summary>Held while a hold on the module, its namespace or its stack is live; until the latest of those.</summary>
+    /// <summary>Held while a hold on the module or on any Namespace above it is live; until the latest of those.</summary>
     public async Task<ModuleHoldState> GetHoldState(Guid organizationId, Guid moduleId)
     {
         var keys = new List<ModuleHoldKey> { ModuleHoldKey.Module(organizationId, moduleId) };
 
         {
-            var parents = await _dbContext.Modules
-                .Where(m => m.Id == moduleId && m.OrganizationId == organizationId)
-                .Select(m => new { m.NamespaceId, m.Namespace.StackId })
-                .FirstOrDefaultAsync();
-            if (parents != null)
-            {
-                keys.Add(ModuleHoldKey.Namespace(organizationId, parents.NamespaceId));
-                keys.Add(ModuleHoldKey.Stack(organizationId, parents.StackId));
-            }
+            var chain = await (
+                    from module in _dbContext.Modules
+                    join ancestor in _dbContext.NamespaceAncestors
+                        on new { module.NamespaceId, module.OrganizationId } equals new { ancestor.NamespaceId, ancestor.OrganizationId }
+                    where module.Id == moduleId && module.OrganizationId == organizationId
+                    orderby ancestor.Depth
+                    select ancestor.AncestorNamespaceId)
+                .ToListAsync();
+
+            keys.AddRange(chain.Select(id => ModuleHoldKey.Namespace(organizationId, id)));
+
+            // A hold placed on a Stack is keyed by the id its root Namespace carries.
+            if (chain.Count > 0) keys.Add(ModuleHoldKey.Stack(organizationId, chain[^1]));
         }
 
         DateTime? expiresAt = null;

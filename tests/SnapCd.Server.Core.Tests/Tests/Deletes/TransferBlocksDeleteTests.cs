@@ -120,22 +120,6 @@ public class TransferBlocksDeleteTests : IAsyncLifetime
         Assert.Null(await db.Namespaces.AsNoTracking().FirstOrDefaultAsync(n => n.Id == namespaceId));
     }
 
-    /// <summary>A stack delete cascades namespaces, so it reaches the same constraint again.</summary>
-    [Fact]
-    public async Task A_Stack_Holding_A_Transferred_Module_Deletes()
-    {
-        var (stackId, _, moduleId, counterpartyId) = await SeedHierarchy();
-        await SeedTransfer(moduleId, counterpartyId, closed: true);
-
-        await StackRepo().ExecuteDelete(stackId, _organizationId);
-
-        await AssertModuleAndSagasGone(moduleId);
-        await AssertModuleAndSagasGone(counterpartyId);
-
-        await using var db = _fixture.CreateDbContext();
-        Assert.Null(await db.Stacks.AsNoTracking().FirstOrDefaultAsync(s => s.Id == stackId));
-    }
-
     /// <summary>
     /// A transfer's jobs belong to the Module and cascade with it, but their foreign key to
     /// Transfers is NoAction, so they block the transfer delete unless detached first.
@@ -200,10 +184,6 @@ public class TransferBlocksDeleteTests : IAsyncLifetime
 
     private NamespaceRepository NamespaceRepo() =>
         new(_fixture.CreateDbContext(), Principal(), _fixture.CreateMockBus(), _fixture.CreateNamespaceSettings());
-
-    private StackRepository StackRepo() =>
-        new(_fixture.CreateDbContext(), Principal(), _fixture.CreateMockBus(),
-            Options.Create(new StackRepositorySettings()));
 
     private async Task<(Guid StackId, Guid NamespaceId, Guid ModuleId, Guid CounterpartyId)> SeedHierarchy()
     {

@@ -150,48 +150,6 @@ public class ModuleResolvedSettingsMaintenanceTests(Fixture fixture) : IAsyncLif
     }
 
     [Fact]
-    public async Task A_stack_holding_such_a_namespace_can_be_deleted()
-    {
-        Guid stackId, moduleId;
-
-        await using (var db = fixture.CreateDbContext())
-        {
-            var stack = fixture.CreateTestStack($"resolved_{Guid.NewGuid():N}", _scenario.OrganizationId, db);
-            var root = new Namespace
-            {
-                Id = Guid.NewGuid(), Name = "root", StackId = stack.Id, OrganizationId = _scenario.OrganizationId,
-                DefaultOutputRestrictionExemption = OutputRestrictionExemption.OwnNamespaceAndDescendants
-            };
-            var child = new Namespace
-            {
-                Id = Guid.NewGuid(), Name = "child", StackId = stack.Id, OrganizationId = _scenario.OrganizationId,
-                ParentNamespaceId = root.Id
-            };
-            db.Namespaces.AddRange(root, child);
-            await db.SaveChangesAsync();
-
-            var module = fixture.CreateTestModule($"resolved_{Guid.NewGuid():N}", "000", db);
-            module.NamespaceId = child.Id;
-            await db.SaveChangesAsync();
-
-            (stackId, moduleId) = (stack.Id, module.Id);
-            Assert.Equal(root.Id, (await Row(moduleId)).OutputRestrictionExemptionNamespaceId);
-        }
-
-        var principal = fixture.CreatePrincipalProvider(_owner, PrincipalDiscriminator.User, _scenario.OrganizationId);
-        var stacks = new StackSecuredRepository(
-            new StackRepository(
-                fixture.CreateDbContext(), principal, fixture.CreateMockBus(),
-                Options.Create(new StackRepositorySettings())),
-            principal);
-
-        await stacks.Delete(stackId, _scenario.OrganizationId);
-
-        await using var check = fixture.CreateDbContext();
-        Assert.False(await check.ModuleResolvedSettings.AnyAsync(r => r.ModuleId == moduleId));
-    }
-
-    [Fact]
     public async Task An_update_that_changes_nothing_inheritable_writes_to_neither_table()
     {
         var root = await _scenario.AddNamespace("00", configure: n => n.DefaultApprovalTimeoutMinutes = 30);

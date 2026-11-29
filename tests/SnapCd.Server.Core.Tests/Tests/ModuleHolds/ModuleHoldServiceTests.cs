@@ -63,7 +63,6 @@ public class ModuleHoldServiceTests
             Store,
             new ModuleSecuredRepositoryFactory(db, bus, Options.Create(new ModuleRepositorySettings())),
             new NamespaceSecuredRepositoryFactory(db, bus, Options.Create(new NamespaceRepositorySettings())),
-            new StackSecuredRepositoryFactory(db, bus, Options.Create(new StackRepositorySettings())),
             principal);
     }
 

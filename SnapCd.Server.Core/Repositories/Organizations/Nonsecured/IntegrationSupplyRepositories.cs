@@ -11,7 +11,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using SnapCd.Contracts.Dto.IntegrationModuleSupplies;
 using SnapCd.Contracts.Dto.IntegrationNamespaceSupplies;
-using SnapCd.Contracts.Dto.IntegrationStackSupplies;
 using SnapCd.Server.Core.Database;
 using SnapCd.Server.Core.Entities.Definition.IntegrationSupplies;
 using SnapCd.Server.Core.Events.Repository.Organization;
@@ -75,30 +74,4 @@ public class IntegrationNamespaceSupplyRepository(
 
     protected override IntegrationNamespaceSupplyReadDto MapToDto(IntegrationNamespaceSupply entity)
         => IntegrationNamespaceSupplyMapper.ToDto(entity);
-}
-
-public class IntegrationStackSupplyRepositoryFactory(
-    IDbContextFactory<SnapCdDbContext> dbFactory, IPublishEndpoint bus, IOptions<IntegrationStackSupplyRepositorySettings> options)
-{
-    public IntegrationStackSupplyRepository Create(IPrincipalProvider? principalProvider = null)
-        => new(dbFactory.CreateDbContext(), principalProvider ?? new HttpContextPrincipalProvider(new HttpContextAccessor()), bus, options);
-}
-
-public class IntegrationStackSupplyRepository(
-    SnapCdDbContext dbContext, IPrincipalProvider principalProvider, IPublishEndpoint bus, IOptions<IntegrationStackSupplyRepositorySettings> options)
-    : GenericIntegrationChildRepository<IntegrationStackSupply, IntegrationStackSupplyReadDto, IntegrationStackSupplyMetadata,
-        IntegrationStackSupplyCreatedEvent, IntegrationStackSupplyUpdatedEvent, IntegrationStackSupplyDeletedEvent,
-        IntegrationStackSupplyRepositorySettings>(dbContext, principalProvider, bus, options)
-{
-    protected override Expression<Func<IntegrationStackSupply, IntegrationStackSupplyMetadata>> MetadataProjection =>
-        e => new IntegrationStackSupplyMetadata
-        {
-            Id = e.Id,
-            OrganizationId = e.OrganizationId,
-            IntegrationId = e.IntegrationId,
-            StackId = e.StackId
-        };
-
-    protected override IntegrationStackSupplyReadDto MapToDto(IntegrationStackSupply entity)
-        => IntegrationStackSupplyMapper.ToDto(entity);
 }

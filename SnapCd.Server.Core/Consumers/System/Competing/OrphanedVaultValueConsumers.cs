@@ -21,21 +21,6 @@ namespace SnapCd.Server.Core.Consumers.System.Competing;
 /// They run after the rows are gone, which is the order that matters: a sweep that ran first and
 /// then saw the delete fail would have destroyed values belonging to something that still exists.
 /// </summary>
-public class StackDeletedVaultConsumer(OrphanedVaultValueSweeper sweeper)
-    : IConsumer<StackDeletedEvent>
-{
-    public async Task Consume(ConsumeContext<StackDeletedEvent> context)
-    {
-        var organizationId = context.Message.OrganizationId;
-
-        await sweeper.SweepPrefix(
-            RemoteSecretName.OwnerPrefix(SecretScope.Stack, organizationId, context.Message.Data.Id),
-            organizationId,
-            VaultKind.Input,
-            context.CancellationToken);
-    }
-}
-
 public class NamespaceDeletedVaultConsumer(OrphanedVaultValueSweeper sweeper)
     : IConsumer<NamespaceDeletedEvent>
 {

@@ -20,11 +20,9 @@ public static class RepositorySettings
         services.Configure<IntegrationRepositorySettings>(configuration.GetSection("Repositories:Integration"));
         services.Configure<IntegrationModuleSupplyRepositorySettings>(configuration.GetSection("Repositories:IntegrationModuleSupply"));
         services.Configure<IntegrationNamespaceSupplyRepositorySettings>(configuration.GetSection("Repositories:IntegrationNamespaceSupply"));
-        services.Configure<IntegrationStackSupplyRepositorySettings>(configuration.GetSection("Repositories:IntegrationStackSupply"));
         services.Configure<IntegrationRoleAssignmentRepositorySettings>(configuration.GetSection("Repositories:IntegrationRoleAssignment"));
         services.Configure<IntegrationEventRepositorySettings>(configuration.GetSection("Repositories:IntegrationEvent"));
         services.Configure<OrganizationIntegrationEventRepositorySettings>(configuration.GetSection("Repositories:OrganizationIntegrationEvent"));
-        services.Configure<StackIntegrationEventRepositorySettings>(configuration.GetSection("Repositories:StackIntegrationEvent"));
         services.Configure<NamespaceIntegrationEventRepositorySettings>(configuration.GetSection("Repositories:NamespaceIntegrationEvent"));
         services.Configure<ModuleIntegrationEventRepositorySettings>(configuration.GetSection("Repositories:ModuleIntegrationEvent"));
         services.Configure<GroupGroupMemberRepositorySettings>(configuration.GetSection("Repositories:GroupGroupMember"));
@@ -34,7 +32,6 @@ public static class RepositorySettings
         services.Configure<GroupOrganizationRoleAssignmentRepositorySettings>(configuration.GetSection("Repositories:GroupOrganizationRoleAssignment"));
         services.Configure<GroupRepositorySettings>(configuration.GetSection("Repositories:Group"));
         services.Configure<GroupRunnerRoleAssignmentRepositorySettings>(configuration.GetSection("Repositories:GroupRunnerRoleAssignment"));
-        services.Configure<GroupStackRoleAssignmentRepositorySettings>(configuration.GetSection("Repositories:GroupStackRoleAssignment"));
         services.Configure<ModulePulumiFlagRepositorySettings>(configuration.GetSection("Repositories:ModulePulumiFlag"));
         services.Configure<ModulePulumiArrayFlagRepositorySettings>(configuration.GetSection("Repositories:ModulePulumiArrayFlag"));
         services.Configure<ModuleTerraformFlagRepositorySettings>(configuration.GetSection("Repositories:ModuleTerraformFlag"));
@@ -100,10 +97,8 @@ public static class RepositorySettings
         services.Configure<RunnerNamespaceSupplyRepositorySettings>(configuration.GetSection("Repositories:RunnerNamespaceSupply"));
         services.Configure<RunnerRepositorySettings>(configuration.GetSection("Repositories:Runner"));
         services.Configure<RunnerRoleAssignmentRepositorySettings>(configuration.GetSection("Repositories:RunnerRoleAssignment"));
-        services.Configure<RunnerStackSupplyRepositorySettings>(configuration.GetSection("Repositories:RunnerStackSupply"));
         services.Configure<AgentModuleSupplyRepositorySettings>(configuration.GetSection("Repositories:AgentModuleSupply"));
         services.Configure<AgentNamespaceSupplyRepositorySettings>(configuration.GetSection("Repositories:AgentNamespaceSupply"));
-        services.Configure<AgentStackSupplyRepositorySettings>(configuration.GetSection("Repositories:AgentStackSupply"));
         services.Configure<SecretRepositorySettings>(configuration.GetSection("Repositories:Secret"));
         services.Configure<ServicePrincipalGroupMemberRepositorySettings>(configuration.GetSection("Repositories:ServicePrincipalGroupMember"));
         services.Configure<ServicePrincipalModuleRoleAssignmentRepositorySettings>(configuration.GetSection("Repositories:ServicePrincipalModuleRoleAssignment"));
@@ -112,18 +107,13 @@ public static class RepositorySettings
         services.Configure<ServicePrincipalRepositorySettings>(configuration.GetSection("Repositories:ServicePrincipal"));
         services.Configure<ServicePrincipalFederatedCredentialRepositorySettings>(configuration.GetSection("Repositories:ServicePrincipalFederatedCredential"));
         services.Configure<ServicePrincipalRunnerRoleAssignmentRepositorySettings>(configuration.GetSection("Repositories:ServicePrincipalRunnerRoleAssignment"));
-        services.Configure<ServicePrincipalStackRoleAssignmentRepositorySettings>(configuration.GetSection("Repositories:ServicePrincipalStackRoleAssignment"));
         services.Configure<SourceRefresherPreselectionRepositorySettings>(configuration.GetSection("Repositories:SourceRefresherPreselection"));
-        services.Configure<StackRepositorySettings>(configuration.GetSection("Repositories:Stack"));
-        services.Configure<StackRoleAssignmentRepositorySettings>(configuration.GetSection("Repositories:StackRoleAssignment"));
-        services.Configure<StackSecretRepositorySettings>(configuration.GetSection("Repositories:StackSecret"));
         services.Configure<UserGroupMemberRepositorySettings>(configuration.GetSection("Repositories:UserGroupMember"));
         services.Configure<UserModuleRoleAssignmentRepositorySettings>(configuration.GetSection("Repositories:UserModuleRoleAssignment"));
         services.Configure<UserNamespaceRoleAssignmentRepositorySettings>(configuration.GetSection("Repositories:UserNamespaceRoleAssignment"));
         services.Configure<UserOrganizationRoleAssignmentRepositorySettings>(configuration.GetSection("Repositories:UserOrganizationRoleAssignment"));
         services.Configure<UserRepositorySettings>(configuration.GetSection("Repositories:User"));
         services.Configure<UserRunnerRoleAssignmentRepositorySettings>(configuration.GetSection("Repositories:UserRunnerRoleAssignment"));
-        services.Configure<UserStackRoleAssignmentRepositorySettings>(configuration.GetSection("Repositories:UserStackRoleAssignment"));
         services.Configure<VariableRepositorySettings>(configuration.GetSection("Repositories:Variable"));
         services.Configure<VariableSetRepositorySettings>(configuration.GetSection("Repositories:VariableSet"));
 
@@ -133,7 +123,6 @@ public static class RepositorySettings
 
         // Mission family (4 scopes)
         services.Configure<OrganizationMissionRepositorySettings>(configuration.GetSection("Repositories:OrganizationMission"));
-        services.Configure<StackMissionRepositorySettings>(configuration.GetSection("Repositories:StackMission"));
         services.Configure<NamespaceMissionRepositorySettings>(configuration.GetSection("Repositories:NamespaceMission"));
         services.Configure<ModuleMissionRepositorySettings>(configuration.GetSection("Repositories:ModuleMission"));
 

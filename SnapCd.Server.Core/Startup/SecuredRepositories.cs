@@ -26,7 +26,6 @@ public static class SecuredRepositories
 {
     public static IServiceCollection AddSnapCdSecuredRepositories(this IServiceCollection services)
     {
-        services.AddScoped<StackSecuredRepository>();
         services.AddScoped<ModuleSecuredRepository>();
         services.AddScoped<ModuleSagaSecuredRepository>();
         services.AddScoped<NamespaceSecuredRepository>();
@@ -65,13 +64,10 @@ public static class SecuredRepositories
         services.AddScoped<NamespaceInputFromDefinitionSecuredRepository<NamespaceEnvVarFromDefinition>>();
         services.AddScoped<NamespaceInputFromSecretSecuredRepository<NamespaceParamFromSecret>>();
         services.AddScoped<NamespaceInputFromSecretSecuredRepository<NamespaceEnvVarFromSecret>>();
-        services.AddScoped<RunnerStackSupplySecuredRepository>();
         services.AddScoped<RunnerNamespaceSupplySecuredRepository>();
         services.AddScoped<RunnerModuleSupplySecuredRepository>();
-        services.AddScoped<AgentStackSupplySecuredRepository>();
         services.AddScoped<AgentNamespaceSupplySecuredRepository>();
         services.AddScoped<AgentModuleSupplySecuredRepository>();
-        services.AddScoped<StackSecretSecuredRepository>();
         services.AddScoped<NamespaceSecretSecuredRepository>();
         services.AddScoped<ModuleSecretSecuredRepository>();
         services.AddScoped<SecretSecuredRepository>();
@@ -117,25 +113,21 @@ public static class SecuredRepositories
         services.AddScoped<VariableSecuredRepository>();
         
         services.AddScoped<OrganizationRoleAssignmentSecuredRepository>();
-        services.AddScoped<StackRoleAssignmentSecuredRepository>();
         services.AddScoped<NamespaceRoleAssignmentSecuredRepository>();
         services.AddScoped<ModuleRoleAssignmentSecuredRepository>();
         services.AddScoped<RunnerRoleAssignmentSecuredRepository>();
         
         services.AddScoped<UserOrganizationRoleAssignmentSecuredRepository>();
-        services.AddScoped<UserStackRoleAssignmentSecuredRepository>();
         services.AddScoped<UserNamespaceRoleAssignmentSecuredRepository>();
         services.AddScoped<UserModuleRoleAssignmentSecuredRepository>();
         services.AddScoped<UserRunnerRoleAssignmentSecuredRepository>();
         
         services.AddScoped<ServicePrincipalOrganizationRoleAssignmentSecuredRepository>();
-        services.AddScoped<ServicePrincipalStackRoleAssignmentSecuredRepository>();
         services.AddScoped<ServicePrincipalNamespaceRoleAssignmentSecuredRepository>();
         services.AddScoped<ServicePrincipalModuleRoleAssignmentSecuredRepository>();
         services.AddScoped<ServicePrincipalRunnerRoleAssignmentSecuredRepository>();
         
         services.AddScoped<GroupOrganizationRoleAssignmentSecuredRepository>();
-        services.AddScoped<GroupStackRoleAssignmentSecuredRepository>();
         services.AddScoped<GroupNamespaceRoleAssignmentSecuredRepository>();
         services.AddScoped<GroupModuleRoleAssignmentSecuredRepository>();
         services.AddScoped<GroupRunnerRoleAssignmentSecuredRepository>();
@@ -145,18 +137,15 @@ public static class SecuredRepositories
 
         // Mission family secured (4 scopes)
         services.AddScoped<OrganizationMissionSecuredRepository>();
-        services.AddScoped<StackMissionSecuredRepository>();
         services.AddScoped<NamespaceMissionSecuredRepository>();
         services.AddScoped<ModuleMissionSecuredRepository>();
 
         // IntegrationEvent family secured (4 scopes)
         services.AddScoped<OrganizationIntegrationEventSecuredRepository>();
-        services.AddScoped<StackIntegrationEventSecuredRepository>();
         services.AddScoped<NamespaceIntegrationEventSecuredRepository>();
         services.AddScoped<ModuleIntegrationEventSecuredRepository>();
 
         // IntegrationSupply family secured (3 scopes)
-        services.AddScoped<IntegrationStackSupplySecuredRepository>();
         services.AddScoped<IntegrationNamespaceSupplySecuredRepository>();
         services.AddScoped<IntegrationModuleSupplySecuredRepository>();
 

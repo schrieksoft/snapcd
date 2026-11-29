@@ -16,7 +16,6 @@ using SnapCd.Server.Core.Services.Utils;
 using SnapCd.Server.Core.Repositories.Organizations.Nonsecured;
 using SnapCd.Server.Core.Settings.Repositories;
 using SnapCd.Server.Core.Tests.Infrastructure;
-using Stack = SnapCd.Server.Core.Entities.Definition.Stack;
 
 namespace SnapCd.Server.Core.Tests.Tests.Misc;
 
@@ -71,16 +70,6 @@ public class NameValidationTests : IAsyncLifetime
         "0numeric"
     };
 
-    private StackRepository CreateStackRepository()
-    {
-        var principalProvider = _fixture.CreatePrincipalProvider(
-            _fixture.OrganizationPrincipals["0"][OrganizationRole.Owner].DirectUser.Id,
-            PrincipalDiscriminator.User,
-            _fixture.Organizations["0"].Id);
-        return new StackRepository(_dbContext, principalProvider, _fixture.CreateMockBus(),
-            Options.Create(new StackRepositorySettings()), _fixture.CreateMockQuotaService());
-    }
-
     private NamespaceRepository CreateNamespaceRepository()
     {
         var principalProvider = _fixture.CreatePrincipalProvider(
@@ -99,23 +88,6 @@ public class NameValidationTests : IAsyncLifetime
             _fixture.Organizations["0"].Id);
         return new ModuleRepository(_dbContext, principalProvider, _fixture.CreateMockBus(),
             _fixture.CreateModuleSettings());
-    }
-
-    [Theory]
-    [MemberData(nameof(InvalidNames))]
-    public async Task StackCreate_WithInvalidName_Throws_AndDoesNotPersist(string badName)
-    {
-        var repo = CreateStackRepository();
-        var stack = new Stack
-        {
-            Id = Guid.NewGuid(),
-            OrganizationId = _fixture.Organizations["0"].Id,
-            Name = badName
-        };
-
-        await Assert.ThrowsAsync<InvalidNameException>(() => repo.Create(stack));
-
-        Assert.False(await _dbContext.Stacks.AnyAsync(s => s.Id == stack.Id));
     }
 
     [Theory]
@@ -156,55 +128,6 @@ public class NameValidationTests : IAsyncLifetime
         await Assert.ThrowsAsync<InvalidNameException>(() => repo.Create(module));
 
         Assert.False(await _dbContext.Modules.AnyAsync(m => m.Id == module.Id));
-    }
-
-    [Fact]
-    public async Task StackUpdate_ToInvalidName_Throws_AndKeepsOldName()
-    {
-        var repo = CreateStackRepository();
-        var stack = await repo.Create(new Stack
-        {
-            Id = Guid.NewGuid(),
-            OrganizationId = _fixture.Organizations["0"].Id,
-            Name = "rename-victim"
-        });
-
-        try
-        {
-            stack.Name = "renamed/with/slashes";
-            await Assert.ThrowsAsync<InvalidNameException>(() => repo.Update(stack));
-
-            // A fresh context proves what actually reached the database
-            await using var verifyContext = _fixture.CreateDbContext();
-            var persisted = await verifyContext.Stacks.SingleAsync(s => s.Id == stack.Id);
-            Assert.Equal("rename-victim", persisted.Name);
-        }
-        finally
-        {
-            await _dbContext.Stacks.Where(s => s.Id == stack.Id).ExecuteDeleteAsync();
-        }
-    }
-
-    [Theory]
-    [MemberData(nameof(ValidNames))]
-    public async Task StackCreate_WithValidName_Succeeds(string goodName)
-    {
-        var repo = CreateStackRepository();
-        var stack = await repo.Create(new Stack
-        {
-            Id = Guid.NewGuid(),
-            OrganizationId = _fixture.Organizations["0"].Id,
-            Name = goodName
-        });
-
-        try
-        {
-            Assert.True(await _dbContext.Stacks.AnyAsync(s => s.Id == stack.Id));
-        }
-        finally
-        {
-            await _dbContext.Stacks.Where(s => s.Id == stack.Id).ExecuteDeleteAsync();
-        }
     }
 
     // Organization creation/rename runs through the same NameValidator.EnsureValid call in

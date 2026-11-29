@@ -9,6 +9,8 @@
 using EntityFramework.Exceptions.Common;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using SnapCd.Server.Core.Repositories.Organizations.Secured.RoleAssignments.Base;
+using SnapCd.Server.Core.Misc.Attributes;
 using SnapCd.Contracts.Constants;
 using SnapCd.Contracts.Dto.RoleAssignments.Base;
 using SnapCd.Server.Core.Misc.Constants;
@@ -18,6 +20,7 @@ using SnapCd.Server.Core.Services.Secured.Crud.RoleAssignment;
 namespace SnapCd.Server.Core.Controllers.Crud;
 
 [Route(ControllerEndpoints.StackRoleAssignment)]
+[PermissionSource(Repository = typeof(NamespaceRoleAssignmentSecuredRepository))]
 [ApiController]
 [Authorize("BearerPolicy")]
 public class StackRoleAssignmentController : ControllerBase

@@ -57,14 +57,6 @@ public class MissionCrossScope_RoleResolutionTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task StackMission_AgentRoles_BespokeWiring_IsConnected()
-    {
-        var principal = _fixture.ScopeReaderUsers["Agent0.Reader"];
-        var visible = await ListStackMissions(principal.Id);
-        Assert.NotEmpty(visible);
-    }
-
-    [Fact]
     public async Task NamespaceMission_AgentRoles_BespokeWiring_IsConnected()
     {
         var principal = _fixture.ScopeReaderUsers["Agent0.Reader"];
@@ -87,17 +79,6 @@ public class MissionCrossScope_RoleResolutionTests : IAsyncLifetime
         var repo = new OrganizationMissionSecuredRepository(
             new OrganizationMissionRepository(_dbContext, pp, _fixture.CreateMockBus(),
                 Options.Create(new OrganizationMissionRepositorySettings())),
-            pp);
-        return await repo.List(orgId);
-    }
-
-    private async Task<List<StackMission>> ListStackMissions(Guid principalId)
-    {
-        var orgId = _fixture.Organizations["0"].Id;
-        var pp = _fixture.CreatePrincipalProvider(principalId, PrincipalDiscriminator.User, orgId);
-        var repo = new StackMissionSecuredRepository(
-            new StackMissionRepository(_dbContext, pp, _fixture.CreateMockBus(),
-                Options.Create(new StackMissionRepositorySettings())),
             pp);
         return await repo.List(orgId);
     }

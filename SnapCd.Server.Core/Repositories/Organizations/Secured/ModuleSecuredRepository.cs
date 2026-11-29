@@ -80,10 +80,9 @@ public class ModuleSecuredRepository : GenericNamespaceChildSecuredRepository<Mo
 
         return PrincipalDiscriminator switch
         {
-            PrincipalDiscriminator.User => CanCreateInNamespaceWithModuleCreator<UserOrganizationRoleAssignment, UserStackRoleAssignment, UserNamespaceRoleAssignment>(
+            PrincipalDiscriminator.User => CanCreateInNamespaceWithModuleCreator<UserOrganizationRoleAssignment, UserNamespaceRoleAssignment>(
                 organizationId, principalId, parentId),
-            PrincipalDiscriminator.ServicePrincipal => CanCreateInNamespaceWithModuleCreator<ServicePrincipalOrganizationRoleAssignment, ServicePrincipalStackRoleAssignment,
-                ServicePrincipalNamespaceRoleAssignment>(
+            PrincipalDiscriminator.ServicePrincipal => CanCreateInNamespaceWithModuleCreator<ServicePrincipalOrganizationRoleAssignment, ServicePrincipalNamespaceRoleAssignment>(
                 organizationId, principalId, parentId),
             _ => throw new InvalidOperationException($"Unsupported principal discriminator: {PrincipalDiscriminator}")
         };
@@ -95,7 +94,6 @@ public class ModuleSecuredRepository : GenericNamespaceChildSecuredRepository<Mo
         return RoleQueryDispatch(
             organizationId,
             CreatePermissionMap.OrganizationRoles,
-            CreatePermissionMap.StackRoles,
             CreatePermissionMap.NamespaceRoles,
             CreatePermissionMap.ModuleRoles
         );
@@ -137,7 +135,6 @@ public class ModuleSecuredRepository : GenericNamespaceChildSecuredRepository<Mo
         return RoleQueryDispatch(
             organizationId,
             ReadMetadataPermissionMap.OrganizationRoles,
-            ReadMetadataPermissionMap.StackRoles,
             ReadMetadataPermissionMap.NamespaceRoles,
             ReadMetadataPermissionMap.ModuleRoles
         );
@@ -148,7 +145,6 @@ public class ModuleSecuredRepository : GenericNamespaceChildSecuredRepository<Mo
         return RoleQueryDispatch(
             organizationId,
             ReadPermissionMap.OrganizationRoles,
-            ReadPermissionMap.StackRoles,
             ReadPermissionMap.NamespaceRoles,
             ReadPermissionMap.ModuleRoles
         );
@@ -174,7 +170,6 @@ public class ModuleSecuredRepository : GenericNamespaceChildSecuredRepository<Mo
         return RoleQueryDispatch(
             organizationId,
             PausePermissionMap.OrganizationRoles,
-            PausePermissionMap.StackRoles,
             PausePermissionMap.NamespaceRoles,
             PausePermissionMap.ModuleRoles
         );
@@ -200,7 +195,6 @@ public class ModuleSecuredRepository : GenericNamespaceChildSecuredRepository<Mo
         return RoleQueryDispatch(
             organizationId,
             UpdatePermissionMap.OrganizationRoles,
-            UpdatePermissionMap.StackRoles,
             UpdatePermissionMap.NamespaceRoles,
             UpdatePermissionMap.ModuleRoles
         );
@@ -211,7 +205,6 @@ public class ModuleSecuredRepository : GenericNamespaceChildSecuredRepository<Mo
         return RoleQueryDispatch(
             organizationId,
             DeletePermissionMap.OrganizationRoles,
-            DeletePermissionMap.StackRoles,
             DeletePermissionMap.NamespaceRoles,
             DeletePermissionMap.ModuleRoles
         );
@@ -225,13 +218,12 @@ public class ModuleSecuredRepository : GenericNamespaceChildSecuredRepository<Mo
     protected override IQueryable<Module> RoleQueryDispatch(
         Guid organizationId,
         List<OrganizationRole> organizationRoles,
-        List<StackRole> stackRoles,
         List<NamespaceRole> namespaceRoles,
         List<ModuleRole> moduleRoles)
     {
         var principalId = PrincipalProvider.GetSubject(organizationId);
 
-        var roleQueryBase = base.RoleQueryDispatch(organizationId, organizationRoles, stackRoles, namespaceRoles, []);
+        var roleQueryBase = base.RoleQueryDispatch(organizationId, organizationRoles, namespaceRoles, []);
 
         var roleQueryModule = PrincipalDiscriminator switch
         {
@@ -267,12 +259,11 @@ public class ModuleSecuredRepository : GenericNamespaceChildSecuredRepository<Mo
     }
 
 
-    private bool CanCreateInNamespaceWithModuleCreator<TOrganizationRoleAssignment, TStackRoleAssignment, TNamespaceRoleAssignment>(
+    private bool CanCreateInNamespaceWithModuleCreator<TOrganizationRoleAssignment, TNamespaceRoleAssignment>(
         Guid organizationId,
         Guid principalId,
         Guid namespaceId)
         where TOrganizationRoleAssignment : class, IOrganizationRoleAssignment
-        where TStackRoleAssignment : class, IStackRoleAssignment
         where TNamespaceRoleAssignment : class, INamespaceRoleAssignment
     {
         // Check direct organization role assignment
@@ -315,65 +306,6 @@ public class ModuleSecuredRepository : GenericNamespaceChildSecuredRepository<Mo
         };
 
         if (hasOrgPermissionViaGroup)
-            return true;
-
-        // Check direct stack role assignment
-        var hasStackPermission = (
-            from ns in Repository.DbContext.Namespaces
-            where ns.Id == namespaceId && ns.OrganizationId == organizationId
-            join stack in Repository.DbContext.Stacks
-                on new { StackId = ns.StackId, ns.OrganizationId } equals new { StackId = stack.Id, stack.OrganizationId }
-            join assignment in Repository.DbContext.Set<TStackRoleAssignment>()
-                on new { StackId = stack.Id, stack.OrganizationId } equals new { assignment.StackId, assignment.OrganizationId }
-            where assignment.PrincipalId == principalId
-                  && CreatePermissionMap.StackRoles.Contains(assignment.RoleName)
-            select stack
-        ).Any();
-
-        if (hasStackPermission)
-            return true;
-
-        // Check group-based stack role assignment
-        var hasStackPermissionViaGroup = PrincipalDiscriminator switch
-        {
-            PrincipalDiscriminator.User => (
-                from ns in Repository.DbContext.Namespaces
-                where ns.Id == namespaceId && ns.OrganizationId == organizationId
-                join stack in Repository.DbContext.Stacks
-                    on new { StackId = ns.StackId, ns.OrganizationId } equals new { StackId = stack.Id, stack.OrganizationId }
-                join gum in Repository.DbContext.UserGroupMembers
-                    on organizationId equals gum.OrganizationId
-                join rgm in Repository.DbContext.RecursiveGroupMembers
-                    on new { RootGroupId = gum.GroupId, RootOrganizationId = gum.OrganizationId }
-                    equals new { rgm.RootGroupId, rgm.RootOrganizationId }
-                join assignment in Repository.DbContext.GroupStackRoleAssignments
-                    on new { StackId = stack.Id, OrganizationId = rgm.OrganizationId, GroupId = rgm.GroupId }
-                    equals new { assignment.StackId, assignment.OrganizationId, GroupId = assignment.PrincipalId }
-                where gum.UserId == principalId
-                      && CreatePermissionMap.StackRoles.Contains(assignment.RoleName)
-                select assignment
-            ).Any(),
-            PrincipalDiscriminator.ServicePrincipal => (
-                from ns in Repository.DbContext.Namespaces
-                where ns.Id == namespaceId && ns.OrganizationId == organizationId
-                join stack in Repository.DbContext.Stacks
-                    on new { StackId = ns.StackId, ns.OrganizationId } equals new { StackId = stack.Id, stack.OrganizationId }
-                join gspm in Repository.DbContext.ServicePrincipalGroupMembers
-                    on organizationId equals gspm.OrganizationId
-                join rgm in Repository.DbContext.RecursiveGroupMembers
-                    on new { RootGroupId = gspm.GroupId, RootOrganizationId = gspm.OrganizationId }
-                    equals new { rgm.RootGroupId, rgm.RootOrganizationId }
-                join assignment in Repository.DbContext.GroupStackRoleAssignments
-                    on new { StackId = stack.Id, OrganizationId = rgm.OrganizationId, GroupId = rgm.GroupId }
-                    equals new { assignment.StackId, assignment.OrganizationId, GroupId = assignment.PrincipalId }
-                where gspm.ServicePrincipalId == principalId
-                      && CreatePermissionMap.StackRoles.Contains(assignment.RoleName)
-                select assignment
-            ).Any(),
-            _ => false
-        };
-
-        if (hasStackPermissionViaGroup)
             return true;
 
         // A role on any Namespace above this one also grants creation in it. The closure holds the

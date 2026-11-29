@@ -30,7 +30,6 @@ public class SecretServiceFactory
 {
     private readonly SecretSecuredRepositoryFactory _securedRepositoryFactory;
     private readonly SecretRepositoryFactory _repositoryFactory;
-    private readonly StackSecretSecuredRepositoryFactory _stackSecuredRepositoryFactory;
     private readonly NamespaceSecretSecuredRepositoryFactory _namespaceSecuredRepositoryFactory;
     private readonly ModuleSecretSecuredRepositoryFactory _moduleSecuredRepositoryFactory;
     private readonly IVaultFactory _vaultFactory;
@@ -39,7 +38,6 @@ public class SecretServiceFactory
     public SecretServiceFactory(
         SecretSecuredRepositoryFactory securedRepositoryFactory,
         SecretRepositoryFactory repositoryFactory,
-        StackSecretSecuredRepositoryFactory stackSecuredRepositoryFactory,
         NamespaceSecretSecuredRepositoryFactory namespaceSecuredRepositoryFactory,
         ModuleSecretSecuredRepositoryFactory moduleSecuredRepositoryFactory,
         IVaultFactory vaultFactory,
@@ -48,7 +46,6 @@ public class SecretServiceFactory
     {
         _securedRepositoryFactory = securedRepositoryFactory;
         _repositoryFactory = repositoryFactory;
-        _stackSecuredRepositoryFactory = stackSecuredRepositoryFactory;
         _namespaceSecuredRepositoryFactory = namespaceSecuredRepositoryFactory;
         _moduleSecuredRepositoryFactory = moduleSecuredRepositoryFactory;
         _vaultFactory = vaultFactory;
@@ -60,7 +57,6 @@ public class SecretServiceFactory
         return new SecretService(
             _securedRepositoryFactory.Create(principalProvider),
             _repositoryFactory.Create(),
-            _stackSecuredRepositoryFactory.Create(principalProvider),
             _namespaceSecuredRepositoryFactory.Create(principalProvider),
             _moduleSecuredRepositoryFactory.Create(principalProvider),
             _vaultFactory,
@@ -72,7 +68,6 @@ public class SecretService : GenericCrudService<Secret, SecretMetadata, SecretCr
     SecretDeletedEvent, SecretRepositorySettings>
 {
     private readonly IVaultFactory _vaultFactory;
-    private readonly StackSecretSecuredRepository _stackSecretSecuredRepository;
     private readonly NamespaceSecretSecuredRepository _namespaceSecretSecuredRepository;
     private readonly ModuleSecretSecuredRepository _moduleSecretSecuredRepository;
     private readonly SecretStoreSettings _secretStoreSettings;
@@ -80,7 +75,6 @@ public class SecretService : GenericCrudService<Secret, SecretMetadata, SecretCr
     public SecretService(
         SecretSecuredRepository securedRepository,
         SecretRepository repository,
-        StackSecretSecuredRepository stackSecretSecuredRepository,
         NamespaceSecretSecuredRepository namespaceSecretSecuredRepository,
         ModuleSecretSecuredRepository moduleSecretSecuredRepository,
         IVaultFactory vaultFactory,
@@ -88,7 +82,6 @@ public class SecretService : GenericCrudService<Secret, SecretMetadata, SecretCr
     ) : base(securedRepository)
     {
         _vaultFactory = vaultFactory;
-        _stackSecretSecuredRepository = stackSecretSecuredRepository;
         _namespaceSecretSecuredRepository = namespaceSecretSecuredRepository;
         _moduleSecretSecuredRepository = moduleSecretSecuredRepository;
         _secretStoreSettings = secretStoreSettings.Value;
@@ -118,7 +111,6 @@ public class SecretService : GenericCrudService<Secret, SecretMetadata, SecretCr
     {
         base.Dispose();
         SecuredRepository.Repository.Dispose();
-        _stackSecretSecuredRepository.Dispose();
         _namespaceSecretSecuredRepository.Dispose();
         _moduleSecretSecuredRepository.Dispose();
     }
@@ -162,7 +154,6 @@ public class SecretService : GenericCrudService<Secret, SecretMetadata, SecretCr
         // Check permissions including inherited permissions from the secret's scope
         return secret switch
         {
-            StackSecret stackSecret => _stackSecretSecuredRepository.CanCreate(stackSecret.StackId, organizationId),
             NamespaceSecret namespaceSecret => _namespaceSecretSecuredRepository.CanCreate(namespaceSecret.NamespaceId, organizationId),
             ModuleSecret moduleSecret => _moduleSecretSecuredRepository.CanCreate(moduleSecret.ModuleId, organizationId),
             _ => false
@@ -175,7 +166,6 @@ public class SecretService : GenericCrudService<Secret, SecretMetadata, SecretCr
         // Check permissions including inherited permissions from the secret's scope
         return secret switch
         {
-            StackSecret stackSecret => await _stackSecretSecuredRepository.Create(stackSecret, false),
             NamespaceSecret namespaceSecret => await _namespaceSecretSecuredRepository.Create(namespaceSecret, false),
             ModuleSecret moduleSecret => await _moduleSecretSecuredRepository.Create(moduleSecret, false),
             _ => throw new InvalidOperationException($"Unsupported secret type: {secret.GetType().Name}")
@@ -187,7 +177,6 @@ public class SecretService : GenericCrudService<Secret, SecretMetadata, SecretCr
         // Check permissions including inherited permissions from the secret's scope
         return secret switch
         {
-            StackSecret stackSecret => await _stackSecretSecuredRepository.Update(stackSecret, false),
             NamespaceSecret namespaceSecret => await _namespaceSecretSecuredRepository.Update(namespaceSecret, false),
             ModuleSecret moduleSecret => await _moduleSecretSecuredRepository.Update(moduleSecret, false),
             _ => throw new InvalidOperationException($"Unsupported secret type: {secret.GetType().Name}")

@@ -27,7 +27,6 @@ public static class Repositories
     public static IServiceCollection AddSnapCdRepositories(this IServiceCollection services)
     {
         // Core Entity Repositories
-        services.AddScoped<StackRepository>();
         services.AddScoped<ModuleRepository>();
         services.AddScoped<ModuleSagaRepository>();
         services.AddScoped<NamespaceRepository>();
@@ -67,13 +66,10 @@ public static class Repositories
         services.AddScoped<NamespaceInputFromDefinitionRepository<NamespaceEnvVarFromDefinition>>();
         services.AddScoped<NamespaceInputFromSecretRepository<NamespaceParamFromSecret>>();
         services.AddScoped<NamespaceInputFromSecretRepository<NamespaceEnvVarFromSecret>>();
-        services.AddScoped<RunnerStackSupplyRepository>();
         services.AddScoped<RunnerNamespaceSupplyRepository>();
         services.AddScoped<RunnerModuleSupplyRepository>();
-        services.AddScoped<AgentStackSupplyRepository>();
         services.AddScoped<AgentNamespaceSupplyRepository>();
         services.AddScoped<AgentModuleSupplyRepository>();
-        services.AddScoped<StackSecretRepository>();
         services.AddScoped<NamespaceSecretRepository>();
         services.AddScoped<ModuleSecretRepository>();
         services.AddScoped<SecretRepository>();
@@ -123,25 +119,21 @@ public static class Repositories
         services.AddScoped<VariableRepository>();
         
         services.AddScoped<OrganizationRoleAssignmentRepository>();
-        services.AddScoped<StackRoleAssignmentRepository>();
         services.AddScoped<NamespaceRoleAssignmentRepository>();
         services.AddScoped<ModuleRoleAssignmentRepository>();
         services.AddScoped<RunnerRoleAssignmentRepository>();
         
         services.AddScoped<UserOrganizationRoleAssignmentRepository>();
-        services.AddScoped<UserStackRoleAssignmentRepository>();
         services.AddScoped<UserNamespaceRoleAssignmentRepository>();
         services.AddScoped<UserModuleRoleAssignmentRepository>();
         services.AddScoped<UserRunnerRoleAssignmentRepository>();
         
         services.AddScoped<ServicePrincipalOrganizationRoleAssignmentRepository>();
-        services.AddScoped<ServicePrincipalStackRoleAssignmentRepository>();
         services.AddScoped<ServicePrincipalNamespaceRoleAssignmentRepository>();
         services.AddScoped<ServicePrincipalModuleRoleAssignmentRepository>();
         services.AddScoped<ServicePrincipalRunnerRoleAssignmentRepository>();
         
         services.AddScoped<GroupOrganizationRoleAssignmentRepository>();
-        services.AddScoped<GroupStackRoleAssignmentRepository>();
         services.AddScoped<GroupNamespaceRoleAssignmentRepository>();
         services.AddScoped<GroupModuleRoleAssignmentRepository>();
         services.AddScoped<GroupRunnerRoleAssignmentRepository>();
@@ -152,18 +144,15 @@ public static class Repositories
 
         // Mission family (4 scopes, raw)
         services.AddScoped<OrganizationMissionRepository>();
-        services.AddScoped<StackMissionRepository>();
         services.AddScoped<NamespaceMissionRepository>();
         services.AddScoped<ModuleMissionRepository>();
 
         // IntegrationEvent family (4 scopes, raw)
         services.AddScoped<OrganizationIntegrationEventRepository>();
-        services.AddScoped<StackIntegrationEventRepository>();
         services.AddScoped<NamespaceIntegrationEventRepository>();
         services.AddScoped<ModuleIntegrationEventRepository>();
 
         // IntegrationSupply family (3 scopes, raw)
-        services.AddScoped<IntegrationStackSupplyRepository>();
         services.AddScoped<IntegrationNamespaceSupplyRepository>();
         services.AddScoped<IntegrationModuleSupplyRepository>();
 

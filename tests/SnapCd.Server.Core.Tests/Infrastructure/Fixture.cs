@@ -273,9 +273,9 @@ public class Fixture : IAsyncLifetime
 
     /// <summary>
     /// Puts the seeded Stacks in the state a migrated database is in: each has a root Namespace of
-    /// its own id, holding its Namespaces, roles, supplies, missions and integration events. The
-    /// statements are the migration's own. Two things differ from a migrated database: the Secrets
-    /// are left on the Stack, and the roots set no output restriction.
+    /// its own id, holding its Namespaces, roles, supplies, missions, integration events and Secrets. The
+    /// statements are the migration's own. One thing differs from a migrated database: the roots
+    /// set no output restriction.
     /// </summary>
     private static async Task GiveEachStackItsRoot(SnapCdDbContext dbContext)
     {
@@ -287,7 +287,7 @@ public class Fixture : IAsyncLifetime
         var batches = System.Text.RegularExpressions.Regex
             .Split(await reader.ReadToEndAsync(), @"^\s*GO\s*$",
                 System.Text.RegularExpressions.RegexOptions.Multiline | System.Text.RegularExpressions.RegexOptions.IgnoreCase)
-            .Where(batch => !string.IsNullOrWhiteSpace(batch) && !batch.Contains("dbo.Secrets"));
+            .Where(batch => !string.IsNullOrWhiteSpace(batch));
 
         await dbContext.Database.ExecuteSqlRawAsync($"DROP INDEX {index} ON dbo.Namespaces");
 

@@ -51,7 +51,6 @@ public static class PermissionDocExtractor
     private static readonly (string Name, Func<PermissionMap, IEnumerable<Enum>> Roles)[] Dimensions =
     [
         ("organization", m => m.OrganizationRoles.Cast<Enum>()),
-        ("stack", m => m.StackRoles.Cast<Enum>()),
         ("namespace", m => m.NamespaceRoles.Concat(m.NamespaceRolesBelowOnly).Cast<Enum>()),
         ("module", m => m.ModuleRoles.Cast<Enum>()),
         ("agent", m => m.AgentRoles.Cast<Enum>()),

@@ -157,39 +157,6 @@ public class SignalEdgeBlocksDeleteTests : IAsyncLifetime
         Assert.Null(await db.Namespaces.AsNoTracking().FirstOrDefaultAsync(n => n.Id == h.NamespaceId));
     }
 
-    /// <summary>A stack delete cascades namespaces, so it reaches the same constraint again.</summary>
-    [Fact]
-    public async Task A_Stack_Holding_Modules_With_Edges_Deletes()
-    {
-        var h = await SeedHierarchy();
-        await SeedWaveWithEdges(h);
-
-        await StackRepo().ExecuteDelete(h.StackId, _organizationId);
-
-        await AssertModuleAndSagasGone(h.MiddleId);
-
-        await using var db = _fixture.CreateDbContext();
-        Assert.Null(await db.Stacks.AsNoTracking().FirstOrDefaultAsync(s => s.Id == h.StackId));
-    }
-
-    /// <summary>
-    /// The wave itself outlives the Modules, and its own rows are gone. A wave row left behind
-    /// with no edges would read as an empty wave rather than a deleted one.
-    /// </summary>
-    [Fact]
-    public async Task A_Stack_Delete_Leaves_No_Edges_Behind()
-    {
-        var h = await SeedHierarchy();
-        var waveId = await SeedWaveWithEdges(h);
-        await SeedAttempt(waveId, h.MiddleId);
-
-        await StackRepo().ExecuteDelete(h.StackId, _organizationId);
-
-        await using var db = _fixture.CreateDbContext();
-        Assert.Empty(await db.SignalEdges.AsNoTracking().Where(e => e.ProbeWaveId == waveId).ToListAsync());
-        Assert.Empty(await db.ModuleProbeAttempts.AsNoTracking().Where(a => a.ProbeWaveId == waveId).ToListAsync());
-    }
-
     private async Task AssertModuleAndSagasGone(Guid moduleId)
     {
         await using var db = _fixture.CreateDbContext();
@@ -322,19 +289,6 @@ public class SignalEdgeBlocksDeleteTests : IAsyncLifetime
         await SeedSets(waveId, h.MiddleId);
 
         await NamespaceRepo().ExecuteDelete(h.NamespaceId, _organizationId);
-
-        await AssertModuleAndSagasGone(h.MiddleId);
-        await AssertNoSetsFor(h.MiddleId);
-    }
-
-    [Fact]
-    public async Task A_Stack_Holding_A_Module_That_Reported_Deletes()
-    {
-        var h = await SeedHierarchy();
-        var waveId = await SeedWaveWithEdges(h);
-        await SeedSets(waveId, h.MiddleId);
-
-        await StackRepo().ExecuteDelete(h.StackId, _organizationId);
 
         await AssertModuleAndSagasGone(h.MiddleId);
         await AssertNoSetsFor(h.MiddleId);
@@ -495,10 +449,6 @@ public class SignalEdgeBlocksDeleteTests : IAsyncLifetime
 
     private NamespaceRepository NamespaceRepo() =>
         new(_fixture.CreateDbContext(), Principal(), _fixture.CreateMockBus(), _fixture.CreateNamespaceSettings());
-
-    private StackRepository StackRepo() =>
-        new(_fixture.CreateDbContext(), Principal(), _fixture.CreateMockBus(),
-            Options.Create(new StackRepositorySettings()));
 
     private IPrincipalProvider Principal() =>
         _fixture.CreatePrincipalProvider(Guid.Empty, PrincipalDiscriminator.User, _organizationId);
