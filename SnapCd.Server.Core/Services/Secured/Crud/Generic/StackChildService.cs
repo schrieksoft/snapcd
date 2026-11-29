@@ -96,7 +96,7 @@ public abstract class StackChildService<TEntity, TCreateDto, TUpdateDto, TDto, T
     private async Task EnsureIsRoot(Guid stackId, Guid organizationId)
     {
         var isRoot = await Db.Namespaces.AnyAsync(n =>
-            n.Id == stackId && n.OrganizationId == organizationId && n.ParentNamespaceId == null && n.Id == n.StackId);
+            n.Id == stackId && n.OrganizationId == organizationId && n.ParentNamespaceId == null);
 
         if (!isRoot) throw new EntityNotFoundException($"Stack with ID {stackId} not found.");
     }

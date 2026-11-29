@@ -47,7 +47,6 @@ public sealed class NestedScenario(Fixture fixture) : IAsyncDisposable
         {
             Id = Guid.NewGuid(),
             Name = $"nested_{Guid.NewGuid():N}",
-            StackId = fixture.Stacks[stackKey].Id,
             OrganizationId = OrganizationId,
             ParentNamespaceId = parentId,
             CreatedDateTime = DateTime.UtcNow
@@ -235,7 +234,6 @@ public sealed class NestedScenario(Fixture fixture) : IAsyncDisposable
     {
         await using var db = fixture.CreateDbContext();
 
-        await db.UserStackRoleAssignments.Where(x => _users.Contains(x.UserId)).ExecuteDeleteAsync();
         await db.UserNamespaceRoleAssignments.Where(x => _users.Contains(x.UserId)).ExecuteDeleteAsync();
         await db.UserModuleRoleAssignments.Where(x => _users.Contains(x.UserId)).ExecuteDeleteAsync();
 
@@ -255,9 +253,6 @@ public sealed class NestedScenario(Fixture fixture) : IAsyncDisposable
 
         foreach (var id in deepestFirst)
             await db.Namespaces.Where(n => n.Id == id).ExecuteDeleteAsync();
-
-        // A root made by the code under test brought a Stack row of its own id.
-        await db.Stacks.Where(s => _namespaces.Contains(s.Id)).ExecuteDeleteAsync();
 
         await db.Runners.Where(r => _runners.Contains(r.Id)).ExecuteDeleteAsync();
         await db.ServicePrincipals.Where(s => _servicePrincipals.Contains(s.Id)).ExecuteDeleteAsync();

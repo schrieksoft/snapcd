@@ -26,7 +26,6 @@ using Namespace = SnapCd.Server.Core.Entities.Definition.Namespace;
 using Organization = SnapCd.Server.Core.Entities.Definition.Organization;
 using Runner = SnapCd.Server.Core.Entities.Definition.Runner;
 using ServicePrincipal = SnapCd.Server.Core.Entities.Definition.ServicePrincipal;
-using Stack = SnapCd.Server.Core.Entities.Definition.Stack;
 
 namespace SnapCd.Server.Core.Tests.Infrastructure;
 
@@ -134,11 +133,11 @@ public class DependencyGraphConcurrencyFixture : IAsyncLifetime
         };
         dbContext.Add(runner);
 
-        var stack = new Stack { Id = Guid.NewGuid(), OrganizationId = org.Id, Name = "concurrency-tests" };
+        var stack = new Namespace { Id = Guid.NewGuid(), OrganizationId = org.Id, Name = "concurrency-tests" };
         dbContext.Add(stack);
         await dbContext.SaveChangesAsync();
 
-        var ns = new Namespace { Id = Guid.NewGuid(), OrganizationId = org.Id, StackId = stack.Id, Name = "dependency-edges" };
+        var ns = new Namespace { Id = Guid.NewGuid(), OrganizationId = org.Id, ParentNamespaceId = stack.Id, Name = "dependency-edges" };
         dbContext.Add(ns);
         await dbContext.SaveChangesAsync();
 

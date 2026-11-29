@@ -76,10 +76,11 @@ public class DestroyModuleGraphService : ModuleGraphServiceBase, IDisposable
         // Get the root module information
         var rootModule = await _dbContext.Modules
             .Include(m => m.Namespace)
-            .ThenInclude(n => n.Stack)
             .FirstOrDefaultAsync(m => m.Id == rootModuleId);
 
         if (rootModule == null) throw new ArgumentException($"Module with ID {rootModuleId} not found");
+
+        var root = await NamespaceRoot.Of(_dbContext, rootModule.NamespaceId);
 
         // Get all unique module IDs from the dependency edges, including the root module
         var moduleIds = allEdges.SelectMany(e => e.ReferencedModuleId.HasValue ? new[] { e.DefinedModuleId, e.ReferencedModuleId.Value } : new[] { e.DefinedModuleId }).Distinct().ToList();
@@ -100,9 +101,9 @@ public class DestroyModuleGraphService : ModuleGraphServiceBase, IDisposable
                 Name = rootModule.Name,
                 NamespaceName = rootModule.Namespace.Name,
                 NamespaceId = rootModule.NamespaceId,
-                StackName = rootModule.Namespace.Stack.Name,
-                StackId = rootModule.Namespace.StackId,
-                DisplayName = $"{rootModule.Namespace.Stack.Name}/{rootModule.Namespace.Name}/{rootModule.Name}"
+                StackName = root.Name,
+                StackId = root.Id,
+                DisplayName = $"{root.Name}/{rootModule.Namespace.Name}/{rootModule.Name}"
             };
 
         foreach (var moduleId in moduleIds)
@@ -261,11 +262,12 @@ public class DestroyModuleGraphService : ModuleGraphServiceBase, IDisposable
         {
             var rootModule = await _dbContext.Modules
                 .Include(m => m.Namespace)
-                .ThenInclude(n => n.Stack)
                 .FirstOrDefaultAsync(m => m.Id == moduleId);
 
             if (rootModule != null)
             {
+                var root = await NamespaceRoot.Of(_dbContext, rootModule.NamespaceId);
+
                 // Additionally add root module
                 var rootModuleSaga = await _dbContext.ModuleSagas
                     .FirstOrDefaultAsync(ms => ms.CorrelationId == moduleId);
@@ -286,9 +288,9 @@ public class DestroyModuleGraphService : ModuleGraphServiceBase, IDisposable
                     Name = rootModule.Name,
                     NamespaceName = rootModule.Namespace.Name,
                     NamespaceId = rootModule.NamespaceId,
-                    StackName = rootModule.Namespace.Stack.Name,
-                    StackId = rootModule.Namespace.StackId,
-                    DisplayName = $"{rootModule.Namespace.Stack.Name}/{rootModule.Namespace.Name}/{rootModule.Name}",
+                    StackName = root.Name,
+                    StackId = root.Id,
+                    DisplayName = $"{root.Name}/{rootModule.Namespace.Name}/{rootModule.Name}",
                     LatestActualState = latestCompletedJob?.ActualStateHeadline,
                     DesiredState = rootModuleSaga?.DesiredStateHeadline,
                     QueuedDesiredState = rootModuleSaga?.QueuedDesiredStateHeadline,

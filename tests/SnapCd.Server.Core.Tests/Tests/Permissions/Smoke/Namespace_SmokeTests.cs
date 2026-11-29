@@ -72,7 +72,7 @@ public class Namespace_SmokeTests : IAsyncLifetime
         {
             Id = Guid.NewGuid(),
             Name = $"{nameof(Create_OwnerCanCreate)}_Namespace_{Guid.NewGuid():N}",
-            StackId = _fixture.Stacks["00"].Id,
+            ParentNamespaceId = _fixture.Stacks["00"].Id,
             OrganizationId = _fixture.Organizations["0"].Id,
         };
         await repo.Create(ns);
@@ -87,7 +87,7 @@ public class Namespace_SmokeTests : IAsyncLifetime
         {
             Id = Guid.NewGuid(),
             Name = $"{nameof(Create_NoRoleCannotCreate)}_Namespace_{Guid.NewGuid():N}",
-            StackId = _fixture.Stacks["00"].Id,
+            ParentNamespaceId = _fixture.Stacks["00"].Id,
             OrganizationId = _fixture.Organizations["0"].Id,
         };
         await Assert.ThrowsAsync<PrincipalNotAuthorizedException>(() => repo.Create(ns));

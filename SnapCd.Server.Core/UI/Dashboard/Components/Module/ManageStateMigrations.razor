@@ -26,6 +26,7 @@
 @using SnapCd.Server.Core.UI.Dashboard.Components.Approvals
 @using SnapCd.Server.Core.UI.Dashboard.Dialogs.Transfers
 @using SnapCd.Server.Core.UI.Dashboard.Dialogs.StateMigrations
+@using SnapCd.Server.Core.Views
 
 @inject ISnackbar Snackbar
 @inject IDialogService DialogService
@@ -667,9 +668,10 @@ else
             : transfer.ModuleId;
 
         await using var db = await TransferDbContextFactory.CreateDbContextAsync();
+        var roots = NamespaceRoot.Of(db);
         var other = await db.Modules.AsNoTracking()
             .Where(m => m.Id == otherId && m.OrganizationId == OrganizationId)
-            .Select(m => new { m.Name, Namespace = m.Namespace.Name, Stack = m.Namespace.Stack.Name })
+            .Select(m => new { m.Name, Namespace = m.Namespace.Name, Stack = roots.Where(r => r.NamespaceId == m.NamespaceId).Select(r => r.Name).First() })
             .FirstOrDefaultAsync();
 
         _otherModuleName = other is null ? null : $"{other.Namespace}/{other.Name}";
@@ -972,12 +974,14 @@ else
     private async Task LoadTransferCandidates()
     {
         await using var db = await TransferDbContextFactory.CreateDbContextAsync();
+        var roots = NamespaceRoot.Of(db);
+        var rootId = await roots.Where(r => r.NamespaceId == Module.NamespaceId).Select(r => r.Id).FirstAsync();
 
         // Any Module in the same Stack, not just the same Namespace: a transfer moves resources
         // between two roots of one deployment, and those need not share a Namespace.
         _transferCandidates = await db.Modules.AsNoTracking()
             .Where(m => m.OrganizationId == OrganizationId
-                        && m.Namespace.StackId == Module.Namespace.StackId
+                        && roots.Any(r => r.NamespaceId == m.NamespaceId && r.Id == rootId)
                         && m.Id != Module.Id)
             .OrderBy(m => m.Name)
             .ToListAsync();

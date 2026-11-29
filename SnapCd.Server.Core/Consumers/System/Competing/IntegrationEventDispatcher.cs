@@ -20,6 +20,7 @@ using SnapCd.Server.Core.Services.Interfaces.Integrations.Codecs;
 using SnapCd.Server.Core.Services.Nonsecured.Integrations;
 using SnapCd.Server.Core.Services.Utils.Integrations;
 using SnapCd.Server.Core.Settings;
+using SnapCd.Server.Core.Views;
 
 namespace SnapCd.Server.Core.Consumers.System.Competing;
 
@@ -122,9 +123,10 @@ public class IntegrationEventDispatcher :
         ctx["moduleId"] = moduleId.ToString();
         ctx["jobId"] = jobId?.ToString() ?? "";
 
+        var roots = NamespaceRoot.Of(_dbContext);
         var moduleScope = await _dbContext.Modules
             .Where(m => m.Id == moduleId && m.OrganizationId == organizationId)
-            .Select(m => new { m.Name, NamespaceName = m.Namespace.Name, StackName = m.Namespace.Stack.Name })
+            .Select(m => new { m.Name, NamespaceName = m.Namespace.Name, StackName = roots.Where(r => r.NamespaceId == m.NamespaceId).Select(r => r.Name).First() })
             .FirstOrDefaultAsync(ct);
         ctx["moduleName"] = moduleScope?.Name ?? "";
         ctx["namespaceName"] = moduleScope?.NamespaceName ?? "";

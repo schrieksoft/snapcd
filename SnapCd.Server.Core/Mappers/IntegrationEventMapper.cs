@@ -17,9 +17,6 @@ public static class IntegrationEventMapper
     public static IntegrationEventDto ToDto(OrganizationIntegrationEvent e)
         => new() { Id = e.Id, Scope = IntegrationEventScope.Organization, ScopeId = null, IntegrationId = e.IntegrationId, Trigger = e.Trigger, Template = e.Template, Filter = e.Filter, IsDisabled = e.IsDisabled };
 
-    public static IntegrationEventDto ToDto(StackIntegrationEvent e)
-        => new() { Id = e.Id, Scope = IntegrationEventScope.Stack, ScopeId = e.StackId, IntegrationId = e.IntegrationId, Trigger = e.Trigger, Template = e.Template, Filter = e.Filter, IsDisabled = e.IsDisabled };
-
     public static IntegrationEventDto ToDto(NamespaceIntegrationEvent e)
         => new() { Id = e.Id, Scope = IntegrationEventScope.Namespace, ScopeId = e.NamespaceId, IntegrationId = e.IntegrationId, Trigger = e.Trigger, Template = e.Template, Filter = e.Filter, IsDisabled = e.IsDisabled };
 

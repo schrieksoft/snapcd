@@ -300,7 +300,7 @@ public class MaintenanceGateTests : IAsyncLifetime
         {
             ModuleId = _moduleId,
             NamespaceId = _module.NamespaceId,
-            StackId = _module.Namespace.StackId,
+            StackId = _module.Namespace.ParentNamespaceId ?? _module.NamespaceId,
             OrganizationId = _organizationId,
             RunnerId = _runner.Id,
             ModuleName = _module.Name,

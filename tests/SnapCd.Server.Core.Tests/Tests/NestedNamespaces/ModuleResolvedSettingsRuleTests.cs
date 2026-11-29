@@ -269,9 +269,8 @@ public class ModuleResolvedSettingsRuleTests(Fixture fixture) : IAsyncLifetime
         {
             Id = Guid.NewGuid(),
             Name = $"{parent?.Name ?? $"rule_{Guid.NewGuid():N}"}_{variant}",
-            StackId = fixture.Stacks["00"].Id,
             OrganizationId = _organizationId,
-            ParentNamespaceId = parent?.Id,
+            ParentNamespaceId = parent?.Id ?? fixture.Stacks["00"].Id,
             CreatedDateTime = DateTime.UtcNow
         };
 

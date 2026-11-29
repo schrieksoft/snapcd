@@ -24,7 +24,7 @@ namespace SnapCd.Server.Core.Services.Secured.Crud;
 public class StackService(NamespaceSecuredRepository namespaces) : IDisposable
 {
     private static readonly Expression<Func<Namespace, bool>> IsRoot =
-        n => n.ParentNamespaceId == null && n.Id == n.StackId;
+        n => n.ParentNamespaceId == null;
 
     public void Dispose() => namespaces.Dispose();
 

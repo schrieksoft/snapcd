@@ -36,8 +36,6 @@ public class Runner : AuditBase, IEntity, IOrganizationChild, ICreationTrackable
 
     public List<RunnerNamespaceSupply> RunnerNamespaceSupplies { get; set; } = null!;
 
-    public List<RunnerStackSupply> RunnerStackSupplies { get; set; } = null!;
-
     public List<SourceRefresherPreselection> SourceRefresherPreselections { get; set; } = null!;
 
     public List<RunnerRoleAssignment> RunnerRoleAssignments { get; set; } = null!;

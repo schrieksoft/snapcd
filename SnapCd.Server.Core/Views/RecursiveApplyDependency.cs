@@ -78,6 +78,4 @@ public class RecursiveApplyDependency : IRecursiveDependency
     public Module? ReferencedModule { get; set; }
     public Namespace DefinedNamespace { get; set; } = null!;
     public Namespace? ReferencedNamespace { get; set; }
-    public Stack DefinedStack { get; set; } = null!;
-    public Stack? ReferencedStack { get; set; }
 }

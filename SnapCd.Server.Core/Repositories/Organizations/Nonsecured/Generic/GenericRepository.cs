@@ -23,6 +23,7 @@ using SnapCd.Server.Core.Services.Interfaces.PrincipalProvider;
 using SnapCd.Server.Core.Services.Nonsecured.MaintenanceMode;
 using SnapCd.Server.Core.Services.Utils;
 using SnapCd.Server.Core.Views.Metadata;
+using SnapCd.Server.Core.Views;
 
 namespace SnapCd.Server.Core.Repositories.Organizations.Nonsecured.Generic;
 
@@ -51,6 +52,9 @@ public abstract class GenericRepository<TEntity, TDto, TMetadata, TCreateEvent, 
     /// event would be noise. Audit fields are still stamped. Set once via the constructor; default false.
     /// </summary>
     protected readonly bool SuppressEvents;
+
+    /// <summary>The top-level Namespace above each Namespace, to compose into a query on this repository.</summary>
+    public IQueryable<NamespaceRoot> NamespaceRoots() => NamespaceRoot.Of(DbContext);
 
     public GenericRepository(SnapCdDbContext dbContext, IPrincipalProvider principalProvider, IPublishEndpoint bus, IOptions<TSettings> options, QuotaService? quotaService = null, bool suppressEvents = false)
     {

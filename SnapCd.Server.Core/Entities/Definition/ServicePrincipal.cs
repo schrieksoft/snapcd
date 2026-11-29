@@ -25,7 +25,6 @@ public class ServicePrincipal : OpenIddictEntityFrameworkCoreApplication<Guid, A
 
     // NEW Role Assignment navigation properties
     public virtual ICollection<ServicePrincipalOrganizationRoleAssignment> ServicePrincipalOrganizationRoleAssignments { get; set; } = new List<ServicePrincipalOrganizationRoleAssignment>();
-    public virtual ICollection<ServicePrincipalStackRoleAssignment> ServicePrincipalStackRoleAssignments { get; set; } = new List<ServicePrincipalStackRoleAssignment>();
     public virtual ICollection<ServicePrincipalNamespaceRoleAssignment> ServicePrincipalNamespaceRoleAssignments { get; set; } = new List<ServicePrincipalNamespaceRoleAssignment>();
     public virtual ICollection<ServicePrincipalModuleRoleAssignment> ServicePrincipalModuleRoleAssignments { get; set; } = new List<ServicePrincipalModuleRoleAssignment>();
     public virtual ICollection<ServicePrincipalRunnerRoleAssignment> ServicePrincipalRunnerRoleAssignments { get; set; } = new List<ServicePrincipalRunnerRoleAssignment>();

@@ -45,7 +45,7 @@ public class DeletedRowReadsAsNotFoundTests : IAsyncLifetime
     {
         await using var db = _fixture.CreateDbContext();
         await db.Namespaces.Where(n => _stacks.Contains(n.Id)).ExecuteDeleteAsync();
-        await db.Stacks.Where(s => _stacks.Contains(s.Id)).ExecuteDeleteAsync();
+        await db.Namespaces.Where(s => _stacks.Contains(s.Id)).ExecuteDeleteAsync();
     }
 
     [Fact]
@@ -126,7 +126,7 @@ public class DeletedRowReadsAsNotFoundTests : IAsyncLifetime
 
     private async Task<Guid> SeedStack()
     {
-        var stack = new Stack
+        var stack = new Namespace
         {
             Id = Guid.NewGuid(),
             Name = $"deleted-read-{Guid.NewGuid():N}"[..24],
@@ -137,11 +137,7 @@ public class DeletedRowReadsAsNotFoundTests : IAsyncLifetime
         _stacks.Add(stack.Id);
 
         await using var db = _fixture.CreateDbContext();
-        db.Stacks.Add(stack);
-        db.Namespaces.Add(new Namespace
-        {
-            Id = stack.Id, Name = stack.Name, StackId = stack.Id, OrganizationId = _organizationId, CreatedDateTime = DateTime.UtcNow
-        });
+        db.Namespaces.Add(stack);
         await db.SaveChangesAsync();
 
         return stack.Id;

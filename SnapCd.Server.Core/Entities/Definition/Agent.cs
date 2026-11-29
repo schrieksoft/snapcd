@@ -35,12 +35,10 @@ public class Agent : AuditBase, IEntity, IOrganizationChild, ICreationTrackable
 
     public List<AgentRoleAssignment> AgentRoleAssignments { get; set; } = null!;
 
-    public List<AgentStackSupply> AgentStackSupplies { get; set; } = null!;
     public List<AgentNamespaceSupply> AgentNamespaceSupplies { get; set; } = null!;
     public List<AgentModuleSupply> AgentModuleSupplies { get; set; } = null!;
 
     public List<OrganizationMission> OrganizationMissions { get; set; } = null!;
-    public List<StackMission> StackMissions { get; set; } = null!;
     public List<NamespaceMission> NamespaceMissions { get; set; } = null!;
     public List<ModuleMission> ModuleMissions { get; set; } = null!;
 

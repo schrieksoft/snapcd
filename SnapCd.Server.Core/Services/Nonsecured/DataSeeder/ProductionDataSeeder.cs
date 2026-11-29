@@ -546,28 +546,10 @@ public class ProductionDataSeeder : IDataSeeder
     }
 
     /// <summary>
-    /// The preseeded Stack is a root Namespace of that id. The Stack row beside it is what the
-    /// Namespace's own StackId refers to.
+    /// The preseeded Stack is a top-level Namespace of that id.
     /// </summary>
     protected async Task CreatePreseededStack(Guid stackId, string name, Guid organizationId)
     {
-        var stack = await _dbContext.Stacks.FirstOrDefaultAsync(s => s.Id == stackId);
-        if (stack != null)
-        {
-            stack.Name = name;
-            stack.OrganizationId = organizationId;
-        }
-        else
-        {
-            _dbContext.Stacks.Add(new Stack
-            {
-                Id = stackId,
-                OrganizationId = organizationId,
-                Name = name,
-                CreatedDateTime = DateTime.UtcNow
-            });
-        }
-
         var root = await _dbContext.Namespaces.FirstOrDefaultAsync(n => n.Id == stackId);
         if (root != null)
         {
@@ -580,7 +562,6 @@ public class ProductionDataSeeder : IDataSeeder
             {
                 Id = stackId,
                 OrganizationId = organizationId,
-                StackId = stackId,
                 Name = name,
                 DefaultOutputSetDownstreamRestriction = OutputSetDownstreamRestriction.All,
                 DefaultOutputRestrictionExemption = OutputRestrictionExemption.OwnNamespaceAndDescendants,

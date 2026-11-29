@@ -39,13 +39,13 @@ public class NestingPermissionTests(Fixture fixture) : IAsyncLifetime
 
         await using (var db = fixture.CreateDbContext())
         {
-            db.UserStackRoleAssignments.Add(new UserStackRoleAssignment
+            db.UserNamespaceRoleAssignments.Add(new UserNamespaceRoleAssignment
             {
                 Id = Guid.NewGuid(),
                 OrganizationId = _scenario.OrganizationId,
-                StackId = fixture.Stacks["01"].Id,
+                NamespaceId = fixture.Stacks["01"].Id,
                 UserId = user.Id,
-                RoleName = StackRole.NamespaceCreator
+                RoleName = NamespaceRole.NestedNamespaceCreator
             });
             await db.SaveChangesAsync();
         }
@@ -54,7 +54,6 @@ public class NestingPermissionTests(Fixture fixture) : IAsyncLifetime
         {
             Id = Guid.NewGuid(),
             Name = $"nested_{Guid.NewGuid():N}",
-            StackId = fixture.Stacks["01"].Id,
             OrganizationId = _scenario.OrganizationId,
             ParentNamespaceId = parent.Id
         };

@@ -125,12 +125,19 @@ public class IntegrationEventPrecedenceTests : IAsyncLifetime
         _events.Add(id);
     }
 
+    private readonly Dictionary<Guid, Guid?> _fixtureParents = new();
+
     private async Task SetParent(Guid namespaceId, Guid? parentId)
     {
         await using var db = _fixture.CreateDbContext();
+        if (!_fixtureParents.TryGetValue(namespaceId, out var fixtureParent))
+        {
+            fixtureParent = await db.Namespaces.Where(n => n.Id == namespaceId).Select(n => n.ParentNamespaceId).SingleAsync();
+            _fixtureParents[namespaceId] = fixtureParent;
+        }
+
         await db.Namespaces
             .Where(n => n.Id == namespaceId)
-            // With no parent given, back to where the fixture has it: under the root of its Stack.
-            .ExecuteUpdateAsync(s => s.SetProperty(n => n.ParentNamespaceId, n => parentId ?? (Guid?)n.StackId));
+            .ExecuteUpdateAsync(s => s.SetProperty(n => n.ParentNamespaceId, n => parentId ?? fixtureParent));
     }
 }

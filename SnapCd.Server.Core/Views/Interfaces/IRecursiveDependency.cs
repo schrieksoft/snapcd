@@ -72,6 +72,4 @@ public interface IRecursiveDependency
     Module? ReferencedModule { get; }
     Namespace DefinedNamespace { get; }
     Namespace? ReferencedNamespace { get; }
-    Stack DefinedStack { get; }
-    Stack? ReferencedStack { get; }
 }

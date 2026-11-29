@@ -597,7 +597,7 @@ public class LogServiceTests : IAsyncLifetime
 
         var module = await verify.Modules
             .Where(m => m.Id == _testJob1.ModuleId)
-            .Select(m => new { m.Name, m.NamespaceId, NamespaceName = m.Namespace.Name, m.Namespace.StackId, StackName = m.Namespace.Stack.Name })
+            .Select(m => new { m.Name, m.NamespaceId, NamespaceName = m.Namespace.Name, StackId = m.Namespace.ParentNamespace!.Id, StackName = m.Namespace.ParentNamespace.Name })
             .SingleAsync();
 
         var read = Assert.Single(await _logService.GetLogEntries(_testJob1.Id));

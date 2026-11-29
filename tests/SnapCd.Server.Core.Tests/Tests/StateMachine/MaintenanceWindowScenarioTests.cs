@@ -195,7 +195,7 @@ public class MaintenanceWindowScenarioTests : IAsyncLifetime
         {
             ModuleId = _module.Id,
             NamespaceId = _module.NamespaceId,
-            StackId = _module.Namespace.StackId,
+            StackId = _module.Namespace.ParentNamespaceId ?? _module.NamespaceId,
             OrganizationId = _module.OrganizationId,
             RunnerId = _runnerEntity.Id,
             ModuleName = _module.Name,

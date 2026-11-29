@@ -46,14 +46,29 @@ public class NamespaceRepository : GenericRepository<Namespace, NamespaceReadDto
     /// <summary>How many Namespaces may sit above one. The ancestry closure holds no row beyond it.</summary>
     public const int MaxDepth = 20;
 
-    protected override Expression<Func<Namespace, NamespaceMetadata>> MetadataProjection =>
-        e => new NamespaceMetadata
+    protected override Expression<Func<Namespace, NamespaceMetadata>> MetadataProjection
+    {
+        get
         {
-            Id = e.Id,
-            OrganizationId = e.OrganizationId,
-            Name = e.Name,
-            StackId = e.StackId
-        };
+            var roots = NamespaceRoot.Of(DbContext);
+
+            return e => new NamespaceMetadata
+            {
+                Id = e.Id,
+                OrganizationId = e.OrganizationId,
+                Name = e.Name,
+                StackId = roots.Where(r => r.NamespaceId == e.Id).Select(r => r.Id).First()
+            };
+        }
+    }
+
+    /// <summary>The top-level Namespace above each of these Namespaces, by Namespace id.</summary>
+    public Task<Dictionary<Guid, Guid>> RootIdsOf(IReadOnlyCollection<Guid> namespaceIds, Guid organizationId) =>
+        (from a in DbContext.NamespaceAncestors
+         join r in DbContext.Namespaces on a.AncestorNamespaceId equals r.Id
+         where namespaceIds.Contains(a.NamespaceId) && a.OrganizationId == organizationId && r.ParentNamespaceId == null
+         select new { a.NamespaceId, r.Id })
+        .ToDictionaryAsync(x => x.NamespaceId, x => x.Id);
     public NamespaceRepository(SnapCdDbContext dbContext, IPrincipalProvider principalProvider, IPublishEndpoint bus, IOptions<NamespaceRepositorySettings> options)
         : base(dbContext, principalProvider, bus, options)
     {
@@ -114,19 +129,23 @@ public class NamespaceRepository : GenericRepository<Namespace, NamespaceReadDto
         Func<IQueryable<QualifiedNamespace>, IOrderedQueryable<QualifiedNamespace>>? orderBy = null,
         int? pageNumber = null,
         int? pageSize = null)
-        => List(
+    {
+        var roots = NamespaceRoot.Of(DbContext);
+
+        return List(
             organizationId,
             q => (queryModifier is null ? q : queryModifier(q)).Select(e => new QualifiedNamespace
             {
                 Id = e.Id,
                 OrganizationId = e.OrganizationId,
                 Name = e.Name,
-                StackName = e.Stack.Name
+                StackName = roots.Where(r => r.NamespaceId == e.Id).Select(r => r.Name).First()
             }),
             query,
             orderBy,
             pageNumber,
             pageSize);
+    }
 
     protected override NamespaceReadDto MapToDto(Namespace entity)
     {
@@ -197,103 +216,10 @@ public class NamespaceRepository : GenericRepository<Namespace, NamespaceReadDto
     {
         NameValidator.EnsureValid(entity.Name, "Namespace");
 
-        await PlaceInTree(entity);
-
         if (entity.ParentNamespaceId is { } parentId)
             await EnsureCanSitUnder(parentId, entity.OrganizationId, levelsBelow: 0);
 
         return await base.ExecuteCreate(entity);
-    }
-
-    /// <summary>
-    /// Settles where a new Namespace sits. Under a parent it belongs to that parent's root. Named
-    /// by a Stack alone, it goes under the root that carries the Stack's id. With neither it is a
-    /// root, and gets the Stack row its own StackId refers to.
-    /// </summary>
-    private async Task PlaceInTree(Namespace entity)
-    {
-        if (entity.ParentNamespaceId == null && entity.StackId != Guid.Empty)
-            entity.ParentNamespaceId = entity.StackId;
-
-        if (entity.ParentNamespaceId is { } parentId)
-        {
-            var root = await RootOf(parentId, entity.OrganizationId);
-            if (root != null) entity.StackId = root.Value;
-            return;
-        }
-
-        AddStackRowFor(entity);
-    }
-
-    private void AddStackRowFor(Namespace root)
-    {
-        root.StackId = root.Id;
-        DbContext.Stacks.Add(new Stack
-        {
-            Id = root.Id,
-            OrganizationId = root.OrganizationId,
-            Name = root.Name,
-            TriggerBehaviourOnModified = (StackTriggerBehaviour?)root.TriggerBehaviourOnModified
-        });
-    }
-
-    private async Task<Guid?> RootOf(Guid namespaceId, Guid organizationId) =>
-        await DbContext.Namespaces
-            .Where(n => n.Id == namespaceId && n.OrganizationId == organizationId)
-            .Select(n => (Guid?)n.StackId)
-            .FirstOrDefaultAsync();
-
-    /// <summary>
-    /// Brings the Stack rows and the StackId of everything below into line after a rename or a
-    /// move. A Namespace that became a root gets a Stack row, and one that stopped being a root
-    /// loses it.
-    /// </summary>
-    private async Task KeepStackRowsInStep(Namespace before, Namespace after)
-    {
-        var wasRoot = before.ParentNamespaceId == null && before.StackId == before.Id;
-        var isRoot = after.ParentNamespaceId == null;
-
-        if (before.ParentNamespaceId != after.ParentNamespaceId)
-        {
-            var rootId = isRoot ? after.Id : await RootOf(after.ParentNamespaceId!.Value, after.OrganizationId) ?? after.StackId;
-
-            if (isRoot && !wasRoot)
-            {
-                DbContext.Stacks.Add(new Stack
-                {
-                    Id = after.Id,
-                    OrganizationId = after.OrganizationId,
-                    Name = after.Name,
-                    TriggerBehaviourOnModified = (StackTriggerBehaviour?)after.TriggerBehaviourOnModified
-                });
-                await DbContext.SaveChangesAsync();
-            }
-
-            var moved = DbContext.NamespaceAncestors
-                .Where(a => a.AncestorNamespaceId == after.Id && a.OrganizationId == after.OrganizationId)
-                .Select(a => a.NamespaceId);
-
-            await DbContext.Namespaces
-                .Where(n => moved.Contains(n.Id) && n.OrganizationId == after.OrganizationId)
-                .ExecuteUpdateAsync(s => s.SetProperty(n => n.StackId, rootId));
-
-            if (wasRoot && !isRoot)
-                await DbContext.Stacks
-                    .Where(s => s.Id == before.Id && s.OrganizationId == before.OrganizationId)
-                    .ExecuteDeleteAsync();
-        }
-
-        if (isRoot && wasRoot &&
-            (before.Name != after.Name || before.TriggerBehaviourOnModified != after.TriggerBehaviourOnModified))
-        {
-            var behaviour = (StackTriggerBehaviour?)after.TriggerBehaviourOnModified;
-
-            await DbContext.Stacks
-                .Where(s => s.Id == after.Id && s.OrganizationId == after.OrganizationId)
-                .ExecuteUpdateAsync(s => s
-                    .SetProperty(x => x.Name, after.Name)
-                    .SetProperty(x => x.TriggerBehaviourOnModified, behaviour));
-        }
     }
 
     public override async Task<Namespace> ExecuteUpdate(Namespace entity)
@@ -306,8 +232,6 @@ public class NamespaceRepository : GenericRepository<Namespace, NamespaceReadDto
             await EnsureCanMoveUnder(entity, newParentId);
 
         var updated = await base.ExecuteUpdate(entity);
-
-        await KeepStackRowsInStep(existingNamespace, updated);
 
         // Publish approval threshold event if changed. Modules that don't override the
         // threshold inherit this default, so lowering it can make an already-waiting job
@@ -347,11 +271,6 @@ public class NamespaceRepository : GenericRepository<Namespace, NamespaceReadDto
         await DbContext.ClearRowsBlockingNamespaceDelete(n => n.Id == id, organizationId);
 
         await base.ExecuteDelete(id, organizationId);
-
-        // A root takes the Stack row of its own id with it. Nothing else can refer to that row by then.
-        await DbContext.Stacks
-            .Where(s => s.Id == id && s.OrganizationId == organizationId && !DbContext.Namespaces.Any(n => n.StackId == s.Id))
-            .ExecuteDeleteAsync();
     }
 
 
@@ -387,8 +306,8 @@ public class NamespaceRepository : GenericRepository<Namespace, NamespaceReadDto
                 $"Namespaces can be nested at most {MaxDepth} levels deep, and this would place one {deepest} levels deep.");
     }
 
-    protected override Func<IQueryable<Namespace>, IQueryable<Namespace>> ByParentIdQueryModifier(Guid stackId)
+    protected override Func<IQueryable<Namespace>, IQueryable<Namespace>> ByParentIdQueryModifier(Guid parentNamespaceId)
     {
-        return query => query.Where(n => n.StackId == stackId);
+        return query => query.Where(n => n.ParentNamespaceId == parentNamespaceId);
     }
 }

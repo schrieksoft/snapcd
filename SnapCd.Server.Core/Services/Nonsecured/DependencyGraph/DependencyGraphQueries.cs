@@ -31,10 +31,10 @@ public static class DependencyGraphQueries
             from e in db.DependencyEdges
             join dm in db.Modules on e.DefinedModuleId equals dm.Id
             join dns in db.Namespaces on dm.NamespaceId equals dns.Id
-            join dst in db.Stacks on dns.StackId equals dst.Id
+            join dst in NamespaceRoot.Of(db) on dns.Id equals dst.NamespaceId
             join rm in db.Modules on e.ReferencedModuleId equals rm.Id
             join rns in db.Namespaces on rm.NamespaceId equals rns.Id
-            join rst in db.Stacks on rns.StackId equals rst.Id
+            join rst in NamespaceRoot.Of(db) on rns.Id equals rst.NamespaceId
             from ds in db.ModuleStates.Where(x => x.ModuleId == e.DefinedModuleId).DefaultIfEmpty()
             from rs in db.ModuleStates.Where(x => x.ModuleId == e.ReferencedModuleId).DefaultIfEmpty()
             from dj in db.ModuleJobs.Where(j => j.Id == ds.CurrentModuleJobId).DefaultIfEmpty()
@@ -47,7 +47,7 @@ public static class DependencyGraphQueries
                 DefinedNamespaceId = dm.NamespaceId,
                 DefinedNamespaceName = dns.Name,
                 DefinedNamespaceNumber = dns.Number,
-                DefinedStackId = dns.StackId,
+                DefinedStackId = dst.Id,
                 DefinedStackName = dst.Name,
                 DefinedDisplayName = dst.Name + "/" + dns.Name + "/" + dm.Name,
                 DefinedLatestActualState = ds.LatestActualStateHeadline,
@@ -65,7 +65,7 @@ public static class DependencyGraphQueries
                 ReferencedNamespaceId = rm.NamespaceId,
                 ReferencedNamespaceName = rns.Name,
                 ReferencedNamespaceNumber = rns.Number,
-                ReferencedStackId = rns.StackId,
+                ReferencedStackId = rst.Id,
                 ReferencedStackName = rst.Name,
                 ReferencedDisplayName = rst.Name + "/" + rns.Name + "/" + rm.Name,
                 ReferencedLatestActualState = rs.LatestActualStateHeadline,
@@ -82,7 +82,7 @@ public static class DependencyGraphQueries
         var standalone =
             from m in db.Modules
             join ns in db.Namespaces on m.NamespaceId equals ns.Id
-            join st in db.Stacks on ns.StackId equals st.Id
+            join st in NamespaceRoot.Of(db) on ns.Id equals st.NamespaceId
             from ms in db.ModuleStates.Where(x => x.ModuleId == m.Id).DefaultIfEmpty()
             from mj in db.ModuleJobs.Where(j => j.Id == ms.CurrentModuleJobId).DefaultIfEmpty()
             where !db.DependencyEdges.Any(d => d.DefinedModuleId == m.Id)
@@ -140,13 +140,13 @@ public static class DependencyGraphQueries
             from re in db.RecursiveDependencyEdges.Where(x => x.Direction == 1)
             join rm in db.Modules on re.RootModuleId equals rm.Id
             join rns in db.Namespaces on rm.NamespaceId equals rns.Id
-            join rst in db.Stacks on rns.StackId equals rst.Id
+            join rst in NamespaceRoot.Of(db) on rns.Id equals rst.NamespaceId
             join dm in db.Modules on re.DefinedModuleId equals dm.Id
             join dns in db.Namespaces on dm.NamespaceId equals dns.Id
-            join dst in db.Stacks on dns.StackId equals dst.Id
+            join dst in NamespaceRoot.Of(db) on dns.Id equals dst.NamespaceId
             join xm in db.Modules on re.ReferencedModuleId equals xm.Id
             join xns in db.Namespaces on xm.NamespaceId equals xns.Id
-            join xst in db.Stacks on xns.StackId equals xst.Id
+            join xst in NamespaceRoot.Of(db) on xns.Id equals xst.NamespaceId
             from rs in db.ModuleStates.Where(x => x.ModuleId == re.RootModuleId).DefaultIfEmpty()
             from ds in db.ModuleStates.Where(x => x.ModuleId == re.DefinedModuleId).DefaultIfEmpty()
             from xs in db.ModuleStates.Where(x => x.ModuleId == re.ReferencedModuleId).DefaultIfEmpty()
@@ -160,7 +160,7 @@ public static class DependencyGraphQueries
                 RootNamespaceId = rm.NamespaceId,
                 RootNamespaceName = rns.Name,
                 RootNamespaceNumber = rns.Number,
-                RootStackId = rns.StackId,
+                RootStackId = rst.Id,
                 RootStackName = rst.Name,
                 RootDisplayName = rst.Name + "/" + rns.Name + "/" + rm.Name,
                 RootLatestActualState = rs.LatestActualStateHeadline,
@@ -176,7 +176,7 @@ public static class DependencyGraphQueries
                 DefinedNamespaceId = dm.NamespaceId,
                 DefinedNamespaceName = dns.Name,
                 DefinedNamespaceNumber = dns.Number,
-                DefinedStackId = dns.StackId,
+                DefinedStackId = dst.Id,
                 DefinedStackName = dst.Name,
                 DefinedDisplayName = dst.Name + "/" + dns.Name + "/" + dm.Name,
                 DefinedLatestActualState = ds.LatestActualStateHeadline,
@@ -194,7 +194,7 @@ public static class DependencyGraphQueries
                 ReferencedNamespaceId = xm.NamespaceId,
                 ReferencedNamespaceName = xns.Name,
                 ReferencedNamespaceNumber = xns.Number,
-                ReferencedStackId = xns.StackId,
+                ReferencedStackId = xst.Id,
                 ReferencedStackName = xst.Name,
                 ReferencedDisplayName = xst.Name + "/" + xns.Name + "/" + xm.Name,
                 ReferencedLatestActualState = xs.LatestActualStateHeadline,
@@ -212,7 +212,7 @@ public static class DependencyGraphQueries
         var standalone =
             from m in db.Modules
             join ns in db.Namespaces on m.NamespaceId equals ns.Id
-            join st in db.Stacks on ns.StackId equals st.Id
+            join st in NamespaceRoot.Of(db) on ns.Id equals st.NamespaceId
             from ms in db.ModuleStates.Where(x => x.ModuleId == m.Id).DefaultIfEmpty()
             from mj in db.ModuleJobs.Where(j => j.Id == ms.CurrentModuleJobId).DefaultIfEmpty()
             where !db.DependencyEdges.Any(d => d.DefinedModuleId == m.Id)
@@ -288,13 +288,13 @@ public static class DependencyGraphQueries
             from re in db.RecursiveDependencyEdges.Where(x => x.Direction == 2)
             join rm in db.Modules on re.RootModuleId equals rm.Id
             join rns in db.Namespaces on rm.NamespaceId equals rns.Id
-            join rst in db.Stacks on rns.StackId equals rst.Id
+            join rst in NamespaceRoot.Of(db) on rns.Id equals rst.NamespaceId
             join dm in db.Modules on re.DefinedModuleId equals dm.Id
             join dns in db.Namespaces on dm.NamespaceId equals dns.Id
-            join dst in db.Stacks on dns.StackId equals dst.Id
+            join dst in NamespaceRoot.Of(db) on dns.Id equals dst.NamespaceId
             join xm in db.Modules on re.ReferencedModuleId equals xm.Id
             join xns in db.Namespaces on xm.NamespaceId equals xns.Id
-            join xst in db.Stacks on xns.StackId equals xst.Id
+            join xst in NamespaceRoot.Of(db) on xns.Id equals xst.NamespaceId
             from rs in db.ModuleStates.Where(x => x.ModuleId == re.RootModuleId).DefaultIfEmpty()
             from ds in db.ModuleStates.Where(x => x.ModuleId == re.DefinedModuleId).DefaultIfEmpty()
             from xs in db.ModuleStates.Where(x => x.ModuleId == re.ReferencedModuleId).DefaultIfEmpty()
@@ -308,7 +308,7 @@ public static class DependencyGraphQueries
                 RootNamespaceId = rm.NamespaceId,
                 RootNamespaceName = rns.Name,
                 RootNamespaceNumber = rns.Number,
-                RootStackId = rns.StackId,
+                RootStackId = rst.Id,
                 RootStackName = rst.Name,
                 RootDisplayName = rst.Name + "/" + rns.Name + "/" + rm.Name,
                 RootLatestActualState = rs.LatestActualStateHeadline,
@@ -324,7 +324,7 @@ public static class DependencyGraphQueries
                 DefinedNamespaceId = dm.NamespaceId,
                 DefinedNamespaceName = dns.Name,
                 DefinedNamespaceNumber = dns.Number,
-                DefinedStackId = dns.StackId,
+                DefinedStackId = dst.Id,
                 DefinedStackName = dst.Name,
                 DefinedDisplayName = dst.Name + "/" + dns.Name + "/" + dm.Name,
                 DefinedLatestActualState = ds.LatestActualStateHeadline,
@@ -342,7 +342,7 @@ public static class DependencyGraphQueries
                 ReferencedNamespaceId = xm.NamespaceId,
                 ReferencedNamespaceName = xns.Name,
                 ReferencedNamespaceNumber = xns.Number,
-                ReferencedStackId = xns.StackId,
+                ReferencedStackId = xst.Id,
                 ReferencedStackName = xst.Name,
                 ReferencedDisplayName = xst.Name + "/" + xns.Name + "/" + xm.Name,
                 ReferencedLatestActualState = xs.LatestActualStateHeadline,
@@ -360,7 +360,7 @@ public static class DependencyGraphQueries
         var standalone =
             from m in db.Modules
             join ns in db.Namespaces on m.NamespaceId equals ns.Id
-            join st in db.Stacks on ns.StackId equals st.Id
+            join st in NamespaceRoot.Of(db) on ns.Id equals st.NamespaceId
             from ms in db.ModuleStates.Where(x => x.ModuleId == m.Id).DefaultIfEmpty()
             from mj in db.ModuleJobs.Where(j => j.Id == ms.CurrentModuleJobId).DefaultIfEmpty()
             where !db.DependencyEdges.Any(d => d.DefinedModuleId == m.Id)

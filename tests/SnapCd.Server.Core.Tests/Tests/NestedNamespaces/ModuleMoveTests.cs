@@ -81,11 +81,11 @@ public class ModuleMoveTests(Fixture fixture) : IAsyncLifetime
         await Reference(consumer, producer);
 
         var stored = await _scenario.Load(moved.Id);
-        stored.StackId = fixture.Stacks["01"].Id;
+        stored.ParentNamespaceId = fixture.Stacks["01"].Id;
         var owner = fixture.OrganizationPrincipals["0"][OrganizationRole.Owner].DirectUser.Id;
         await _scenario.NamespaceRepositoryFor(owner).Update(stored);
 
-        Assert.Equal(fixture.Stacks["01"].Id, (await _scenario.Load(moved.Id)).StackId);
+        Assert.Equal(fixture.Stacks["01"].Id, (await _scenario.Load(moved.Id)).ParentNamespaceId);
     }
 
     private async Task Move(Guid moduleId, Guid namespaceId)

@@ -192,9 +192,8 @@ public class NestedNamespaceRoleTests(Fixture fixture) : IAsyncLifetime
         {
             Id = Guid.NewGuid(),
             Name = $"nested_{Guid.NewGuid():N}",
-            StackId = fixture.Stacks["00"].Id,
             OrganizationId = _scenario.OrganizationId,
-            ParentNamespaceId = parentId
+            ParentNamespaceId = parentId ?? fixture.Stacks["00"].Id
         };
 
         await _scenario.NamespaceRepositoryFor(_user.Id).Create(child);

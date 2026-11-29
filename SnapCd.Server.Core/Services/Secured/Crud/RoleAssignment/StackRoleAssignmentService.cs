@@ -84,7 +84,7 @@ public class StackRoleAssignmentService(
     {
         var db = all.Repository.DbContext;
         var rows = await all.List(organizationId, q => q.Where(r =>
-            db.Namespaces.Any(n => n.Id == r.NamespaceId && n.ParentNamespaceId == null && n.Id == n.StackId)));
+            db.Namespaces.Any(n => n.Id == r.NamespaceId && n.ParentNamespaceId == null)));
 
         return rows.Select(ToDto).OfType<StackRoleAssignmentDto>().ToList();
     }
@@ -151,7 +151,7 @@ public class StackRoleAssignmentService(
     private static async Task<StackRoleAssignmentDto?> AsStackRole(SnapCdDbContext db, NamespaceRoleAssignment row)
     {
         var onRoot = await db.Namespaces.AnyAsync(n =>
-            n.Id == row.NamespaceId && n.OrganizationId == row.OrganizationId && n.ParentNamespaceId == null && n.Id == n.StackId);
+            n.Id == row.NamespaceId && n.OrganizationId == row.OrganizationId && n.ParentNamespaceId == null);
 
         return onRoot ? ToDto(row) : null;
     }
@@ -188,7 +188,7 @@ public class StackRoleAssignmentService(
     private static async Task EnsureIsRoot(SnapCdDbContext db, Guid stackId, Guid organizationId)
     {
         var isRoot = await db.Namespaces.AnyAsync(n =>
-            n.Id == stackId && n.OrganizationId == organizationId && n.ParentNamespaceId == null && n.Id == n.StackId);
+            n.Id == stackId && n.OrganizationId == organizationId && n.ParentNamespaceId == null);
 
         if (!isRoot) throw new EntityNotFoundException($"Stack with ID {stackId} not found.");
     }

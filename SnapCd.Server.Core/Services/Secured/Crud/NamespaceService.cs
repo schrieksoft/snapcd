@@ -56,6 +56,39 @@ public class
         NamespaceMapper.UpdateEntity(entity, dto);
     }
 
+    public override async Task<NamespaceReadDto> Get(Guid id, Guid organizationId) =>
+        (await WithRoot([await base.Get(id, organizationId)], organizationId))[0];
+
+    public override async Task<NamespaceReadDto> GetByCriteria(Func<NamespaceSecuredRepository, Task<Entities.Definition.Namespace>> criteria)
+    {
+        var entity = await criteria(SecuredRepository);
+
+        return (await WithRoot([MapToDto(entity)], entity.OrganizationId))[0];
+    }
+
+    public override async Task<NamespaceReadDto> Create(NamespaceCreateDto dto, Guid organizationId) =>
+        (await WithRoot([await base.Create(dto, organizationId)], organizationId))[0];
+
+    public override async Task<NamespaceReadDto> Update(NamespaceUpdateDto dto, Guid id, Guid organizationId) =>
+        (await WithRoot([await base.Update(dto, id, organizationId)], organizationId))[0];
+
+    public override async Task<List<NamespaceReadDto>> List(Guid organizationId) =>
+        await WithRoot(await base.List(organizationId), organizationId);
+
+    public override async Task<List<NamespaceReadDto>> ListByParentId(Guid parentId, Guid organizationId) =>
+        await WithRoot(await base.ListByParentId(parentId, organizationId), organizationId);
+
+    /// <summary>The Stack id of the DTO is the id of the top-level Namespace above.</summary>
+    private async Task<List<NamespaceReadDto>> WithRoot(List<NamespaceReadDto> dtos, Guid organizationId)
+    {
+        var roots = await SecuredRepository.RootIdsOf(dtos.Select(d => d.Id).ToList(), organizationId);
+
+        foreach (var dto in dtos)
+            dto.StackId = roots.GetValueOrDefault(dto.Id);
+
+        return dtos;
+    }
+
     public async Task<NamespaceReadDto> Get(Guid stackId, string name, Guid organizationId)
     {
         return await GetByCriteria(repo => repo.Get(stackId, name, organizationId));

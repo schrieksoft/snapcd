@@ -21,7 +21,7 @@ public class AgentStackSupplyService(AgentNamespaceSupplySecuredRepository repos
     protected override SnapCdDbContext Db => repository.Repository.DbContext;
 
     protected override Expression<Func<AgentNamespaceSupply, bool>> OnRoot =>
-        e => Db.Namespaces.Any(n => n.Id == e.NamespaceId && n.ParentNamespaceId == null && n.Id == n.StackId);
+        e => Db.Namespaces.Any(n => n.Id == e.NamespaceId && n.ParentNamespaceId == null);
 
     protected override Guid StackIdOf(AgentStackSupplyCreateDto dto) => dto.StackId;
 

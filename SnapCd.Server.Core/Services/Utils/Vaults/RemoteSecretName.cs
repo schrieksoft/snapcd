@@ -142,7 +142,6 @@ public static class RemoteSecretName
     {
         ModuleSecret => "module",
         NamespaceSecret => "namespace",
-        StackSecret => "stack",
         _ => throw new InvalidOperationException($"Unknown secret type: {secret.GetType().Name}")
     };
 

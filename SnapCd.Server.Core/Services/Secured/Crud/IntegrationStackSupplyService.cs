@@ -21,7 +21,7 @@ public class IntegrationStackSupplyService(IntegrationNamespaceSupplySecuredRepo
     protected override SnapCdDbContext Db => repository.Repository.DbContext;
 
     protected override Expression<Func<IntegrationNamespaceSupply, bool>> OnRoot =>
-        e => Db.Namespaces.Any(n => n.Id == e.NamespaceId && n.ParentNamespaceId == null && n.Id == n.StackId);
+        e => Db.Namespaces.Any(n => n.Id == e.NamespaceId && n.ParentNamespaceId == null);
 
     protected override Guid StackIdOf(IntegrationStackSupplyCreateDto dto) => dto.StackId;
 

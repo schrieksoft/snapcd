@@ -436,71 +436,6 @@ namespace SnapCd.Server.Host.Database.Migrations
                     b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
                 });
 
-            modelBuilder.Entity("SnapCd.Server.Core.Entities.Definition.AgentSupplies.AgentStackSupply", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("OrganizationId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("AgentId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("CreatedBy")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid?>("CreatedByAgentId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("CreatedByPrincipalDiscriminator")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.Property<DateTime>("CreatedDateTime")
-                        .HasColumnType("datetime2");
-
-                    b.Property<Guid>("ModifiedBy")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid?>("ModifiedByAgentId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("ModifiedByPrincipalDiscriminator")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.Property<DateTime>("ModifiedDateTime")
-                        .HasColumnType("datetime2");
-
-                    b.Property<Guid>("StackId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.HasKey("Id", "OrganizationId");
-
-                    b.HasIndex("AgentId");
-
-                    b.HasIndex("Id")
-                        .IsUnique();
-
-                    b.HasIndex("OrganizationId");
-
-                    b.HasIndex("StackId");
-
-                    b.HasIndex("AgentId", "OrganizationId");
-
-                    b.HasIndex("StackId", "OrganizationId");
-
-                    b.HasIndex("StackId", "AgentId", "OrganizationId")
-                        .IsUnique();
-
-                    b.ToTable("AgentStackSupplies");
-
-                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
-                });
-
             modelBuilder.Entity("SnapCd.Server.Core.Entities.Definition.Authorization", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1244,85 +1179,6 @@ namespace SnapCd.Server.Host.Database.Migrations
                     b.ToTable("OrganizationIntegrationEvents");
                 });
 
-            modelBuilder.Entity("SnapCd.Server.Core.Entities.Definition.IntegrationEvents.StackIntegrationEvent", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("OrganizationId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("CreatedBy")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid?>("CreatedByAgentId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("CreatedByPrincipalDiscriminator")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.Property<DateTime>("CreatedDateTime")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Filter")
-                        .HasMaxLength(2000)
-                        .HasColumnType("nvarchar(2000)");
-
-                    b.Property<Guid>("IntegrationId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<bool>("IsDisabled")
-                        .HasColumnType("bit");
-
-                    b.Property<Guid>("ModifiedBy")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid?>("ModifiedByAgentId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("ModifiedByPrincipalDiscriminator")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.Property<DateTime>("ModifiedDateTime")
-                        .HasColumnType("datetime2");
-
-                    b.Property<Guid>("StackId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("Template")
-                        .HasMaxLength(8000)
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Trigger")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("nvarchar(64)");
-
-                    b.HasKey("Id", "OrganizationId");
-
-                    b.HasIndex("Id")
-                        .IsUnique();
-
-                    b.HasIndex("IntegrationId");
-
-                    b.HasIndex("OrganizationId");
-
-                    b.HasIndex("StackId");
-
-                    b.HasIndex("IntegrationId", "OrganizationId");
-
-                    b.HasIndex("StackId", "OrganizationId");
-
-                    b.HasIndex("StackId", "IntegrationId", "OrganizationId", "Trigger")
-                        .IsUnique();
-
-                    b.ToTable("StackIntegrationEvents");
-                });
-
             modelBuilder.Entity("SnapCd.Server.Core.Entities.Definition.IntegrationSupplies.IntegrationModuleSupply", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1452,71 +1308,6 @@ namespace SnapCd.Server.Host.Database.Migrations
                         .IsUnique();
 
                     b.ToTable("IntegrationNamespaceSupplies");
-
-                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
-                });
-
-            modelBuilder.Entity("SnapCd.Server.Core.Entities.Definition.IntegrationSupplies.IntegrationStackSupply", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("OrganizationId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("CreatedBy")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid?>("CreatedByAgentId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("CreatedByPrincipalDiscriminator")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.Property<DateTime>("CreatedDateTime")
-                        .HasColumnType("datetime2");
-
-                    b.Property<Guid>("IntegrationId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("ModifiedBy")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid?>("ModifiedByAgentId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("ModifiedByPrincipalDiscriminator")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.Property<DateTime>("ModifiedDateTime")
-                        .HasColumnType("datetime2");
-
-                    b.Property<Guid>("StackId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.HasKey("Id", "OrganizationId");
-
-                    b.HasIndex("Id")
-                        .IsUnique();
-
-                    b.HasIndex("IntegrationId");
-
-                    b.HasIndex("OrganizationId");
-
-                    b.HasIndex("StackId");
-
-                    b.HasIndex("IntegrationId", "OrganizationId");
-
-                    b.HasIndex("StackId", "OrganizationId");
-
-                    b.HasIndex("StackId", "IntegrationId", "OrganizationId")
-                        .IsUnique();
-
-                    b.ToTable("IntegrationStackSupplies");
 
                     b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
                 });
@@ -1871,80 +1662,6 @@ namespace SnapCd.Server.Host.Database.Migrations
                         .IsUnique();
 
                     b.ToTable("OrganizationMissions");
-                });
-
-            modelBuilder.Entity("SnapCd.Server.Core.Entities.Definition.Missions.StackMission", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("OrganizationId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("AgentId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("CreatedBy")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid?>("CreatedByAgentId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("CreatedByPrincipalDiscriminator")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.Property<DateTime>("CreatedDateTime")
-                        .HasColumnType("datetime2");
-
-                    b.Property<bool>("IsDisabled")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("MissionType")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(450)");
-
-                    b.Property<Guid>("ModifiedBy")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid?>("ModifiedByAgentId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("ModifiedByPrincipalDiscriminator")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.Property<DateTime>("ModifiedDateTime")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("SidecarName")
-                        .HasMaxLength(64)
-                        .HasColumnType("nvarchar(64)");
-
-                    b.Property<Guid>("StackId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.HasKey("Id", "OrganizationId");
-
-                    b.HasIndex("AgentId");
-
-                    b.HasIndex("Id")
-                        .IsUnique();
-
-                    b.HasIndex("OrganizationId");
-
-                    b.HasIndex("StackId");
-
-                    b.HasIndex("AgentId", "OrganizationId");
-
-                    b.HasIndex("StackId", "OrganizationId");
-
-                    b.HasIndex("StackId", "AgentId", "OrganizationId", "MissionType")
-                        .IsUnique();
-
-                    b.ToTable("StackMissions");
                 });
 
             modelBuilder.Entity("SnapCd.Server.Core.Entities.Definition.Module", b =>
@@ -3883,9 +3600,6 @@ namespace SnapCd.Server.Host.Database.Migrations
                     b.Property<Guid?>("ParentNamespaceId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<Guid>("StackId")
-                        .HasColumnType("uniqueidentifier");
-
                     b.Property<string>("TriggerBehaviourOnModified")
                         .HasColumnType("nvarchar(max)");
 
@@ -3900,13 +3614,7 @@ namespace SnapCd.Server.Host.Database.Migrations
                     b.HasIndex("Number")
                         .IsUnique();
 
-                    b.HasIndex("StackId");
-
                     b.HasIndex("ParentNamespaceId", "OrganizationId");
-
-                    b.HasIndex("StackId", "Id");
-
-                    b.HasIndex("StackId", "OrganizationId");
 
                     b.HasIndex("OrganizationId", "ParentNamespaceId", "Name")
                         .IsUnique();
@@ -5921,87 +5629,6 @@ namespace SnapCd.Server.Host.Database.Migrations
                         .HasAnnotation("SqlServer:UseSqlOutputClause", false);
                 });
 
-            modelBuilder.Entity("SnapCd.Server.Core.Entities.Definition.RoleAssignments.Org.Base.StackRoleAssignment", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("OrganizationId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("CreatedBy")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid?>("CreatedByAgentId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("CreatedByPrincipalDiscriminator")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.Property<DateTime>("CreatedDateTime")
-                        .HasColumnType("datetime2");
-
-                    b.Property<Guid>("ModifiedBy")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid?>("ModifiedByAgentId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("ModifiedByPrincipalDiscriminator")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.Property<DateTime>("ModifiedDateTime")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("PrincipalDiscriminator")
-                        .IsRequired()
-                        .HasMaxLength(32)
-                        .HasColumnType("nvarchar(32)");
-
-                    b.Property<Guid>("PrincipalId")
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("uniqueidentifier")
-                        .HasComputedColumnSql("CASE WHEN [PrincipalDiscriminator] = 'User' THEN [UserId] WHEN [PrincipalDiscriminator] = 'ServicePrincipal' THEN [ServicePrincipalId] WHEN [PrincipalDiscriminator] = 'Group' THEN [GroupId] END", true);
-
-                    b.Property<string>("RoleName")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(450)");
-
-                    b.Property<Guid>("StackId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.HasKey("Id", "OrganizationId");
-
-                    b.HasIndex("Id")
-                        .IsUnique();
-
-                    b.HasIndex("OrganizationId");
-
-                    b.HasIndex("PrincipalId");
-
-                    b.HasIndex("StackId");
-
-                    b.HasIndex("PrincipalId", "StackId", "OrganizationId", "RoleName")
-                        .HasDatabaseName("IX_StackRoleAssign_Group_PrincipalFirst")
-                        .HasFilter("[PrincipalDiscriminator] = 'Group'");
-
-                    b.HasIndex("StackId", "OrganizationId", "PrincipalId", "RoleName")
-                        .HasDatabaseName("IX_StackRoleAssign_UserSP_StackFirst")
-                        .HasFilter("[PrincipalDiscriminator] IN ('User', 'ServicePrincipal')");
-
-                    b.ToTable("StackRoleAssignments");
-
-                    b.HasDiscriminator<string>("PrincipalDiscriminator").HasValue("Base");
-
-                    b
-                        .UseTphMappingStrategy()
-                        .HasAnnotation("SqlServer:UseSqlOutputClause", false);
-                });
-
             modelBuilder.Entity("SnapCd.Server.Core.Entities.Definition.RoleAssignments.Org.Base.StateStoreRoleAssignment", b =>
                 {
                     b.Property<Guid>("Id")
@@ -6744,71 +6371,6 @@ namespace SnapCd.Server.Host.Database.Migrations
                         .IsUnique();
 
                     b.ToTable("RunnerNamespaceSupplies");
-
-                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
-                });
-
-            modelBuilder.Entity("SnapCd.Server.Core.Entities.Definition.RunnerSupplies.RunnerStackSupply", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("OrganizationId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("CreatedBy")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid?>("CreatedByAgentId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("CreatedByPrincipalDiscriminator")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.Property<DateTime>("CreatedDateTime")
-                        .HasColumnType("datetime2");
-
-                    b.Property<Guid>("ModifiedBy")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid?>("ModifiedByAgentId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("ModifiedByPrincipalDiscriminator")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.Property<DateTime>("ModifiedDateTime")
-                        .HasColumnType("datetime2");
-
-                    b.Property<Guid>("RunnerId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("StackId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.HasKey("Id", "OrganizationId");
-
-                    b.HasIndex("Id")
-                        .IsUnique();
-
-                    b.HasIndex("OrganizationId");
-
-                    b.HasIndex("RunnerId");
-
-                    b.HasIndex("StackId");
-
-                    b.HasIndex("RunnerId", "OrganizationId");
-
-                    b.HasIndex("StackId", "OrganizationId");
-
-                    b.HasIndex("StackId", "RunnerId", "OrganizationId")
-                        .IsUnique();
-
-                    b.ToTable("RunnerStackSupplies");
 
                     b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
                 });
@@ -7607,67 +7169,6 @@ namespace SnapCd.Server.Host.Database.Migrations
                         .IsUnique();
 
                     b.ToTable("SourceRefresherPreselections");
-                });
-
-            modelBuilder.Entity("SnapCd.Server.Core.Entities.Definition.Stack", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("OrganizationId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("CreatedBy")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid?>("CreatedByAgentId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("CreatedByPrincipalDiscriminator")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.Property<DateTime>("CreatedDateTime")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("datetime2");
-
-                    b.Property<Guid>("ModifiedBy")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid?>("ModifiedByAgentId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("ModifiedByPrincipalDiscriminator")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.Property<DateTime>("ModifiedDateTime")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("nvarchar(255)");
-
-                    b.Property<string>("TriggerBehaviourOnModified")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("Id", "OrganizationId");
-
-                    b.HasIndex("CreatedDateTime")
-                        .HasDatabaseName("IX_Stack_CreatedDateTime");
-
-                    b.HasIndex("Id")
-                        .IsUnique();
-
-                    b.HasIndex("OrganizationId", "Name")
-                        .IsUnique();
-
-                    b.ToTable("Stacks", (string)null);
-
-                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
                 });
 
             modelBuilder.Entity("SnapCd.Server.Core.Entities.Definition.StateFile", b =>
@@ -11034,60 +10535,6 @@ namespace SnapCd.Server.Host.Database.Migrations
                     b.HasDiscriminator().HasValue("User");
                 });
 
-            modelBuilder.Entity("SnapCd.Server.Core.Entities.Definition.RoleAssignments.Org.GroupStackRoleAssignment", b =>
-                {
-                    b.HasBaseType("SnapCd.Server.Core.Entities.Definition.RoleAssignments.Org.Base.StackRoleAssignment");
-
-                    b.Property<Guid>("GroupId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.HasIndex("GroupId");
-
-                    b.HasIndex("GroupId", "OrganizationId");
-
-                    b.HasIndex("GroupId", "StackId", "OrganizationId", "RoleName")
-                        .IsUnique()
-                        .HasFilter("[GroupId] IS NOT NULL");
-
-                    b.HasDiscriminator().HasValue("Group");
-                });
-
-            modelBuilder.Entity("SnapCd.Server.Core.Entities.Definition.RoleAssignments.Org.ServicePrincipalStackRoleAssignment", b =>
-                {
-                    b.HasBaseType("SnapCd.Server.Core.Entities.Definition.RoleAssignments.Org.Base.StackRoleAssignment");
-
-                    b.Property<Guid>("ServicePrincipalId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.HasIndex("ServicePrincipalId");
-
-                    b.HasIndex("ServicePrincipalId", "OrganizationId");
-
-                    b.HasIndex("ServicePrincipalId", "StackId", "OrganizationId", "RoleName")
-                        .IsUnique()
-                        .HasFilter("[ServicePrincipalId] IS NOT NULL");
-
-                    b.HasDiscriminator().HasValue("ServicePrincipal");
-                });
-
-            modelBuilder.Entity("SnapCd.Server.Core.Entities.Definition.RoleAssignments.Org.UserStackRoleAssignment", b =>
-                {
-                    b.HasBaseType("SnapCd.Server.Core.Entities.Definition.RoleAssignments.Org.Base.StackRoleAssignment");
-
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.HasIndex("UserId");
-
-                    b.HasIndex("UserId", "OrganizationId");
-
-                    b.HasIndex("UserId", "StackId", "OrganizationId", "RoleName")
-                        .IsUnique()
-                        .HasFilter("[UserId] IS NOT NULL");
-
-                    b.HasDiscriminator().HasValue("User");
-                });
-
             modelBuilder.Entity("SnapCd.Server.Core.Entities.Definition.RoleAssignments.Org.GroupStateStoreRoleAssignment", b =>
                 {
                     b.HasBaseType("SnapCd.Server.Core.Entities.Definition.RoleAssignments.Org.Base.StateStoreRoleAssignment");
@@ -11287,24 +10734,6 @@ namespace SnapCd.Server.Host.Database.Migrations
                     b.HasDiscriminator().HasValue("NamespaceSecret");
                 });
 
-            modelBuilder.Entity("SnapCd.Server.Core.Entities.Definition.Secrets.Scoped.StackSecret", b =>
-                {
-                    b.HasBaseType("SnapCd.Server.Core.Entities.Definition.Secrets.Secret");
-
-                    b.Property<Guid>("StackId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.HasIndex("StackId");
-
-                    b.HasIndex("Name", "StackId")
-                        .IsUnique()
-                        .HasFilter("[StackId] IS NOT NULL");
-
-                    b.HasIndex("StackId", "OrganizationId");
-
-                    b.HasDiscriminator().HasValue("StackSecret");
-                });
-
             modelBuilder.Entity("SnapCd.Server.Core.Entities.Definition.Signals.LiteralSignalOutput", b =>
                 {
                     b.HasBaseType("SnapCd.Server.Core.Entities.Definition.Signals.SignalOutput");
@@ -11493,33 +10922,6 @@ namespace SnapCd.Server.Host.Database.Migrations
                     b.Navigation("Organization");
                 });
 
-            modelBuilder.Entity("SnapCd.Server.Core.Entities.Definition.AgentSupplies.AgentStackSupply", b =>
-                {
-                    b.HasOne("SnapCd.Server.Core.Entities.Definition.Organization", "Organization")
-                        .WithMany("AgentStackSupplies")
-                        .HasForeignKey("OrganizationId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("SnapCd.Server.Core.Entities.Definition.Agent", "Agent")
-                        .WithMany("AgentStackSupplies")
-                        .HasForeignKey("AgentId", "OrganizationId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("SnapCd.Server.Core.Entities.Definition.Stack", "Stack")
-                        .WithMany("AgentStackSupplies")
-                        .HasForeignKey("StackId", "OrganizationId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Agent");
-
-                    b.Navigation("Organization");
-
-                    b.Navigation("Stack");
-                });
-
             modelBuilder.Entity("SnapCd.Server.Core.Entities.Definition.Authorization", b =>
                 {
                     b.HasOne("SnapCd.Server.Core.Entities.Definition.ServicePrincipal", "Application")
@@ -11693,33 +11095,6 @@ namespace SnapCd.Server.Host.Database.Migrations
                     b.Navigation("Organization");
                 });
 
-            modelBuilder.Entity("SnapCd.Server.Core.Entities.Definition.IntegrationEvents.StackIntegrationEvent", b =>
-                {
-                    b.HasOne("SnapCd.Server.Core.Entities.Definition.Organization", "Organization")
-                        .WithMany()
-                        .HasForeignKey("OrganizationId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("SnapCd.Server.Core.Entities.Definition.Integration", "Integration")
-                        .WithMany()
-                        .HasForeignKey("IntegrationId", "OrganizationId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("SnapCd.Server.Core.Entities.Definition.Stack", "Stack")
-                        .WithMany()
-                        .HasForeignKey("StackId", "OrganizationId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Integration");
-
-                    b.Navigation("Organization");
-
-                    b.Navigation("Stack");
-                });
-
             modelBuilder.Entity("SnapCd.Server.Core.Entities.Definition.IntegrationSupplies.IntegrationModuleSupply", b =>
                 {
                     b.HasOne("SnapCd.Server.Core.Entities.Definition.Organization", "Organization")
@@ -11772,33 +11147,6 @@ namespace SnapCd.Server.Host.Database.Migrations
                     b.Navigation("Namespace");
 
                     b.Navigation("Organization");
-                });
-
-            modelBuilder.Entity("SnapCd.Server.Core.Entities.Definition.IntegrationSupplies.IntegrationStackSupply", b =>
-                {
-                    b.HasOne("SnapCd.Server.Core.Entities.Definition.Organization", "Organization")
-                        .WithMany()
-                        .HasForeignKey("OrganizationId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("SnapCd.Server.Core.Entities.Definition.Integration", "Integration")
-                        .WithMany("StackAssignments")
-                        .HasForeignKey("IntegrationId", "OrganizationId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("SnapCd.Server.Core.Entities.Definition.Stack", "Stack")
-                        .WithMany()
-                        .HasForeignKey("StackId", "OrganizationId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Integration");
-
-                    b.Navigation("Organization");
-
-                    b.Navigation("Stack");
                 });
 
             modelBuilder.Entity("SnapCd.Server.Core.Entities.Definition.JobRunnerAssignment", b =>
@@ -11891,33 +11239,6 @@ namespace SnapCd.Server.Host.Database.Migrations
                     b.Navigation("Agent");
 
                     b.Navigation("Organization");
-                });
-
-            modelBuilder.Entity("SnapCd.Server.Core.Entities.Definition.Missions.StackMission", b =>
-                {
-                    b.HasOne("SnapCd.Server.Core.Entities.Definition.Organization", "Organization")
-                        .WithMany("StackMissions")
-                        .HasForeignKey("OrganizationId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("SnapCd.Server.Core.Entities.Definition.Agent", "Agent")
-                        .WithMany("StackMissions")
-                        .HasForeignKey("AgentId", "OrganizationId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("SnapCd.Server.Core.Entities.Definition.Stack", "Stack")
-                        .WithMany("StackMissions")
-                        .HasForeignKey("StackId", "OrganizationId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Agent");
-
-                    b.Navigation("Organization");
-
-                    b.Navigation("Stack");
                 });
 
             modelBuilder.Entity("SnapCd.Server.Core.Entities.Definition.Module", b =>
@@ -12330,17 +11651,9 @@ namespace SnapCd.Server.Host.Database.Migrations
                         .HasForeignKey("ParentNamespaceId", "OrganizationId")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("SnapCd.Server.Core.Entities.Definition.Stack", "Stack")
-                        .WithMany("Namespaces")
-                        .HasForeignKey("StackId", "OrganizationId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
                     b.Navigation("Organization");
 
                     b.Navigation("ParentNamespace");
-
-                    b.Navigation("Stack");
                 });
 
             modelBuilder.Entity("SnapCd.Server.Core.Entities.Definition.NamespaceAdditionalTriggerPath", b =>
@@ -12925,25 +12238,6 @@ namespace SnapCd.Server.Host.Database.Migrations
                     b.Navigation("Organization");
                 });
 
-            modelBuilder.Entity("SnapCd.Server.Core.Entities.Definition.RoleAssignments.Org.Base.StackRoleAssignment", b =>
-                {
-                    b.HasOne("SnapCd.Server.Core.Entities.Definition.Organization", "Organization")
-                        .WithMany("StackRoleAssignments")
-                        .HasForeignKey("OrganizationId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("SnapCd.Server.Core.Entities.Definition.Stack", "Stack")
-                        .WithMany("StackRoleAssignments")
-                        .HasForeignKey("StackId", "OrganizationId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Organization");
-
-                    b.Navigation("Stack");
-                });
-
             modelBuilder.Entity("SnapCd.Server.Core.Entities.Definition.RoleAssignments.Org.Base.StateStoreRoleAssignment", b =>
                 {
                     b.HasOne("SnapCd.Server.Core.Entities.Definition.Organization", "Organization")
@@ -13170,33 +12464,6 @@ namespace SnapCd.Server.Host.Database.Migrations
                     b.Navigation("Runner");
                 });
 
-            modelBuilder.Entity("SnapCd.Server.Core.Entities.Definition.RunnerSupplies.RunnerStackSupply", b =>
-                {
-                    b.HasOne("SnapCd.Server.Core.Entities.Definition.Organization", "Organization")
-                        .WithMany("RunnerStackSupplies")
-                        .HasForeignKey("OrganizationId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("SnapCd.Server.Core.Entities.Definition.Runner", "Runner")
-                        .WithMany("RunnerStackSupplies")
-                        .HasForeignKey("RunnerId", "OrganizationId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("SnapCd.Server.Core.Entities.Definition.Stack", "Stack")
-                        .WithMany("RunnerStackSupplies")
-                        .HasForeignKey("StackId", "OrganizationId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Organization");
-
-                    b.Navigation("Runner");
-
-                    b.Navigation("Stack");
-                });
-
             modelBuilder.Entity("SnapCd.Server.Core.Entities.Definition.Secrets.Secret", b =>
                 {
                     b.HasOne("SnapCd.Server.Core.Entities.Definition.Organization", "Organization")
@@ -13375,17 +12642,6 @@ namespace SnapCd.Server.Host.Database.Migrations
                     b.Navigation("Organization");
 
                     b.Navigation("Runner");
-                });
-
-            modelBuilder.Entity("SnapCd.Server.Core.Entities.Definition.Stack", b =>
-                {
-                    b.HasOne("SnapCd.Server.Core.Entities.Definition.Organization", "Organization")
-                        .WithMany("Stacks")
-                        .HasForeignKey("OrganizationId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Organization");
                 });
 
             modelBuilder.Entity("SnapCd.Server.Core.Entities.Definition.StateFile", b =>
@@ -14224,40 +13480,6 @@ namespace SnapCd.Server.Host.Database.Migrations
                     b.Navigation("OrganizationUser");
                 });
 
-            modelBuilder.Entity("SnapCd.Server.Core.Entities.Definition.RoleAssignments.Org.GroupStackRoleAssignment", b =>
-                {
-                    b.HasOne("SnapCd.Server.Core.Entities.Definition.Group", "Group")
-                        .WithMany("GroupStackRoleAssignments")
-                        .HasForeignKey("GroupId", "OrganizationId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Group");
-                });
-
-            modelBuilder.Entity("SnapCd.Server.Core.Entities.Definition.RoleAssignments.Org.ServicePrincipalStackRoleAssignment", b =>
-                {
-                    b.HasOne("SnapCd.Server.Core.Entities.Definition.ServicePrincipal", "ServicePrincipal")
-                        .WithMany("ServicePrincipalStackRoleAssignments")
-                        .HasForeignKey("ServicePrincipalId", "OrganizationId")
-                        .HasPrincipalKey("Id", "OrganizationId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("ServicePrincipal");
-                });
-
-            modelBuilder.Entity("SnapCd.Server.Core.Entities.Definition.RoleAssignments.Org.UserStackRoleAssignment", b =>
-                {
-                    b.HasOne("SnapCd.Server.Core.Entities.Definition.OrganizationUser", "OrganizationUser")
-                        .WithMany("UserStackRoleAssignments")
-                        .HasForeignKey("UserId", "OrganizationId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("OrganizationUser");
-                });
-
             modelBuilder.Entity("SnapCd.Server.Core.Entities.Definition.RoleAssignments.Org.GroupStateStoreRoleAssignment", b =>
                 {
                     b.HasOne("SnapCd.Server.Core.Entities.Definition.Group", "Group")
@@ -14381,17 +13603,6 @@ namespace SnapCd.Server.Host.Database.Migrations
                     b.Navigation("Namespace");
                 });
 
-            modelBuilder.Entity("SnapCd.Server.Core.Entities.Definition.Secrets.Scoped.StackSecret", b =>
-                {
-                    b.HasOne("SnapCd.Server.Core.Entities.Definition.Stack", "Stack")
-                        .WithMany("SecretsScopedToStack")
-                        .HasForeignKey("StackId", "OrganizationId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Stack");
-                });
-
             modelBuilder.Entity("SnapCd.Server.Core.Entities.Definition.ModuleEnvVarFromNamespace", b =>
                 {
                     b.HasOne("SnapCd.Server.Core.Entities.Definition.Module", "Module")
@@ -14422,15 +13633,11 @@ namespace SnapCd.Server.Host.Database.Migrations
 
                     b.Navigation("AgentRoleAssignments");
 
-                    b.Navigation("AgentStackSupplies");
-
                     b.Navigation("ModuleMissions");
 
                     b.Navigation("NamespaceMissions");
 
                     b.Navigation("OrganizationMissions");
-
-                    b.Navigation("StackMissions");
                 });
 
             modelBuilder.Entity("SnapCd.Server.Core.Entities.Definition.Authorization", b =>
@@ -14453,8 +13660,6 @@ namespace SnapCd.Server.Host.Database.Migrations
                     b.Navigation("GroupOrganizationRoleAssignments");
 
                     b.Navigation("GroupRunnerRoleAssignments");
-
-                    b.Navigation("GroupStackRoleAssignments");
                 });
 
             modelBuilder.Entity("SnapCd.Server.Core.Entities.Definition.Integration", b =>
@@ -14464,8 +13669,6 @@ namespace SnapCd.Server.Host.Database.Migrations
                     b.Navigation("ModuleAssignments");
 
                     b.Navigation("NamespaceAssignments");
-
-                    b.Navigation("StackAssignments");
                 });
 
             modelBuilder.Entity("SnapCd.Server.Core.Entities.Definition.Module", b =>
@@ -14656,8 +13859,6 @@ namespace SnapCd.Server.Host.Database.Migrations
 
                     b.Navigation("AgentRoleAssignments");
 
-                    b.Navigation("AgentStackSupplies");
-
                     b.Navigation("Agents");
 
                     b.Navigation("DependsOnModules");
@@ -14752,8 +13953,6 @@ namespace SnapCd.Server.Host.Database.Migrations
 
                     b.Navigation("RunnerRoleAssignments");
 
-                    b.Navigation("RunnerStackSupplies");
-
                     b.Navigation("Runners");
 
                     b.Navigation("Secrets");
@@ -14769,12 +13968,6 @@ namespace SnapCd.Server.Host.Database.Migrations
                     b.Navigation("SignalOutputs");
 
                     b.Navigation("SourceRefresherPreselections");
-
-                    b.Navigation("StackMissions");
-
-                    b.Navigation("StackRoleAssignments");
-
-                    b.Navigation("Stacks");
 
                     b.Navigation("StateMigrationJobApprovals");
 
@@ -14804,8 +13997,6 @@ namespace SnapCd.Server.Host.Database.Migrations
                     b.Navigation("UserOrganizationRoleAssignments");
 
                     b.Navigation("UserRunnerRoleAssignments");
-
-                    b.Navigation("UserStackRoleAssignments");
                 });
 
             modelBuilder.Entity("SnapCd.Server.Core.Entities.Definition.OutputSet", b =>
@@ -14834,8 +14025,6 @@ namespace SnapCd.Server.Host.Database.Migrations
 
                     b.Navigation("RunnerRoleAssignments");
 
-                    b.Navigation("RunnerStackSupplies");
-
                     b.Navigation("SourceRefresherPreselections");
                 });
 
@@ -14861,8 +14050,6 @@ namespace SnapCd.Server.Host.Database.Migrations
 
                     b.Navigation("ServicePrincipalRunnerRoleAssignments");
 
-                    b.Navigation("ServicePrincipalStackRoleAssignments");
-
                     b.Navigation("ServicePrincipalSystemRoleAssignments");
 
                     b.Navigation("Tokens");
@@ -14876,21 +14063,6 @@ namespace SnapCd.Server.Host.Database.Migrations
             modelBuilder.Entity("SnapCd.Server.Core.Entities.Definition.Signals.SignalOutputSet", b =>
                 {
                     b.Navigation("SignalOutputs");
-                });
-
-            modelBuilder.Entity("SnapCd.Server.Core.Entities.Definition.Stack", b =>
-                {
-                    b.Navigation("AgentStackSupplies");
-
-                    b.Navigation("Namespaces");
-
-                    b.Navigation("RunnerStackSupplies");
-
-                    b.Navigation("SecretsScopedToStack");
-
-                    b.Navigation("StackMissions");
-
-                    b.Navigation("StackRoleAssignments");
                 });
 
             modelBuilder.Entity("SnapCd.Server.Core.Entities.Definition.StateFile", b =>

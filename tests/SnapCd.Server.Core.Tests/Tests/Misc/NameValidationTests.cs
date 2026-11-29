@@ -99,7 +99,7 @@ public class NameValidationTests : IAsyncLifetime
         {
             Id = Guid.NewGuid(),
             OrganizationId = _fixture.Organizations["0"].Id,
-            StackId = _fixture.Stacks["00"].Id,
+            ParentNamespaceId = _fixture.Stacks["00"].Id,
             Name = badName
         };
 

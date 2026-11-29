@@ -212,7 +212,7 @@
     protected override async Task OnInitializedAsync()
     {
         NewNamespace.Id = Guid.NewGuid();
-        NewNamespace.StackId = StackId;
+        NewNamespace.ParentNamespaceId = StackId == Guid.Empty ? null : StackId;
         NewNamespace.OrganizationId = OrganizationId;
 
     }
@@ -239,7 +239,7 @@
             await OnCreated.InvokeAsync(createdNamespace);
 
             // Reset form
-            NewNamespace = new Namespace { Id = Guid.NewGuid(), StackId = StackId, OrganizationId = OrganizationId };
+            NewNamespace = new Namespace { Id = Guid.NewGuid(), ParentNamespaceId = StackId == Guid.Empty ? null : StackId, OrganizationId = OrganizationId };
         }
         catch (Exception ex)
         {

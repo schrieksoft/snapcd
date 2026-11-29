@@ -86,7 +86,6 @@ public class NamespaceMoveTests(Fixture fixture) : IAsyncLifetime
         {
             Id = Guid.NewGuid(),
             Name = $"nested_{Guid.NewGuid():N}",
-            StackId = fixture.Stacks["00"].Id,
             OrganizationId = _scenario.OrganizationId,
             ParentNamespaceId = deepest
         };

@@ -20,6 +20,7 @@
 @using SnapCd.Server.Core.Services.Nonsecured.PrincipalProvider
 @using SnapCd.Server.Core.Services.Utils.Notification
 @using SnapCd.Server.Core.Services.Utils.PrincipalProvider
+@using SnapCd.Server.Core.Views
 
 @attribute [Authorize]
 @attribute [OrganizationScopedFeature]
@@ -979,12 +980,13 @@ else
     private async Task LoadModules()
     {
         using var moduleRepo = ModuleRepoFactory.Create(Principal());
+        var moduleRoots = moduleRepo.NamespaceRoots();
         _modules = await moduleRepo.List(OrganizationId, q => q.Select(m => new ModuleRow
         {
             Id = m.Id,
             Name = m.Name,
             NamespaceName = m.Namespace.Name,
-            StackName = m.Namespace.Stack.Name,
+            StackName = moduleRoots.Where(r => r.NamespaceId == m.NamespaceId).Select(r => r.Name).First(),
             CurrentStatus = m.ModuleJobs.Where(j => j.IsCurrent == true).Select(j => (ExecutionStatus?)j.Status).FirstOrDefault(),
             CurrentJobStart = m.ModuleJobs.Where(j => j.IsCurrent == true).Select(j => (DateTimeOffset?)j.TimestampStart).FirstOrDefault(),
             // Actual state: most recent finished job that recorded a state headline (same semantics as ModulePage)
@@ -1082,9 +1084,10 @@ else
         if (namespaceIds.Any())
         {
             using var namespaceRepo = NamespaceRepoFactory.Create(Principal());
+            var namespaceRoots = namespaceRepo.NamespaceRoots();
             var namespaces = await namespaceRepo.List(OrganizationId, q => q
                 .Where(n => namespaceIds.Contains(n.Id))
-                .Select(n => new NamespaceNameRow { Id = n.Id, Name = n.Name, StackName = n.Stack.Name, IsRoot = n.ParentNamespaceId == null }));
+                .Select(n => new NamespaceNameRow { Id = n.Id, Name = n.Name, StackName = namespaceRoots.Where(r => r.NamespaceId == n.Id).Select(r => r.Name).First(), IsRoot = n.ParentNamespaceId == null }));
             namespaceLookup = namespaces.ToDictionary(n => n.Id);
         }
 
@@ -1130,6 +1133,7 @@ else
     private async Task LoadApprovals()
     {
         using var jobRepo = JobRepoFactory.Create(Principal());
+        var jobRoots = jobRepo.NamespaceRoots();
         _pendingApprovals = await jobRepo.List(OrganizationId, q => q
                 .Where(j => j.WaitingForApproval == true && j.Status == ExecutionStatus.Running)
                 .Select(j => new PendingApprovalRow
@@ -1140,7 +1144,7 @@ else
                     TimestampStart = j.TimestampStart,
                     ModuleName = j.Module.Name,
                     NamespaceName = j.Module.Namespace.Name,
-                    StackName = j.Module.Namespace.Stack.Name
+                    StackName = jobRoots.Where(r => r.NamespaceId == j.Module.NamespaceId).Select(r => r.Name).First()
                 }),
             orderBy: q => q.OrderBy(x => x.TimestampStart));
     }
@@ -1166,6 +1170,7 @@ else
     private async Task<List<ActivityRow>> FetchActivityPage(int page)
     {
         using var jobRepo = JobRepoFactory.Create(Principal());
+        var jobRoots = jobRepo.NamespaceRoots();
         return await jobRepo.List(OrganizationId, q => q
                 .Select(j => new ActivityRow
                 {
@@ -1178,7 +1183,7 @@ else
                     TimestampEnd = j.TimestampEnd,
                     ModuleName = j.Module.Name,
                     NamespaceName = j.Module.Namespace.Name,
-                    StackName = j.Module.Namespace.Stack.Name
+                    StackName = jobRoots.Where(r => r.NamespaceId == j.Module.NamespaceId).Select(r => r.Name).First()
                 }),
             orderBy: q => q.OrderByDescending(x => x.TimestampStart),
             pageNumber: page,

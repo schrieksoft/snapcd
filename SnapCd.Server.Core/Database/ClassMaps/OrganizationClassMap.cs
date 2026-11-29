@@ -51,17 +51,14 @@ public class OrganizationClassMap : IEntityTypeConfiguration<Organization>
 
         entity.Ignore(e => e.GroupModuleRoleAssignments);
         entity.Ignore(e => e.GroupNamespaceRoleAssignments);
-        entity.Ignore(e => e.GroupStackRoleAssignments);
         entity.Ignore(e => e.GroupOrganizationRoleAssignments);
 
         entity.Ignore(e => e.UserModuleRoleAssignments);
         entity.Ignore(e => e.UserNamespaceRoleAssignments);
-        entity.Ignore(e => e.UserStackRoleAssignments);
         entity.Ignore(e => e.UserOrganizationRoleAssignments);
 
         entity.Ignore(e => e.ServicePrincipalModuleRoleAssignments);
         entity.Ignore(e => e.ServicePrincipalNamespaceRoleAssignments);
-        entity.Ignore(e => e.ServicePrincipalStackRoleAssignments);
         entity.Ignore(e => e.ServicePrincipalOrganizationRoleAssignments);
 
 
@@ -70,12 +67,6 @@ public class OrganizationClassMap : IEntityTypeConfiguration<Organization>
             .HasMany(e => e.OrganizationUsers)
             .WithOne(e => e.Organization)
             .HasForeignKey(e => e.OrganizationId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        entity
-            .HasMany(e => e.Stacks)
-            .WithOne()
-            .HasForeignKey("OrganizationId")
             .OnDelete(DeleteBehavior.Restrict);
     }
 }

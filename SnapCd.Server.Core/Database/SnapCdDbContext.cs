@@ -39,7 +39,6 @@ using SnapCd.Server.Core.Enums;
 using ExceptionProcessorSqlServer = EntityFramework.Exceptions.SqlServer.ExceptionProcessorExtensions;
 using Authorization = SnapCd.Server.Core.Entities.Definition.Authorization;
 using Definition_User = SnapCd.Server.Core.Entities.Definition.User;
-using Stack = SnapCd.Server.Core.Entities.Definition.Stack;
 using SnapCd.Server.Core.Views;
 
 using SnapCd.Server.Core.Entities.Definition.OutputSupplies;
@@ -70,7 +69,6 @@ public class SnapCdDbContext : IdentityDbContext<User, IdentityRole<Guid>, Guid>
     public DbSet<SourceRefresherPreselection> SourceRefresherPreselections { get; set; }
     public DbSet<Organization> Organizations { get; set; }
     public DbSet<OrganizationUser> OrganizationUsers { get; set; }
-    public DbSet<Stack> Stacks { get; set; }
     public DbSet<Namespace> Namespaces { get; set; }
     public DbSet<Module> Modules { get; set; }
 
@@ -178,7 +176,6 @@ public class SnapCdDbContext : IdentityDbContext<User, IdentityRole<Guid>, Guid>
     public DbSet<ModuleJobMissionRun> ModuleJobMissionRuns { get; set; }
     public DbSet<ModuleJobMissionRunMilestone> ModuleJobMissionRunMilestones { get; set; }
     public DbSet<Integration> Integrations { get; set; }
-    public DbSet<Entities.Definition.IntegrationSupplies.IntegrationStackSupply> IntegrationStackSupplies { get; set; }
     public DbSet<Entities.Definition.IntegrationSupplies.IntegrationNamespaceSupply> IntegrationNamespaceSupplies { get; set; }
     public DbSet<Entities.Definition.IntegrationSupplies.IntegrationModuleSupply> IntegrationModuleSupplies { get; set; }
     public DbSet<Entities.Definition.RoleAssignments.Org.Integration.Base.IntegrationRoleAssignment> IntegrationRoleAssignments { get; set; }
@@ -186,7 +183,6 @@ public class SnapCdDbContext : IdentityDbContext<User, IdentityRole<Guid>, Guid>
     public DbSet<Entities.Definition.RoleAssignments.Org.ServicePrincipalIntegrationRoleAssignment> ServicePrincipalIntegrationRoleAssignments { get; set; }
     public DbSet<Entities.Definition.RoleAssignments.Org.GroupIntegrationRoleAssignment> GroupIntegrationRoleAssignments { get; set; }
     public DbSet<Entities.Definition.IntegrationEvents.OrganizationIntegrationEvent> OrganizationIntegrationEvents { get; set; }
-    public DbSet<Entities.Definition.IntegrationEvents.StackIntegrationEvent> StackIntegrationEvents { get; set; }
     public DbSet<Entities.Definition.IntegrationEvents.NamespaceIntegrationEvent> NamespaceIntegrationEvents { get; set; }
     public DbSet<Entities.Definition.IntegrationEvents.ModuleIntegrationEvent> ModuleIntegrationEvents { get; set; }
     public DbSet<Entities.Definition.IntegrationDelivery> IntegrationDeliveries { get; set; }
@@ -214,17 +210,14 @@ public class SnapCdDbContext : IdentityDbContext<User, IdentityRole<Guid>, Guid>
 
     public DbSet<RunnerConnectionStateMigration> RunnerConnectionStateMigrations { get; set; }
     public DbSet<JobRunnerAssignment> JobRunnerAssignments { get; set; }
-    public DbSet<RunnerStackSupply> RunnerStackSupplies { get; set; }
     public DbSet<RunnerNamespaceSupply> RunnerNamespaceSupplies { get; set; }
     public DbSet<RunnerModuleSupply> RunnerModuleSupplies { get; set; }
 
     public DbSet<Agent> Agents { get; set; }
     public DbSet<AgentConnection> AgentConnections { get; set; }
-    public DbSet<AgentStackSupply> AgentStackSupplies { get; set; }
     public DbSet<AgentNamespaceSupply> AgentNamespaceSupplies { get; set; }
     public DbSet<AgentModuleSupply> AgentModuleSupplies { get; set; }
     public DbSet<OrganizationMission> OrganizationMissions { get; set; }
-    public DbSet<StackMission> StackMissions { get; set; }
     public DbSet<NamespaceMission> NamespaceMissions { get; set; }
     public DbSet<ModuleMission> ModuleMissions { get; set; }
     public DbSet<Group> Groups { get; set; }
@@ -242,7 +235,6 @@ public class SnapCdDbContext : IdentityDbContext<User, IdentityRole<Guid>, Guid>
     public DbSet<Token> Tokens { get; set; }
     public DbSet<NamespaceSecret> NamespaceSecrets { get; set; }
     public DbSet<ModuleSecret> ModuleSecrets { get; set; }
-    public DbSet<StackSecret> StackSecrets { get; set; }
 
     public DbSet<Secret> Secrets { get; set; }
     public DbSet<ModulePulumiFlag> ModulePulumiFlags { get; set; }
@@ -260,13 +252,11 @@ public class SnapCdDbContext : IdentityDbContext<User, IdentityRole<Guid>, Guid>
 
 
     public DbSet<OrganizationRoleAssignment> OrganizationRoleAssignments { get; set; }
-    public DbSet<StackRoleAssignment> StackRoleAssignments { get; set; }
     public DbSet<NamespaceRoleAssignment> NamespaceRoleAssignments { get; set; }
     public DbSet<ModuleRoleAssignment> ModuleRoleAssignments { get; set; }
 
     public DbSet<ServicePrincipalOrganizationRoleAssignment> ServicePrincipalOrganizationRoleAssignments { get; set; }
 
-    public DbSet<ServicePrincipalStackRoleAssignment> ServicePrincipalStackRoleAssignments { get; set; }
 
     public DbSet<ServicePrincipalNamespaceRoleAssignment> ServicePrincipalNamespaceRoleAssignments { get; set; }
 
@@ -277,7 +267,6 @@ public class SnapCdDbContext : IdentityDbContext<User, IdentityRole<Guid>, Guid>
 
     public DbSet<UserOrganizationRoleAssignment> UserOrganizationRoleAssignments { get; set; }
 
-    public DbSet<UserStackRoleAssignment> UserStackRoleAssignments { get; set; }
 
     public DbSet<UserNamespaceRoleAssignment> UserNamespaceRoleAssignments { get; set; }
 
@@ -285,7 +274,6 @@ public class SnapCdDbContext : IdentityDbContext<User, IdentityRole<Guid>, Guid>
 
     public DbSet<GroupOrganizationRoleAssignment> GroupOrganizationRoleAssignments { get; set; }
 
-    public DbSet<GroupStackRoleAssignment> GroupStackRoleAssignments { get; set; }
 
     public DbSet<GroupNamespaceRoleAssignment> GroupNamespaceRoleAssignments { get; set; }
 
@@ -408,7 +396,6 @@ public class SnapCdDbContext : IdentityDbContext<User, IdentityRole<Guid>, Guid>
         modelBuilder.ApplyConfiguration(new MaintenanceModeClassMap());
         modelBuilder.ApplyConfiguration(new OrganizationClassMap());
         modelBuilder.ApplyConfiguration(new OrganizationUserClassMap());
-        modelBuilder.ApplyConfiguration(new StackClassMap());
         modelBuilder.ApplyConfiguration(new NamespaceClassMap());
         modelBuilder.ApplyConfiguration(new ModuleClassMap());
 
@@ -486,7 +473,6 @@ public class SnapCdDbContext : IdentityDbContext<User, IdentityRole<Guid>, Guid>
         modelBuilder.ApplyConfiguration(new ModuleJobMissionRunClassMap());
         modelBuilder.ApplyConfiguration(new ModuleJobMissionRunMilestoneClassMap());
         modelBuilder.ApplyConfiguration(new IntegrationClassMap());
-        modelBuilder.ApplyConfiguration(new IntegrationStackSupplyClassMap());
         modelBuilder.ApplyConfiguration(new IntegrationNamespaceSupplyClassMap());
         modelBuilder.ApplyConfiguration(new IntegrationModuleSupplyClassMap());
         modelBuilder.ApplyConfiguration(new ClassMaps.RoleAssignments.Org.IntegrationRoleAssignmentClassMap());
@@ -494,7 +480,6 @@ public class SnapCdDbContext : IdentityDbContext<User, IdentityRole<Guid>, Guid>
         modelBuilder.ApplyConfiguration(new ClassMaps.RoleAssignments.Org.ServicePrincipalIntegrationRoleAssignmentClassMap());
         modelBuilder.ApplyConfiguration(new ClassMaps.RoleAssignments.Org.GroupIntegrationRoleAssignmentClassMap());
         modelBuilder.ApplyConfiguration(new OrganizationIntegrationEventClassMap());
-        modelBuilder.ApplyConfiguration(new StackIntegrationEventClassMap());
         modelBuilder.ApplyConfiguration(new NamespaceIntegrationEventClassMap());
         modelBuilder.ApplyConfiguration(new ModuleIntegrationEventClassMap());
         modelBuilder.ApplyConfiguration(new IntegrationDeliveryClassMap());
@@ -504,17 +489,14 @@ public class SnapCdDbContext : IdentityDbContext<User, IdentityRole<Guid>, Guid>
         modelBuilder.ApplyConfiguration(new RunnerConnectionStateMigrationClassMap());
         modelBuilder.ApplyConfiguration(new JobRunnerAssignmentClassMap());
         modelBuilder.ApplyConfiguration(new SourceRefresherPreselectionClassMap());
-        modelBuilder.ApplyConfiguration(new RunnerStackSupplyClassMap());
         modelBuilder.ApplyConfiguration(new RunnerNamespaceSupplyClassMap());
         modelBuilder.ApplyConfiguration(new RunnerModuleSupplyClassMap());
         modelBuilder.ApplyConfiguration(new AgentClassMap());
         modelBuilder.ApplyConfiguration(new ServicePrincipalFederatedCredentialClassMap());
         modelBuilder.ApplyConfiguration(new AgentConnectionClassMap());
-        modelBuilder.ApplyConfiguration(new AgentStackSupplyClassMap());
         modelBuilder.ApplyConfiguration(new AgentNamespaceSupplyClassMap());
         modelBuilder.ApplyConfiguration(new AgentModuleSupplyClassMap());
         modelBuilder.ApplyConfiguration(new OrganizationMissionClassMap());
-        modelBuilder.ApplyConfiguration(new StackMissionClassMap());
         modelBuilder.ApplyConfiguration(new NamespaceMissionClassMap());
         modelBuilder.ApplyConfiguration(new ModuleMissionClassMap());
         modelBuilder.ApplyConfiguration(new ServicePrincipalClassMap());
@@ -535,7 +517,6 @@ public class SnapCdDbContext : IdentityDbContext<User, IdentityRole<Guid>, Guid>
 
         modelBuilder.ApplyConfiguration(new SecretClassMap());
 
-        modelBuilder.ApplyConfiguration(new StackSecretClassMap());
         modelBuilder.ApplyConfiguration(new NamespaceSecretClassMap());
         modelBuilder.ApplyConfiguration(new ModuleSecretClassMap());
         modelBuilder.ApplyConfiguration(new SecretOutputClassMap());
@@ -560,7 +541,6 @@ public class SnapCdDbContext : IdentityDbContext<User, IdentityRole<Guid>, Guid>
 
         // Organization Role Assignment ClassMaps
         modelBuilder.ApplyConfiguration(new OrganizationRoleAssignmentClassMap()); // Base TPH configuration
-        modelBuilder.ApplyConfiguration(new StackRoleAssignmentClassMap()); // Base TPH configuration
         modelBuilder.ApplyConfiguration(new NamespaceRoleAssignmentClassMap()); // Base TPH configuration
         modelBuilder.ApplyConfiguration(new ModuleRoleAssignmentClassMap()); // Base TPH configuration
         modelBuilder.ApplyConfiguration(new RunnerRoleAssignmentClassMap()); // Base TPH configuration
@@ -568,15 +548,12 @@ public class SnapCdDbContext : IdentityDbContext<User, IdentityRole<Guid>, Guid>
         modelBuilder.ApplyConfiguration(new StateStoreRoleAssignmentClassMap()); // Base TPH configuration
 
         modelBuilder.ApplyConfiguration(new UserOrganizationRoleAssignmentClassMap());
-        modelBuilder.ApplyConfiguration(new UserStackRoleAssignmentClassMap());
         modelBuilder.ApplyConfiguration(new UserNamespaceRoleAssignmentClassMap());
         modelBuilder.ApplyConfiguration(new UserModuleRoleAssignmentClassMap());
         modelBuilder.ApplyConfiguration(new ServicePrincipalOrganizationRoleAssignmentClassMap());
-        modelBuilder.ApplyConfiguration(new ServicePrincipalStackRoleAssignmentClassMap());
         modelBuilder.ApplyConfiguration(new ServicePrincipalNamespaceRoleAssignmentClassMap());
         modelBuilder.ApplyConfiguration(new ServicePrincipalModuleRoleAssignmentClassMap());
         modelBuilder.ApplyConfiguration(new GroupOrganizationRoleAssignmentClassMap());
-        modelBuilder.ApplyConfiguration(new GroupStackRoleAssignmentClassMap());
         modelBuilder.ApplyConfiguration(new GroupNamespaceRoleAssignmentClassMap());
         modelBuilder.ApplyConfiguration(new GroupModuleRoleAssignmentClassMap());
         modelBuilder.ApplyConfiguration(new UserRunnerRoleAssignmentClassMap());
@@ -612,9 +589,6 @@ public class SnapCdDbContext : IdentityDbContext<User, IdentityRole<Guid>, Guid>
 
 
         // Indexes for ICreationTrackable entities on CreatedDateTime
-        modelBuilder.Entity<Stack>()
-            .HasIndex(e => e.CreatedDateTime)
-            .HasDatabaseName("IX_Stack_CreatedDateTime");
 
         modelBuilder.Entity<Namespace>()
             .HasIndex(e => e.CreatedDateTime)

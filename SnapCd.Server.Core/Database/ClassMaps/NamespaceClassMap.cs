@@ -121,29 +121,13 @@ public class NamespaceClassMap : IEntityTypeConfiguration<Namespace>
             .HasForeignKey(e => e.OrganizationId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        // Foreign Key to Stack (composite)
-        entity
-            .HasOne(e => e.Stack)
-            .WithMany(e => e.Namespaces)
-            .HasForeignKey(e => new { e.StackId, e.OrganizationId })
-            .OnDelete(DeleteBehavior.Cascade);
-
         entity
             .HasIndex(i => new { i.OrganizationId, i.ParentNamespaceId, i.Name })
             .IsUnique()
             // Unfiltered: two Namespaces without a parent count as siblings.
             .HasFilter(null);
 
-        entity
-            .HasIndex(n => n.StackId);
-
-        // Navigation optimization index for reverse inherited permissions
-        // Critical for Namespace -> Stack traversal performance
-        entity
-            .HasIndex(n => new { n.StackId, n.Id });
-
-        // Restrict, not Cascade: Stack already cascades into Namespaces and SQL Server allows one
-        // cascade path into a table. NamespaceRepository refuses to delete a Namespace that has children.
+        // Restrict: a Namespace that has children is not deleted, and NamespaceRepository refuses it first.
         entity
             .HasOne(e => e.ParentNamespace)
             .WithMany(e => e.ChildNamespaces)

@@ -15,6 +15,7 @@ using SnapCd.Server.Core.Database;
 using SnapCd.Server.Core.Entities.Definition;
 using SnapCd.Server.Core.Entities.Interfaces;
 using SnapCd.Server.Core.Services.Utils.Logs;
+using SnapCd.Server.Core.Views;
 
 namespace SnapCd.Server.Core.Services.Nonsecured.Logs;
 
@@ -165,15 +166,21 @@ public class JobLogReader<TJob, TChunk, TLogEntry>
 
     private record ModuleContext(string ModuleName, Guid NamespaceId, string NamespaceName, Guid StackId, string StackName);
 
-    private static async Task<Dictionary<Guid, ModuleContext>> ModuleContexts(SnapCdDbContext _dbContext, List<Guid> moduleIds) =>
-        await _dbContext.Modules
+    private static async Task<Dictionary<Guid, ModuleContext>> ModuleContexts(SnapCdDbContext _dbContext, List<Guid> moduleIds)
+    {
+        var roots = NamespaceRoot.Of(_dbContext);
+
+        return await _dbContext.Modules
             .Where(m => moduleIds.Contains(m.Id))
             .Select(m => new
             {
                 m.Id,
-                Context = new ModuleContext(m.Name, m.NamespaceId, m.Namespace.Name, m.Namespace.StackId, m.Namespace.Stack.Name)
+                Context = new ModuleContext(m.Name, m.NamespaceId, m.Namespace.Name,
+                    roots.Where(r => r.NamespaceId == m.NamespaceId).Select(r => r.Id).First(),
+                    roots.Where(r => r.NamespaceId == m.NamespaceId).Select(r => r.Name).First())
             })
             .ToDictionaryAsync(m => m.Id, m => m.Context);
+    }
 
     private async Task<List<TLogEntry>> ReadLegacy(SnapCdDbContext _dbContext, Guid jobId, Guid? moduleId)
     {
@@ -251,13 +258,14 @@ public class JobLogReader<TJob, TChunk, TLogEntry>
     {
         if (waveIds.Count == 0) return [];
 
+        var roots = NamespaceRoot.Of(_dbContext);
 
         return await _dbContext.ProbeWaves
             .AsNoTracking()
             .Where(w => waveIds.Contains(w.Id) && w.OrganizationId == organizationId)
             .Select(w => new ProbeWaveOrigin(
                 w.Id,
-                w.OriginModuleJob.Module.Namespace.Stack.Name,
+                roots.Where(r => r.NamespaceId == w.OriginModuleJob.Module.NamespaceId).Select(r => r.Name).First(),
                 w.OriginModuleJob.Module.Namespace.Name,
                 w.OriginModuleJob.Module.Name))
             .ToDictionaryAsync(o => o.WaveId);

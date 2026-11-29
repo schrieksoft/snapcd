@@ -244,7 +244,7 @@
                             <EditNamespaceInputTab TEntity="NamespaceParamFromDefinition"
                                                    TSecuredRepositoryFactory="NamespaceInputFromDefinitionSecuredRepositoryFactory<NamespaceParamFromDefinition>"
                                                    NamespaceId="Namespace.Id"
-                                                   StackId="Namespace.StackId"
+                                                   StackId="_rootId"
                                                    Title="From Definition"
                                                    SecuredRepositoryFactory="@NamespaceParamFromDefinitionSecuredRepositoryFactory"
                                                    PrincipalProvider="@PrincipalProvider"
@@ -254,7 +254,7 @@
                             <EditNamespaceInputTab TEntity="NamespaceParamFromLiteral"
                                                    TSecuredRepositoryFactory="NamespaceInputFromLiteralSecuredRepositoryFactory<NamespaceParamFromLiteral>"
                                                    NamespaceId="Namespace.Id"
-                                                   StackId="Namespace.StackId"
+                                                   StackId="_rootId"
                                                    Title="From Literal"
                                                    SecuredRepositoryFactory="@NamespaceParamFromLiteralSecuredRepositoryFactory"
                                                    PrincipalProvider="@PrincipalProvider"
@@ -264,7 +264,7 @@
                             <EditNamespaceInputTab TEntity="NamespaceParamUnset"
                                                    TSecuredRepositoryFactory="NamespaceInputUnsetSecuredRepositoryFactory<NamespaceParamUnset>"
                                                    NamespaceId="Namespace.Id"
-                                                   StackId="Namespace.StackId"
+                                                   StackId="_rootId"
                                                    Title="Unset"
                                                    SecuredRepositoryFactory="@NamespaceParamUnsetSecuredRepositoryFactory"
                                                    PrincipalProvider="@PrincipalProvider"
@@ -274,7 +274,7 @@
                             <EditNamespaceInputTab TEntity="NamespaceParamFromSecret"
                                                    TSecuredRepositoryFactory="NamespaceInputFromSecretSecuredRepositoryFactory<NamespaceParamFromSecret>"
                                                    NamespaceId="Namespace.Id"
-                                                   StackId="Namespace.StackId"
+                                                   StackId="_rootId"
                                                    Title="From Secret"
                                                    SecuredRepositoryFactory="@NamespaceParamFromSecretSecuredRepositoryFactory"
                                                    PrincipalProvider="@PrincipalProvider"
@@ -291,7 +291,7 @@
                             <EditNamespaceInputTab TEntity="NamespaceEnvVarFromDefinition"
                                                    TSecuredRepositoryFactory="NamespaceInputFromDefinitionSecuredRepositoryFactory<NamespaceEnvVarFromDefinition>"
                                                    NamespaceId="Namespace.Id"
-                                                   StackId="Namespace.StackId"
+                                                   StackId="_rootId"
                                                    Title="From Definition"
                                                    SecuredRepositoryFactory="@NamespaceEnvVarFromDefinitionSecuredRepositoryFactory"
                                                    PrincipalProvider="@PrincipalProvider"
@@ -302,7 +302,7 @@
                             <EditNamespaceInputTab TEntity="NamespaceEnvVarFromLiteral"
                                                    TSecuredRepositoryFactory="NamespaceInputFromLiteralSecuredRepositoryFactory<NamespaceEnvVarFromLiteral>"
                                                    NamespaceId="Namespace.Id"
-                                                   StackId="Namespace.StackId"
+                                                   StackId="_rootId"
                                                    Title="From Literal"
                                                    SecuredRepositoryFactory="@NamespaceEnvVarFromLiteralSecuredRepositoryFactory"
                                                    PrincipalProvider="@PrincipalProvider"
@@ -313,7 +313,7 @@
                             <EditNamespaceInputTab TEntity="NamespaceEnvVarUnset"
                                                    TSecuredRepositoryFactory="NamespaceInputUnsetSecuredRepositoryFactory<NamespaceEnvVarUnset>"
                                                    NamespaceId="Namespace.Id"
-                                                   StackId="Namespace.StackId"
+                                                   StackId="_rootId"
                                                    Title="Unset"
                                                    SecuredRepositoryFactory="@NamespaceEnvVarUnsetSecuredRepositoryFactory"
                                                    PrincipalProvider="@PrincipalProvider"
@@ -324,7 +324,7 @@
                             <EditNamespaceInputTab TEntity="NamespaceEnvVarFromSecret"
                                                    TSecuredRepositoryFactory="NamespaceInputFromSecretSecuredRepositoryFactory<NamespaceEnvVarFromSecret>"
                                                    NamespaceId="Namespace.Id"
-                                                   StackId="Namespace.StackId"
+                                                   StackId="_rootId"
                                                    Title="From Secret"
                                                    SecuredRepositoryFactory="@NamespaceEnvVarFromSecretSecuredRepositoryFactory"
                                                    PrincipalProvider="@PrincipalProvider"
@@ -359,6 +359,8 @@
     // Repository Factories
 
     private bool _canSave;
+
+    private Guid _rootId;
 
     private void ResolveCanSave()
     {
@@ -408,6 +410,8 @@
     {
         ResolveCanSave();
 
+        using var repo = NamespaceSecuredRepositoryFactory.Create(PrincipalProvider);
+        _rootId = (await repo.RootIdsOf([Namespace.Id], OrganizationId))[Namespace.Id];
 
     }
 

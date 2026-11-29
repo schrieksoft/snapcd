@@ -58,8 +58,6 @@ public class Dependency
     public Module? ReferencedModule { get; set; }
     public Namespace DefinedNamespace { get; set; } = null!;
     public Namespace? ReferencedNamespace { get; set; }
-    public Stack DefinedStack { get; set; } = null!;
-    public Stack? ReferencedStack { get; set; }
 
     // Factory methods for creating ModuleStateInfo from dependency edges
     public ModuleStateInfo ToDefinedModuleStateInfo() => new ModuleStateInfo
@@ -140,8 +138,6 @@ public class Dependency
         DefinedModule = rd.DefinedModule,
         ReferencedModule = rd.ReferencedModule,
         DefinedNamespace = rd.DefinedNamespace,
-        ReferencedNamespace = rd.ReferencedNamespace,
-        DefinedStack = rd.DefinedStack,
-        ReferencedStack = rd.ReferencedStack
+        ReferencedNamespace = rd.ReferencedNamespace
     };
 }

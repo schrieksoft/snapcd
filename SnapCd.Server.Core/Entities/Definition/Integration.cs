@@ -39,7 +39,6 @@ public class Integration : AuditBase, IEntity, IOrganizationChild, ICreationTrac
 
     [JsonIgnore] public virtual Organization Organization { get; set; } = null!;
 
-    [JsonIgnore] public List<IntegrationStackSupply> StackAssignments { get; set; } = null!;
     [JsonIgnore] public List<IntegrationNamespaceSupply> NamespaceAssignments { get; set; } = null!;
     [JsonIgnore] public List<IntegrationModuleSupply> ModuleAssignments { get; set; } = null!;
     [JsonIgnore] public List<IntegrationRoleAssignment> IntegrationRoleAssignments { get; set; } = null!;

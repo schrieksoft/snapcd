@@ -71,7 +71,7 @@ public class PrincipalMetadataReadTests : IAsyncLifetime
         var resolved = listed.Single(u => u.Id == expected);
 
         Assert.Equal(expected, resolved.Id);
-        Assert.True(await _dbContext.UserStackRoleAssignments
+        Assert.True(await _dbContext.UserNamespaceRoleAssignments
             .AnyAsync(ra => ra.UserId == resolved.Id && ra.OrganizationId == _organizationId));
     }
 

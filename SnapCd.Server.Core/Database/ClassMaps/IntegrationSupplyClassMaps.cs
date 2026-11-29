@@ -69,32 +69,3 @@ public class IntegrationNamespaceSupplyClassMap : IEntityTypeConfiguration<Integ
             .OnDelete(DeleteBehavior.Cascade);
     }
 }
-
-public class IntegrationStackSupplyClassMap : IEntityTypeConfiguration<IntegrationStackSupply>
-{
-    public void Configure(EntityTypeBuilder<IntegrationStackSupply> entity)
-    {
-        // A trigger derives metadata-read entitlement from this table, and SQL Server
-        // rejects an OUTPUT clause on any table that has one.
-        entity.ToTable(t => t.UseSqlOutputClause(false));
-
-        entity.HasKey(e => new { e.Id, e.OrganizationId });
-        entity.HasIndex(e => e.Id).IsUnique();
-        entity.HasIndex(e => new { e.StackId, e.IntegrationId, e.OrganizationId }).IsUnique();
-        entity.HasIndex(e => e.IntegrationId);
-        entity.HasIndex(e => e.StackId);
-
-        entity.HasOne(e => e.Organization).WithMany()
-            .HasForeignKey(e => e.OrganizationId).OnDelete(DeleteBehavior.Restrict);
-
-        entity.HasOne(e => e.Integration).WithMany(i => i.StackAssignments)
-            .HasForeignKey(e => new { e.IntegrationId, e.OrganizationId })
-            .HasPrincipalKey(i => new { i.Id, i.OrganizationId })
-            .OnDelete(DeleteBehavior.Cascade);
-
-        entity.HasOne(e => e.Stack).WithMany()
-            .HasForeignKey(e => new { e.StackId, e.OrganizationId })
-            .HasPrincipalKey(s => new { s.Id, s.OrganizationId })
-            .OnDelete(DeleteBehavior.Cascade);
-    }
-}

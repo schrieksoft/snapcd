@@ -11,6 +11,7 @@
 @using SnapCd.Server.Core.Repositories.Organizations.Secured
 @using SnapCd.Server.Core.Services.Interfaces.PrincipalProvider
 @using SnapCd.Server.Core.UI.Dashboard.Helpers
+@using SnapCd.Server.Core.Views
 @inherits ComponentBase
 
 <MudForm ReadOnly="@(!_canSave)">
@@ -134,8 +135,9 @@
         try
         {
             using var repo = TargetRepositoryFactory.Create(PrincipalProvider);
+            var roots = repo.NamespaceRoots();
             return await repo.List<ModuleDisplay>(OrganizationId,
-                q => q.Where(m => m.Namespace.StackId == StackId && m.Id != Context.ModuleId && (m.Name.Contains(searchText) || m.Namespace.Name.Contains(searchText)))
+                q => q.Where(m => roots.Any(r => r.NamespaceId == m.NamespaceId && r.Id == StackId) && m.Id != Context.ModuleId && (m.Name.Contains(searchText) || m.Namespace.Name.Contains(searchText)))
                     .OrderBy(m => m.Namespace.Name)
                     .Select(x => new ModuleDisplay
                     {

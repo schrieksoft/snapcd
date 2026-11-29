@@ -187,6 +187,8 @@ public class ProbeWaveReadService : IDisposable
 
         if (wave == null) return null;
 
+        var roots = NamespaceRoot.Of(_dbContext);
+
         // The wave's membership is its edges: a Module is in it because something points at it.
         var edges = await _dbContext.SignalEdges
             .AsNoTracking()
@@ -198,7 +200,7 @@ public class ProbeWaveReadService : IDisposable
                 e.Status,
                 ConsumerModuleName = e.ConsumerModule.Name,
                 ConsumerNamespaceName = e.ConsumerModule.Namespace.Name,
-                ConsumerStackName = e.ConsumerModule.Namespace.Stack.Name,
+                ConsumerStackName = roots.Where(r => r.NamespaceId == e.ConsumerModule.NamespaceId).Select(r => r.Name).First(),
                 UpstreamModuleName = e.UpstreamModule.Name
             })
             .ToListAsync();

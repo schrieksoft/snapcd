@@ -101,7 +101,7 @@
                         <MudText Color="Color.Secondary" Typo="Typo.caption">
                             @if (moduleContext != null)
                             {
-                                @($"{moduleContext.Namespace.Name} / {moduleContext.Namespace.Stack.Name}")
+                                @($"{moduleContext.Namespace.Name} / {_rootNames.GetValueOrDefault(moduleContext.NamespaceId)}")
                             }
                         </MudText>
                     </ItemTemplate>
@@ -135,7 +135,7 @@
                         <MudText>@moduleContext?.Name</MudText>
                         @if (moduleContext != null)
                         {
-                            var mudTextInput = $"{moduleContext.Namespace.Name} / {moduleContext.Namespace.Stack.Name}";
+                            var mudTextInput = $"{moduleContext.Namespace.Name} / {_rootNames.GetValueOrDefault(moduleContext.NamespaceId)}";
                             <MudText Color="Color.Secondary" Typo="Typo.caption">
                                 @mudTextInput
                             </MudText>
@@ -426,11 +426,18 @@
     private async Task<IEnumerable<Module>> SearchModules(string value, CancellationToken token)
     {
         using var repo = ModuleRepoFactory.Create(PrincipalProvider);
-        return await repo.List<Module>(OrganizationId, q => q
+        var modules = await repo.List<Module>(OrganizationId, q => q
             .Where(m => string.IsNullOrWhiteSpace(value) || m.Name.Contains(value))
-            .Include(m => m.Namespace)
-            .ThenInclude(n => n.Stack));
+            .Include(m => m.Namespace));
+
+        var namespaceIds = modules.Select(m => m.NamespaceId).Distinct().ToList();
+        foreach (var root in await repo.NamespaceRoots().Where(r => namespaceIds.Contains(r.NamespaceId)).ToListAsync(token))
+            _rootNames[root.NamespaceId] = root.Name;
+
+        return modules;
     }
+
+    private readonly Dictionary<Guid, string> _rootNames = new();
 
     private Module? SelectedOutputModule
     {

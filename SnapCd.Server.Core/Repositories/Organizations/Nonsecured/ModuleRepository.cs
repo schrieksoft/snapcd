@@ -87,7 +87,10 @@ public class ModuleRepository : GenericNamespaceChildRepository<Module, ModuleRe
         Func<IQueryable<QualifiedModule>, IOrderedQueryable<QualifiedModule>>? orderBy = null,
         int? pageNumber = null,
         int? pageSize = null)
-        => List(
+    {
+        var roots = NamespaceRoot.Of(DbContext);
+
+        return List(
             organizationId,
             q => (queryModifier is null ? q : queryModifier(q)).Select(e => new QualifiedModule
             {
@@ -95,12 +98,13 @@ public class ModuleRepository : GenericNamespaceChildRepository<Module, ModuleRe
                 OrganizationId = e.OrganizationId,
                 Name = e.Name,
                 NamespaceName = e.Namespace.Name,
-                StackName = e.Namespace.Stack.Name
+                StackName = roots.Where(r => r.NamespaceId == e.NamespaceId).Select(r => r.Name).First()
             }),
             query,
             orderBy,
             pageNumber,
             pageSize);
+    }
 
     protected override ModuleReadDto MapToDto(Module entity)
     {
@@ -213,9 +217,9 @@ public class ModuleRepository : GenericNamespaceChildRepository<Module, ModuleRe
     {
         var module = await DbContext.Modules
             .Include(x => x.Namespace)
-            .ThenInclude(x => x.Stack)
             .Where(m => m.OrganizationId == organizationId)
-            .SingleOrDefaultAsync(x => x.Name == moduleName && x.Namespace.Name == namespaceName && x.Namespace.Stack.Name == stackName);
+            .SingleOrDefaultAsync(x => x.Name == moduleName && x.Namespace.Name == namespaceName
+                && x.Namespace.ParentNamespace!.Name == stackName && x.Namespace.ParentNamespace.ParentNamespaceId == null);
 
         if (module == null)
             throw new EntityNotFoundException($"Module could not be found following search parameters: moduleName: {moduleName}, namespaceName: {namespaceName}, stackName: {stackName}.");

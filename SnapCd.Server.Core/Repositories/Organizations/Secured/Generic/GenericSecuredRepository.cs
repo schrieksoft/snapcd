@@ -20,6 +20,7 @@ using SnapCd.Server.Core.Settings.Interfaces;
 using SnapCd.Server.Core.Services.Interfaces.PrincipalProvider;
 using SnapCd.Server.Core.Services.Nonsecured.PrincipalProvider;
 using SnapCd.Server.Core.Views.Metadata;
+using SnapCd.Server.Core.Views;
 
 namespace SnapCd.Server.Core.Repositories.Organizations.Secured.Generic;
 
@@ -58,6 +59,9 @@ public abstract class GenericSecuredRepository<TEntity, TDto, TMetadata, TReposi
     public readonly IPrincipalProvider PrincipalProvider;
     public readonly PrincipalDiscriminator PrincipalDiscriminator;
 
+
+    /// <summary>The top-level Namespace above each Namespace, to compose into a query on this repository.</summary>
+    public IQueryable<NamespaceRoot> NamespaceRoots() => Repository.NamespaceRoots();
 
     public GenericSecuredRepository(TRepository repository, IPrincipalProvider principalProvider)
     {

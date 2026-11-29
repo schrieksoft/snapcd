@@ -266,13 +266,20 @@ public class OutputRestrictionCheckerTests : IAsyncLifetime
                 .SetProperty(n => n.DefaultOutputRestrictionExemption, exemption));
     }
 
+    private readonly Dictionary<Guid, Guid?> _fixtureParents = new();
+
     private async Task Reparent(Guid namespaceId, Guid? parentId)
     {
         await using var db = _fixture.CreateDbContext();
+        if (!_fixtureParents.TryGetValue(namespaceId, out var fixtureParent))
+        {
+            fixtureParent = await db.Namespaces.Where(n => n.Id == namespaceId).Select(n => n.ParentNamespaceId).SingleAsync();
+            _fixtureParents[namespaceId] = fixtureParent;
+        }
+
         await db.Namespaces
             .Where(n => n.Id == namespaceId)
-            // With no parent given, back to where the fixture has it: under the root of its Stack.
-            .ExecuteUpdateAsync(s => s.SetProperty(n => n.ParentNamespaceId, n => parentId ?? (Guid?)n.StackId));
+            .ExecuteUpdateAsync(s => s.SetProperty(n => n.ParentNamespaceId, n => parentId ?? fixtureParent));
     }
 
     private async Task ClearSuppliesFromProducer()

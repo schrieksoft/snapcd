@@ -20,7 +20,6 @@ public static class NamespaceMapper
         {
             Id = Guid.NewGuid(),
             OrganizationId = organizationId,
-            StackId = dto.StackId ?? Guid.Empty,
             Name = dto.Name,
             DefaultCleanInitEnabled = dto.DefaultCleanInitEnabled,
             DefaultTriggerPathFilterEnabled = dto.DefaultTriggerPathFilterEnabled,
@@ -32,7 +31,8 @@ public static class NamespaceMapper
             DefaultEngine = dto.DefaultEngine,
             DefaultDriftCheckEnabled = dto.DefaultDriftCheckEnabled,
             DefaultDriftCheckIntervalMinutes = dto.DefaultDriftCheckIntervalMinutes,
-            ParentNamespaceId = dto.ParentNamespaceId,
+            // A caller that names only a Stack means the top-level Namespace of that id.
+            ParentNamespaceId = dto.ParentNamespaceId ?? dto.StackId,
             DefaultOutputSetDownstreamRestriction = dto.DefaultOutputSetDownstreamRestriction,
             DefaultOutputRestrictionExemption = dto.DefaultOutputRestrictionExemption,
             IgnoreInheritedExtraFiles = dto.IgnoreInheritedExtraFiles,
@@ -61,7 +61,6 @@ public static class NamespaceMapper
         return new NamespaceReadDto
         {
             Id = entity.Id,
-            StackId = entity.StackId,
             Name = entity.Name,
             DefaultCleanInitEnabled = entity.DefaultCleanInitEnabled,
             DefaultTriggerPathFilterEnabled = entity.DefaultTriggerPathFilterEnabled,
@@ -110,7 +109,6 @@ public static class NamespaceMapper
 
     public static void UpdateEntity(Namespace entity, NamespaceUpdateDto dto)
     {
-        entity.StackId = dto.StackId ?? entity.StackId;
         entity.Name = dto.Name;
         entity.DefaultCleanInitEnabled = dto.DefaultCleanInitEnabled;
         entity.DefaultTriggerPathFilterEnabled = dto.DefaultTriggerPathFilterEnabled;
@@ -122,7 +120,9 @@ public static class NamespaceMapper
         entity.DefaultEngine = dto.DefaultEngine;
         entity.DefaultDriftCheckEnabled = dto.DefaultDriftCheckEnabled;
         entity.DefaultDriftCheckIntervalMinutes = dto.DefaultDriftCheckIntervalMinutes;
-        entity.ParentNamespaceId = dto.ParentNamespaceId;
+        // A caller that names only a Stack does not know the parent, so the parent stays.
+        if (dto.ParentNamespaceId != null || dto.StackId == null)
+            entity.ParentNamespaceId = dto.ParentNamespaceId;
         entity.DefaultOutputSetDownstreamRestriction = dto.DefaultOutputSetDownstreamRestriction;
         entity.DefaultOutputRestrictionExemption = dto.DefaultOutputRestrictionExemption;
         entity.IgnoreInheritedExtraFiles = dto.IgnoreInheritedExtraFiles;

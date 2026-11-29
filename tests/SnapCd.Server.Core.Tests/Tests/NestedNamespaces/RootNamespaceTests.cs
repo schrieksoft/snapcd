@@ -12,12 +12,17 @@ using SnapCd.Server.Core.Entities.Definition;
 using SnapCd.Server.Core.Misc.Exceptions;
 using SnapCd.Server.Core.Repositories.Organizations.Secured;
 using SnapCd.Server.Core.Tests.Infrastructure;
+using SnapCd.Server.Core.Views;
+using SnapCd.Server.Core.Mappers;
+using SnapCd.Contracts.Dto.Namespaces;
+using SnapCd.Server.Core.Services.Secured.Crud;
+using SnapCd.Server.Core.Repositories.Organizations.Nonsecured;
 
 namespace SnapCd.Server.Core.Tests.Tests.NestedNamespaces;
 
 /// <summary>
-/// A Namespace with nothing above it is a root. Until the Stack table goes, a root carries a Stack
-/// row of its own id, which the Namespace repository writes and nothing reads.
+/// A Namespace with nothing above it is at the top of its own tree, and every Namespace below
+/// it has it as its top. A caller that names only a Stack means the top-level Namespace of that id.
 /// </summary>
 [Collection("NewRoleBasedSharedFixture")]
 public class RootNamespaceTests(Fixture fixture) : IAsyncLifetime
@@ -35,59 +40,62 @@ public class RootNamespaceTests(Fixture fixture) : IAsyncLifetime
     public async Task DisposeAsync() => await _scenario.DisposeAsync();
 
     [Fact]
-    public async Task A_namespace_created_with_nothing_above_it_is_a_root_with_a_stack_row_of_its_own_id()
+    public async Task A_namespace_created_with_nothing_above_it_is_its_own_top()
     {
         var root = await CreateRoot();
 
         Assert.Null(root.ParentNamespaceId);
-        Assert.Equal(root.Id, root.StackId);
-        Assert.Equal(root.Name, await StackName(root.Id));
+        Assert.Equal(root.Id, await TopOf(root.Id));
     }
 
     [Fact]
     public async Task A_root_is_not_created_by_someone_with_no_role_on_the_organization()
     {
         var user = await _scenario.AddUser();
-        var repository = _scenario.NamespaceRepositoryFor(user.Id);
 
-        await Assert.ThrowsAsync<PrincipalNotAuthorizedException>(() => repository.Create(New()));
+        await Assert.ThrowsAsync<PrincipalNotAuthorizedException>(() => _scenario.NamespaceRepositoryFor(user.Id).Create(New()));
     }
 
     [Fact]
-    public async Task A_namespace_under_a_root_belongs_to_that_root()
+    public async Task A_namespace_under_a_root_has_that_root_as_its_top()
     {
         var root = await CreateRoot();
         var child = await Create(New(parentId: root.Id));
         var grandchild = await Create(New(parentId: child.Id));
 
-        Assert.Equal(root.Id, child.StackId);
-        Assert.Equal(root.Id, grandchild.StackId);
+        Assert.Equal(root.Id, await TopOf(child.Id));
+        Assert.Equal(root.Id, await TopOf(grandchild.Id));
     }
 
     [Fact]
     public async Task A_namespace_created_by_naming_only_the_stack_goes_under_the_root_of_that_id()
     {
         var root = await CreateRoot();
-        var child = await Create(New(stackId: root.Id));
+
+        var entity = NamespaceMapper.ToEntity(
+            new NamespaceCreateDto { Name = $"nested_{Guid.NewGuid():N}", StackId = root.Id }, _scenario.OrganizationId);
+        var child = await Create(entity);
 
         Assert.Equal(root.Id, child.ParentNamespaceId);
         Assert.Equal([root.Id], await _scenario.AncestorsOf(child.Id));
     }
 
     [Fact]
-    public async Task Renaming_a_root_renames_its_stack_row()
+    public async Task An_update_that_names_only_the_stack_leaves_the_namespace_where_it_is()
     {
         var root = await CreateRoot();
-        var stored = await _scenario.Load(root.Id);
-        stored.Name = $"renamed_{Guid.NewGuid():N}";
+        var child = await Create(New(parentId: root.Id));
+        var grandchild = await Create(New(parentId: child.Id));
 
+        var stored = await _scenario.Load(grandchild.Id);
+        NamespaceMapper.UpdateEntity(stored, new NamespaceUpdateDto { Name = stored.Name, StackId = root.Id });
         await _asOwner.Update(stored);
 
-        Assert.Equal(stored.Name, await StackName(root.Id));
+        Assert.Equal(child.Id, (await _scenario.Load(grandchild.Id)).ParentNamespaceId);
     }
 
     [Fact]
-    public async Task A_root_moved_under_another_loses_its_stack_row_and_takes_what_is_below_it_along()
+    public async Task A_root_moved_under_another_takes_what_is_below_it_along()
     {
         var destination = await CreateRoot();
         var moving = await CreateRoot();
@@ -97,13 +105,12 @@ public class RootNamespaceTests(Fixture fixture) : IAsyncLifetime
         stored.ParentNamespaceId = destination.Id;
         await _asOwner.Update(stored);
 
-        Assert.Null(await StackName(moving.Id));
-        Assert.Equal(destination.Id, (await _scenario.Load(moving.Id)).StackId);
-        Assert.Equal(destination.Id, (await _scenario.Load(below.Id)).StackId);
+        Assert.Equal(destination.Id, await TopOf(moving.Id));
+        Assert.Equal(destination.Id, await TopOf(below.Id));
     }
 
     [Fact]
-    public async Task A_namespace_moved_to_the_top_becomes_a_root_with_a_stack_row()
+    public async Task A_namespace_moved_to_the_top_becomes_the_top_of_what_is_below_it()
     {
         var root = await CreateRoot();
         var moving = await Create(New(parentId: root.Id));
@@ -113,19 +120,47 @@ public class RootNamespaceTests(Fixture fixture) : IAsyncLifetime
         stored.ParentNamespaceId = null;
         await _asOwner.Update(stored);
 
-        Assert.Equal(moving.Name, await StackName(moving.Id));
-        Assert.Equal(moving.Id, (await _scenario.Load(moving.Id)).StackId);
-        Assert.Equal(moving.Id, (await _scenario.Load(below.Id)).StackId);
+        Assert.Equal(moving.Id, await TopOf(moving.Id));
+        Assert.Equal(moving.Id, await TopOf(below.Id));
     }
 
     [Fact]
-    public async Task Deleting_a_root_deletes_its_stack_row()
+    public async Task A_namespace_read_through_the_service_carries_the_id_of_its_top_as_its_stack()
     {
         var root = await CreateRoot();
+        var child = await Create(New(parentId: root.Id));
+        var grandchild = await Create(New(parentId: child.Id));
+        using var service = new NamespaceService(_asOwner);
 
-        await _asOwner.Delete(root.Id, _scenario.OrganizationId);
+        Assert.Equal(root.Id, (await service.Get(grandchild.Id, _scenario.OrganizationId)).StackId);
+        Assert.Equal(root.Id, (await service.Get(root.Id, _scenario.OrganizationId)).StackId);
+        Assert.Equal(root.Id, (await service.GetMetadata(grandchild.Id, _scenario.OrganizationId)).StackId);
+        Assert.All(
+            (await service.ListByParentId(child.Id, _scenario.OrganizationId)),
+            dto => Assert.Equal(root.Id, dto.StackId));
+    }
 
-        Assert.Null(await StackName(root.Id));
+    [Fact]
+    public async Task Modules_are_found_by_the_top_level_namespace_above_them()
+    {
+        var root = await CreateRoot();
+        var child = await Create(New(parentId: root.Id));
+        var grandchild = await Create(New(parentId: child.Id));
+        var inside = await _scenario.AddModule(grandchild.Id);
+        var outside = await _scenario.AddModule((await CreateRoot()).Id);
+
+        var owner = _scenario.Owner();
+        using var modules = new ModuleRepository(fixture.CreateDbContext(), owner, fixture.CreateMockBus(), fixture.CreateModuleSettings());
+        var roots = modules.NamespaceRoots();
+
+        var found = await modules.List(_scenario.OrganizationId, q => q
+            .Where(m => roots.Any(r => r.NamespaceId == m.NamespaceId && r.Id == root.Id))
+            .Select(m => new { m.Id, Top = roots.Where(r => r.NamespaceId == m.NamespaceId).Select(r => r.Name).First() }));
+
+        var only = Assert.Single(found);
+        Assert.Equal(inside.Id, only.Id);
+        Assert.Equal(root.Name, only.Top);
+        Assert.NotEqual(outside.Id, only.Id);
     }
 
     private Task<Namespace> CreateRoot() => Create(New());
@@ -137,18 +172,17 @@ public class RootNamespaceTests(Fixture fixture) : IAsyncLifetime
         return await _scenario.Load(created.Id);
     }
 
-    private Namespace New(Guid? parentId = null, Guid? stackId = null) => new()
+    private Namespace New(Guid? parentId = null) => new()
     {
         Id = Guid.NewGuid(),
         Name = $"nested_{Guid.NewGuid():N}",
         OrganizationId = _scenario.OrganizationId,
-        ParentNamespaceId = parentId,
-        StackId = stackId ?? Guid.Empty
+        ParentNamespaceId = parentId
     };
 
-    private async Task<string?> StackName(Guid id)
+    private async Task<Guid> TopOf(Guid namespaceId)
     {
         await using var db = fixture.CreateDbContext();
-        return await db.Stacks.Where(s => s.Id == id).Select(s => s.Name).FirstOrDefaultAsync();
+        return (await NamespaceRoot.Of(db, namespaceId)).Id;
     }
 }

@@ -24,6 +24,7 @@
 @using SnapCd.Server.Core.Services.Nonsecured.PrincipalProvider
 @using SnapCd.Server.Core.Services.Utils.Notification
 @using SnapCd.Server.Core.Services.Utils.PrincipalProvider
+@using SnapCd.Server.Core.Views
 @implements IDisposable
 @inject NavigationManager NavigationManager
 @inject IHostEnvironment HostEnvironment
@@ -382,9 +383,10 @@
             if (moduleIds.Any())
             {
                 using var moduleRepo = ModuleRepoFactory.Create(principal);
+                var moduleRoots = moduleRepo.NamespaceRoots();
                 var modules = await moduleRepo.List(orgId, q => q
                     .Where(m => moduleIds.Contains(m.Id))
-                    .Select(m => new { m.Id, m.Name, NamespaceName = m.Namespace.Name, StackName = m.Namespace.Stack.Name }));
+                    .Select(m => new { m.Id, m.Name, NamespaceName = m.Namespace.Name, StackName = moduleRoots.Where(r => r.NamespaceId == m.NamespaceId).Select(r => r.Name).First() }));
                 moduleLookup = modules.ToDictionary(
                     m => m.Id,
                     m => new FavoriteLink(
@@ -398,9 +400,10 @@
             if (namespaceIds.Any())
             {
                 using var namespaceRepo = NamespaceRepoFactory.Create(principal);
+                var namespaceRoots = namespaceRepo.NamespaceRoots();
                 var namespaces = await namespaceRepo.List(orgId, q => q
                     .Where(n => namespaceIds.Contains(n.Id))
-                    .Select(n => new { n.Id, n.Name, StackName = n.Stack.Name, IsRoot = n.ParentNamespaceId == null }));
+                    .Select(n => new { n.Id, n.Name, StackName = namespaceRoots.Where(r => r.NamespaceId == n.Id).Select(r => r.Name).First(), IsRoot = n.ParentNamespaceId == null }));
                 namespaceLookup = namespaces.ToDictionary(
                     n => n.Id,
                     n => n.IsRoot

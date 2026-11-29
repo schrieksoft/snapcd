@@ -33,24 +33,6 @@ public class OrganizationIntegrationEvent : AuditBase, IEntity, IOrganizationChi
     public Guid ParentId() => IntegrationId;
 }
 
-public class StackIntegrationEvent : AuditBase, IEntity, IOrganizationChild, IStackChild, IIntegrationChild
-{
-    public Guid Id { get; set; }
-    public Guid OrganizationId { get; set; }
-    public Guid IntegrationId { get; set; }
-    public Guid StackId { get; set; }
-    public IntegrationTrigger Trigger { get; set; }
-    [MaxLength(8000)] public string? Template { get; set; }
-    [MaxLength(2000)] public string? Filter { get; set; }
-    public bool IsDisabled { get; set; }
-
-    [JsonIgnore] public virtual Organization Organization { get; set; } = null!;
-    [JsonIgnore] public Integration Integration { get; set; } = null!;
-    [JsonIgnore] public Stack Stack { get; set; } = null!;
-
-    public Guid ParentId() => StackId;
-}
-
 public class NamespaceIntegrationEvent : AuditBase, IEntity, IOrganizationChild, INamespaceChild, IIntegrationChild
 {
     public Guid Id { get; set; }

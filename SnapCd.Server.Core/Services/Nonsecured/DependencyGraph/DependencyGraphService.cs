@@ -95,7 +95,7 @@ public class DependencyGraphService : IDisposable
         // this method is meant to be used in order to update individual module state (e.g. on event triggering that must make a single node in a displayed dependency graph update)
         var query = from m in _dbContext.Modules
             join ns in _dbContext.Namespaces on m.NamespaceId equals ns.Id
-            join st in _dbContext.Stacks on ns.StackId equals st.Id
+            join st in NamespaceRoot.Of(_dbContext) on ns.Id equals st.NamespaceId
             where m.Id == moduleId
             let currentJob = _dbContext.ModuleJobs
                 .Where(mj => mj.ModuleId == m.Id && mj.IsCurrent == true)

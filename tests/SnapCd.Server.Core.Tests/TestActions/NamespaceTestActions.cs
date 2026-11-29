@@ -187,7 +187,7 @@ public class NamespaceTestActions : ITestActions
         {
             Id = Guid.NewGuid(),
             Name = $"{namePrefix}_Created_{Guid.NewGuid().ToString("N")[..8]}",
-            StackId = parentId,
+            ParentNamespaceId = parentId,
             OrganizationId = _fixture.Organizations["0"].Id
         };
 
@@ -211,7 +211,7 @@ public class NamespaceTestActions : ITestActions
         );
 
         // Find the stack's organization
-        var stack = _dbContext.Stacks.FirstOrDefault(s => s.Id == parentId);
+        var stack = _dbContext.Namespaces.FirstOrDefault(s => s.Id == parentId);
         Assert.NotNull(stack);
 
         // Act
@@ -219,7 +219,7 @@ public class NamespaceTestActions : ITestActions
         {
             Id = Guid.NewGuid(),
             Name = $"ShouldNotCreate_{Guid.NewGuid().ToString("N")[..8]}",
-            StackId = parentId,
+            ParentNamespaceId = parentId,
             OrganizationId = stack.OrganizationId
         };
 

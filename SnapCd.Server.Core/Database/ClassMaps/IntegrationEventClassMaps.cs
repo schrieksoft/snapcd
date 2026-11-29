@@ -29,27 +29,6 @@ public class OrganizationIntegrationEventClassMap : IEntityTypeConfiguration<Org
     }
 }
 
-public class StackIntegrationEventClassMap : IEntityTypeConfiguration<StackIntegrationEvent>
-{
-    public void Configure(EntityTypeBuilder<StackIntegrationEvent> entity)
-    {
-        entity.HasKey(e => new { e.Id, e.OrganizationId });
-        entity.HasIndex(e => e.Id).IsUnique();
-        entity.Property(e => e.Trigger).HasConversion<string>().HasMaxLength(64);
-        entity.HasIndex(e => new { e.StackId, e.IntegrationId, e.OrganizationId, e.Trigger }).IsUnique();
-        entity.HasIndex(e => e.StackId);
-        entity.HasIndex(e => e.IntegrationId);
-
-        entity.HasOne(e => e.Organization).WithMany().HasForeignKey(e => e.OrganizationId).OnDelete(DeleteBehavior.Restrict);
-        entity.HasOne(e => e.Integration).WithMany()
-            .HasForeignKey(e => new { e.IntegrationId, e.OrganizationId })
-            .HasPrincipalKey(i => new { i.Id, i.OrganizationId }).OnDelete(DeleteBehavior.Cascade);
-        entity.HasOne(e => e.Stack).WithMany()
-            .HasForeignKey(e => new { e.StackId, e.OrganizationId })
-            .HasPrincipalKey(s => new { s.Id, s.OrganizationId }).OnDelete(DeleteBehavior.Cascade);
-    }
-}
-
 public class NamespaceIntegrationEventClassMap : IEntityTypeConfiguration<NamespaceIntegrationEvent>
 {
     public void Configure(EntityTypeBuilder<NamespaceIntegrationEvent> entity)

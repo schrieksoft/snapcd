@@ -156,25 +156,27 @@
     private async Task ReloadSupplies()
     {
         using var moduleSupplyRepo = ModuleSupplyRepoFactory.Create();
+        var moduleSupplyRoots = moduleSupplyRepo.NamespaceRoots();
         _integrationModuleSupplies = await moduleSupplyRepo.ListByParentId(
             IntegrationId, OrganizationId,
             x => x.Select(y => new SuppliedScopeRow
             {
                 SupplyId = y.Id,
                 OwnerName = y.Integration.Name,
-                StackName = y.Module.Namespace.Stack.Name,
+                StackName = moduleSupplyRoots.Where(r => r.NamespaceId == y.Module.NamespaceId).Select(r => r.Name).First(),
                 NamespaceName = y.Module.Namespace.Name,
                 ModuleName = y.Module.Name
             }));
 
         using var namespaceSupplyRepo = NamespaceSupplyRepoFactory.Create();
+        var namespaceSupplyRoots = namespaceSupplyRepo.NamespaceRoots();
         _integrationNamespaceSupplies = await namespaceSupplyRepo.ListByParentId(
             IntegrationId, OrganizationId,
             x => x.Select(y => new SuppliedScopeRow
             {
                 SupplyId = y.Id,
                 OwnerName = y.Integration.Name,
-                StackName = y.Namespace.Stack.Name,
+                StackName = namespaceSupplyRoots.Where(r => r.NamespaceId == y.NamespaceId).Select(r => r.Name).First(),
                 NamespaceName = y.Namespace.ParentNamespaceId == null ? null : y.Namespace.Name,
                 InheritedByDescendants = y.InheritedByDescendants
             }));

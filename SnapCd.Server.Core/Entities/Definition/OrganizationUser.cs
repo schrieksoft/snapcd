@@ -35,7 +35,6 @@ public class OrganizationUser : AuditBase, IEntity, IOrganizationChild
     [JsonIgnore] public virtual User User { get; set; } = null!;
 
     [JsonIgnore] public virtual ICollection<UserOrganizationRoleAssignment> UserOrganizationRoleAssignments { get; set; } = new List<UserOrganizationRoleAssignment>();
-    [JsonIgnore] public virtual ICollection<UserStackRoleAssignment> UserStackRoleAssignments { get; set; } = new List<UserStackRoleAssignment>();
     [JsonIgnore] public virtual ICollection<UserNamespaceRoleAssignment> UserNamespaceRoleAssignments { get; set; } = new List<UserNamespaceRoleAssignment>();
     [JsonIgnore] public virtual ICollection<UserModuleRoleAssignment> UserModuleRoleAssignments { get; set; } = new List<UserModuleRoleAssignment>();
     [JsonIgnore] public virtual ICollection<UserRunnerRoleAssignment> UserRunnerRoleAssignments { get; set; } = new List<UserRunnerRoleAssignment>();

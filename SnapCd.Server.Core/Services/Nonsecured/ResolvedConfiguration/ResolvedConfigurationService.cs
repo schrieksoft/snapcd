@@ -25,6 +25,7 @@ using SnapCd.Server.Core.Repositories.Organizations.Nonsecured.Secrets;
 using SnapCd.Server.Core.Services.Secured.Crud.Secrets;
 using SnapCd.Server.Core.Services.Utils;
 using SnapCd.Server.Core.Services.Utils.ResolvedConfiguration.HelperClasses;
+using SnapCd.Server.Core.Views;
 
 namespace SnapCd.Server.Core.Services.Nonsecured.ResolvedConfiguration;
 
@@ -181,11 +182,13 @@ public class ResolvedConfigurationService : IDisposable
                 return acc;
             });
 
+        var root = await NamespaceRoot.Of(_dbContext, module.NamespaceId);
+
         var declaredConfiguration = new ResolvedModule
         {
             ModuleId = module.Id,
             NamespaceId = module.Namespace.Id,
-            StackId = module.Namespace.Stack.Id,
+            StackId = root.Id,
             OrganizationId = module.OrganizationId,
             RunnerId = module.RunnerId,
 
@@ -193,7 +196,7 @@ public class ResolvedConfigurationService : IDisposable
 
             ModuleName = module.Name,
             NamespaceName = module.Namespace.Name,
-            StackName = module.Namespace.Stack.Name,
+            StackName = root.Name,
             RunnerName = module.Runner.Name,
             RunnerInstanceName = module.RunnerInstanceName,
             SourceSubdirectory = module.SourceSubdirectory,
@@ -440,7 +443,6 @@ public class ResolvedConfigurationService : IDisposable
             .Include(x => x.DependsOnModules)
             .Include(m => m.Runner)
             .Include(m => m.Namespace)
-            .Include(m => m.Namespace.Stack)
             .Include(m => m.Namespace.NamespaceExtraFiles)
             .Include(m => m.Namespace.NamespaceEnvVarFromDefinitions)
             .Include(m => m.Namespace.NamespaceEnvVarFromLiterals)

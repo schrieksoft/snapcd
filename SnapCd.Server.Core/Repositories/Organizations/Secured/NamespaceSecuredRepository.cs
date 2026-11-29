@@ -104,12 +104,12 @@ public class NamespaceSecuredRepository : GenericSecuredRepository<Namespace, Na
         NamespaceRolesBelowOnly = [NamespaceRole.Contributor]
     };
 
+    /// <summary>The top-level Namespace above each of these Namespaces. The caller has already read them.</summary>
+    public Task<Dictionary<Guid, Guid>> RootIdsOf(IReadOnlyCollection<Guid> namespaceIds, Guid organizationId) =>
+        Repository.RootIdsOf(namespaceIds, organizationId);
+
     public override async Task<Namespace> Create(Namespace entity, bool inTransaction = true)
     {
-        // Named by its Stack alone, a Namespace goes under the root that carries the Stack's id.
-        if (entity.ParentNamespaceId == null && entity.StackId != Guid.Empty)
-            entity.ParentNamespaceId = entity.StackId;
-
         if (entity.ParentNamespaceId is not { } parentId)
         {
 

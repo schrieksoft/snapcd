@@ -38,7 +38,6 @@ public class DeleteBlockerCoverageTests
             "OutputSetModuleSupplies", "OutputModuleSupplies"
         ],
         [typeof(Namespace)] = ["Secrets", "ModuleInputs", "OutputSetNamespaceSupplies", "OutputNamespaceSupplies"],
-        [typeof(Stack)] = ["Secrets"],
         [typeof(ModuleJob)] =
         [
             "JobRunnerAssignments", "ModuleProbeAttempts", "SignalOutputSets", "ResourceChangeSets"
@@ -107,7 +106,6 @@ public class DeleteBlockerCoverageTests
     {
         [typeof(Module)] = ["StateMigrationJobs"],
         [typeof(Namespace)] = ["ModuleInputs"],
-        [typeof(Stack)] = [],
         [typeof(ModuleJob)] = []
     };
 
@@ -120,7 +118,6 @@ public class DeleteBlockerCoverageTests
     {
         [typeof(Module)] = [],
         [typeof(Namespace)] = ["Namespaces"],
-        [typeof(Stack)] = [],
         [typeof(ModuleJob)] = []
     };
 
@@ -133,7 +130,6 @@ public class DeleteBlockerCoverageTests
     {
         [typeof(Module)] = [],
         [typeof(Namespace)] = ["ModuleResolvedSettings"],
-        [typeof(Stack)] = [],
         [typeof(ModuleJob)] = []
     };
 

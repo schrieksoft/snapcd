@@ -86,8 +86,8 @@ public class ChildRepositoryParentScopeTests : IAsyncLifetime
             (typeof(IStateStoreChild), "GenericStateStoreChildRepository`7"),
         };
 
-        // An entity that is also scoped to a Stack, Namespace or Module belongs to that scope.
-        var scopes = new[] { typeof(IStackChild), typeof(INamespaceChild), typeof(IModuleChild) };
+        // An entity that is also scoped to a Namespace or Module belongs to that scope.
+        var scopes = new[] { typeof(INamespaceChild), typeof(IModuleChild) };
 
         var offenders = new List<string>();
 

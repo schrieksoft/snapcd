@@ -232,7 +232,7 @@ public class MaintenanceOperationsTests : IAsyncLifetime
         {
             ModuleId = _module.Id,
             NamespaceId = _module.NamespaceId,
-            StackId = _module.Namespace.StackId,
+            StackId = _module.Namespace.ParentNamespaceId ?? _module.NamespaceId,
             OrganizationId = _module.OrganizationId,
             RunnerId = _runner.Id,
             ModuleName = _module.Name,

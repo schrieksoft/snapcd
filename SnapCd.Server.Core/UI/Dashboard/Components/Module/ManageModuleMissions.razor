@@ -219,8 +219,7 @@
 
         using (var nsRepo = NamespaceRepoFactory.Create())
         {
-            var ns = await nsRepo.Get(NamespaceId, OrganizationId);
-            _stackId = ns.StackId;
+            _stackId = (await nsRepo.RootIdsOf([NamespaceId], OrganizationId))[NamespaceId];
         }
     }
 

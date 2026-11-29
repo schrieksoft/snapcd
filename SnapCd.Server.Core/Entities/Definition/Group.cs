@@ -30,7 +30,6 @@ public class Group : AuditBase, IEntity, IOrganizationChild
 
     // Group role assignment navigation properties
     public virtual ICollection<GroupOrganizationRoleAssignment> GroupOrganizationRoleAssignments { get; set; } = new List<GroupOrganizationRoleAssignment>();
-    public virtual ICollection<GroupStackRoleAssignment> GroupStackRoleAssignments { get; set; } = new List<GroupStackRoleAssignment>();
     public virtual ICollection<GroupNamespaceRoleAssignment> GroupNamespaceRoleAssignments { get; set; } = new List<GroupNamespaceRoleAssignment>();
     public virtual ICollection<GroupModuleRoleAssignment> GroupModuleRoleAssignments { get; set; } = new List<GroupModuleRoleAssignment>();
     public virtual ICollection<GroupRunnerRoleAssignment> GroupRunnerRoleAssignments { get; set; } = new List<GroupRunnerRoleAssignment>();

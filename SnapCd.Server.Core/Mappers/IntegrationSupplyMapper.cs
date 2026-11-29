@@ -14,9 +14,6 @@ namespace SnapCd.Server.Core.Mappers;
 
 public static class IntegrationSupplyMapper
 {
-    public static IntegrationSupplyDto ToDto(IntegrationStackSupply e)
-        => new() { Id = e.Id, Scope = IntegrationSupplyScope.Stack, ScopeId = e.StackId };
-
     public static IntegrationSupplyDto ToDto(IntegrationNamespaceSupply e)
         => new() { Id = e.Id, Scope = IntegrationSupplyScope.Namespace, ScopeId = e.NamespaceId };
 

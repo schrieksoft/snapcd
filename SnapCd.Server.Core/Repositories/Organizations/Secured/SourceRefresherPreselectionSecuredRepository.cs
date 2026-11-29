@@ -90,7 +90,7 @@ public class SourceRefresherPreselectionSecuredRepository : GenericOrganizationC
 
         if (!CanRead(entity.Id, organizationId))
             throw new PrincipalNotAuthorizedException(
-                $"{nameof(Stack)} with organization ID {organizationId} and SourceUrl {sourceUrl} not found or {PrincipalDiscriminator} with ID {PrincipalProvider.GetSubject(organizationId)} does not have permission to read it.");
+                $"{nameof(SourceRefresherPreselection)} with organization ID {organizationId} and SourceUrl {sourceUrl} not found or {PrincipalDiscriminator} with ID {PrincipalProvider.GetSubject(organizationId)} does not have permission to read it.");
 
         return entity;
     }

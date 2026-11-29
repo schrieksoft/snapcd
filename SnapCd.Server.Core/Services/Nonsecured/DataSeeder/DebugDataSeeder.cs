@@ -445,23 +445,6 @@ public class DebugDataSeeder : ProductionDataSeeder
             existingRunner.OrganizationId = PreseededOrganizationId;
         }
 
-        var existingStack = await dbContext.Stacks.FirstOrDefaultAsync(s => s.Id == DebugEntityId);
-        if (existingStack == null)
-        {
-            dbContext.Stacks.Add(new Stack
-            {
-                Id = DebugEntityId,
-                OrganizationId = PreseededOrganizationId,
-                Name = "debug",
-                CreatedDateTime = DateTime.UtcNow
-            });
-        }
-        else
-        {
-            existingStack.Name = "debug";
-            existingStack.OrganizationId = PreseededOrganizationId;
-        }
-
         var existingNamespace = await dbContext.Namespaces.FirstOrDefaultAsync(n => n.Id == DebugEntityId);
         if (existingNamespace == null)
         {
@@ -469,7 +452,6 @@ public class DebugDataSeeder : ProductionDataSeeder
             {
                 Id = DebugEntityId,
                 OrganizationId = PreseededOrganizationId,
-                StackId = DebugEntityId,
                 Name = "debug",
                 CreatedDateTime = DateTime.UtcNow
             });
@@ -477,7 +459,6 @@ public class DebugDataSeeder : ProductionDataSeeder
         else
         {
             existingNamespace.Name = "debug";
-            existingNamespace.StackId = DebugEntityId;
             existingNamespace.OrganizationId = PreseededOrganizationId;
         }
 

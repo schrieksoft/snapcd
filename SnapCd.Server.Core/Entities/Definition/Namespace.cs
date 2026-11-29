@@ -27,8 +27,6 @@ public class Namespace : AuditBase, IEntity, ICreationTrackable
     public Guid Id { get; set; }
     public Guid OrganizationId { get; set; }
 
-    public Guid StackId { get; set; }
-
     /// <summary>The Namespace this one sits under, or null when it sits directly under the Organization.</summary>
     public Guid? ParentNamespaceId { get; set; }
 
@@ -72,9 +70,6 @@ public class Namespace : AuditBase, IEntity, ICreationTrackable
 
     [JsonIgnore] // So that JSON Serialization does not create a loop
     public virtual Organization Organization { get; set; } = null!;
-
-    [JsonIgnore] // So that JSON Serialization does not create a loop
-    public Stack Stack { get; set; } = null!;
 
     public bool? DefaultCleanInitEnabled { get; set; }
 
@@ -152,6 +147,6 @@ public class Namespace : AuditBase, IEntity, ICreationTrackable
 
     public Guid ParentId()
     {
-        return StackId;
+        return ParentNamespaceId ?? OrganizationId;
     }
 }

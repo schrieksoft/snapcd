@@ -87,9 +87,19 @@ public class StacksBecomeRootNamespacesMigrationTests : IAsyncLifetime
         await using (var db = Context())
         {
             db.Organizations.Add(new Organization { Id = org, Name = "org", Status = OrganizationStatus.Active, CreatedDateTime = DateTime.UtcNow });
-            db.Stacks.Add(new Stack { Id = stack, OrganizationId = org, Name = "prod", CreatedDateTime = DateTime.UtcNow });
-            db.Namespaces.Add(new Namespace { Id = sameName, OrganizationId = org, StackId = stack, Name = "prod", CreatedDateTime = DateTime.UtcNow });
-            db.Namespaces.Add(new Namespace { Id = other, OrganizationId = org, StackId = stack, Name = "network", CreatedDateTime = DateTime.UtcNow });
+            await db.SaveChangesAsync();
+
+            // By hand: the model has no Stack, and these migrations do.
+            await db.Database.ExecuteSqlRawAsync(
+                "INSERT INTO dbo.Stacks (Id, OrganizationId, Name, CreatedBy, CreatedByPrincipalDiscriminator, CreatedDateTime, " +
+                "ModifiedBy, ModifiedByPrincipalDiscriminator, ModifiedDateTime) " +
+                "VALUES ({0}, {1}, N'prod', {2}, N'User', SYSUTCDATETIME(), {2}, N'User', SYSUTCDATETIME())",
+                stack, org, Guid.Empty);
+            await db.Database.ExecuteSqlRawAsync(
+                $"ALTER TABLE dbo.Namespaces ADD CONSTRAINT DF_Test_Namespaces_StackId DEFAULT '{stack}' FOR StackId");
+
+            db.Namespaces.Add(new Namespace { Id = sameName, OrganizationId = org, Name = "prod", CreatedDateTime = DateTime.UtcNow });
+            db.Namespaces.Add(new Namespace { Id = other, OrganizationId = org, Name = "network", CreatedDateTime = DateTime.UtcNow });
             await db.SaveChangesAsync();
 
             // By hand: at this migration the scope is still a column the application writes.
@@ -116,7 +126,7 @@ public class StacksBecomeRootNamespacesMigrationTests : IAsyncLifetime
             // Two Namespaces with one name under one parent are still refused.
             db.Namespaces.Add(new Namespace
             {
-                Id = Guid.NewGuid(), OrganizationId = org, StackId = stack, ParentNamespaceId = stack, Name = "network", CreatedDateTime = DateTime.UtcNow
+                Id = Guid.NewGuid(), OrganizationId = org, ParentNamespaceId = stack, Name = "network", CreatedDateTime = DateTime.UtcNow
             });
             await Assert.ThrowsAnyAsync<DbUpdateException>(() => db.SaveChangesAsync());
         }
@@ -136,7 +146,9 @@ public class StacksBecomeRootNamespacesMigrationTests : IAsyncLifetime
         {
             Assert.False(await db.Namespaces.AnyAsync(n => n.Id == stack));
             Assert.Null((await db.Namespaces.AsNoTracking().SingleAsync(n => n.Id == other)).ParentNamespaceId);
-            Assert.Equal(stack, (await db.Secrets.OfType<StackSecret>().AsNoTracking().SingleAsync(s => s.Id == secret)).StackId);
+            Assert.Equal(stack, await db.Database
+                .SqlQueryRaw<Guid>("SELECT StackId AS Value FROM dbo.Secrets WHERE Id = {0} AND Discriminator = N'StackSecret'", secret)
+                .SingleAsync());
         }
 
         Assert.Equal("Stack", await Scope(secret));

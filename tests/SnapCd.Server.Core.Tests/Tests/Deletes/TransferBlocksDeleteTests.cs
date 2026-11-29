@@ -55,7 +55,7 @@ public class TransferBlocksDeleteTests : IAsyncLifetime
         await using var db = _fixture.CreateDbContext();
 
         var namespaceIds = await db.Namespaces
-            .Where(n => _stacks.Contains(n.StackId)).Select(n => n.Id).ToListAsync();
+            .Where(n => n.ParentNamespaceId != null && _stacks.Contains(n.ParentNamespaceId.Value)).Select(n => n.Id).ToListAsync();
         var moduleIds = await db.Modules
             .Where(m => namespaceIds.Contains(m.NamespaceId)).Select(m => m.Id).ToListAsync();
 
@@ -68,7 +68,7 @@ public class TransferBlocksDeleteTests : IAsyncLifetime
         await db.Set<ModuleSaga>().Where(s => moduleIds.Contains(s.CorrelationId)).ExecuteDeleteAsync();
 
         await db.Namespaces.Where(n => namespaceIds.Contains(n.Id)).ExecuteDeleteAsync();
-        await db.Stacks.Where(s => _stacks.Contains(s.Id)).ExecuteDeleteAsync();
+        await db.Namespaces.Where(s => _stacks.Contains(s.Id)).ExecuteDeleteAsync();
     }
 
     [Fact]
@@ -188,7 +188,7 @@ public class TransferBlocksDeleteTests : IAsyncLifetime
     private async Task<(Guid StackId, Guid NamespaceId, Guid ModuleId, Guid CounterpartyId)> SeedHierarchy()
     {
         var suffix = Guid.NewGuid().ToString("N")[..8];
-        var stack = new Stack
+        var stack = new Namespace
         {
             Id = Guid.NewGuid(), Name = $"xfer-stack-{suffix}",
             OrganizationId = _organizationId, CreatedDateTime = DateTime.UtcNow
@@ -197,7 +197,7 @@ public class TransferBlocksDeleteTests : IAsyncLifetime
 
         var ns = new Namespace
         {
-            Id = Guid.NewGuid(), Name = $"xfer-ns-{suffix}", StackId = stack.Id,
+            Id = Guid.NewGuid(), Name = $"xfer-ns-{suffix}", ParentNamespaceId = stack.Id,
             OrganizationId = _organizationId, CreatedDateTime = DateTime.UtcNow
         };
 
@@ -205,7 +205,7 @@ public class TransferBlocksDeleteTests : IAsyncLifetime
         var counterparty = NewModule($"xfer-b-{suffix}", ns.Id);
 
         await using var db = _fixture.CreateDbContext();
-        db.Stacks.Add(stack);
+        db.Namespaces.Add(stack);
         db.Namespaces.Add(ns);
         db.Modules.AddRange(module, counterparty);
         await db.SaveChangesAsync();

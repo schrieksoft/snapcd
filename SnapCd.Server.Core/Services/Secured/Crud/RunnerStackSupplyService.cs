@@ -21,7 +21,7 @@ public class RunnerStackSupplyService(RunnerNamespaceSupplySecuredRepository rep
     protected override SnapCdDbContext Db => repository.Repository.DbContext;
 
     protected override Expression<Func<RunnerNamespaceSupply, bool>> OnRoot =>
-        e => Db.Namespaces.Any(n => n.Id == e.NamespaceId && n.ParentNamespaceId == null && n.Id == n.StackId);
+        e => Db.Namespaces.Any(n => n.Id == e.NamespaceId && n.ParentNamespaceId == null);
 
     protected override Guid StackIdOf(RunnerStackSupplyCreateDto dto) => dto.StackId;
 

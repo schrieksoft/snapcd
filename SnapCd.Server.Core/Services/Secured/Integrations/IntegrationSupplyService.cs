@@ -37,7 +37,7 @@ public sealed class IntegrationSupplyService(
             {
                 Id = x.Id,
                 Scope = x.InheritedByDescendants && dbContext.Namespaces.Any(n =>
-                    n.Id == x.NamespaceId && n.ParentNamespaceId == null && n.Id == n.StackId)
+                    n.Id == x.NamespaceId && n.ParentNamespaceId == null)
                     ? IntegrationSupplyScope.Stack
                     : IntegrationSupplyScope.Namespace,
                 ScopeId = x.NamespaceId
@@ -94,7 +94,7 @@ public sealed class IntegrationSupplyService(
         {
             case IntegrationSupplyScope.Stack:
                 var isRoot = await dbContext.Namespaces.AnyAsync(n =>
-                    n.Id == dto.ScopeId && n.OrganizationId == organizationId && n.ParentNamespaceId == null && n.Id == n.StackId);
+                    n.Id == dto.ScopeId && n.OrganizationId == organizationId && n.ParentNamespaceId == null);
                 if (!isRoot) throw new EntityNotFoundException($"Stack '{dto.ScopeId}' not found");
 
                 using (var repo = namespaceRepoFactory.Create())

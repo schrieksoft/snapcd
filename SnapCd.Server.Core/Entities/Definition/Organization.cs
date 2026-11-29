@@ -42,14 +42,12 @@ public class Organization : AuditBase, ISystemEntity, ICreationTrackable
 
     // Navigation properties
     public virtual ICollection<OrganizationUser> OrganizationUsers { get; set; } = new List<OrganizationUser>();
-    public virtual ICollection<Stack> Stacks { get; set; } = new List<Stack>();
     public virtual ICollection<Namespace> Namespaces { get; set; } = new List<Namespace>();
     public virtual ICollection<Module> Modules { get; set; } = new List<Module>();
 
     public virtual ICollection<Runner> Runners { get; set; } = new List<Runner>();
     public virtual ICollection<Agent> Agents { get; set; } = new List<Agent>();
     public virtual ICollection<OrganizationMission> OrganizationMissions { get; set; } = new List<OrganizationMission>();
-    public virtual ICollection<StackMission> StackMissions { get; set; } = new List<StackMission>();
     public virtual ICollection<NamespaceMission> NamespaceMissions { get; set; } = new List<NamespaceMission>();
     public virtual ICollection<ModuleMission> ModuleMissions { get; set; } = new List<ModuleMission>();
     public virtual ICollection<SourceRefresherPreselection> SourceRefresherPreselections { get; set; } = new List<SourceRefresherPreselection>();
@@ -109,20 +107,16 @@ public class Organization : AuditBase, ISystemEntity, ICreationTrackable
     public virtual ICollection<ServicePrincipalFederatedCredential> ServicePrincipalFederatedCredentials { get; set; } = new List<ServicePrincipalFederatedCredential>();
 
     public virtual ICollection<OrganizationRoleAssignment> OrganizationRoleAssignments { get; set; } = new List<OrganizationRoleAssignment>();
-    public virtual ICollection<StackRoleAssignment> StackRoleAssignments { get; set; } = new List<StackRoleAssignment>();
     public virtual ICollection<NamespaceRoleAssignment> NamespaceRoleAssignments { get; set; } = new List<NamespaceRoleAssignment>();
     public virtual ICollection<ModuleRoleAssignment> ModuleRoleAssignments { get; set; } = new List<ModuleRoleAssignment>();
 
     public virtual ICollection<UserOrganizationRoleAssignment> UserOrganizationRoleAssignments { get; set; } = new List<UserOrganizationRoleAssignment>();
-    public virtual ICollection<UserStackRoleAssignment> UserStackRoleAssignments { get; set; } = new List<UserStackRoleAssignment>();
     public virtual ICollection<UserNamespaceRoleAssignment> UserNamespaceRoleAssignments { get; set; } = new List<UserNamespaceRoleAssignment>();
     public virtual ICollection<UserModuleRoleAssignment> UserModuleRoleAssignments { get; set; } = new List<UserModuleRoleAssignment>();
     public virtual ICollection<ServicePrincipalOrganizationRoleAssignment> ServicePrincipalOrganizationRoleAssignments { get; set; } = new List<ServicePrincipalOrganizationRoleAssignment>();
-    public virtual ICollection<ServicePrincipalStackRoleAssignment> ServicePrincipalStackRoleAssignments { get; set; } = new List<ServicePrincipalStackRoleAssignment>();
     public virtual ICollection<ServicePrincipalNamespaceRoleAssignment> ServicePrincipalNamespaceRoleAssignments { get; set; } = new List<ServicePrincipalNamespaceRoleAssignment>();
     public virtual ICollection<ServicePrincipalModuleRoleAssignment> ServicePrincipalModuleRoleAssignments { get; set; } = new List<ServicePrincipalModuleRoleAssignment>();
     public virtual ICollection<GroupOrganizationRoleAssignment> GroupOrganizationRoleAssignments { get; set; } = new List<GroupOrganizationRoleAssignment>();
-    public virtual ICollection<GroupStackRoleAssignment> GroupStackRoleAssignments { get; set; } = new List<GroupStackRoleAssignment>();
     public virtual ICollection<GroupNamespaceRoleAssignment> GroupNamespaceRoleAssignments { get; set; } = new List<GroupNamespaceRoleAssignment>();
     public virtual ICollection<GroupModuleRoleAssignment> GroupModuleRoleAssignments { get; set; } = new List<GroupModuleRoleAssignment>();
 
@@ -131,11 +125,9 @@ public class Organization : AuditBase, ISystemEntity, ICreationTrackable
 
     public virtual ICollection<RunnerModuleSupply> RunnerModuleSupplies { get; set; } = new List<RunnerModuleSupply>();
     public virtual ICollection<RunnerNamespaceSupply> RunnerNamespaceSupplies { get; set; } = new List<RunnerNamespaceSupply>();
-    public virtual ICollection<RunnerStackSupply> RunnerStackSupplies { get; set; } = new List<RunnerStackSupply>();
 
     public virtual ICollection<AgentModuleSupply> AgentModuleSupplies { get; set; } = new List<AgentModuleSupply>();
     public virtual ICollection<AgentNamespaceSupply> AgentNamespaceSupplies { get; set; } = new List<AgentNamespaceSupply>();
-    public virtual ICollection<AgentStackSupply> AgentStackSupplies { get; set; } = new List<AgentStackSupply>();
     public virtual ICollection<DependsOnModule> DependsOnModules { get; set; } = new List<DependsOnModule>();
 }
 

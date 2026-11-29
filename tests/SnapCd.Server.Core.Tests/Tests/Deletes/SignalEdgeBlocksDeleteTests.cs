@@ -62,7 +62,7 @@ public class SignalEdgeBlocksDeleteTests : IAsyncLifetime
         await using var db = _fixture.CreateDbContext();
 
         var namespaceIds = await db.Namespaces
-            .Where(n => _stacks.Contains(n.StackId)).Select(n => n.Id).ToListAsync();
+            .Where(n => n.ParentNamespaceId != null && _stacks.Contains(n.ParentNamespaceId.Value)).Select(n => n.Id).ToListAsync();
         var moduleIds = await db.Modules
             .Where(m => namespaceIds.Contains(m.NamespaceId)).Select(m => m.Id).ToListAsync();
 
@@ -75,7 +75,7 @@ public class SignalEdgeBlocksDeleteTests : IAsyncLifetime
         await db.Set<ModuleSaga>().Where(s => moduleIds.Contains(s.CorrelationId)).ExecuteDeleteAsync();
 
         await db.Namespaces.Where(n => namespaceIds.Contains(n.Id)).ExecuteDeleteAsync();
-        await db.Stacks.Where(s => _stacks.Contains(s.Id)).ExecuteDeleteAsync();
+        await db.Namespaces.Where(s => _stacks.Contains(s.Id)).ExecuteDeleteAsync();
     }
 
     [Fact]
@@ -301,7 +301,7 @@ public class SignalEdgeBlocksDeleteTests : IAsyncLifetime
 
         var ns = new Namespace
         {
-            Id = Guid.NewGuid(), Name = $"edge-ns2-{suffix}", StackId = stackId,
+            Id = Guid.NewGuid(), Name = $"edge-ns2-{suffix}", ParentNamespaceId = stackId,
             OrganizationId = _organizationId, CreatedDateTime = DateTime.UtcNow
         };
 
@@ -389,7 +389,7 @@ public class SignalEdgeBlocksDeleteTests : IAsyncLifetime
     {
         var suffix = Guid.NewGuid().ToString("N")[..8];
 
-        var stack = new Stack
+        var stack = new Namespace
         {
             Id = Guid.NewGuid(), Name = $"edge-stack-{suffix}",
             OrganizationId = _organizationId, CreatedDateTime = DateTime.UtcNow
@@ -398,7 +398,7 @@ public class SignalEdgeBlocksDeleteTests : IAsyncLifetime
 
         var ns = new Namespace
         {
-            Id = Guid.NewGuid(), Name = $"edge-ns-{suffix}", StackId = stack.Id,
+            Id = Guid.NewGuid(), Name = $"edge-ns-{suffix}", ParentNamespaceId = stack.Id,
             OrganizationId = _organizationId, CreatedDateTime = DateTime.UtcNow
         };
 
@@ -407,7 +407,7 @@ public class SignalEdgeBlocksDeleteTests : IAsyncLifetime
         var downstream = NewModule($"edge-down-{suffix}", ns.Id);
 
         await using var db = _fixture.CreateDbContext();
-        db.Stacks.Add(stack);
+        db.Namespaces.Add(stack);
         db.Namespaces.Add(ns);
         db.Modules.AddRange(upstream, middle, downstream);
         await db.SaveChangesAsync();

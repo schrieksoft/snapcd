@@ -50,7 +50,6 @@ public class NamespaceAncestorConcurrencyTests(Fixture fixture) : IAsyncLifetime
                 {
                     Id = Guid.NewGuid(),
                     Name = $"nested_{Guid.NewGuid():N}",
-                    StackId = fixture.Stacks["00"].Id,
                     OrganizationId = _scenario.OrganizationId,
                     ParentNamespaceId = parent.Id,
                     CreatedDateTime = DateTime.UtcNow
@@ -129,7 +128,6 @@ public class NamespaceAncestorConcurrencyTests(Fixture fixture) : IAsyncLifetime
                     {
                         Id = Guid.NewGuid(),
                         Name = $"nested_{Guid.NewGuid():N}",
-                        StackId = fixture.Stacks["00"].Id,
                         OrganizationId = _scenario.OrganizationId,
                         ParentNamespaceId = moving.Id,
                         CreatedDateTime = DateTime.UtcNow
