@@ -21,6 +21,7 @@ public class Dependency
     public string DefinedModuleName { get; set; } = null!;
     public Guid DefinedNamespaceId { get; set; }
     public string DefinedNamespaceName { get; set; } = null!;
+    public int DefinedNamespaceNumber { get; set; }
     public Guid DefinedStackId { get; set; }
     public string DefinedStackName { get; set; } = null!;
     public string DefinedDisplayName { get; set; } = null!;
@@ -39,6 +40,7 @@ public class Dependency
     public string? ReferencedModuleName { get; set; }
     public Guid? ReferencedNamespaceId { get; set; }
     public string? ReferencedNamespaceName { get; set; }
+    public int? ReferencedNamespaceNumber { get; set; }
     public Guid? ReferencedStackId { get; set; }
     public string? ReferencedStackName { get; set; }
     public string? ReferencedDisplayName { get; set; }
@@ -107,6 +109,7 @@ public class Dependency
         DefinedModuleName = rd.DefinedModuleName,
         DefinedNamespaceId = rd.DefinedNamespaceId,
         DefinedNamespaceName = rd.DefinedNamespaceName,
+        DefinedNamespaceNumber = rd.DefinedNamespaceNumber,
         DefinedStackId = rd.DefinedStackId,
         DefinedStackName = rd.DefinedStackName,
         DefinedDisplayName = rd.DefinedDisplayName,
@@ -122,6 +125,7 @@ public class Dependency
         ReferencedModuleName = rd.ReferencedModuleName,
         ReferencedNamespaceId = rd.ReferencedNamespaceId,
         ReferencedNamespaceName = rd.ReferencedNamespaceName,
+        ReferencedNamespaceNumber = rd.ReferencedNamespaceNumber,
         ReferencedStackId = rd.ReferencedStackId,
         ReferencedStackName = rd.ReferencedStackName,
         ReferencedDisplayName = rd.ReferencedDisplayName,

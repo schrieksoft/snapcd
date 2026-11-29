@@ -21,6 +21,7 @@ public class RecursiveDestroyDependency : IRecursiveDependency
     public string RootModuleName { get; set; } = null!;
     public Guid RootNamespaceId { get; set; }
     public string RootNamespaceName { get; set; } = null!;
+    public int RootNamespaceNumber { get; set; }
     public Guid RootStackId { get; set; }
     public string RootStackName { get; set; } = null!;
     public string RootDisplayName { get; set; } = null!;
@@ -37,6 +38,7 @@ public class RecursiveDestroyDependency : IRecursiveDependency
     public string DefinedModuleName { get; set; } = null!;
     public Guid DefinedNamespaceId { get; set; }
     public string DefinedNamespaceName { get; set; } = null!;
+    public int DefinedNamespaceNumber { get; set; }
     public Guid DefinedStackId { get; set; }
     public string DefinedStackName { get; set; } = null!;
     public string DefinedDisplayName { get; set; } = null!;
@@ -55,6 +57,7 @@ public class RecursiveDestroyDependency : IRecursiveDependency
     public string? ReferencedModuleName { get; set; }
     public Guid? ReferencedNamespaceId { get; set; }
     public string? ReferencedNamespaceName { get; set; }
+    public int? ReferencedNamespaceNumber { get; set; }
     public Guid? ReferencedStackId { get; set; }
     public string? ReferencedStackName { get; set; }
     public string? ReferencedDisplayName { get; set; }

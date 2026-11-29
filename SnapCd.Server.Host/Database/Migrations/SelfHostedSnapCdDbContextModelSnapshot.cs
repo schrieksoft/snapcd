@@ -10306,33 +10306,8 @@ namespace SnapCd.Server.Host.Database.Migrations
 
             modelBuilder.Entity("SnapCd.Server.Core.Views.RecursiveDependencyEdge", b =>
                 {
-                    b.Property<string>("DefinedDisplayName")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<Guid>("DefinedModuleId")
                         .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("DefinedModuleName")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<Guid>("DefinedNamespaceId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("DefinedNamespaceName")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<Guid>("DefinedOrganizationId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("DefinedStackId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("DefinedStackName")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("Depth")
                         .HasColumnType("int");
@@ -10343,61 +10318,11 @@ namespace SnapCd.Server.Host.Database.Migrations
                     b.Property<Guid>("OrganizationId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<string>("ReferencedDisplayName")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<Guid>("ReferencedModuleId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<string>("ReferencedModuleName")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<Guid>("ReferencedNamespaceId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("ReferencedNamespaceName")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<Guid>("ReferencedOrganizationId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("ReferencedStackId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("ReferencedStackName")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("RootDisplayName")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<Guid>("RootModuleId")
                         .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("RootModuleName")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<Guid>("RootNamespaceId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("RootNamespaceName")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<Guid>("RootOrganizationId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("RootStackId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("RootStackName")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
 
                     b.ToTable("RecursiveDependencyEdges", null, t =>
                         {

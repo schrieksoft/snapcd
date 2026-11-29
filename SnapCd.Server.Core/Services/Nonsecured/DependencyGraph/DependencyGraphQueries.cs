@@ -46,6 +46,7 @@ public static class DependencyGraphQueries
                 DefinedModuleName = dm.Name,
                 DefinedNamespaceId = dm.NamespaceId,
                 DefinedNamespaceName = dns.Name,
+                DefinedNamespaceNumber = dns.Number,
                 DefinedStackId = dns.StackId,
                 DefinedStackName = dst.Name,
                 DefinedDisplayName = dst.Name + "/" + dns.Name + "/" + dm.Name,
@@ -63,6 +64,7 @@ public static class DependencyGraphQueries
                 ReferencedModuleName = rm.Name,
                 ReferencedNamespaceId = rm.NamespaceId,
                 ReferencedNamespaceName = rns.Name,
+                ReferencedNamespaceNumber = rns.Number,
                 ReferencedStackId = rns.StackId,
                 ReferencedStackName = rst.Name,
                 ReferencedDisplayName = rst.Name + "/" + rns.Name + "/" + rm.Name,
@@ -92,6 +94,7 @@ public static class DependencyGraphQueries
                 DefinedModuleName = m.Name,
                 DefinedNamespaceId = ns.Id,
                 DefinedNamespaceName = ns.Name,
+                DefinedNamespaceNumber = ns.Number,
                 DefinedStackId = st.Id,
                 DefinedStackName = st.Name,
                 DefinedDisplayName = st.Name + "/" + ns.Name + "/" + m.Name,
@@ -109,6 +112,7 @@ public static class DependencyGraphQueries
                 ReferencedModuleName = null,
                 ReferencedNamespaceId = null,
                 ReferencedNamespaceName = null,
+                ReferencedNamespaceNumber = null,
                 ReferencedStackId = null,
                 ReferencedStackName = null,
                 ReferencedDisplayName = null,
@@ -134,6 +138,15 @@ public static class DependencyGraphQueries
     {
         var edges =
             from re in db.RecursiveDependencyEdges.Where(x => x.Direction == 1)
+            join rm in db.Modules on re.RootModuleId equals rm.Id
+            join rns in db.Namespaces on rm.NamespaceId equals rns.Id
+            join rst in db.Stacks on rns.StackId equals rst.Id
+            join dm in db.Modules on re.DefinedModuleId equals dm.Id
+            join dns in db.Namespaces on dm.NamespaceId equals dns.Id
+            join dst in db.Stacks on dns.StackId equals dst.Id
+            join xm in db.Modules on re.ReferencedModuleId equals xm.Id
+            join xns in db.Namespaces on xm.NamespaceId equals xns.Id
+            join xst in db.Stacks on xns.StackId equals xst.Id
             from rs in db.ModuleStates.Where(x => x.ModuleId == re.RootModuleId).DefaultIfEmpty()
             from ds in db.ModuleStates.Where(x => x.ModuleId == re.DefinedModuleId).DefaultIfEmpty()
             from xs in db.ModuleStates.Where(x => x.ModuleId == re.ReferencedModuleId).DefaultIfEmpty()
@@ -142,13 +155,14 @@ public static class DependencyGraphQueries
             select new RecursiveApplyDependency
             {
                 RootModuleId = re.RootModuleId,
-                RootOrganizationId = re.RootOrganizationId,
-                RootModuleName = re.RootModuleName,
-                RootNamespaceId = re.RootNamespaceId,
-                RootNamespaceName = re.RootNamespaceName,
-                RootStackId = re.RootStackId,
-                RootStackName = re.RootStackName,
-                RootDisplayName = re.RootDisplayName,
+                RootOrganizationId = re.OrganizationId,
+                RootModuleName = rm.Name,
+                RootNamespaceId = rm.NamespaceId,
+                RootNamespaceName = rns.Name,
+                RootNamespaceNumber = rns.Number,
+                RootStackId = rns.StackId,
+                RootStackName = rst.Name,
+                RootDisplayName = rst.Name + "/" + rns.Name + "/" + rm.Name,
                 RootLatestActualState = rs.LatestActualStateHeadline,
                 RootDesiredState = rs.DesiredStateHeadline,
                 RootQueuedDesiredState = rs.QueuedDesiredStateHeadline,
@@ -157,13 +171,14 @@ public static class DependencyGraphQueries
                 RootRunningDesiredState = rs.IsRunning ? rs.DesiredStateHeadline : null,
 
                 DefinedModuleId = re.DefinedModuleId,
-                DefinedOrganizationId = re.DefinedOrganizationId,
-                DefinedModuleName = re.DefinedModuleName,
-                DefinedNamespaceId = re.DefinedNamespaceId,
-                DefinedNamespaceName = re.DefinedNamespaceName,
-                DefinedStackId = re.DefinedStackId,
-                DefinedStackName = re.DefinedStackName,
-                DefinedDisplayName = re.DefinedDisplayName,
+                DefinedOrganizationId = re.OrganizationId,
+                DefinedModuleName = dm.Name,
+                DefinedNamespaceId = dm.NamespaceId,
+                DefinedNamespaceName = dns.Name,
+                DefinedNamespaceNumber = dns.Number,
+                DefinedStackId = dns.StackId,
+                DefinedStackName = dst.Name,
+                DefinedDisplayName = dst.Name + "/" + dns.Name + "/" + dm.Name,
                 DefinedLatestActualState = ds.LatestActualStateHeadline,
                 DefinedDesiredState = ds.DesiredStateHeadline,
                 DefinedQueuedDesiredState = ds.QueuedDesiredStateHeadline,
@@ -174,13 +189,14 @@ public static class DependencyGraphQueries
                 DefinedWaitingForApproval = dj.WaitingForApproval == true,
 
                 ReferencedModuleId = re.ReferencedModuleId,
-                ReferencedOrganizationId = re.ReferencedOrganizationId,
-                ReferencedModuleName = re.ReferencedModuleName,
-                ReferencedNamespaceId = re.ReferencedNamespaceId,
-                ReferencedNamespaceName = re.ReferencedNamespaceName,
-                ReferencedStackId = re.ReferencedStackId,
-                ReferencedStackName = re.ReferencedStackName,
-                ReferencedDisplayName = re.ReferencedDisplayName,
+                ReferencedOrganizationId = re.OrganizationId,
+                ReferencedModuleName = xm.Name,
+                ReferencedNamespaceId = xm.NamespaceId,
+                ReferencedNamespaceName = xns.Name,
+                ReferencedNamespaceNumber = xns.Number,
+                ReferencedStackId = xns.StackId,
+                ReferencedStackName = xst.Name,
+                ReferencedDisplayName = xst.Name + "/" + xns.Name + "/" + xm.Name,
                 ReferencedLatestActualState = xs.LatestActualStateHeadline,
                 ReferencedDesiredState = xs.DesiredStateHeadline,
                 ReferencedQueuedDesiredState = xs.QueuedDesiredStateHeadline,
@@ -208,6 +224,7 @@ public static class DependencyGraphQueries
                 RootModuleName = m.Name,
                 RootNamespaceId = ns.Id,
                 RootNamespaceName = ns.Name,
+                RootNamespaceNumber = ns.Number,
                 RootStackId = st.Id,
                 RootStackName = st.Name,
                 RootDisplayName = st.Name + "/" + ns.Name + "/" + m.Name,
@@ -223,6 +240,7 @@ public static class DependencyGraphQueries
                 DefinedModuleName = m.Name,
                 DefinedNamespaceId = ns.Id,
                 DefinedNamespaceName = ns.Name,
+                DefinedNamespaceNumber = ns.Number,
                 DefinedStackId = st.Id,
                 DefinedStackName = st.Name,
                 DefinedDisplayName = st.Name + "/" + ns.Name + "/" + m.Name,
@@ -240,6 +258,7 @@ public static class DependencyGraphQueries
                 ReferencedModuleName = null,
                 ReferencedNamespaceId = null,
                 ReferencedNamespaceName = null,
+                ReferencedNamespaceNumber = null,
                 ReferencedStackId = null,
                 ReferencedStackName = null,
                 ReferencedDisplayName = null,
@@ -267,6 +286,15 @@ public static class DependencyGraphQueries
     {
         var edges =
             from re in db.RecursiveDependencyEdges.Where(x => x.Direction == 2)
+            join rm in db.Modules on re.RootModuleId equals rm.Id
+            join rns in db.Namespaces on rm.NamespaceId equals rns.Id
+            join rst in db.Stacks on rns.StackId equals rst.Id
+            join dm in db.Modules on re.DefinedModuleId equals dm.Id
+            join dns in db.Namespaces on dm.NamespaceId equals dns.Id
+            join dst in db.Stacks on dns.StackId equals dst.Id
+            join xm in db.Modules on re.ReferencedModuleId equals xm.Id
+            join xns in db.Namespaces on xm.NamespaceId equals xns.Id
+            join xst in db.Stacks on xns.StackId equals xst.Id
             from rs in db.ModuleStates.Where(x => x.ModuleId == re.RootModuleId).DefaultIfEmpty()
             from ds in db.ModuleStates.Where(x => x.ModuleId == re.DefinedModuleId).DefaultIfEmpty()
             from xs in db.ModuleStates.Where(x => x.ModuleId == re.ReferencedModuleId).DefaultIfEmpty()
@@ -275,13 +303,14 @@ public static class DependencyGraphQueries
             select new RecursiveDestroyDependency
             {
                 RootModuleId = re.RootModuleId,
-                RootOrganizationId = re.RootOrganizationId,
-                RootModuleName = re.RootModuleName,
-                RootNamespaceId = re.RootNamespaceId,
-                RootNamespaceName = re.RootNamespaceName,
-                RootStackId = re.RootStackId,
-                RootStackName = re.RootStackName,
-                RootDisplayName = re.RootDisplayName,
+                RootOrganizationId = re.OrganizationId,
+                RootModuleName = rm.Name,
+                RootNamespaceId = rm.NamespaceId,
+                RootNamespaceName = rns.Name,
+                RootNamespaceNumber = rns.Number,
+                RootStackId = rns.StackId,
+                RootStackName = rst.Name,
+                RootDisplayName = rst.Name + "/" + rns.Name + "/" + rm.Name,
                 RootLatestActualState = rs.LatestActualStateHeadline,
                 RootDesiredState = rs.DesiredStateHeadline,
                 RootQueuedDesiredState = rs.QueuedDesiredStateHeadline,
@@ -290,13 +319,14 @@ public static class DependencyGraphQueries
                 RootRunningDesiredState = rs.IsRunning ? rs.DesiredStateHeadline : null,
 
                 DefinedModuleId = re.DefinedModuleId,
-                DefinedOrganizationId = re.DefinedOrganizationId,
-                DefinedModuleName = re.DefinedModuleName,
-                DefinedNamespaceId = re.DefinedNamespaceId,
-                DefinedNamespaceName = re.DefinedNamespaceName,
-                DefinedStackId = re.DefinedStackId,
-                DefinedStackName = re.DefinedStackName,
-                DefinedDisplayName = re.DefinedDisplayName,
+                DefinedOrganizationId = re.OrganizationId,
+                DefinedModuleName = dm.Name,
+                DefinedNamespaceId = dm.NamespaceId,
+                DefinedNamespaceName = dns.Name,
+                DefinedNamespaceNumber = dns.Number,
+                DefinedStackId = dns.StackId,
+                DefinedStackName = dst.Name,
+                DefinedDisplayName = dst.Name + "/" + dns.Name + "/" + dm.Name,
                 DefinedLatestActualState = ds.LatestActualStateHeadline,
                 DefinedDesiredState = ds.DesiredStateHeadline,
                 DefinedQueuedDesiredState = ds.QueuedDesiredStateHeadline,
@@ -307,13 +337,14 @@ public static class DependencyGraphQueries
                 DefinedWaitingForApproval = dj.WaitingForApproval == true,
 
                 ReferencedModuleId = re.ReferencedModuleId,
-                ReferencedOrganizationId = re.ReferencedOrganizationId,
-                ReferencedModuleName = re.ReferencedModuleName,
-                ReferencedNamespaceId = re.ReferencedNamespaceId,
-                ReferencedNamespaceName = re.ReferencedNamespaceName,
-                ReferencedStackId = re.ReferencedStackId,
-                ReferencedStackName = re.ReferencedStackName,
-                ReferencedDisplayName = re.ReferencedDisplayName,
+                ReferencedOrganizationId = re.OrganizationId,
+                ReferencedModuleName = xm.Name,
+                ReferencedNamespaceId = xm.NamespaceId,
+                ReferencedNamespaceName = xns.Name,
+                ReferencedNamespaceNumber = xns.Number,
+                ReferencedStackId = xns.StackId,
+                ReferencedStackName = xst.Name,
+                ReferencedDisplayName = xst.Name + "/" + xns.Name + "/" + xm.Name,
                 ReferencedLatestActualState = xs.LatestActualStateHeadline,
                 ReferencedDesiredState = xs.DesiredStateHeadline,
                 ReferencedQueuedDesiredState = xs.QueuedDesiredStateHeadline,
@@ -341,6 +372,7 @@ public static class DependencyGraphQueries
                 RootModuleName = m.Name,
                 RootNamespaceId = ns.Id,
                 RootNamespaceName = ns.Name,
+                RootNamespaceNumber = ns.Number,
                 RootStackId = st.Id,
                 RootStackName = st.Name,
                 RootDisplayName = st.Name + "/" + ns.Name + "/" + m.Name,
@@ -356,6 +388,7 @@ public static class DependencyGraphQueries
                 DefinedModuleName = m.Name,
                 DefinedNamespaceId = ns.Id,
                 DefinedNamespaceName = ns.Name,
+                DefinedNamespaceNumber = ns.Number,
                 DefinedStackId = st.Id,
                 DefinedStackName = st.Name,
                 DefinedDisplayName = st.Name + "/" + ns.Name + "/" + m.Name,
@@ -373,6 +406,7 @@ public static class DependencyGraphQueries
                 ReferencedModuleName = null,
                 ReferencedNamespaceId = null,
                 ReferencedNamespaceName = null,
+                ReferencedNamespaceNumber = null,
                 ReferencedStackId = null,
                 ReferencedStackName = null,
                 ReferencedDisplayName = null,
