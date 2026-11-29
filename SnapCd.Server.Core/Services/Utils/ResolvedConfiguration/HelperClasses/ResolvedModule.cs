@@ -50,6 +50,9 @@ public class ResolvedModule
     public required string ModuleName { get; set; }
     public required string NamespaceName { get; set; }
     public required string StackName { get; set; }
+
+    /// <summary>Absent on a configuration resolved before the number was carried.</summary>
+    public int? NamespaceNumber { get; set; }
     public required string RunnerName { get; set; }
     public required string SourceRevision { get; set; }
     public required string SourceUrl { get; set; }

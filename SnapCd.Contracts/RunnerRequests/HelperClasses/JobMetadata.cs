@@ -17,6 +17,9 @@ public class JobMetadata
     public required string ModuleName { get; set; }
     public required string NamespaceName { get; set; }
     public required string StackName { get; set; }
+
+    /// <summary>The number of the Module's Namespace. Absent from a server that predates it.</summary>
+    public int? NamespaceNumber { get; set; }
     public Guid ModuleId { get; set; }
     public required string? SourceSubdirectory { get; set; }
 }

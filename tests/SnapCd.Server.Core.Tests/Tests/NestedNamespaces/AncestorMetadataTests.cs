@@ -29,9 +29,9 @@ public class AncestorMetadataTests(Fixture fixture) : IAsyncLifetime
     public async Task InitializeAsync()
     {
         _scenario = new NestedScenario(fixture);
-        _root = await _scenario.AddNamespace("00");
-        var middle = await _scenario.AddNamespace("00", _root.Id);
-        _leaf = await _scenario.AddNamespace("00", middle.Id);
+        _root = await _scenario.AddNamespace();
+        var middle = await _scenario.AddNamespace(_root.Id);
+        _leaf = await _scenario.AddNamespace(middle.Id);
         _module = await _scenario.AddModule(_leaf.Id);
         _user = await _scenario.AddUser();
     }

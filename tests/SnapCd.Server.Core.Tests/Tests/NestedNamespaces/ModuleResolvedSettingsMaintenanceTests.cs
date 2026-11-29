@@ -40,7 +40,7 @@ public class ModuleResolvedSettingsMaintenanceTests(Fixture fixture) : IAsyncLif
     [Fact]
     public async Task A_new_module_gets_a_row()
     {
-        var ns = await _scenario.AddNamespace("00", configure: n => n.DefaultApprovalTimeoutMinutes = 45);
+        var ns = await _scenario.AddNamespace(configure: n => n.DefaultApprovalTimeoutMinutes = 45);
         var module = await _scenario.AddModule(ns.Id);
 
         Assert.Equal(45, (await Row(module.Id)).ApprovalTimeoutMinutes);
@@ -49,9 +49,9 @@ public class ModuleResolvedSettingsMaintenanceTests(Fixture fixture) : IAsyncLif
     [Fact]
     public async Task A_default_changed_two_namespaces_up_reaches_the_row()
     {
-        var root = await _scenario.AddNamespace("00");
-        var middle = await _scenario.AddNamespace("00", root.Id);
-        var leaf = await _scenario.AddNamespace("00", middle.Id);
+        var root = await _scenario.AddNamespace();
+        var middle = await _scenario.AddNamespace(root.Id);
+        var leaf = await _scenario.AddNamespace(middle.Id);
         var module = await _scenario.AddModule(leaf.Id);
 
         Assert.Null((await Row(module.Id)).ApprovalTimeoutMinutes);
@@ -66,7 +66,7 @@ public class ModuleResolvedSettingsMaintenanceTests(Fixture fixture) : IAsyncLif
     [Fact]
     public async Task A_pin_added_above_takes_the_module_s_own_value_away()
     {
-        var parent = await _scenario.AddNamespace("00", configure: n => n.DefaultApprovalTimeoutMinutes = 30);
+        var parent = await _scenario.AddNamespace(configure: n => n.DefaultApprovalTimeoutMinutes = 30);
         var module = await _scenario.AddModule(parent.Id, m => m.ApprovalTimeoutMinutes = 600);
 
         Assert.Equal(600, (await Row(module.Id)).ApprovalTimeoutMinutes);
@@ -81,7 +81,7 @@ public class ModuleResolvedSettingsMaintenanceTests(Fixture fixture) : IAsyncLif
     [Fact]
     public async Task A_module_s_own_value_changed_reaches_the_row()
     {
-        var ns = await _scenario.AddNamespace("00");
+        var ns = await _scenario.AddNamespace();
         var module = await _scenario.AddModule(ns.Id);
 
         await using (var db = fixture.CreateDbContext())
@@ -94,8 +94,8 @@ public class ModuleResolvedSettingsMaintenanceTests(Fixture fixture) : IAsyncLif
     [Fact]
     public async Task A_module_moved_to_another_namespace_resolves_from_the_new_chain()
     {
-        var from = await _scenario.AddNamespace("00", configure: n => n.DefaultApprovalTimeoutMinutes = 10);
-        var to = await _scenario.AddNamespace("00", configure: n => n.DefaultApprovalTimeoutMinutes = 20);
+        var from = await _scenario.AddNamespace(configure: n => n.DefaultApprovalTimeoutMinutes = 10);
+        var to = await _scenario.AddNamespace(configure: n => n.DefaultApprovalTimeoutMinutes = 20);
         var module = await _scenario.AddModule(from.Id);
 
         await using (var db = fixture.CreateDbContext())
@@ -108,9 +108,9 @@ public class ModuleResolvedSettingsMaintenanceTests(Fixture fixture) : IAsyncLif
     [Fact]
     public async Task A_namespace_moved_under_another_resolves_its_modules_from_the_new_chain()
     {
-        var from = await _scenario.AddNamespace("00", configure: n => n.DefaultApprovalTimeoutMinutes = 10);
-        var to = await _scenario.AddNamespace("00", configure: n => n.DefaultApprovalTimeoutMinutes = 20);
-        var moved = await _scenario.AddNamespace("00", from.Id);
+        var from = await _scenario.AddNamespace(configure: n => n.DefaultApprovalTimeoutMinutes = 10);
+        var to = await _scenario.AddNamespace(configure: n => n.DefaultApprovalTimeoutMinutes = 20);
+        var moved = await _scenario.AddNamespace(from.Id);
         var module = await _scenario.AddModule(moved.Id);
 
         Assert.Equal(10, (await Row(module.Id)).ApprovalTimeoutMinutes);
@@ -126,8 +126,8 @@ public class ModuleResolvedSettingsMaintenanceTests(Fixture fixture) : IAsyncLif
     public async Task An_exemption_records_the_namespace_it_was_set_on()
     {
         var root = await _scenario.AddNamespace(
-            "00", configure: n => n.DefaultOutputRestrictionExemption = OutputRestrictionExemption.OwnNamespaceAndDescendants);
-        var child = await _scenario.AddNamespace("00", root.Id);
+            configure: n => n.DefaultOutputRestrictionExemption = OutputRestrictionExemption.OwnNamespaceAndDescendants);
+        var child = await _scenario.AddNamespace(root.Id);
         var inherits = await _scenario.AddModule(child.Id);
         var setsItsOwn = await _scenario.AddModule(child.Id, m => m.OutputRestrictionExemption = OutputRestrictionExemption.OwnNamespace);
 
@@ -139,7 +139,7 @@ public class ModuleResolvedSettingsMaintenanceTests(Fixture fixture) : IAsyncLif
     public async Task A_namespace_holding_a_module_whose_exemption_it_set_can_be_deleted()
     {
         var ns = await _scenario.AddNamespace(
-            "00", configure: n => n.DefaultOutputRestrictionExemption = OutputRestrictionExemption.OwnNamespace);
+            configure: n => n.DefaultOutputRestrictionExemption = OutputRestrictionExemption.OwnNamespace);
         var module = await _scenario.AddModule(ns.Id);
         Assert.Equal(ns.Id, (await Row(module.Id)).OutputRestrictionExemptionNamespaceId);
 
@@ -152,8 +152,8 @@ public class ModuleResolvedSettingsMaintenanceTests(Fixture fixture) : IAsyncLif
     [Fact]
     public async Task An_update_that_changes_nothing_inheritable_writes_to_neither_table()
     {
-        var root = await _scenario.AddNamespace("00", configure: n => n.DefaultApprovalTimeoutMinutes = 30);
-        var child = await _scenario.AddNamespace("00", root.Id);
+        var root = await _scenario.AddNamespace(configure: n => n.DefaultApprovalTimeoutMinutes = 30);
+        var child = await _scenario.AddNamespace(root.Id);
         var module = await _scenario.AddModule(child.Id, m => m.ApprovalTimeoutMinutes = 15);
 
         var closureBefore = await RowsWritten("NamespaceAncestors");
@@ -184,8 +184,8 @@ public class ModuleResolvedSettingsMaintenanceTests(Fixture fixture) : IAsyncLif
     [Fact]
     public async Task A_change_that_leaves_a_module_resolving_the_same_writes_no_row()
     {
-        var root = await _scenario.AddNamespace("00");
-        var child = await _scenario.AddNamespace("00", root.Id);
+        var root = await _scenario.AddNamespace();
+        var child = await _scenario.AddNamespace(root.Id);
         await _scenario.AddModule(child.Id, m => m.ApprovalTimeoutMinutes = 15);
 
         var resolvedBefore = await RowsWritten("ModuleResolvedSettings");
@@ -201,14 +201,14 @@ public class ModuleResolvedSettingsMaintenanceTests(Fixture fixture) : IAsyncLif
     [Fact]
     public async Task Creating_a_namespace_writes_its_own_ancestry_rows_and_nothing_else()
     {
-        var root = await _scenario.AddNamespace("00");
-        var child = await _scenario.AddNamespace("00", root.Id);
+        var root = await _scenario.AddNamespace();
+        var child = await _scenario.AddNamespace(root.Id);
         await _scenario.AddModule(child.Id);
 
         var closureBefore = await RowsWritten("NamespaceAncestors");
         var resolvedBefore = await RowsWritten("ModuleResolvedSettings");
 
-        await _scenario.AddNamespace("00", child.Id);
+        await _scenario.AddNamespace(child.Id);
 
         // Itself, its parent and its grandparent.
         Assert.Equal(closureBefore + 3, await RowsWritten("NamespaceAncestors"));
@@ -218,11 +218,11 @@ public class ModuleResolvedSettingsMaintenanceTests(Fixture fixture) : IAsyncLif
     [Fact]
     public async Task Moving_a_namespace_rewrites_only_the_ancestry_of_what_moved()
     {
-        var from = await _scenario.AddNamespace("00");
-        var to = await _scenario.AddNamespace("00");
-        var moved = await _scenario.AddNamespace("00", from.Id);
-        await _scenario.AddNamespace("00", moved.Id);
-        await _scenario.AddNamespace("00", from.Id);
+        var from = await _scenario.AddNamespace();
+        var to = await _scenario.AddNamespace();
+        var moved = await _scenario.AddNamespace(from.Id);
+        await _scenario.AddNamespace(moved.Id);
+        await _scenario.AddNamespace(from.Id);
 
         var closureBefore = await RowsWritten("NamespaceAncestors");
 

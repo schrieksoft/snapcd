@@ -83,6 +83,12 @@ public class StacksBecomeRootNamespacesMigrationTests : IAsyncLifetime
         var sameName = Guid.NewGuid();
         var other = Guid.NewGuid();
         var secret = Guid.NewGuid();
+        var role = Guid.NewGuid();
+        var runnerSupply = Guid.NewGuid();
+        var agentSupply = Guid.NewGuid();
+        var integrationSupply = Guid.NewGuid();
+        var mission = Guid.NewGuid();
+        var integrationEvent = Guid.NewGuid();
 
         await using (var db = Context())
         {
@@ -108,9 +114,53 @@ public class StacksBecomeRootNamespacesMigrationTests : IAsyncLifetime
                 "CreatedBy, CreatedByPrincipalDiscriminator, CreatedDateTime, ModifiedBy, ModifiedByPrincipalDiscriminator, ModifiedDateTime) " +
                 "VALUES ({0}, {1}, {2}, N'token', N'StackSecret', N'Stack', 1, {3}, N'User', SYSUTCDATETIME(), {3}, N'User', SYSUTCDATETIME())",
                 secret, org, stack, Guid.Empty);
+
+            // The rows these point at are not seeded, so nothing checks that they exist.
+            foreach (var table in StackTables.Concat(NamespaceTables))
+                await db.Database.ExecuteSqlRawAsync($"ALTER TABLE dbo.{table} NOCHECK CONSTRAINT ALL");
+
+            const string audit =
+                "CreatedBy, CreatedByPrincipalDiscriminator, CreatedDateTime, ModifiedBy, ModifiedByPrincipalDiscriminator, ModifiedDateTime";
+            const string auditValues = "{0}, N'User', SYSUTCDATETIME(), {0}, N'User', SYSUTCDATETIME()";
+
+            await db.Database.ExecuteSqlRawAsync(
+                $"INSERT INTO dbo.StackRoleAssignments (Id, OrganizationId, StackId, PrincipalDiscriminator, UserId, RoleName, {audit}) " +
+                $"VALUES ({{1}}, {{2}}, {{3}}, N'User', {{4}}, N'NamespaceCreator', {auditValues})",
+                Guid.Empty, role, org, stack, Guid.NewGuid());
+
+            foreach (var (table, owner, id) in new[]
+                     {
+                         ("RunnerStackSupplies", "RunnerId", runnerSupply),
+                         ("AgentStackSupplies", "AgentId", agentSupply),
+                         ("IntegrationStackSupplies", "IntegrationId", integrationSupply)
+                     })
+                await db.Database.ExecuteSqlRawAsync(
+                    $"INSERT INTO dbo.{table} (Id, OrganizationId, StackId, {owner}, {audit}) VALUES ({{1}}, {{2}}, {{3}}, {{4}}, {auditValues})",
+                    Guid.Empty, id, org, stack, Guid.NewGuid());
+
+            await db.Database.ExecuteSqlRawAsync(
+                $"INSERT INTO dbo.StackMissions (Id, OrganizationId, StackId, AgentId, MissionType, IsDisabled, {audit}) " +
+                $"VALUES ({{1}}, {{2}}, {{3}}, {{4}}, N'AutoDiagnose', 0, {auditValues})",
+                Guid.Empty, mission, org, stack, Guid.NewGuid());
+
+            await db.Database.ExecuteSqlRawAsync(
+                $"INSERT INTO dbo.StackIntegrationEvents (Id, OrganizationId, StackId, IntegrationId, [Trigger], IsDisabled, {audit}) " +
+                $"VALUES ({{1}}, {{2}}, {{3}}, {{4}}, N'JobFailed', 0, {auditValues})",
+                Guid.Empty, integrationEvent, org, stack, Guid.NewGuid());
         }
 
         await Migrate(Target);
+
+        Assert.Equal("NestedNamespaceCreator", await OnRoot<string>("NamespaceRoleAssignments", "RoleName", role, stack));
+        Assert.True(await OnRoot<bool>("RunnerNamespaceSupplies", "InheritedByDescendants", runnerSupply, stack));
+        Assert.True(await OnRoot<bool>("AgentNamespaceSupplies", "InheritedByDescendants", agentSupply, stack));
+        Assert.True(await OnRoot<bool>("IntegrationNamespaceSupplies", "InheritedByDescendants", integrationSupply, stack));
+        Assert.Equal("AutoDiagnose", await OnRoot<string>("NamespaceMissions", "MissionType", mission, stack));
+        Assert.Equal("JobFailed", await OnRoot<string>("NamespaceIntegrationEvents", "[Trigger]", integrationEvent, stack));
+
+        var before = await RowCounts();
+        await RunTheMigrationStatementsAgain();
+        Assert.Equal(before, await RowCounts());
 
         await using (var db = Context())
         {
@@ -152,6 +202,54 @@ public class StacksBecomeRootNamespacesMigrationTests : IAsyncLifetime
         }
 
         Assert.Equal("Stack", await Scope(secret));
+    }
+
+    private static readonly string[] StackTables =
+    [
+        "StackRoleAssignments", "RunnerStackSupplies", "AgentStackSupplies", "IntegrationStackSupplies", "StackMissions",
+        "StackIntegrationEvents"
+    ];
+
+    private static readonly string[] NamespaceTables =
+    [
+        "NamespaceRoleAssignments", "RunnerNamespaceSupplies", "AgentNamespaceSupplies", "IntegrationNamespaceSupplies",
+        "NamespaceMissions", "NamespaceIntegrationEvents"
+    ];
+
+    /// <summary>One column of the row that kept the Stack row's id, which must now belong to the root.</summary>
+    private async Task<T> OnRoot<T>(string table, string column, Guid id, Guid root)
+    {
+        await using var db = Context();
+        return await db.Database
+            .SqlQueryRaw<T>($"SELECT {column} AS Value FROM dbo.{table} WHERE Id = {{0}} AND NamespaceId = {{1}}", id, root)
+            .SingleAsync();
+    }
+
+    private async Task<List<int>> RowCounts()
+    {
+        await using var db = Context();
+        var counts = new List<int>();
+
+        foreach (var table in NamespaceTables.Concat(["Namespaces", "Secrets"]))
+            counts.Add(await db.Database.SqlQueryRaw<int>($"SELECT COUNT(*) AS Value FROM dbo.{table}").SingleAsync());
+
+        return counts;
+    }
+
+    private async Task RunTheMigrationStatementsAgain()
+    {
+        const string resource = "SnapCd.Server.Host.Database.Migrations.Sql.20261128174321_StacksBecomeRootNamespaces.sql";
+
+        await using var stream = typeof(SelfHostedSnapCdDbContext).Assembly.GetManifestResourceStream(resource)!;
+        using var reader = new StreamReader(stream);
+        var batches = System.Text.RegularExpressions.Regex
+            .Split(await reader.ReadToEndAsync(), @"^\s*GO\s*$",
+                System.Text.RegularExpressions.RegexOptions.Multiline | System.Text.RegularExpressions.RegexOptions.IgnoreCase)
+            .Where(batch => !string.IsNullOrWhiteSpace(batch));
+
+        await using var db = Context();
+        foreach (var batch in batches)
+            await db.Database.ExecuteSqlRawAsync(batch);
     }
 
     private async Task<string> Scope(Guid secretId)

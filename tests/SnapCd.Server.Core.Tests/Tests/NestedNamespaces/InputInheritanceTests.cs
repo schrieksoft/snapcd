@@ -32,9 +32,9 @@ public class InputInheritanceTests(Fixture fixture) : IAsyncLifetime
     public async Task InitializeAsync()
     {
         _scenario = new NestedScenario(fixture);
-        _root = await _scenario.AddNamespace("00");
-        _middle = await _scenario.AddNamespace("00", _root.Id);
-        _leaf = await _scenario.AddNamespace("00", _middle.Id);
+        _root = await _scenario.AddNamespace();
+        _middle = await _scenario.AddNamespace(_root.Id);
+        _leaf = await _scenario.AddNamespace(_middle.Id);
     }
 
     public async Task DisposeAsync() => await _scenario.DisposeAsync();
@@ -66,7 +66,7 @@ public class InputInheritanceTests(Fixture fixture) : IAsyncLifetime
     [Fact]
     public async Task A_module_cannot_use_a_secret_of_a_namespace_outside_its_chain()
     {
-        var elsewhere = await _scenario.AddNamespace("00", _root.Id);
+        var elsewhere = await _scenario.AddNamespace(_root.Id);
         var module = await _scenario.AddModule(_leaf.Id);
         await ModuleSecretInput(module, elsewhere, "db_password");
 

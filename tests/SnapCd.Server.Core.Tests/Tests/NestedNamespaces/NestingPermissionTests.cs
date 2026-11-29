@@ -34,7 +34,7 @@ public class NestingPermissionTests(Fixture fixture) : IAsyncLifetime
     [Fact]
     public async Task A_namespace_cannot_be_nested_under_a_parent_the_principal_has_no_role_on()
     {
-        var parent = await _scenario.AddNamespace("00");
+        var parent = await _scenario.AddNamespace();
         var user = await _scenario.AddUser();
 
         await using (var db = fixture.CreateDbContext())
@@ -68,9 +68,9 @@ public class NestingPermissionTests(Fixture fixture) : IAsyncLifetime
     [Fact]
     public async Task A_module_resolves_the_inputs_declared_two_namespaces_above_it()
     {
-        var root = await _scenario.AddNamespace("00");
-        var middle = await _scenario.AddNamespace("00", root.Id);
-        var leaf = await _scenario.AddNamespace("00", middle.Id);
+        var root = await _scenario.AddNamespace();
+        var middle = await _scenario.AddNamespace(root.Id);
+        var leaf = await _scenario.AddNamespace(middle.Id);
         var module = await _scenario.AddModule(leaf.Id);
 
         await using (var db = fixture.CreateDbContext())

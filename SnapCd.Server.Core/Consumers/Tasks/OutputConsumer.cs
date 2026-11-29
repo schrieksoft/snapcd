@@ -83,6 +83,7 @@ public abstract class OutputConsumer<TRequested, TFaulted> : IConsumer<TRequeste
                         ModuleName = msg.Declared.ModuleName,
                         NamespaceName = msg.Declared.NamespaceName,
                         StackName = msg.Declared.StackName,
+                        NamespaceNumber = msg.Declared.NamespaceNumber,
                         ModuleId = msg.Declared.ModuleId,
                         SourceSubdirectory = msg.Declared.SourceSubdirectory
                     },

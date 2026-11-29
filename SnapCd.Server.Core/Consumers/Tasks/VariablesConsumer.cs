@@ -82,6 +82,7 @@ public abstract class VariablesConsumer<TRequested, TFaulted> : IConsumer<TReque
                         ModuleName = msg.Declared.ModuleName,
                         NamespaceName = msg.Declared.NamespaceName,
                         StackName = msg.Declared.StackName,
+                        NamespaceNumber = msg.Declared.NamespaceNumber,
                         ModuleId = msg.Declared.ModuleId,
                         SourceSubdirectory = msg.Declared.SourceSubdirectory
                     },

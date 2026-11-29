@@ -62,7 +62,7 @@ public class StackSurfaceTests(Fixture fixture) : IAsyncLifetime
     public async Task A_namespace_that_is_not_a_root_is_not_a_stack()
     {
         var stack = await Create();
-        var child = await _scenario.AddNamespace("00", stack.Id);
+        var child = await _scenario.AddNamespace(stack.Id);
 
         await Assert.ThrowsAsync<EntityNotFoundException>(() => _stacks.Get(child.Id, _scenario.OrganizationId));
         await Assert.ThrowsAsync<EntityNotFoundException>(() => _stacks.GetMetadata(child.Id, _scenario.OrganizationId));
@@ -97,7 +97,7 @@ public class StackSurfaceTests(Fixture fixture) : IAsyncLifetime
     public async Task A_stack_is_deleted_once_nothing_is_in_it()
     {
         var stack = await Create();
-        var child = await _scenario.AddNamespace("00", stack.Id);
+        var child = await _scenario.AddNamespace(stack.Id);
 
         await Assert.ThrowsAsync<InvalidNamespaceRefereceException>(() => _stacks.Delete(stack.Id, _scenario.OrganizationId));
 

@@ -37,9 +37,9 @@ public class NestedNamespaceRoleTests(Fixture fixture) : IAsyncLifetime
     public async Task InitializeAsync()
     {
         _scenario = new NestedScenario(fixture);
-        _top = await _scenario.AddNamespace("00");
-        _middle = await _scenario.AddNamespace("00", _top.Id);
-        _bottom = await _scenario.AddNamespace("00", _middle.Id);
+        _top = await _scenario.AddNamespace();
+        _middle = await _scenario.AddNamespace(_top.Id);
+        _bottom = await _scenario.AddNamespace(_middle.Id);
         _user = await _scenario.AddUser();
     }
 
@@ -82,7 +82,7 @@ public class NestedNamespaceRoleTests(Fixture fixture) : IAsyncLifetime
     public async Task What_was_namespace_creator_on_a_stack_creates_namespaces_anywhere_in_it_and_changes_none()
     {
         var root = fixture.Stacks["00"].Id;
-        var inStack = await _scenario.AddNamespace("00", root);
+        var inStack = await _scenario.AddNamespace(root);
         await _scenario.Grant(_user.Id, root, NamespaceRole.NestedNamespaceCreator);
 
         Assert.Null(await Record.ExceptionAsync(() => CreateUnder(null)));

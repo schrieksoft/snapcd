@@ -36,10 +36,10 @@ public class NamespaceMoveTests(Fixture fixture) : IAsyncLifetime
     [Fact]
     public async Task A_namespace_moves_under_another_and_takes_what_is_below_it_along()
     {
-        var from = await _scenario.AddNamespace("00");
-        var moved = await _scenario.AddNamespace("00", from.Id);
-        var below = await _scenario.AddNamespace("00", moved.Id);
-        var to = await _scenario.AddNamespace("00");
+        var from = await _scenario.AddNamespace();
+        var moved = await _scenario.AddNamespace(from.Id);
+        var below = await _scenario.AddNamespace(moved.Id);
+        var to = await _scenario.AddNamespace();
 
         await Move(moved.Id, to.Id, _owner);
 
@@ -50,8 +50,8 @@ public class NamespaceMoveTests(Fixture fixture) : IAsyncLifetime
     [Fact]
     public async Task A_namespace_moves_out_to_become_a_root()
     {
-        var parent = await _scenario.AddNamespace("00");
-        var moved = await _scenario.AddNamespace("00", parent.Id);
+        var parent = await _scenario.AddNamespace();
+        var moved = await _scenario.AddNamespace(parent.Id);
 
         await Move(moved.Id, null, _owner);
 
@@ -61,7 +61,7 @@ public class NamespaceMoveTests(Fixture fixture) : IAsyncLifetime
     [Fact]
     public async Task A_namespace_cannot_move_under_itself()
     {
-        var ns = await _scenario.AddNamespace("00");
+        var ns = await _scenario.AddNamespace();
 
         await Assert.ThrowsAsync<InvalidNamespaceRefereceException>(() => Move(ns.Id, ns.Id, _owner));
     }
@@ -69,9 +69,9 @@ public class NamespaceMoveTests(Fixture fixture) : IAsyncLifetime
     [Fact]
     public async Task A_namespace_cannot_move_under_one_that_is_inside_it()
     {
-        var top = await _scenario.AddNamespace("00");
-        var middle = await _scenario.AddNamespace("00", top.Id);
-        var bottom = await _scenario.AddNamespace("00", middle.Id);
+        var top = await _scenario.AddNamespace();
+        var middle = await _scenario.AddNamespace(top.Id);
+        var bottom = await _scenario.AddNamespace(middle.Id);
 
         await Assert.ThrowsAsync<InvalidNamespaceRefereceException>(() => Move(top.Id, bottom.Id, _owner));
         Assert.Empty(await _scenario.AncestorsOf(top.Id));
@@ -101,8 +101,8 @@ public class NamespaceMoveTests(Fixture fixture) : IAsyncLifetime
     public async Task A_namespace_cannot_move_to_where_what_is_below_it_would_pass_the_limit()
     {
         var deepest = await Chain(NamespaceRepository.MaxDepth);
-        var moved = await _scenario.AddNamespace("00");
-        await _scenario.AddNamespace("00", moved.Id);
+        var moved = await _scenario.AddNamespace();
+        await _scenario.AddNamespace(moved.Id);
 
         await Assert.ThrowsAsync<InvalidNamespaceRefereceException>(() => Move(moved.Id, deepest, _owner));
     }
@@ -110,8 +110,8 @@ public class NamespaceMoveTests(Fixture fixture) : IAsyncLifetime
     [Fact]
     public async Task Moving_needs_the_permission_to_nest_under_the_new_parent()
     {
-        var moved = await _scenario.AddNamespace("00");
-        var to = await _scenario.AddNamespace("00");
+        var moved = await _scenario.AddNamespace();
+        var to = await _scenario.AddNamespace();
         var user = await _scenario.AddUser();
         await _scenario.Grant(user.Id, moved.Id, NamespaceRole.Owner);
 
@@ -128,7 +128,7 @@ public class NamespaceMoveTests(Fixture fixture) : IAsyncLifetime
     {
         Guid? parent = null;
 
-        for (var i = 0; i < length; i++) parent = (await _scenario.AddNamespace("00", parent)).Id;
+        for (var i = 0; i < length; i++) parent = (await _scenario.AddNamespace(parent)).Id;
 
         return parent!.Value;
     }

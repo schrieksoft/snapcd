@@ -37,8 +37,8 @@ public class ModuleMoveTests(Fixture fixture) : IAsyncLifetime
     [Fact]
     public async Task A_module_holding_a_selection_of_a_namespace_input_can_move_away_from_that_namespace()
     {
-        var from = await _scenario.AddNamespace("00");
-        var to = await _scenario.AddNamespace("00");
+        var from = await _scenario.AddNamespace();
+        var to = await _scenario.AddNamespace();
         var module = await _scenario.AddModule(from.Id);
         await Select(module, await AddInput(from.Id, "region"));
 
@@ -50,7 +50,7 @@ public class ModuleMoveTests(Fixture fixture) : IAsyncLifetime
     [Fact]
     public async Task A_module_cannot_move_to_a_namespace_that_does_not_exist()
     {
-        var from = await _scenario.AddNamespace("00");
+        var from = await _scenario.AddNamespace();
         var module = await _scenario.AddModule(from.Id);
 
         await Assert.ThrowsAsync<InvalidNamespaceRefereceException>(() => Move(module.Id, Guid.NewGuid()));
@@ -59,9 +59,9 @@ public class ModuleMoveTests(Fixture fixture) : IAsyncLifetime
     [Fact]
     public async Task A_module_that_reads_another_module_s_output_can_move_to_another_stack()
     {
-        var producerNamespace = await _scenario.AddNamespace("00");
-        var consumerNamespace = await _scenario.AddNamespace("00");
-        var elsewhere = await _scenario.AddNamespace("01");
+        var producerNamespace = await _scenario.AddNamespace();
+        var consumerNamespace = await _scenario.AddNamespace();
+        var elsewhere = await _scenario.AddNamespace();
         var producer = await _scenario.AddModule(producerNamespace.Id);
         var consumer = await _scenario.AddModule(consumerNamespace.Id);
         await Reference(consumer, producer);
@@ -74,8 +74,8 @@ public class ModuleMoveTests(Fixture fixture) : IAsyncLifetime
     [Fact]
     public async Task A_namespace_whose_modules_are_read_from_its_stack_can_move_to_another_stack()
     {
-        var moved = await _scenario.AddNamespace("00");
-        var stays = await _scenario.AddNamespace("00");
+        var moved = await _scenario.AddNamespace();
+        var stays = await _scenario.AddNamespace();
         var producer = await _scenario.AddModule(moved.Id);
         var consumer = await _scenario.AddModule(stays.Id);
         await Reference(consumer, producer);

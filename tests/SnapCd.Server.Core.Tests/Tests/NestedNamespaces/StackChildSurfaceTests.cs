@@ -58,7 +58,7 @@ public class StackChildSurfaceTests(Fixture fixture) : IAsyncLifetime
             fixture.OrganizationPrincipals["0"][OrganizationRole.Owner].DirectUser.Id));
         _stack = await stacks.Create(new StackCreateDto { Name = $"nested_{Guid.NewGuid():N}" }, _org);
         _scenario.TrackId(_stack.Id);
-        _child = await _scenario.AddNamespace("00", _stack.Id);
+        _child = await _scenario.AddNamespace(_stack.Id);
     }
 
     public async Task DisposeAsync() => await _scenario.DisposeAsync();

@@ -27,7 +27,10 @@ public class ModuleDirectoryService
     {
         WorkingDirectorySettings = workingDirectorySettings.Value;
         Subdirectory = metadata.SourceSubdirectory ?? string.Empty;
-        var relativeModuleDir = $"{metadata.StackName}/{metadata.NamespaceName}/{metadata.ModuleName}";
+        // A Namespace number is unique and survives a rename or a move; names are neither.
+        var relativeModuleDir = metadata.NamespaceNumber is { } number
+            ? $"{number}/{metadata.ModuleName}"
+            : $"{metadata.StackName}/{metadata.NamespaceName}/{metadata.ModuleName}";
         ModuleRootDir = Path.Combine(WorkingDirectorySettings.WorkingDirectory, relativeModuleDir);
 
         InitDir = string.IsNullOrEmpty(Subdirectory) ? ModuleRootDir : Path.Combine(ModuleRootDir, Subdirectory);

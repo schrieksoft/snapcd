@@ -41,6 +41,51 @@ public class ModuleDirectoryServiceTests
     }
 
     [Fact]
+    public void The_module_directory_is_the_namespace_number_and_the_module_name()
+    {
+        Assert.Equal(Path.Combine(_workingDirectory, "1063", "vpc"), DirectoryFor(1063, "eu-network"));
+    }
+
+    [Fact]
+    public void Two_modules_of_one_name_in_namespaces_of_one_name_get_two_directories()
+    {
+        Assert.NotEqual(DirectoryFor(1063, "network"), DirectoryFor(1064, "network"));
+    }
+
+    [Fact]
+    public void A_renamed_namespace_keeps_its_directory()
+    {
+        Assert.Equal(DirectoryFor(1063, "network"), DirectoryFor(1063, "networking"));
+    }
+
+    [Fact]
+    public void Without_a_namespace_number_the_directory_is_built_from_the_names()
+    {
+        Assert.Equal(Path.Combine(_workingDirectory, "platform", "network", "vpc"), DirectoryFor(null, "network"));
+    }
+
+    private string DirectoryFor(int? namespaceNumber, string namespaceName)
+    {
+        var metadata = new JobMetadata
+        {
+            ModuleName = "vpc",
+            NamespaceName = namespaceName,
+            StackName = "platform",
+            NamespaceNumber = namespaceNumber,
+            ModuleId = Guid.NewGuid(),
+            SourceSubdirectory = null
+        };
+
+        var settings = Options.Create(new WorkingDirectorySettings
+        {
+            WorkingDirectory = _workingDirectory,
+            TempDirectory = Path.Combine(_workingDirectory, "temp")
+        });
+
+        return new ModuleDirectoryService(metadata, settings).GetModuleRootDir();
+    }
+
+    [Fact]
     public void GetWorkingDir_ShouldReturnConfiguredWorkingDirectory()
     {
         // Act

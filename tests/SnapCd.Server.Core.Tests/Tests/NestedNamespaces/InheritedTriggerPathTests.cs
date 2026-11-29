@@ -35,8 +35,8 @@ public class InheritedTriggerPathTests(Fixture fixture) : IAsyncLifetime
         _scenario = new NestedScenario(fixture);
         _sourceUrl = $"https://github.com/test/inherited-{Guid.NewGuid():N}";
 
-        var parent = await _scenario.AddNamespace("00");
-        var child = await _scenario.AddNamespace("00", parent.Id);
+        var parent = await _scenario.AddNamespace();
+        var child = await _scenario.AddNamespace(parent.Id);
 
         await using (var db = fixture.CreateDbContext())
         {

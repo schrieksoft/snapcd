@@ -163,6 +163,50 @@ public class RootNamespaceTests(Fixture fixture) : IAsyncLifetime
         Assert.NotEqual(outside.Id, only.Id);
     }
 
+    [Fact]
+    public async Task The_pickers_find_modules_and_namespaces_under_one_top_level_namespace_through_the_secured_repositories()
+    {
+        var root = await CreateRoot();
+        var child = await Create(New(parentId: root.Id));
+        var inside = await _scenario.AddModule(child.Id);
+        await _scenario.AddModule((await CreateRoot()).Id);
+
+        var owner = _scenario.Owner();
+        using var modules = new ModuleSecuredRepository(
+            new ModuleRepository(fixture.CreateDbContext(), owner, fixture.CreateMockBus(), fixture.CreateModuleSettings()), owner);
+        var moduleRoots = modules.NamespaceRoots();
+
+        var foundModules = await modules.List(_scenario.OrganizationId, q => q
+            .Where(m => moduleRoots.Any(r => r.NamespaceId == m.NamespaceId && r.Id == root.Id)
+                        && (m.Name.Contains("") || m.Namespace.Name.Contains("")))
+            .Select(m => m.Id));
+
+        Assert.Equal([inside.Id], foundModules);
+
+        var namespaceRoots = _asOwner.NamespaceRoots();
+        var foundNamespaces = await _asOwner.List(_scenario.OrganizationId, q => q
+            .Where(n => namespaceRoots.Any(r => r.NamespaceId == n.Id && r.Id == root.Id) && n.Name.Contains("nested"))
+            .Select(n => n.Id));
+
+        Assert.Equal(new[] { root.Id, child.Id }.Order(), foundNamespaces.Order());
+    }
+
+    [Fact]
+    public async Task A_resolved_module_carries_its_namespace_number_and_the_name_of_its_top()
+    {
+        var root = await CreateRoot();
+        var child = await Create(New(parentId: root.Id));
+        var grandchild = await Create(New(parentId: child.Id));
+        var module = await _scenario.AddModule(grandchild.Id);
+
+        using var resolver = _scenario.Resolver();
+        var resolved = await resolver.GetDeclared(module.Id, _scenario.OrganizationId);
+
+        Assert.Equal(grandchild.Number, resolved.NamespaceNumber);
+        Assert.Equal(grandchild.Name, resolved.NamespaceName);
+        Assert.Equal(root.Name, resolved.StackName);
+    }
+
     private Task<Namespace> CreateRoot() => Create(New());
 
     private async Task<Namespace> Create(Namespace ns)

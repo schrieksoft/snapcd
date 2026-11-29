@@ -27,13 +27,13 @@ public class RootNamespaceBoundaryTests(Fixture fixture) : IAsyncLifetime
     {
         _scenario = new NestedScenario(fixture);
 
-        _root = await _scenario.AddNamespace("00", configure: n =>
+        _root = await _scenario.AddNamespace(configure: n =>
         {
             n.DefaultOutputSetDownstreamRestriction = OutputSetDownstreamRestriction.All;
             n.DefaultOutputRestrictionExemption = OutputRestrictionExemption.OwnNamespaceAndDescendants;
         });
 
-        var producerNamespace = await _scenario.AddNamespace("00", _root.Id);
+        var producerNamespace = await _scenario.AddNamespace(_root.Id);
         var producer = await _scenario.AddModule(producerNamespace.Id);
         _outputs = await _scenario.AddOutputs(producer.Id);
     }
@@ -43,7 +43,7 @@ public class RootNamespaceBoundaryTests(Fixture fixture) : IAsyncLifetime
     [Fact]
     public async Task A_module_reads_one_in_a_sibling_namespace_under_the_same_root()
     {
-        var sibling = await _scenario.AddNamespace("00", _root.Id);
+        var sibling = await _scenario.AddNamespace(_root.Id);
         var consumer = await _scenario.AddModule(sibling.Id);
 
         var readable = await _scenario.Checker().FilterReadable(_outputs, consumer.Id, _scenario.OrganizationId);
@@ -64,7 +64,7 @@ public class RootNamespaceBoundaryTests(Fixture fixture) : IAsyncLifetime
     [Fact]
     public async Task A_module_outside_the_root_reads_nothing()
     {
-        var outside = await _scenario.AddNamespace("00");
+        var outside = await _scenario.AddNamespace();
         var consumer = await _scenario.AddModule(outside.Id);
 
         var readable = await _scenario.Checker().FilterReadable(_outputs, consumer.Id, _scenario.OrganizationId);

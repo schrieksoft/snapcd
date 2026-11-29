@@ -42,9 +42,11 @@ public class SemiFakeRunner(
     /// touches is State, read to decide whether a failed reply is worth retrying. It is never
     /// started, so no request is made to the address below.
     /// </summary>
-    private readonly HubConnection _unconnected = new HubConnectionBuilder()
+    private static readonly HubConnection NeverStarted = new HubConnectionBuilder()
         .WithUrl("http://localhost:1/jobrun-never-connects")
         .Build();
+
+    private readonly Func<HubConnection?> _unconnected = () => NeverStarted;
 
     protected override async Task Reply(RunnerHub hub, string endpoint, object payload, Guid jobId)
     {

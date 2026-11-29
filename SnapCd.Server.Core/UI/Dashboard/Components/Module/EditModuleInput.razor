@@ -282,12 +282,14 @@
         {
             using var repo = ModuleRepoFactory.Create(PrincipalProvider);
             _selectedOutputModule = await repo.Get(fromOutput.OutputModuleId, OrganizationId);
+            await LoadRootName(repo, _selectedOutputModule);
         }
 
         if (Context is IModuleInputFromOutputSet fromOutputSet && fromOutputSet.OutputModuleId != Guid.Empty)
         {
             using var repo = ModuleRepoFactory.Create(PrincipalProvider);
             _selectedOutputSetModule = await repo.Get(fromOutputSet.OutputModuleId, OrganizationId);
+            await LoadRootName(repo, _selectedOutputSetModule);
         }
 
         // Load secrets if this is a FromSecret type
@@ -438,6 +440,14 @@
     }
 
     private readonly Dictionary<Guid, string> _rootNames = new();
+
+    private async Task LoadRootName(ModuleSecuredRepository repo, Module? module)
+    {
+        if (module == null) return;
+
+        var root = await repo.NamespaceRoots().FirstOrDefaultAsync(r => r.NamespaceId == module.NamespaceId);
+        if (root != null) _rootNames[root.NamespaceId] = root.Name;
+    }
 
     private Module? SelectedOutputModule
     {

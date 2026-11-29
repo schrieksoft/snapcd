@@ -68,8 +68,8 @@ public class CrossStackDependencyClosureTests(Fixture fixture) : IAsyncLifetime
 
     private async Task<(Guid Consumer, Guid Producer)> Reference(string consumerStack, string producerStack)
     {
-        var producerNamespace = await _scenario.AddNamespace(producerStack);
-        var consumerNamespace = await _scenario.AddNamespace(consumerStack);
+        var producerNamespace = await _scenario.AddNamespace(fixture.Stacks[producerStack].Id);
+        var consumerNamespace = await _scenario.AddNamespace(fixture.Stacks[consumerStack].Id);
         var producer = await _scenario.AddModule(producerNamespace.Id);
         var consumer = await _scenario.AddModule(consumerNamespace.Id);
 

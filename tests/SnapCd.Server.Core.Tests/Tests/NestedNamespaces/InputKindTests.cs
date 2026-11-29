@@ -27,7 +27,7 @@ public class InputKindTests(Fixture fixture) : IAsyncLifetime
     public async Task InitializeAsync()
     {
         _scenario = new NestedScenario(fixture);
-        _namespace = await _scenario.AddNamespace("00");
+        _namespace = await _scenario.AddNamespace();
         _module = await _scenario.AddModule(_namespace.Id);
     }
 

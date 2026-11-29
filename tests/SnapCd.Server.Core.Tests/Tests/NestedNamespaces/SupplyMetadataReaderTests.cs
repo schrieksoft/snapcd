@@ -32,9 +32,9 @@ public class SupplyMetadataReaderTests(Fixture fixture) : IAsyncLifetime
     public async Task InitializeAsync()
     {
         _scenario = new NestedScenario(fixture);
-        _top = await _scenario.AddNamespace("00");
-        _middle = await _scenario.AddNamespace("00", _top.Id);
-        _bottom = await _scenario.AddNamespace("00", _middle.Id);
+        _top = await _scenario.AddNamespace();
+        _middle = await _scenario.AddNamespace(_top.Id);
+        _bottom = await _scenario.AddNamespace(_middle.Id);
         _user = await _scenario.AddUser();
         _runner = await _scenario.AddRunner();
     }
@@ -79,7 +79,7 @@ public class SupplyMetadataReaderTests(Fixture fixture) : IAsyncLifetime
     [Fact]
     public async Task Moving_a_namespace_out_from_under_the_supply_takes_the_name_away()
     {
-        var elsewhere = await _scenario.AddNamespace("00");
+        var elsewhere = await _scenario.AddNamespace();
         await _scenario.Grant(_user.Id, _bottom.Id, NamespaceRole.Reader);
         await Supply(_top.Id, inherited: true);
         Assert.True(await NamesTheRunner());
@@ -94,7 +94,7 @@ public class SupplyMetadataReaderTests(Fixture fixture) : IAsyncLifetime
     [Fact]
     public async Task A_role_on_a_namespace_beside_the_one_supplied_does_not_name_the_runner()
     {
-        var beside = await _scenario.AddNamespace("00", _top.Id);
+        var beside = await _scenario.AddNamespace(_top.Id);
         await _scenario.Grant(_user.Id, beside.Id, NamespaceRole.Reader);
         await Supply(_middle.Id, inherited: true);
 
@@ -126,7 +126,7 @@ public class SupplyMetadataReaderTests(Fixture fixture) : IAsyncLifetime
     [Fact]
     public async Task Moving_a_module_reconciles_who_names_the_runner()
     {
-        var elsewhere = await _scenario.AddNamespace("00");
+        var elsewhere = await _scenario.AddNamespace();
         var module = await _scenario.AddModule(elsewhere.Id);
         await GrantOnModule(module.Id);
         await Supply(_top.Id, inherited: false);
@@ -142,7 +142,7 @@ public class SupplyMetadataReaderTests(Fixture fixture) : IAsyncLifetime
     [Fact]
     public async Task Moving_a_module_supplied_a_runner_gives_the_name_to_the_roles_above_its_new_namespace()
     {
-        var elsewhere = await _scenario.AddNamespace("00");
+        var elsewhere = await _scenario.AddNamespace();
         var module = await _scenario.AddModule(elsewhere.Id);
         await _scenario.Grant(_user.Id, _top.Id, NamespaceRole.Reader);
 

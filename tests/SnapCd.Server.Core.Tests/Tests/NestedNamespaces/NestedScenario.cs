@@ -41,7 +41,7 @@ public sealed class NestedScenario(Fixture fixture) : IAsyncDisposable
 
     public Guid OrganizationId => fixture.Organizations["0"].Id;
 
-    public async Task<Namespace> AddNamespace(string stackKey, Guid? parentId = null, Action<Namespace>? configure = null)
+    public async Task<Namespace> AddNamespace(Guid? parentId = null, Action<Namespace>? configure = null)
     {
         var ns = new Namespace
         {

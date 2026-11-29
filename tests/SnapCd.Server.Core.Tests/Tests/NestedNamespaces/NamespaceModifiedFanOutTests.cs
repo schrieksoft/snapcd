@@ -37,9 +37,9 @@ public class NamespaceModifiedFanOutTests(Fixture fixture) : IAsyncLifetime
     public async Task A_modified_namespace_triggers_the_modules_two_namespaces_below_it()
     {
         var root = await _scenario.AddNamespace(
-            "00", configure: n => n.TriggerBehaviourOnModified = NamespaceTriggerBehaviour.TriggerAllImmediately);
-        var middle = await _scenario.AddNamespace("00", root.Id);
-        var leaf = await _scenario.AddNamespace("00", middle.Id);
+            configure: n => n.TriggerBehaviourOnModified = NamespaceTriggerBehaviour.TriggerAllImmediately);
+        var middle = await _scenario.AddNamespace(root.Id);
+        var leaf = await _scenario.AddNamespace(middle.Id);
 
         var direct = await _scenario.AddModule(root.Id, m => m.TriggerOnDefinitionChanged = true);
         var nested = await _scenario.AddModule(leaf.Id, m => m.TriggerOnDefinitionChanged = true);
@@ -54,8 +54,8 @@ public class NamespaceModifiedFanOutTests(Fixture fixture) : IAsyncLifetime
     public async Task A_modified_namespace_does_not_trigger_a_module_outside_it()
     {
         var root = await _scenario.AddNamespace(
-            "00", configure: n => n.TriggerBehaviourOnModified = NamespaceTriggerBehaviour.TriggerAllImmediately);
-        var elsewhere = await _scenario.AddNamespace("00");
+            configure: n => n.TriggerBehaviourOnModified = NamespaceTriggerBehaviour.TriggerAllImmediately);
+        var elsewhere = await _scenario.AddNamespace();
         var outside = await _scenario.AddModule(elsewhere.Id, m => m.TriggerOnDefinitionChanged = true);
 
         var published = await Consume(root.Id);

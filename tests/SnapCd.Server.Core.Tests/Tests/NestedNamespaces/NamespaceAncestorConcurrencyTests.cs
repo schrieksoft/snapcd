@@ -34,7 +34,7 @@ public class NamespaceAncestorConcurrencyTests(Fixture fixture) : IAsyncLifetime
     [Fact]
     public async Task Namespaces_created_at_the_same_moment_all_succeed_and_all_get_their_ancestry()
     {
-        var parent = await _scenario.AddNamespace("00");
+        var parent = await _scenario.AddNamespace();
         var failures = new List<string>();
         var created = new List<Namespace>();
         var sync = new object();
@@ -96,9 +96,9 @@ public class NamespaceAncestorConcurrencyTests(Fixture fixture) : IAsyncLifetime
     [Fact]
     public async Task Namespaces_created_under_one_that_is_being_moved_end_up_with_the_chain_it_has()
     {
-        var left = await _scenario.AddNamespace("00");
-        var right = await _scenario.AddNamespace("00");
-        var moving = await _scenario.AddNamespace("00", left.Id);
+        var left = await _scenario.AddNamespace();
+        var right = await _scenario.AddNamespace();
+        var moving = await _scenario.AddNamespace(left.Id);
         var failures = new List<string>();
         var created = new List<Namespace>();
         var sync = new object();
@@ -166,8 +166,8 @@ public class NamespaceAncestorConcurrencyTests(Fixture fixture) : IAsyncLifetime
     {
         for (var round = 1; round <= Rounds; round++)
         {
-            var first = await _scenario.AddNamespace("00");
-            var second = await _scenario.AddNamespace("00");
+            var first = await _scenario.AddNamespace();
+            var second = await _scenario.AddNamespace();
             using var gate = new SemaphoreSlim(0, 2);
 
             // Written past the repository, whose own check each of these would pass on its own.

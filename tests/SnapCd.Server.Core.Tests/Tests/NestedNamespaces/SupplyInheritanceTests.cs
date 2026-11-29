@@ -39,9 +39,9 @@ public class SupplyInheritanceTests(Fixture fixture) : IAsyncLifetime
     public async Task InitializeAsync()
     {
         _scenario = new NestedScenario(fixture);
-        _parent = await _scenario.AddNamespace("00");
-        var child = await _scenario.AddNamespace("00", _parent.Id);
-        _grandchild = await _scenario.AddNamespace("00", child.Id);
+        _parent = await _scenario.AddNamespace();
+        var child = await _scenario.AddNamespace(_parent.Id);
+        _grandchild = await _scenario.AddNamespace(child.Id);
         _direct = await _scenario.AddModule(_parent.Id);
         _nested = await _scenario.AddModule(_grandchild.Id);
     }
@@ -166,7 +166,7 @@ public class SupplyInheritanceTests(Fixture fixture) : IAsyncLifetime
 
     private async Task<(Module Producer, List<Output> Outputs)> RestrictedProducer()
     {
-        var elsewhere = await _scenario.AddNamespace("00");
+        var elsewhere = await _scenario.AddNamespace();
         var producer = await _scenario.AddModule(
             elsewhere.Id, m => m.OutputSetDownstreamRestriction = OutputSetDownstreamRestriction.All);
 

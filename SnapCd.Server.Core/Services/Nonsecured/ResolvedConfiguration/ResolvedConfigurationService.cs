@@ -197,6 +197,7 @@ public class ResolvedConfigurationService : IDisposable
             ModuleName = module.Name,
             NamespaceName = module.Namespace.Name,
             StackName = root.Name,
+            NamespaceNumber = module.Namespace.Number,
             RunnerName = module.Runner.Name,
             RunnerInstanceName = module.RunnerInstanceName,
             SourceSubdirectory = module.SourceSubdirectory,
