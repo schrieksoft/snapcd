@@ -3908,7 +3908,7 @@ namespace SnapCd.Server.Host.Database.Migrations
 
                     b.HasIndex("StackId", "OrganizationId");
 
-                    b.HasIndex("OrganizationId", "StackId", "ParentNamespaceId", "Name")
+                    b.HasIndex("OrganizationId", "ParentNamespaceId", "Name")
                         .IsUnique();
 
                     b.ToTable("Namespaces", (string)null);

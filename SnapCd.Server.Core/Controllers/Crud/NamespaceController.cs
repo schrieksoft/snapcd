@@ -131,4 +131,138 @@ public class NamespaceController : GenericCrudController<
         }
     }
 
+    [EndpointSummary("Get a single Namespace by its number")]
+    [HttpGet("ByNumber/{number:int}")]
+    public async Task<ActionResult<NamespaceReadDto>> GetByNumber(Guid organizationId, int number)
+    {
+        try
+        {
+            return Ok(await Service.GetByNumber(number, organizationId));
+        }
+        catch (EntityNotFoundException e)
+        {
+            return StatusCode(CustomStatusCodes.Status441EntityNotFound, e.Message);
+        }
+        catch (PrincipalNotAuthorizedException e)
+        {
+            return StatusCode(StatusCodes.Status403Forbidden, e.Message);
+        }
+        catch (Exception e)
+        {
+            return StatusCode(StatusCodes.Status500InternalServerError, e.Message);
+        }
+    }
+
+    [EndpointSummary("Get a single Namespace by its name and the Namespace it sits in")]
+    [HttpGet("ByParent/{parentNamespaceId:guid}/{name}")]
+    public async Task<ActionResult<NamespaceReadDto>> GetByParent(Guid organizationId, Guid parentNamespaceId, string name)
+    {
+        try
+        {
+            return Ok(await Service.GetByParent(parentNamespaceId, name, organizationId));
+        }
+        catch (EntityNotFoundException e)
+        {
+            return StatusCode(CustomStatusCodes.Status441EntityNotFound, e.Message);
+        }
+        catch (PrincipalNotAuthorizedException e)
+        {
+            return StatusCode(StatusCodes.Status403Forbidden, e.Message);
+        }
+        catch (Exception e)
+        {
+            return StatusCode(StatusCodes.Status500InternalServerError, e.Message);
+        }
+    }
+
+    [EndpointSummary("Get a single Namespace that sits in no other, by its name")]
+    [HttpGet("Root/{name}")]
+    public async Task<ActionResult<NamespaceReadDto>> GetRoot(Guid organizationId, string name)
+    {
+        try
+        {
+            return Ok(await Service.GetRoot(name, organizationId));
+        }
+        catch (EntityNotFoundException e)
+        {
+            return StatusCode(CustomStatusCodes.Status441EntityNotFound, e.Message);
+        }
+        catch (PrincipalNotAuthorizedException e)
+        {
+            return StatusCode(StatusCodes.Status403Forbidden, e.Message);
+        }
+        catch (Exception e)
+        {
+            return StatusCode(StatusCodes.Status500InternalServerError, e.Message);
+        }
+    }
+
+    [EndpointSummary("Get the metadata of a single Namespace by its number")]
+    [HttpGet("Metadata/ByNumber/{number:int}")]
+    [PermissionSource(Repository = typeof(NamespaceSecuredRepository), Verb = PermissionVerb.ReadMetadata)]
+    public async Task<ActionResult<NamespaceMetadataReadDto>> GetMetadataByNumber(Guid organizationId, int number)
+    {
+        try
+        {
+            return Ok(await Service.GetMetadataByNumber(number, organizationId));
+        }
+        catch (EntityNotFoundException e)
+        {
+            return StatusCode(CustomStatusCodes.Status441EntityNotFound, e.Message);
+        }
+        catch (PrincipalNotAuthorizedException e)
+        {
+            return StatusCode(StatusCodes.Status403Forbidden, e.Message);
+        }
+        catch (Exception e)
+        {
+            return StatusCode(StatusCodes.Status500InternalServerError, e.Message);
+        }
+    }
+
+    [EndpointSummary("Get the metadata of a single Namespace by its name and the Namespace it sits in")]
+    [HttpGet("Metadata/ByParent/{parentNamespaceId:guid}/{name}")]
+    [PermissionSource(Repository = typeof(NamespaceSecuredRepository), Verb = PermissionVerb.ReadMetadata)]
+    public async Task<ActionResult<NamespaceMetadataReadDto>> GetMetadataByParent(Guid organizationId, Guid parentNamespaceId, string name)
+    {
+        try
+        {
+            return Ok(await Service.GetMetadataByParent(parentNamespaceId, name, organizationId));
+        }
+        catch (EntityNotFoundException e)
+        {
+            return StatusCode(CustomStatusCodes.Status441EntityNotFound, e.Message);
+        }
+        catch (PrincipalNotAuthorizedException e)
+        {
+            return StatusCode(StatusCodes.Status403Forbidden, e.Message);
+        }
+        catch (Exception e)
+        {
+            return StatusCode(StatusCodes.Status500InternalServerError, e.Message);
+        }
+    }
+
+    [EndpointSummary("Get the metadata of a single Namespace that sits in no other, by its name")]
+    [HttpGet("Metadata/Root/{name}")]
+    [PermissionSource(Repository = typeof(NamespaceSecuredRepository), Verb = PermissionVerb.ReadMetadata)]
+    public async Task<ActionResult<NamespaceMetadataReadDto>> GetRootMetadata(Guid organizationId, string name)
+    {
+        try
+        {
+            return Ok(await Service.GetRootMetadata(name, organizationId));
+        }
+        catch (EntityNotFoundException e)
+        {
+            return StatusCode(CustomStatusCodes.Status441EntityNotFound, e.Message);
+        }
+        catch (PrincipalNotAuthorizedException e)
+        {
+            return StatusCode(StatusCodes.Status403Forbidden, e.Message);
+        }
+        catch (Exception e)
+        {
+            return StatusCode(StatusCodes.Status500InternalServerError, e.Message);
+        }
+    }
 }

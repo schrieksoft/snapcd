@@ -129,7 +129,7 @@ public class NamespaceClassMap : IEntityTypeConfiguration<Namespace>
             .OnDelete(DeleteBehavior.Cascade);
 
         entity
-            .HasIndex(i => new { i.OrganizationId, i.StackId, i.ParentNamespaceId, i.Name })
+            .HasIndex(i => new { i.OrganizationId, i.ParentNamespaceId, i.Name })
             .IsUnique()
             // Unfiltered: two Namespaces without a parent count as siblings.
             .HasFilter(null);

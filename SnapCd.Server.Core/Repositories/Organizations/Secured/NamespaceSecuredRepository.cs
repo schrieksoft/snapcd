@@ -107,13 +107,11 @@ public class NamespaceSecuredRepository : GenericSecuredRepository<Namespace, Na
     public override async Task<Namespace> Create(Namespace entity, bool inTransaction = true)
     {
         // Named by its Stack alone, a Namespace goes under the root that carries the Stack's id.
-        if (entity.ParentNamespaceId == null && entity.StackId != Guid.Empty && Repository.DbContext.Namespaces.Any(n =>
-                n.Id == entity.StackId && n.OrganizationId == entity.OrganizationId && n.ParentNamespaceId == null))
+        if (entity.ParentNamespaceId == null && entity.StackId != Guid.Empty)
             entity.ParentNamespaceId = entity.StackId;
 
         if (entity.ParentNamespaceId is not { } parentId)
         {
-            if (entity.StackId != Guid.Empty) return await base.Create(entity, inTransaction);
 
             if (!CanCreateRoot(entity.OrganizationId))
                 throw new PrincipalNotAuthorizedException(
@@ -203,20 +201,7 @@ public class NamespaceSecuredRepository : GenericSecuredRepository<Namespace, Na
                 $"Namespace with ID {parentNamespaceId} not found or {PrincipalDiscriminator} with ID {PrincipalProvider.GetSubject(organizationId)} does not have permission to place a Namespace under it.");
     }
 
-    public override bool CanCreate(Guid parentId, Guid organizationId)
-    {
-        // Check if the user has permission to create namespaces in the given stack (parentId = stackId)
-        var principalId = PrincipalProvider.GetSubject(organizationId);
-
-        return PrincipalDiscriminator switch
-        {
-            PrincipalDiscriminator.User => CanCreateInStack<UserOrganizationRoleAssignment>(
-                organizationId, principalId, parentId),
-            PrincipalDiscriminator.ServicePrincipal => CanCreateInStack<ServicePrincipalOrganizationRoleAssignment>(
-                organizationId, principalId, parentId),
-            _ => throw new InvalidOperationException($"Unsupported principal discriminator: {PrincipalDiscriminator}")
-        };
-    }
+    public override bool CanCreate(Guid parentId, Guid organizationId) => CanNestUnder(parentId, organizationId);
 
     public override bool CanRead(Guid id, Guid organizationId)
     {
@@ -554,53 +539,6 @@ public class NamespaceSecuredRepository : GenericSecuredRepository<Namespace, Na
             select ns;
     }
 
-    private bool CanCreateInStack<TOrganizationRoleAssignment>(
-        Guid organizationId,
-        Guid principalId,
-        Guid stackId)
-        where TOrganizationRoleAssignment : class, IOrganizationRoleAssignment
-    {
-        // Check direct organization role assignment
-        var hasOrgPermission = Repository.DbContext.Set<TOrganizationRoleAssignment>()
-            .Any(ra => ra.OrganizationId == organizationId
-                       && ra.PrincipalId == principalId
-                       && CreatePermissionMap.OrganizationRoles.Contains(ra.RoleName));
-
-        if (hasOrgPermission)
-            return true;
-
-        // Check group-based organization role assignment
-        var hasOrgPermissionViaGroup = PrincipalDiscriminator switch
-        {
-            PrincipalDiscriminator.User => (
-                from gum in Repository.DbContext.UserGroupMembers
-                where gum.UserId == principalId && gum.OrganizationId == organizationId
-                join rgm in Repository.DbContext.RecursiveGroupMembers
-                    on new { RootGroupId = gum.GroupId, RootOrganizationId = gum.OrganizationId }
-                    equals new { rgm.RootGroupId, rgm.RootOrganizationId }
-                join assignment in Repository.DbContext.GroupOrganizationRoleAssignments
-                    on new { OrganizationId = rgm.OrganizationId, GroupId = rgm.GroupId }
-                    equals new { assignment.OrganizationId, GroupId = assignment.PrincipalId }
-                where CreatePermissionMap.OrganizationRoles.Contains(assignment.RoleName)
-                select assignment
-            ).Any(),
-            PrincipalDiscriminator.ServicePrincipal => (
-                from gspm in Repository.DbContext.ServicePrincipalGroupMembers
-                where gspm.ServicePrincipalId == principalId && gspm.OrganizationId == organizationId
-                join rgm in Repository.DbContext.RecursiveGroupMembers
-                    on new { RootGroupId = gspm.GroupId, RootOrganizationId = gspm.OrganizationId }
-                    equals new { rgm.RootGroupId, rgm.RootOrganizationId }
-                join assignment in Repository.DbContext.GroupOrganizationRoleAssignments
-                    on new { OrganizationId = rgm.OrganizationId, GroupId = rgm.GroupId }
-                    equals new { assignment.OrganizationId, GroupId = assignment.PrincipalId }
-                where CreatePermissionMap.OrganizationRoles.Contains(assignment.RoleName)
-                select assignment
-            ).Any(),
-            _ => false
-        };
-
-        return hasOrgPermissionViaGroup;
-    }
 
     #endregion
 
@@ -627,6 +565,40 @@ public class NamespaceSecuredRepository : GenericSecuredRepository<Namespace, Na
 
         return @namespace;
     }
+
+    public Task<Namespace> GetByParent(Guid parentNamespaceId, string name, Guid organizationId) =>
+        ReadableOrRefused(Repository.GetByParent(parentNamespaceId, name, organizationId), organizationId);
+
+    public Task<Namespace> GetRoot(string name, Guid organizationId) =>
+        ReadableOrRefused(Repository.GetRoot(name, organizationId), organizationId);
+
+    public Task<Namespace> GetByNumber(int number, Guid organizationId) =>
+        ReadableOrRefused(Repository.Get(number, organizationId), organizationId);
+
+    private async Task<Namespace> ReadableOrRefused(Task<Namespace> lookup, Guid organizationId)
+    {
+        var @namespace = await lookup;
+
+        if (!CanRead(@namespace.Id, organizationId))
+            throw new PrincipalNotAuthorizedException(
+                $"{nameof(Namespace)} with ID {@namespace.Id} not found or {PrincipalDiscriminator} with ID {PrincipalProvider.GetSubject(organizationId)} does not have permission to read it.");
+
+        return @namespace;
+    }
+
+    public Task<NamespaceMetadata> GetMetadataByParent(Guid parentNamespaceId, string name, Guid organizationId)
+        => GetMetadataByKey(
+            organizationId,
+            async () => (await Repository.GetByParent(parentNamespaceId, name, organizationId)).Id,
+            id => Repository.GetMetadata(id, organizationId),
+            $"name \"{name}\" under Namespace {parentNamespaceId}");
+
+    public Task<NamespaceMetadata> GetMetadataByNumber(int number, Guid organizationId)
+        => GetMetadataByKey(
+            organizationId,
+            async () => (await Repository.Get(number, organizationId)).Id,
+            id => Repository.GetMetadata(id, organizationId),
+            $"number {number}");
 
     public Task<NamespaceMetadata> GetRootMetadata(string name, Guid organizationId)
         => GetMetadataByKey(

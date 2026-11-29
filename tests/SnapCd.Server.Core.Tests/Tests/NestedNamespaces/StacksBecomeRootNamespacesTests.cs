@@ -127,7 +127,7 @@ public class StacksBecomeRootNamespacesTests(Fixture fixture)
     /// <summary>As the migration does: the name index is absent while the statements run and created after them.</summary>
     private static async Task RunTheMigrationsStatements(SnapCdDbContext db)
     {
-        const string index = "IX_Namespaces_OrganizationId_StackId_ParentNamespaceId_Name";
+        const string index = "IX_Namespaces_OrganizationId_ParentNamespaceId_Name";
 
         await db.Database.ExecuteSqlRawAsync($"DROP INDEX {index} ON dbo.Namespaces");
 
@@ -135,7 +135,7 @@ public class StacksBecomeRootNamespacesTests(Fixture fixture)
             await db.Database.ExecuteSqlRawAsync(batch);
 
         await db.Database.ExecuteSqlRawAsync(
-            $"CREATE UNIQUE INDEX {index} ON dbo.Namespaces (OrganizationId, StackId, ParentNamespaceId, Name)");
+            $"CREATE UNIQUE INDEX {index} ON dbo.Namespaces (OrganizationId, ParentNamespaceId, Name)");
     }
 
     private static async Task<List<int>> RowsInTheTargetTables(SnapCdDbContext db)

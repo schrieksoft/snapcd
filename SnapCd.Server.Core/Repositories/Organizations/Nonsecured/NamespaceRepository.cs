@@ -144,7 +144,7 @@ public class NamespaceRepository : GenericRepository<Namespace, NamespaceReadDto
     public async Task<Namespace> Get(Guid stackId, string name, Guid organizationId)
     {
         var @namespace = await DbContext.Namespaces
-            .SingleOrDefaultAsync(i => i.Name == name && i.StackId == stackId && i.Id != i.StackId && i.OrganizationId == organizationId);
+            .SingleOrDefaultAsync(i => i.Name == name && i.ParentNamespaceId == stackId && i.OrganizationId == organizationId);
 
         if (@namespace == null) throw new EntityNotFoundException($"Namespace with name {name} not found.");
 
@@ -154,8 +154,9 @@ public class NamespaceRepository : GenericRepository<Namespace, NamespaceReadDto
     public async Task<Namespace> Get(string stackName, string name, Guid organizationId)
     {
         var @namespace = await DbContext.Namespaces
-            .Include(x => x.Stack)
-            .SingleOrDefaultAsync(i => i.Name == name && i.Stack.Name == stackName && i.Id != i.StackId && i.OrganizationId == organizationId);
+            .SingleOrDefaultAsync(i =>
+                i.Name == name && i.OrganizationId == organizationId
+                && i.ParentNamespace!.Name == stackName && i.ParentNamespace.ParentNamespaceId == null);
 
         if (@namespace == null) throw new EntityNotFoundException($"Namespace with name {name} in stack with name {stackName} not found.");
 
@@ -170,6 +171,15 @@ public class NamespaceRepository : GenericRepository<Namespace, NamespaceReadDto
             .SingleOrDefaultAsync(n => n.Name == name && n.ParentNamespaceId == null && n.OrganizationId == organizationId);
 
         return root ?? throw new EntityNotFoundException($"Namespace with name {name} not found.");
+    }
+
+    /// <summary>The Namespace of this name directly under the given one.</summary>
+    public async Task<Namespace> GetByParent(Guid parentNamespaceId, string name, Guid organizationId)
+    {
+        var @namespace = await DbContext.Namespaces
+            .SingleOrDefaultAsync(n => n.Name == name && n.ParentNamespaceId == parentNamespaceId && n.OrganizationId == organizationId);
+
+        return @namespace ?? throw new EntityNotFoundException($"Namespace with name {name} not found under Namespace {parentNamespaceId}.");
     }
 
     public async Task<Namespace> Get(int number, Guid organizationId)
@@ -202,18 +212,13 @@ public class NamespaceRepository : GenericRepository<Namespace, NamespaceReadDto
     /// </summary>
     private async Task PlaceInTree(Namespace entity)
     {
+        if (entity.ParentNamespaceId == null && entity.StackId != Guid.Empty)
+            entity.ParentNamespaceId = entity.StackId;
+
         if (entity.ParentNamespaceId is { } parentId)
         {
             var root = await RootOf(parentId, entity.OrganizationId);
             if (root != null) entity.StackId = root.Value;
-            return;
-        }
-
-        if (entity.StackId != Guid.Empty)
-        {
-            var hasRoot = await DbContext.Namespaces
-                .AnyAsync(n => n.Id == entity.StackId && n.OrganizationId == entity.OrganizationId);
-            if (hasRoot) entity.ParentNamespaceId = entity.StackId;
             return;
         }
 

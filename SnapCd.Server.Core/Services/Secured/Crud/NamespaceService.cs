@@ -73,4 +73,21 @@ public class
         return NamespaceMapper.ToMetadataDto(view);
     }
 
+    public Task<NamespaceReadDto> GetByParent(Guid parentNamespaceId, string name, Guid organizationId) =>
+        GetByCriteria(repo => repo.GetByParent(parentNamespaceId, name, organizationId));
+
+    public Task<NamespaceReadDto> GetRoot(string name, Guid organizationId) =>
+        GetByCriteria(repo => repo.GetRoot(name, organizationId));
+
+    public Task<NamespaceReadDto> GetByNumber(int number, Guid organizationId) =>
+        GetByCriteria(repo => repo.GetByNumber(number, organizationId));
+
+    public async Task<NamespaceMetadataReadDto> GetMetadataByParent(Guid parentNamespaceId, string name, Guid organizationId) =>
+        NamespaceMapper.ToMetadataDto(await SecuredRepository.GetMetadataByParent(parentNamespaceId, name, organizationId));
+
+    public async Task<NamespaceMetadataReadDto> GetRootMetadata(string name, Guid organizationId) =>
+        NamespaceMapper.ToMetadataDto(await SecuredRepository.GetRootMetadata(name, organizationId));
+
+    public async Task<NamespaceMetadataReadDto> GetMetadataByNumber(int number, Guid organizationId) =>
+        NamespaceMapper.ToMetadataDto(await SecuredRepository.GetMetadataByNumber(number, organizationId));
 }

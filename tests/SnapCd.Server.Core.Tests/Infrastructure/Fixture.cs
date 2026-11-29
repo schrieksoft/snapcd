@@ -280,7 +280,7 @@ public class Fixture : IAsyncLifetime
     private static async Task GiveEachStackItsRoot(SnapCdDbContext dbContext)
     {
         const string resource = "SnapCd.Server.Host.Database.Migrations.Sql.20261128174321_StacksBecomeRootNamespaces.sql";
-        const string index = "IX_Namespaces_OrganizationId_StackId_ParentNamespaceId_Name";
+        const string index = "IX_Namespaces_OrganizationId_ParentNamespaceId_Name";
 
         await using var stream = typeof(SnapCd.Server.Host.Database.SelfHostedSnapCdDbContext).Assembly.GetManifestResourceStream(resource)!;
         using var reader = new StreamReader(stream);
@@ -295,7 +295,7 @@ public class Fixture : IAsyncLifetime
             await dbContext.Database.ExecuteSqlRawAsync(batch);
 
         await dbContext.Database.ExecuteSqlRawAsync(
-            $"CREATE UNIQUE INDEX {index} ON dbo.Namespaces (OrganizationId, StackId, ParentNamespaceId, Name)");
+            $"CREATE UNIQUE INDEX {index} ON dbo.Namespaces (OrganizationId, ParentNamespaceId, Name)");
 
         // The seeded trees set no output restriction, which is what the tests of that rule start from.
         await dbContext.Database.ExecuteSqlRawAsync(

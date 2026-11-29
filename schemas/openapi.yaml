@@ -19148,6 +19148,387 @@ paths:
         reverseInheritedAnyOf:
         - Namespace.*
         - Module.*
+  /api/{organizationId}/Namespace/ByNumber/{number}:
+    get:
+      tags:
+      - Namespace
+      summary: Get a single Namespace by its number
+      description: |-
+        ##### Required permissions
+
+        ---
+
+        Any of:
+        - `Organization.Contributor`
+        - `Organization.Owner`
+        - `Organization.Reader`
+        - `Organization.StackContributor`
+        - `Organization.StackReader`
+        - `Namespace.Contributor`
+        - `Namespace.Owner`
+        - `Namespace.Reader`
+      parameters:
+      - name: organizationId
+        in: path
+        description: Organization ID
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: number
+        in: path
+        required: true
+        schema:
+          pattern: ^-?(?:0|[1-9]\d*)$
+          type: integer
+          format: int32
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/NamespaceReadDto'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NamespaceReadDto'
+            text/json:
+              schema:
+                $ref: '#/components/schemas/NamespaceReadDto'
+      x-snapcd-permissions:
+        verb: Read
+        anyOf:
+        - Organization.Contributor
+        - Organization.Owner
+        - Organization.Reader
+        - Organization.StackContributor
+        - Organization.StackReader
+        - Namespace.Contributor
+        - Namespace.Owner
+        - Namespace.Reader
+  /api/{organizationId}/Namespace/ByParent/{parentNamespaceId}/{name}:
+    get:
+      tags:
+      - Namespace
+      summary: Get a single Namespace by its name and the Namespace it sits in
+      description: |-
+        ##### Required permissions
+
+        ---
+
+        Any of:
+        - `Organization.Contributor`
+        - `Organization.Owner`
+        - `Organization.Reader`
+        - `Organization.StackContributor`
+        - `Organization.StackReader`
+        - `Namespace.Contributor`
+        - `Namespace.Owner`
+        - `Namespace.Reader`
+      parameters:
+      - name: organizationId
+        in: path
+        description: Organization ID
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: parentNamespaceId
+        in: path
+        description: ParentNamespace ID
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: name
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/NamespaceReadDto'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NamespaceReadDto'
+            text/json:
+              schema:
+                $ref: '#/components/schemas/NamespaceReadDto'
+      x-snapcd-permissions:
+        verb: Read
+        anyOf:
+        - Organization.Contributor
+        - Organization.Owner
+        - Organization.Reader
+        - Organization.StackContributor
+        - Organization.StackReader
+        - Namespace.Contributor
+        - Namespace.Owner
+        - Namespace.Reader
+  /api/{organizationId}/Namespace/Root/{name}:
+    get:
+      tags:
+      - Namespace
+      summary: Get a single Namespace that sits in no other, by its name
+      description: |-
+        ##### Required permissions
+
+        ---
+
+        Any of:
+        - `Organization.Contributor`
+        - `Organization.Owner`
+        - `Organization.Reader`
+        - `Organization.StackContributor`
+        - `Organization.StackReader`
+        - `Namespace.Contributor`
+        - `Namespace.Owner`
+        - `Namespace.Reader`
+      parameters:
+      - name: organizationId
+        in: path
+        description: Organization ID
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: name
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/NamespaceReadDto'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NamespaceReadDto'
+            text/json:
+              schema:
+                $ref: '#/components/schemas/NamespaceReadDto'
+      x-snapcd-permissions:
+        verb: Read
+        anyOf:
+        - Organization.Contributor
+        - Organization.Owner
+        - Organization.Reader
+        - Organization.StackContributor
+        - Organization.StackReader
+        - Namespace.Contributor
+        - Namespace.Owner
+        - Namespace.Reader
+  /api/{organizationId}/Namespace/Metadata/ByNumber/{number}:
+    get:
+      tags:
+      - Namespace
+      summary: Get the metadata of a single Namespace by its number
+      description: |-
+        ##### Required permissions
+
+        ---
+
+        Any of:
+        - `Organization.Contributor`
+        - `Organization.Owner`
+        - `Organization.Reader`
+        - `Organization.StackContributor`
+        - `Organization.StackMetadataReader`
+        - `Organization.StackReader`
+        - `Namespace.Contributor`
+        - `Namespace.MetadataReader`
+        - `Namespace.Owner`
+        - `Namespace.Reader`
+        - *any* role on a contained Namespace (`Namespace.*`)
+        - *any* role on a contained Module (`Module.*`)
+      parameters:
+      - name: organizationId
+        in: path
+        description: Organization ID
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: number
+        in: path
+        required: true
+        schema:
+          pattern: ^-?(?:0|[1-9]\d*)$
+          type: integer
+          format: int32
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/NamespaceMetadataReadDto'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NamespaceMetadataReadDto'
+            text/json:
+              schema:
+                $ref: '#/components/schemas/NamespaceMetadataReadDto'
+      x-snapcd-permissions:
+        verb: ReadMetadata
+        anyOf:
+        - Organization.Contributor
+        - Organization.Owner
+        - Organization.Reader
+        - Organization.StackContributor
+        - Organization.StackMetadataReader
+        - Organization.StackReader
+        - Namespace.Contributor
+        - Namespace.MetadataReader
+        - Namespace.Owner
+        - Namespace.Reader
+        reverseInheritedAnyOf:
+        - Namespace.*
+        - Module.*
+  /api/{organizationId}/Namespace/Metadata/ByParent/{parentNamespaceId}/{name}:
+    get:
+      tags:
+      - Namespace
+      summary: Get the metadata of a single Namespace by its name and the Namespace it sits in
+      description: |-
+        ##### Required permissions
+
+        ---
+
+        Any of:
+        - `Organization.Contributor`
+        - `Organization.Owner`
+        - `Organization.Reader`
+        - `Organization.StackContributor`
+        - `Organization.StackMetadataReader`
+        - `Organization.StackReader`
+        - `Namespace.Contributor`
+        - `Namespace.MetadataReader`
+        - `Namespace.Owner`
+        - `Namespace.Reader`
+        - *any* role on a contained Namespace (`Namespace.*`)
+        - *any* role on a contained Module (`Module.*`)
+      parameters:
+      - name: organizationId
+        in: path
+        description: Organization ID
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: parentNamespaceId
+        in: path
+        description: ParentNamespace ID
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: name
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/NamespaceMetadataReadDto'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NamespaceMetadataReadDto'
+            text/json:
+              schema:
+                $ref: '#/components/schemas/NamespaceMetadataReadDto'
+      x-snapcd-permissions:
+        verb: ReadMetadata
+        anyOf:
+        - Organization.Contributor
+        - Organization.Owner
+        - Organization.Reader
+        - Organization.StackContributor
+        - Organization.StackMetadataReader
+        - Organization.StackReader
+        - Namespace.Contributor
+        - Namespace.MetadataReader
+        - Namespace.Owner
+        - Namespace.Reader
+        reverseInheritedAnyOf:
+        - Namespace.*
+        - Module.*
+  /api/{organizationId}/Namespace/Metadata/Root/{name}:
+    get:
+      tags:
+      - Namespace
+      summary: Get the metadata of a single Namespace that sits in no other, by its name
+      description: |-
+        ##### Required permissions
+
+        ---
+
+        Any of:
+        - `Organization.Contributor`
+        - `Organization.Owner`
+        - `Organization.Reader`
+        - `Organization.StackContributor`
+        - `Organization.StackMetadataReader`
+        - `Organization.StackReader`
+        - `Namespace.Contributor`
+        - `Namespace.MetadataReader`
+        - `Namespace.Owner`
+        - `Namespace.Reader`
+        - *any* role on a contained Namespace (`Namespace.*`)
+        - *any* role on a contained Module (`Module.*`)
+      parameters:
+      - name: organizationId
+        in: path
+        description: Organization ID
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: name
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/NamespaceMetadataReadDto'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NamespaceMetadataReadDto'
+            text/json:
+              schema:
+                $ref: '#/components/schemas/NamespaceMetadataReadDto'
+      x-snapcd-permissions:
+        verb: ReadMetadata
+        anyOf:
+        - Organization.Contributor
+        - Organization.Owner
+        - Organization.Reader
+        - Organization.StackContributor
+        - Organization.StackMetadataReader
+        - Organization.StackReader
+        - Namespace.Contributor
+        - Namespace.MetadataReader
+        - Namespace.Owner
+        - Namespace.Reader
+        reverseInheritedAnyOf:
+        - Namespace.*
+        - Module.*
   /api/{organizationId}/Namespace:
     post:
       tags:
@@ -47591,7 +47972,7 @@ tags:
 - name: NamespaceSecret
 - name: StackSecret
 x-snapcd-permission-coverage:
-  documented: 661
+  documented: 667
   skipped: 21
 x-snapcd-schema-doc-coverage:
   documented: 1654
