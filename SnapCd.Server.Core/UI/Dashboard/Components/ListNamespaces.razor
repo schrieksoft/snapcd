@@ -318,7 +318,7 @@ else
             using var pinnedRepo = NamespaceRepoFactory.Create();
             var found = await pinnedRepo.ListMetadata(
                 OrganizationId,
-                q => q.Where(x => x.StackId == StackId && x.Name == pinned.NamespaceName),
+                q => q.Where(x => x.ParentNamespaceId == StackId && x.Name == pinned.NamespaceName),
                 orderBy: q => q.OrderBy(x => x.Name));
 
             // The namespace a pin names can be deleted or renamed, so the pin goes rather than
@@ -348,13 +348,13 @@ else
                 _matchCount = await namespaceRepository.CountMetadata(
                     OrganizationId,
                     q => q
-                        .Where(x => x.StackId == StackId)
+                        .Where(x => x.ParentNamespaceId == StackId)
                         .Where(x => SearchTerms.All(term => x.Name.Contains(term))));
 
                 _namespaces = await namespaceRepository.ListMetadata(
                     OrganizationId,
                     q => q
-                        .Where(x => x.StackId == StackId)
+                        .Where(x => x.ParentNamespaceId == StackId)
                         .Where(x => SearchTerms.All(term => x.Name.Contains(term))),
                     orderBy: q => q.OrderBy(x => x.Name),
                     pageNumber: _currentPage,
@@ -364,7 +364,7 @@ else
             {
                 var stackNamespaceIds = (await namespaceRepository.ListMetadata(
                         OrganizationId,
-                        q => q.Where(x => x.StackId == StackId)))
+                        q => q.Where(x => x.ParentNamespaceId == StackId)))
                     .Select(x => x.Id)
                     .ToList();
 
@@ -405,12 +405,12 @@ else
         else
         {
             // No search terms, use normal pagination
-            var totalCount = await namespaceRepository.Count(OrganizationId, q => q.Where(x => x.StackId == StackId));
+            var totalCount = await namespaceRepository.Count(OrganizationId, q => q.Where(x => x.ParentNamespaceId == StackId));
             _totalPages = (int)Math.Ceiling(totalCount / (double)PageSize);
 
             var namespaces = await namespaceRepository.ListMetadata(
                 OrganizationId,
-                q => q.Where(ns => ns.StackId == StackId),
+                q => q.Where(ns => ns.ParentNamespaceId == StackId),
                 orderBy: q => q.OrderBy(ns => ns.Name),
                 pageNumber: _currentPage,
                 pageSize: PageSize

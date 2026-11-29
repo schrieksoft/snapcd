@@ -10,7 +10,7 @@
 @inject IDialogService DialogService
 @inject ISnackbar Snackbar
 @using SnapCd.Server.Core.Repositories.Organizations.Secured
-@using SnapCd.Server.Core.UI.Dashboard.Dialogs.Stacks
+@using SnapCd.Server.Core.UI.Dashboard.Dialogs.Namespaces
 @using SnapCd.Server.Core.Views.Metadata
 
 @if (_stacks == null)
@@ -19,15 +19,15 @@
 }
 else if (_stacks.Count == 0)
 {
-    <MudText Typo="Typo.body2" Class="mt-2">No stacks yet, or you do not have permission to see any.</MudText>
+    <MudText Typo="Typo.body2" Class="mt-2">No namespaces yet, or you do not have permission to see any.</MudText>
 }
 else
 {
     <div class="list-heading-row">
-        <div class="list-heading">Stacks</div>
+        <div class="list-heading">Namespaces</div>
         @if (OnCreateRequested.HasDelegate)
         {
-            <MudTooltip Text="Create a stack">
+            <MudTooltip Text="Create a namespace">
                 <MudIconButton Icon="@SnapCdIcons.Add"
                                Color="Color.Secondary"
                                Size="Size.Small"
@@ -49,7 +49,7 @@ else
             <MudCheckBox T="bool"
                          Value="_selectAll"
                          ValueChanged="OnSelectAllChanged"
-                         Label="Select all Stacks"
+                         Label="Select all Namespaces"
                          Color="Color.Secondary"
                          Dense="true"/>
 
@@ -87,7 +87,7 @@ else
                         <div class="tree-row">
                             @if (OnPinRequested.HasDelegate)
                             {
-                                <MudTooltip Text="@(IsPinned(stack.Name) ? "Clear the pin" : "Pin to this stack")">
+                                <MudTooltip Text="@(IsPinned(stack.Name) ? "Clear the pin" : "Pin to this namespace")">
                                     <MudIconButton Icon="@Icons.Material.Filled.PushPin"
                                                    Size="Size.Small"
                                                    Class="@(IsPinned(stack.Name) ? "tree-pin tree-pin-on" : "tree-pin")"
@@ -110,7 +110,7 @@ else
     @if (SearchTerms.Any() && SearchScope != SearchScope.Stack && _matchCount > 0)
     {
         <MudText Typo="Typo.body2" Class="mud-text-secondary mt-2">
-            @_matchCount matching @(SearchScope == SearchScope.Namespace ? "namespaces" : "modules"), in the stacks below.
+            @_matchCount matching @(SearchScope == SearchScope.Namespace ? "namespaces" : "modules"), in the namespaces below.
         </MudText>
     }
 
@@ -176,7 +176,7 @@ else
     [Parameter] public EventCallback<HierarchySelection> OnSelected { get; set; }
 
     /// <summary>A name either selects within the page or navigates to one, never both.</summary>
-    private RenderFragment StackTitle(StackMetadata stack) => !OnSelected.HasDelegate
+    private RenderFragment StackTitle(NamespaceMetadata stack) => !OnSelected.HasDelegate
         ? @<MudLink Href="@($"/Tree?stack={stack.Name}")">@GetHighlightedStackName(stack.Name)</MudLink>
         : @<span class="tree-node-name"
                 @onclick="@(() => OnSelected.InvokeAsync(HierarchySelection.OfStack(stack.Name)))"
@@ -185,11 +185,10 @@ else
            </span>;
     [CascadingParameter] public Guid OrganizationId { get; set; }
 
-    [Inject] private StackSecuredRepositoryFactory RepoFactory { get; set; } = null!;
     [Inject] private NamespaceSecuredRepositoryFactory NamespaceRepoFactory { get; set; } = null!;
     [Inject] private ModuleSecuredRepositoryFactory ModuleRepoFactory { get; set; } = null!;
 
-    private List<StackMetadata>? _stacks;
+    private List<NamespaceMetadata>? _stacks;
     private int _matchCount;
     private int _currentPage = 1;
     private int _totalPages = 1;
@@ -244,7 +243,6 @@ else
 
     public async Task LoadStacks(bool resetPage = true)
     {
-        using var repo = RepoFactory.Create();
         using var namespaceRepo = NamespaceRepoFactory.Create();
         using var moduleRepo = ModuleRepoFactory.Create();
 
@@ -257,10 +255,10 @@ else
 
         if (Pin != null)
         {
-            using var pinnedRepo = RepoFactory.Create();
+            using var pinnedRepo = NamespaceRepoFactory.Create();
             var pinned = await pinnedRepo.ListMetadata(
                 OrganizationId,
-                q => q.Where(x => x.Name == Pin.StackName),
+                q => q.Where(x => x.ParentNamespaceId == null && x.Name == Pin.StackName),
                 orderBy: q => q.OrderBy(x => x.Name));
 
             // A pin outlives what it points at: the stack may have been deleted or renamed, or
@@ -289,13 +287,13 @@ else
             // Stack, so the row that caused the match is visible.
             if (SearchScope == SearchScope.Stack)
             {
-                _matchCount = await repo.CountMetadata(
+                _matchCount = await namespaceRepo.CountMetadata(
                     OrganizationId,
-                    q => q.Where(x => SearchTerms.All(term => x.Name.Contains(term))));
+                    q => q.Where(x => x.ParentNamespaceId == null && SearchTerms.All(term => x.Name.Contains(term))));
 
-                _stacks = await repo.ListMetadata(
+                _stacks = await namespaceRepo.ListMetadata(
                     OrganizationId,
-                    q => q.Where(x => SearchTerms.All(term => x.Name.Contains(term))),
+                    q => q.Where(x => x.ParentNamespaceId == null && SearchTerms.All(term => x.Name.Contains(term))),
                     orderBy: q => q.OrderBy(x => x.Name),
                     pageNumber: _currentPage,
                     pageSize: PageSize);
@@ -344,8 +342,8 @@ else
                 }
 
                 _stacks = stackIds.Count == 0
-                    ? new List<StackMetadata>()
-                    : await repo.ListMetadata(
+                    ? new List<NamespaceMetadata>()
+                    : await namespaceRepo.ListMetadata(
                         OrganizationId,
                         q => q.Where(x => stackIds.Contains(x.Id)),
                         orderBy: q => q.OrderBy(x => x.Name));
@@ -359,11 +357,12 @@ else
         else
         {
             // No search terms, use normal pagination
-            var totalCount = await repo.Count(OrganizationId);
+            var totalCount = await namespaceRepo.CountMetadata(OrganizationId, q => q.Where(x => x.ParentNamespaceId == null));
             _totalPages = (int)Math.Ceiling(totalCount / (double)PageSize);
 
-            var stacks = await repo.ListMetadata(
+            var stacks = await namespaceRepo.ListMetadata(
                 OrganizationId,
+                q => q.Where(x => x.ParentNamespaceId == null),
                 orderBy: q => q.OrderBy(s => s.Name),
                 pageNumber: _currentPage,
                 pageSize: PageSize
@@ -437,14 +436,15 @@ else
 
         if (selected.Count == 0) return;
 
-        var parameters = new DialogParameters<DeleteSelectedStacksDialog>
+        var parameters = new DialogParameters<DeleteSelectedNamespacesDialog>
         {
-            { x => x.Stacks, selected },
+            { x => x.Namespaces, selected },
+            { x => x.StackName, string.Empty },
             { x => x.OrganizationId, OrganizationId }
         };
 
         var options = new DialogOptions { CloseButton = true, MaxWidth = MaxWidth.Small, CloseOnEscapeKey = true };
-        var dialog = await DialogService.ShowAsync<DeleteSelectedStacksDialog>("Delete Selected Stacks", parameters, options);
+        var dialog = await DialogService.ShowAsync<DeleteSelectedNamespacesDialog>("Delete Selected Namespaces", parameters, options);
         var result = await dialog.Result;
 
         if (result is not { Canceled: false }) return;
@@ -453,12 +453,12 @@ else
         _selectAll = false;
         _selectedStacks.Clear();
         await LoadStacks();
-        Snackbar.Add($"Successfully deleted {count} stack(s)", Severity.Success);
+        Snackbar.Add($"Successfully deleted {count} namespace(s)", Severity.Success);
     }
 
-    public List<StackMetadata> GetSelectedStacks()
+    public List<NamespaceMetadata> GetSelectedStacks()
     {
-        return _stacks?.Where(s => _selectedStacks.Contains(s.Id)).ToList() ?? new List<StackMetadata>();
+        return _stacks?.Where(s => _selectedStacks.Contains(s.Id)).ToList() ?? new List<NamespaceMetadata>();
     }
 
     public void TriggerStateHasChanged()

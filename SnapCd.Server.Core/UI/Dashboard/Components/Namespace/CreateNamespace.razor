@@ -199,7 +199,9 @@
     protected override void OnParametersSet()
     {
         using var permissionRepo = NamespaceSecuredRepositoryFactory.Create(PrincipalProvider);
-        _canCreate = permissionRepo.CanCreate(StackId, OrganizationId);
+        _canCreate = StackId == Guid.Empty
+            ? permissionRepo.CanCreateRoot(OrganizationId)
+            : permissionRepo.CanNestUnder(StackId, OrganizationId);
     }
 
     [Inject] private ISnackbar Snackbar { get; set; } = null!;

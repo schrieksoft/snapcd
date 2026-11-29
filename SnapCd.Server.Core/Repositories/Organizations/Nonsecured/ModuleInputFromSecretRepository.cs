@@ -104,10 +104,9 @@ public class ModuleInputFromSecretRepository<TEntity> : GenericModuleChildDefini
 
         if (secret == null) throw new InvalidSecretScopeException($"Secret with ID {entity.SecretId} not found.");
 
-        // Get the Module's NamespaceId and Stack's StackId directly from the database to avoid tracking conflicts
         var moduleInfo = await DbContext.Modules
             .Where(m => m.Id == entity.ModuleId)
-            .Select(m => new { m.NamespaceId, m.Namespace.StackId })
+            .Select(m => new { m.NamespaceId })
             .FirstOrDefaultAsync();
 
         if (moduleInfo == null) throw new InvalidSecretScopeException($"Module with ID {entity.ModuleId} not found.");
@@ -131,15 +130,6 @@ public class ModuleInputFromSecretRepository<TEntity> : GenericModuleChildDefini
                 throw new InvalidSecretScopeException(
                     $"Cannot reference a NamespaceSecret that belongs to a namespace outside the module's own chain. " +
                     $"Secret is scoped to namespace {namespaceSecret.NamespaceId}, but input is for module in namespace {moduleInfo.NamespaceId}.");
-        }
-        // Check if the secret is a StackSecret
-        else if (secret is StackSecret stackSecret)
-        {
-            // Ensure the stack ID matches
-            if (stackSecret.StackId != moduleInfo.StackId)
-                throw new InvalidSecretScopeException(
-                    $"Cannot reference a StackSecret that belongs to a different stack. " +
-                    $"Secret is scoped to stack {stackSecret.StackId}, but input is for module in stack {moduleInfo.StackId}.");
         }
     }
 }

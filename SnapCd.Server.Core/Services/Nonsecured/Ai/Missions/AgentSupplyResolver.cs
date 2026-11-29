@@ -37,7 +37,7 @@ public class AgentSupplyResolver : IDisposable
     {
         var moduleInfo = await _dbContext.Modules
             .Where(m => m.Id == moduleId && m.OrganizationId == organizationId)
-            .Select(m => new { m.Id, m.NamespaceId, StackId = m.Namespace.StackId })
+            .Select(m => new { m.Id, m.NamespaceId })
             .FirstOrDefaultAsync();
         if (moduleInfo == null)
             return false;
@@ -51,15 +51,14 @@ public class AgentSupplyResolver : IDisposable
                         c.OrganizationId == organizationId
                         && c.NamespaceId == moduleInfo.NamespaceId
                         && c.AncestorNamespaceId == x.NamespaceId
-                        && (c.Depth == 0 || x.InheritedByDescendants))) ||
-                a.AgentStackSupplies.Any(x => x.StackId == moduleInfo.StackId));
+                        && (c.Depth == 0 || x.InheritedByDescendants))));
     }
 
     public async Task<bool> IsAgentSuppliedToNamespace(Guid agentId, Guid namespaceId, Guid organizationId)
     {
         var nsInfo = await _dbContext.Namespaces
             .Where(n => n.Id == namespaceId && n.OrganizationId == organizationId)
-            .Select(n => new { n.Id, n.StackId })
+            .Select(n => new { n.Id })
             .FirstOrDefaultAsync();
         if (nsInfo == null)
             return false;
@@ -72,18 +71,12 @@ public class AgentSupplyResolver : IDisposable
                         c.OrganizationId == organizationId
                         && c.NamespaceId == namespaceId
                         && c.AncestorNamespaceId == x.NamespaceId
-                        && (c.Depth == 0 || x.InheritedByDescendants))) ||
-                a.AgentStackSupplies.Any(x => x.StackId == nsInfo.StackId));
+                        && (c.Depth == 0 || x.InheritedByDescendants))));
     }
 
-    public async Task<bool> IsAgentSuppliedToStack(Guid agentId, Guid stackId, Guid organizationId)
-    {
-        return await _dbContext.Agents
-            .Where(a => a.Id == agentId && a.OrganizationId == organizationId)
-            .AnyAsync(a =>
-                a.IsSuppliedToAllModules ||
-                a.AgentStackSupplies.Any(x => x.StackId == stackId));
-    }
+    /// <summary>A Stack is the root Namespace of its id.</summary>
+    public Task<bool> IsAgentSuppliedToStack(Guid agentId, Guid stackId, Guid organizationId) =>
+        IsAgentSuppliedToNamespace(agentId, stackId, organizationId);
 
     /// <summary>
     /// Org-wide demand (an <c>OrganizationMission</c> fires across every module in the org) requires

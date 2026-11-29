@@ -25,6 +25,14 @@ FROM dbo.Stacks s
 WHERE NOT EXISTS (SELECT 1 FROM dbo.Namespaces n WHERE n.Id = s.Id);
 GO
 
+-- A Namespace that already carries its Stack's id is that Stack's root, and gets the same boundary.
+UPDATE n
+SET DefaultOutputSetDownstreamRestriction = ISNULL(n.DefaultOutputSetDownstreamRestriction, N'All'),
+    DefaultOutputRestrictionExemption = ISNULL(n.DefaultOutputRestrictionExemption, N'OwnNamespaceAndDescendants')
+FROM dbo.Namespaces n
+WHERE n.Id = n.StackId AND n.ParentNamespaceId IS NULL;
+GO
+
 UPDATE n
 SET ParentNamespaceId = n.StackId
 FROM dbo.Namespaces n
@@ -53,7 +61,14 @@ SELECT x.Id, x.OrganizationId, x.RunnerId, x.StackId, 1,
        x.CreatedBy, x.CreatedByAgentId, x.CreatedByPrincipalDiscriminator, x.CreatedDateTime,
        x.ModifiedBy, x.ModifiedByAgentId, x.ModifiedByPrincipalDiscriminator, x.ModifiedDateTime
 FROM dbo.RunnerStackSupplies x
-WHERE NOT EXISTS (SELECT 1 FROM dbo.RunnerNamespaceSupplies c WHERE c.Id = x.Id);
+WHERE NOT EXISTS (SELECT 1 FROM dbo.RunnerNamespaceSupplies c
+                  WHERE c.Id = x.Id OR (c.NamespaceId = x.StackId AND c.RunnerId = x.RunnerId AND c.OrganizationId = x.OrganizationId));
+GO
+
+UPDATE c
+SET InheritedByDescendants = 1
+FROM dbo.RunnerNamespaceSupplies c
+JOIN dbo.RunnerStackSupplies x ON c.NamespaceId = x.StackId AND c.RunnerId = x.RunnerId AND c.OrganizationId = x.OrganizationId;
 GO
 
 INSERT INTO dbo.AgentNamespaceSupplies
@@ -64,7 +79,14 @@ SELECT x.Id, x.OrganizationId, x.AgentId, x.StackId, 1,
        x.CreatedBy, x.CreatedByAgentId, x.CreatedByPrincipalDiscriminator, x.CreatedDateTime,
        x.ModifiedBy, x.ModifiedByAgentId, x.ModifiedByPrincipalDiscriminator, x.ModifiedDateTime
 FROM dbo.AgentStackSupplies x
-WHERE NOT EXISTS (SELECT 1 FROM dbo.AgentNamespaceSupplies c WHERE c.Id = x.Id);
+WHERE NOT EXISTS (SELECT 1 FROM dbo.AgentNamespaceSupplies c
+                  WHERE c.Id = x.Id OR (c.NamespaceId = x.StackId AND c.AgentId = x.AgentId AND c.OrganizationId = x.OrganizationId));
+GO
+
+UPDATE c
+SET InheritedByDescendants = 1
+FROM dbo.AgentNamespaceSupplies c
+JOIN dbo.AgentStackSupplies x ON c.NamespaceId = x.StackId AND c.AgentId = x.AgentId AND c.OrganizationId = x.OrganizationId;
 GO
 
 INSERT INTO dbo.IntegrationNamespaceSupplies
@@ -75,7 +97,14 @@ SELECT x.Id, x.OrganizationId, x.IntegrationId, x.StackId, 1,
        x.CreatedBy, x.CreatedByAgentId, x.CreatedByPrincipalDiscriminator, x.CreatedDateTime,
        x.ModifiedBy, x.ModifiedByAgentId, x.ModifiedByPrincipalDiscriminator, x.ModifiedDateTime
 FROM dbo.IntegrationStackSupplies x
-WHERE NOT EXISTS (SELECT 1 FROM dbo.IntegrationNamespaceSupplies c WHERE c.Id = x.Id);
+WHERE NOT EXISTS (SELECT 1 FROM dbo.IntegrationNamespaceSupplies c
+                  WHERE c.Id = x.Id OR (c.NamespaceId = x.StackId AND c.IntegrationId = x.IntegrationId AND c.OrganizationId = x.OrganizationId));
+GO
+
+UPDATE c
+SET InheritedByDescendants = 1
+FROM dbo.IntegrationNamespaceSupplies c
+JOIN dbo.IntegrationStackSupplies x ON c.NamespaceId = x.StackId AND c.IntegrationId = x.IntegrationId AND c.OrganizationId = x.OrganizationId;
 GO
 
 INSERT INTO dbo.NamespaceMissions
@@ -86,7 +115,9 @@ SELECT x.Id, x.OrganizationId, x.AgentId, x.StackId, x.MissionType, x.SidecarNam
        x.CreatedBy, x.CreatedByAgentId, x.CreatedByPrincipalDiscriminator, x.CreatedDateTime,
        x.ModifiedBy, x.ModifiedByAgentId, x.ModifiedByPrincipalDiscriminator, x.ModifiedDateTime
 FROM dbo.StackMissions x
-WHERE NOT EXISTS (SELECT 1 FROM dbo.NamespaceMissions c WHERE c.Id = x.Id);
+WHERE NOT EXISTS (SELECT 1 FROM dbo.NamespaceMissions c
+                  WHERE c.Id = x.Id OR (c.NamespaceId = x.StackId AND c.AgentId = x.AgentId
+                                        AND c.OrganizationId = x.OrganizationId AND c.MissionType = x.MissionType));
 GO
 
 INSERT INTO dbo.NamespaceIntegrationEvents
@@ -97,11 +128,18 @@ SELECT x.Id, x.OrganizationId, x.IntegrationId, x.StackId, x.[Trigger], x.Templa
        x.CreatedBy, x.CreatedByAgentId, x.CreatedByPrincipalDiscriminator, x.CreatedDateTime,
        x.ModifiedBy, x.ModifiedByAgentId, x.ModifiedByPrincipalDiscriminator, x.ModifiedDateTime
 FROM dbo.StackIntegrationEvents x
-WHERE NOT EXISTS (SELECT 1 FROM dbo.NamespaceIntegrationEvents c WHERE c.Id = x.Id);
+WHERE NOT EXISTS (SELECT 1 FROM dbo.NamespaceIntegrationEvents c
+                  WHERE c.Id = x.Id OR (c.NamespaceId = x.StackId AND c.IntegrationId = x.IntegrationId
+                                        AND c.OrganizationId = x.OrganizationId AND c.[Trigger] = x.[Trigger]));
 GO
 
 -- A Secret's value is stored in the vault under its own id, so the row is kept and changes owner.
-UPDATE dbo.Secrets
-SET Discriminator = N'NamespaceSecret', NamespaceId = StackId, StackId = NULL
-WHERE Discriminator = N'StackSecret';
+-- Where the root already has a Secret of that name, the Stack's one takes a suffix: a name is unique on a Namespace.
+UPDATE s
+SET Discriminator = N'NamespaceSecret', NamespaceId = s.StackId, StackId = NULL,
+    Name = CASE WHEN EXISTS (SELECT 1 FROM dbo.Secrets o
+                             WHERE o.NamespaceId = s.StackId AND o.Name = s.Name AND o.Id <> s.Id)
+                THEN s.Name + N'-stack' ELSE s.Name END
+FROM dbo.Secrets s
+WHERE s.Discriminator = N'StackSecret';
 GO

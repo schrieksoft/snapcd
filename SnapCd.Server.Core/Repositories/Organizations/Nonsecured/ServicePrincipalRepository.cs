@@ -179,8 +179,7 @@ public class ServicePrincipalRepository : GenericOrganizationChildRepository<Ser
             .Select(m => new
             {
                 m.Id,
-                m.NamespaceId,
-                StackId = m.Namespace.StackId
+                m.NamespaceId
             })
             .FirstOrDefaultAsync();
 
@@ -199,8 +198,6 @@ public class ServicePrincipalRepository : GenericOrganizationChildRepository<Ser
                         && c.NamespaceId == moduleInfo.NamespaceId
                         && c.AncestorNamespaceId == a.NamespaceId
                         && (c.Depth == 0 || a.InheritedByDescendants))) ||
-                // Stack-level assignment
-                r.RunnerStackSupplies.Any(a => a.StackId == moduleInfo.StackId) ||
                 // Assigned to all modules
                 r.IsSuppliedToAllModules);
 

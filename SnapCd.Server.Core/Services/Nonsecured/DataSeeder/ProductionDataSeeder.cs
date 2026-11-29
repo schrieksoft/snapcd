@@ -528,7 +528,7 @@ public class ProductionDataSeeder : IDataSeeder
         }
         else
         {
-            // Create new runner — explicitly scoped via RunnerStackSupply, not all-modules.
+            // Create new runner - explicitly scoped by a supply to the root Namespace, not all-modules.
             var runner = new Runner
             {
                 Id = runnerId,
@@ -545,13 +545,17 @@ public class ProductionDataSeeder : IDataSeeder
         await _dbContext.SaveChangesAsync();
     }
 
+    /// <summary>
+    /// The preseeded Stack is a root Namespace of that id. The Stack row beside it is what the
+    /// Namespace's own StackId refers to.
+    /// </summary>
     protected async Task CreatePreseededStack(Guid stackId, string name, Guid organizationId)
     {
-        var existing = await _dbContext.Stacks.FirstOrDefaultAsync(s => s.Id == stackId);
-        if (existing != null)
+        var stack = await _dbContext.Stacks.FirstOrDefaultAsync(s => s.Id == stackId);
+        if (stack != null)
         {
-            existing.Name = name;
-            existing.OrganizationId = organizationId;
+            stack.Name = name;
+            stack.OrganizationId = organizationId;
         }
         else
         {
@@ -563,21 +567,43 @@ public class ProductionDataSeeder : IDataSeeder
                 CreatedDateTime = DateTime.UtcNow
             });
         }
+
+        var root = await _dbContext.Namespaces.FirstOrDefaultAsync(n => n.Id == stackId);
+        if (root != null)
+        {
+            root.Name = name;
+            root.OrganizationId = organizationId;
+        }
+        else
+        {
+            _dbContext.Namespaces.Add(new Namespace
+            {
+                Id = stackId,
+                OrganizationId = organizationId,
+                StackId = stackId,
+                Name = name,
+                DefaultOutputSetDownstreamRestriction = OutputSetDownstreamRestriction.All,
+                DefaultOutputRestrictionExemption = OutputRestrictionExemption.OwnNamespaceAndDescendants,
+                CreatedDateTime = DateTime.UtcNow
+            });
+        }
+
         await _dbContext.SaveChangesAsync();
     }
 
     protected async Task AssignRunnerToStack(Guid runnerId, Guid stackId, Guid organizationId)
     {
-        var existing = await _dbContext.Set<RunnerStackSupply>()
-            .FirstOrDefaultAsync(a => a.RunnerId == runnerId && a.StackId == stackId && a.OrganizationId == organizationId);
+        var existing = await _dbContext.Set<RunnerNamespaceSupply>()
+            .FirstOrDefaultAsync(a => a.RunnerId == runnerId && a.NamespaceId == stackId && a.OrganizationId == organizationId);
         if (existing != null) return;
 
-        _dbContext.Set<RunnerStackSupply>().Add(new RunnerStackSupply
+        _dbContext.Set<RunnerNamespaceSupply>().Add(new RunnerNamespaceSupply
         {
             Id = Guid.NewGuid(),
             OrganizationId = organizationId,
             RunnerId = runnerId,
-            StackId = stackId
+            NamespaceId = stackId,
+            InheritedByDescendants = true
         });
         await _dbContext.SaveChangesAsync();
     }
@@ -586,28 +612,22 @@ public class ProductionDataSeeder : IDataSeeder
         AsyncServiceScope asyncServiceScope,
         Guid secretId, string name, string value, Guid stackId, Guid organizationId)
     {
-        // 1. Entity row in DB. A Stack's Secret may since have become a Secret of the Namespace carrying the Stack's id.
-        var existing = await _dbContext.Secrets.FirstOrDefaultAsync(s => s.Id == secretId);
-        switch (existing)
+        // 1. Entity row in DB, as a Secret of the root Namespace.
+        var existing = await _dbContext.Secrets.OfType<NamespaceSecret>().FirstOrDefaultAsync(s => s.Id == secretId);
+        if (existing != null)
         {
-            case StackSecret stackSecret:
-                stackSecret.Name = name;
-                stackSecret.StackId = stackId;
-                stackSecret.OrganizationId = organizationId;
-                break;
-            case NamespaceSecret namespaceSecret:
-                namespaceSecret.Name = name;
-                break;
-            default:
-                existing = new StackSecret
-                {
-                    Id = secretId,
-                    OrganizationId = organizationId,
-                    StackId = stackId,
-                    Name = name
-                };
-                _dbContext.Secrets.Add(existing);
-                break;
+            existing.Name = name;
+        }
+        else
+        {
+            existing = new NamespaceSecret
+            {
+                Id = secretId,
+                OrganizationId = organizationId,
+                NamespaceId = stackId,
+                Name = name
+            };
+            _dbContext.Secrets.Add(existing);
         }
         await _dbContext.SaveChangesAsync();
 

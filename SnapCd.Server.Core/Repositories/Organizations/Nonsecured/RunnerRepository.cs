@@ -114,7 +114,7 @@ public class RunnerRepository : GenericOrganizationChildRepository<Runner, Runne
         // Get module with navigation properties
         var module = await DbContext.Modules
             .Where(m => m.Id == moduleId && m.OrganizationId == organizationId)
-            .Select(x => new { x.Id, x.NamespaceId, StackId = x.Namespace.StackId })
+            .Select(x => new { x.Id, x.NamespaceId })
             .FirstOrDefaultAsync();
 
         if (module == null)
@@ -130,7 +130,6 @@ public class RunnerRepository : GenericOrganizationChildRepository<Runner, Runne
                         && c.NamespaceId == module.NamespaceId
                         && c.AncestorNamespaceId == a.NamespaceId
                         && (c.Depth == 0 || a.InheritedByDescendants))) ||
-             rp.RunnerStackSupplies.Any(a => a.StackId == module.StackId) ||
              rp.IsSuppliedToAllModules));
 
         return await query.ToListAsync();
@@ -144,7 +143,7 @@ public class RunnerRepository : GenericOrganizationChildRepository<Runner, Runne
         // Get namespace with navigation properties
         var ns = await DbContext.Namespaces
             .Where(n => n.Id == namespaceId && n.OrganizationId == organizationId)
-            .Select(x => new { x.Id, x.StackId })
+            .Select(x => new { x.Id })
             .FirstOrDefaultAsync();
 
         if (ns == null)
@@ -159,24 +158,12 @@ public class RunnerRepository : GenericOrganizationChildRepository<Runner, Runne
                         && c.NamespaceId == ns.Id
                         && c.AncestorNamespaceId == a.NamespaceId
                         && (c.Depth == 0 || a.InheritedByDescendants))) ||
-             rp.RunnerStackSupplies.Any(a => a.StackId == ns.StackId) ||
              rp.IsSuppliedToAllModules));
 
         return await query.ToListAsync();
     }
 
-    public async Task<List<Runner>> ListAssignedToStack(
-        Guid stackId,
-        Guid organizationId,
-        IQueryable<Runner>? query = null)
-    {
-        query ??= DbContext.Set<Runner>();
-
-        query = query.Where(rp =>
-            rp.OrganizationId == organizationId &&
-            (rp.RunnerStackSupplies.Any(a => a.StackId == stackId) ||
-             rp.IsSuppliedToAllModules));
-
-        return await query.ToListAsync();
-    }
+    /// <summary>A Stack is the root Namespace of its id.</summary>
+    public Task<List<Runner>> ListAssignedToStack(Guid stackId, Guid organizationId, IQueryable<Runner>? query = null) =>
+        ListAssignedToNamespace(stackId, organizationId, query);
 }

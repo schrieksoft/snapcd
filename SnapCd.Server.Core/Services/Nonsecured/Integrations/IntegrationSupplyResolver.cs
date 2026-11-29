@@ -23,7 +23,7 @@ public class IntegrationSupplyResolver(SnapCdDbContext dbContext)
 
         var moduleInfo = await dbContext.Modules
             .Where(m => m.Id == moduleId && m.OrganizationId == organizationId)
-            .Select(m => new { m.Id, m.NamespaceId, StackId = m.Namespace.StackId })
+            .Select(m => new { m.Id, m.NamespaceId })
             .FirstOrDefaultAsync();
         if (moduleInfo == null)
             return false;
@@ -37,8 +37,7 @@ public class IntegrationSupplyResolver(SnapCdDbContext dbContext)
                         c.OrganizationId == organizationId
                         && c.NamespaceId == moduleInfo.NamespaceId
                         && c.AncestorNamespaceId == x.NamespaceId
-                        && (c.Depth == 0 || x.InheritedByDescendants))) ||
-                i.StackAssignments.Any(x => x.StackId == moduleInfo.StackId));
+                        && (c.Depth == 0 || x.InheritedByDescendants))));
     }
 
     public async Task<bool> IsIntegrationSuppliedToNamespace(Guid integrationId, Guid namespaceId, Guid organizationId)
@@ -46,7 +45,7 @@ public class IntegrationSupplyResolver(SnapCdDbContext dbContext)
 
         var nsInfo = await dbContext.Namespaces
             .Where(n => n.Id == namespaceId && n.OrganizationId == organizationId)
-            .Select(n => new { n.Id, n.StackId })
+            .Select(n => new { n.Id })
             .FirstOrDefaultAsync();
         if (nsInfo == null)
             return false;
@@ -59,19 +58,12 @@ public class IntegrationSupplyResolver(SnapCdDbContext dbContext)
                         c.OrganizationId == organizationId
                         && c.NamespaceId == namespaceId
                         && c.AncestorNamespaceId == x.NamespaceId
-                        && (c.Depth == 0 || x.InheritedByDescendants))) ||
-                i.StackAssignments.Any(x => x.StackId == nsInfo.StackId));
+                        && (c.Depth == 0 || x.InheritedByDescendants))));
     }
 
-    public async Task<bool> IsIntegrationSuppliedToStack(Guid integrationId, Guid stackId, Guid organizationId)
-    {
-
-        return await dbContext.Integrations
-            .Where(i => i.Id == integrationId && i.OrganizationId == organizationId)
-            .AnyAsync(i =>
-                i.IsSuppliedToAllModules ||
-                i.StackAssignments.Any(x => x.StackId == stackId));
-    }
+    /// <summary>A Stack is the root Namespace of its id.</summary>
+    public Task<bool> IsIntegrationSuppliedToStack(Guid integrationId, Guid stackId, Guid organizationId) =>
+        IsIntegrationSuppliedToNamespace(integrationId, stackId, organizationId);
 
     /// <summary>Org-wide demand requires org-wide supply — only the <c>IsSuppliedToAllModules</c> flag
     /// provides it (there is deliberately no org-scope assignment sibling).</summary>

@@ -719,6 +719,13 @@ public class NamespaceSecuredRepository : GenericSecuredRepository<Namespace, Na
         return @namespace;
     }
 
+    public Task<NamespaceMetadata> GetRootMetadata(string name, Guid organizationId)
+        => GetMetadataByKey(
+            organizationId,
+            async () => (await Repository.GetRoot(name, organizationId)).Id,
+            id => Repository.GetMetadata(id, organizationId),
+            $"name \"{name}\" and nothing above it");
+
     public Task<NamespaceMetadata> GetMetadata(Guid stackId, string name, Guid organizationId)
         => GetMetadataByKey(
             organizationId,

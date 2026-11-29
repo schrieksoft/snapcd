@@ -14,11 +14,9 @@
 @using SnapCd.Server.Core.Services.Utils.PrincipalProvider
 @using SnapCd.Server.Core.UI.Dashboard.Components.Module
 @using SnapCd.Server.Core.UI.Dashboard.Components.Namespace
-@using SnapCd.Server.Core.UI.Dashboard.Components.Stack
 @using SnapCd.Server.Core.Views.Metadata
 
 @inject HttpContextPrincipalProvider HttpContextPrincipalProvider
-@inject StackSecuredRepositoryFactory StackRepoFactory
 @inject NamespaceSecuredRepositoryFactory NamespaceRepoFactory
 
 @* What the tree has selected, as its dependencies or its settings. Keyed on the selection by the
@@ -27,7 +25,10 @@
 {
     @if (Creation.Scope == SearchScope.Stack)
     {
-        <CreateStack OnCreated="OnCreated" OnCancel="OnCreateCancelled"/>
+        <CreateNamespace StackId="Guid.Empty"
+                         PrincipalProvider="_principalProvider"
+                         OnCreated="OnCreated"
+                         OnCancel="OnCreateCancelled"/>
     }
     else if (Creation.Scope == SearchScope.Namespace)
     {
@@ -67,22 +68,17 @@ else
     <div class="page-header">
         <div class="d-flex align-center gap-2">
             <MudText Typo="Typo.h4" Class="page-header-title">
-                @(Selection.Scope == SearchScope.Namespace ? "Namespace" : "Stack"):
-                @(Selection.NamespaceName ?? Selection.StackName)
+                Namespace: @(Selection.NamespaceName ?? Selection.StackName)
             </MudText>
             @if (_namespace != null)
             {
                 <FavoriteToggle TargetType="FavoriteTargetType.Namespace" TargetId="_namespace.Id"/>
             }
-            else if (_stack != null)
-            {
-                <FavoriteToggle TargetType="FavoriteTargetType.Stack" TargetId="_stack.Id"/>
-            }
         </div>
         @if (Selection.Scope == SearchScope.Namespace)
         {
             <MudText Typo="Typo.body2" Class="hierarchy-parents">
-                Stack: <MudLink Href="@HierarchyRoute.ForStack(Selection.StackName)">@Selection.StackName</MudLink>
+                In: <MudLink Href="@HierarchyRoute.ForStack(Selection.StackName)">@Selection.StackName</MudLink>
             </MudText>
         }
     </div>
@@ -92,9 +88,9 @@ else
     @if (_showing == PanelType.Dependencies)
     {
         <MudPaper Elevation="0" Class="pa-4 mb-4 dependencies-surface">
-            @if (_stack != null)
+            @if (_namespace != null && Selection.Scope == SearchScope.Stack)
             {
-                <StackDependencyGraph StackId="_stack.Id" StackName="@_stack.Name"/>
+                <StackDependencyGraph StackId="_namespace.Id" StackName="@_namespace.Name"/>
             }
             else if (_namespace != null)
             {
@@ -105,14 +101,7 @@ else
     else if (_showing == PanelType.Configure)
     {
         <div class="panel-scroll">
-            @if (_stack != null)
-            {
-                <ConfigureStack Stack="_stack"
-                                PrincipalProvider="_principalProvider"
-                                OnStackDeleted="OnChanged"
-                                OnStackSaved="OnChanged"/>
-            }
-            else if (_namespace != null)
+            @if (_namespace != null)
             {
                 <ConfigureNamespace Namespace="_namespace"
                                     StackName="@Selection.StackName"
@@ -148,14 +137,13 @@ else
     }
 
     private PanelType _showing = PanelType.Dependencies;
-    private StackMetadata? _stack;
     private NamespaceMetadata? _namespace;
     private IPrincipalProvider _principalProvider = null!;
     private bool _canReadForConfiguration;
     private bool _loading = true;
     private bool _notFound;
 
-    private string Noun => Selection?.Scope == SearchScope.Namespace ? "namespace" : "stack";
+    private const string Noun = "namespace";
 
 
     // Configuration asks for read on the thing itself, which is more than reaching this page needs.
@@ -190,7 +178,6 @@ else
         if (Selection == _loadedFor) return;
 
         _loadedFor = Selection;
-        _stack = null;
         _namespace = null;
         _notFound = false;
         _canReadForConfiguration = false;
@@ -211,18 +198,13 @@ else
 
         try
         {
-            if (Selection.Scope == SearchScope.Namespace)
-            {
-                using var repo = NamespaceRepoFactory.Create();
-                _namespace = await repo.GetMetadata(Selection.StackName, Selection.NamespaceName!, OrganizationId);
-                _canReadForConfiguration = repo.CanRead(_namespace.Id, OrganizationId);
-            }
-            else
-            {
-                using var repo = StackRepoFactory.Create();
-                _stack = await repo.GetMetadataByName(Selection.StackName, OrganizationId);
-                _canReadForConfiguration = repo.CanRead(_stack.Id, OrganizationId);
-            }
+            using var repo = NamespaceRepoFactory.Create();
+
+            // The tree's top level is the Namespaces with nothing above them.
+            _namespace = Selection.Scope == SearchScope.Namespace
+                ? await repo.GetMetadata(Selection.StackName, Selection.NamespaceName!, OrganizationId)
+                : await repo.GetRootMetadata(Selection.StackName, OrganizationId);
+            _canReadForConfiguration = repo.CanRead(_namespace.Id, OrganizationId);
         }
         catch (EntityNotFoundException)
         {

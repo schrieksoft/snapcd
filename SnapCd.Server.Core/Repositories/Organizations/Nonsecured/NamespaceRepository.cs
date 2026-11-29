@@ -163,6 +163,15 @@ public class NamespaceRepository : GenericRepository<Namespace, NamespaceReadDto
     }
 
 
+    /// <summary>The Namespace of this name that has nothing above it.</summary>
+    public async Task<Namespace> GetRoot(string name, Guid organizationId)
+    {
+        var root = await DbContext.Namespaces
+            .SingleOrDefaultAsync(n => n.Name == name && n.ParentNamespaceId == null && n.OrganizationId == organizationId);
+
+        return root ?? throw new EntityNotFoundException($"Namespace with name {name} not found.");
+    }
+
     public async Task<Namespace> Get(int number, Guid organizationId)
     {
         var @namespace = await DbContext.Namespaces

@@ -19,7 +19,6 @@
 @inject IOrganizationContext OrganizationContext
 @inject IJSRuntime JS
 @implements IAsyncDisposable
-@inject SnapCd.Server.Core.Repositories.Organizations.Secured.StackSecuredRepositoryFactory CreatePermissionRepoFactory
 
 @using Microsoft.AspNetCore.Authorization
 @using SnapCd.Server.Core.Entities.Definition
@@ -27,8 +26,6 @@
 @using SnapCd.Server.Core.Services.Interfaces.OrganizationContext
 @using SnapCd.Server.Core.Services.Nonsecured.PrincipalProvider
 @using SnapCd.Server.Core.Services.Secured
-@using SnapCd.Server.Core.UI.Dashboard.Components.Stack
-@using SnapCd.Server.Core.UI.Dashboard.Dialogs.Stacks
 
 @attribute [Authorize]
 @attribute [OrganizationScopedFeature]
@@ -85,12 +82,12 @@
                                    Variant="Variant.Outlined"
                                    Dense="true"
                                    Class="search-scope-select">
-                            <MudSelectItem Value="@SearchScope.Stack">Stacks</MudSelectItem>
+                            <MudSelectItem Value="@SearchScope.Stack">Top-level namespaces</MudSelectItem>
                             <MudSelectItem Value="@SearchScope.Namespace">Namespaces</MudSelectItem>
                             <MudSelectItem Value="@SearchScope.Module">Modules</MudSelectItem>
                         </MudSelect>
                         <MudTextField @bind-Value="_searchInput"
-                                      Label="Search across stacks, namespaces, and modules"
+                                      Label="Search across namespaces and modules"
                                       HelperText="Press Enter to search (minimum 2 characters)"
                                       Variant="Variant.Outlined"
                                       Adornment="Adornment.End"
@@ -111,7 +108,7 @@
                             OnCreateRequested="@HandleCreateRequested"
                             Selected="@_selection">
                     <HeadingActions>
-                        <MudTooltip Text="Search stacks">
+                        <MudTooltip Text="Search">
                             <MudIconButton Icon="@SnapCdIcons.Search"
                                            Color="@(_showStackSearch ? Color.Secondary : Color.Primary)"
                                            Size="Size.Small"
@@ -162,10 +159,6 @@
 
     protected override void OnInitialized()
     {
-        using (var repo = CreatePermissionRepoFactory.Create())
-        {
-        }
-
         // Parse search terms from URL query parameter
         if (!string.IsNullOrEmpty(Search))
         {

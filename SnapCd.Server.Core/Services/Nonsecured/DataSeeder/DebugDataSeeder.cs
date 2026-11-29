@@ -185,12 +185,12 @@ public class DebugDataSeeder : ProductionDataSeeder
         // Reader on the default Stack: reads it and everything under it, and nothing else.
         var stackReader = await userManager.FindByNameAsync("stackreader@preseeded.io");
         if (stackReader != null)
-            AddStackRole(dbContext, stackReader.Id, _preseededStackId, StackRole.Reader);
+            AddStackRole(dbContext, stackReader.Id, _preseededStackId, NamespaceRole.Reader);
 
         // MetadataReader on the same Stack: names and ids only, so no Configuration tab.
         var metadataReader = await userManager.FindByNameAsync("stackmetadatareader@preseeded.io");
         if (metadataReader != null)
-            AddStackRole(dbContext, metadataReader.Id, _preseededStackId, StackRole.MetadataReader);
+            AddStackRole(dbContext, metadataReader.Id, _preseededStackId, NamespaceRole.MetadataReader);
 
         // Owns the infrastructure, plus metadata read on the Stack. This is what the role is for:
         // they can find the Stack to supply the Runner to without reading its configuration.
@@ -201,7 +201,7 @@ public class DebugDataSeeder : ProductionDataSeeder
             AddAgentRole(dbContext, infraOwner.Id, _preseededAgentId, AgentRole.Owner);
             AddIntegrationRole(dbContext, infraOwner.Id, DebugIntegrationId, IntegrationRole.Owner);
             AddStateStoreRole(dbContext, infraOwner.Id, PreseededSettings.DefaultId, StateStoreRole.Owner);
-            AddStackRole(dbContext, infraOwner.Id, _preseededStackId, StackRole.MetadataReader);
+            AddStackRole(dbContext, infraOwner.Id, _preseededStackId, NamespaceRole.MetadataReader);
         }
 
         // The same, without the metadata role, so the two can be compared: this one owns the
@@ -224,23 +224,24 @@ public class DebugDataSeeder : ProductionDataSeeder
             AddAgentRole(dbContext, infraReader.Id, _preseededAgentId, AgentRole.Reader);
             AddIntegrationRole(dbContext, infraReader.Id, DebugIntegrationId, IntegrationRole.Reader);
             AddStateStoreRole(dbContext, infraReader.Id, PreseededSettings.DefaultId, StateStoreRole.Reader);
-            AddStackRole(dbContext, infraReader.Id, _preseededStackId, StackRole.MetadataReader);
+            AddStackRole(dbContext, infraReader.Id, _preseededStackId, NamespaceRole.MetadataReader);
         }
 
         await dbContext.SaveChangesAsync();
     }
 
-    private void AddStackRole(SnapCdDbContext dbContext, Guid userId, Guid stackId, StackRole role)
+    /// <summary>A role on the preseeded Stack, held on the root Namespace of its id.</summary>
+    private void AddStackRole(SnapCdDbContext dbContext, Guid userId, Guid stackId, NamespaceRole role)
     {
-        if (dbContext.Set<UserStackRoleAssignment>().Any(ra =>
-                ra.UserId == userId && ra.StackId == stackId && ra.RoleName == role))
+        if (dbContext.Set<UserNamespaceRoleAssignment>().Any(ra =>
+                ra.UserId == userId && ra.NamespaceId == stackId && ra.RoleName == role))
             return;
 
-        dbContext.Set<UserStackRoleAssignment>().Add(new UserStackRoleAssignment
+        dbContext.Set<UserNamespaceRoleAssignment>().Add(new UserNamespaceRoleAssignment
         {
             Id = Guid.NewGuid(),
             UserId = userId,
-            StackId = stackId,
+            NamespaceId = stackId,
             OrganizationId = PreseededOrganizationId,
             RoleName = role
         });
@@ -828,7 +829,7 @@ public class DebugDataSeeder : ProductionDataSeeder
     {
         var dbContext = asyncServiceScope.ServiceProvider.GetRequiredService<SnapCdDbContext>();
 
-        await CreatePreseededStackSecret(asyncServiceScope, DebugStackSecretId, "debug", "debug-secret-value", DebugEntityId, PreseededOrganizationId);
+        await CreatePreseededStackSecret(asyncServiceScope, DebugStackSecretId, "debug-stack", "debug-secret-value", DebugEntityId, PreseededOrganizationId);
 
         var existingNamespaceSecret = await dbContext.Secrets
             .OfType<NamespaceSecret>()

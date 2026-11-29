@@ -33,14 +33,12 @@ namespace SnapCd.Server.Core.Services.Nonsecured.ResolvedConfiguration;
 public class ResolvedConfigurationServiceFactory
 {
     private readonly IDbContextFactory<SnapCdDbContext> _dbFactory;
-    private readonly StackSecretRepositoryFactory _stackSecretRepositoryFactory;
     private readonly NamespaceSecretRepositoryFactory _namespaceSecretRepositoryFactory;
     private readonly ModuleSecretRepositoryFactory _moduleSecretRepositoryFactory;
     private readonly SecretServiceFactory _secretServiceFactory;
 
     public ResolvedConfigurationServiceFactory(
         IDbContextFactory<SnapCdDbContext> dbFactory,
-        StackSecretRepositoryFactory stackSecretRepositoryFactory,
         NamespaceSecretRepositoryFactory namespaceSecretRepositoryFactory,
         ModuleSecretRepositoryFactory moduleSecretRepositoryFactory,
         // NamespaceInputFromSecretRepository<NamespaceEnvVarFromSecret> nsEnvVarSecretRepository,
@@ -49,7 +47,6 @@ public class ResolvedConfigurationServiceFactory
     )
     {
         _dbFactory = dbFactory;
-        _stackSecretRepositoryFactory = stackSecretRepositoryFactory;
         _namespaceSecretRepositoryFactory = namespaceSecretRepositoryFactory;
         _moduleSecretRepositoryFactory = moduleSecretRepositoryFactory;
         _secretServiceFactory = secretServiceFactory;
@@ -59,7 +56,6 @@ public class ResolvedConfigurationServiceFactory
     {
         return new ResolvedConfigurationService(
             _dbFactory.CreateDbContext(),
-            _stackSecretRepositoryFactory.Create(),
             _namespaceSecretRepositoryFactory.Create(),
             _moduleSecretRepositoryFactory.Create(),
             _secretServiceFactory
@@ -70,7 +66,6 @@ public class ResolvedConfigurationServiceFactory
 public class ResolvedConfigurationService : IDisposable
 {
     private readonly SnapCdDbContext _dbContext;
-    private readonly StackSecretRepository _stackSecretRepository;
     private readonly NamespaceSecretRepository _namespaceSecretRepository;
     private readonly ModuleSecretRepository _moduleSecretRepository;
 
@@ -80,14 +75,12 @@ public class ResolvedConfigurationService : IDisposable
 
     public ResolvedConfigurationService(
         SnapCdDbContext dbContext,
-        StackSecretRepository stackSecretRepository,
         NamespaceSecretRepository namespaceSecretRepository,
         ModuleSecretRepository moduleSecretRepository,
         SecretServiceFactory secretServiceFactory
     )
     {
         _dbContext = dbContext;
-        _stackSecretRepository = stackSecretRepository;
         _namespaceSecretRepository = namespaceSecretRepository;
         _moduleSecretRepository = moduleSecretRepository;
         _secretServiceFactory = secretServiceFactory;
@@ -96,7 +89,6 @@ public class ResolvedConfigurationService : IDisposable
     public void Dispose()
     {
         _dbContext.Dispose();
-        _stackSecretRepository.Dispose();
         _namespaceSecretRepository.Dispose();
         _moduleSecretRepository.Dispose();
     }
@@ -149,11 +141,11 @@ public class ResolvedConfigurationService : IDisposable
         var envVarSelectedNamespaceScopedSecrets = await SecretsOf(namespaceEnvVars, chain, module.OrganizationId);
 
         var paramSelectedModuleScopedSecrets = await GetSelectedModuleScopedSecrets(
-            module.Id, module.NamespaceId, module.Namespace.StackId, module.Name,
+            module.Id, module.NamespaceId, module.Name,
             module.ModuleParamFromSecrets, module.OrganizationId);
 
         var envVarSelectedModuleScopedSecrets = await GetSelectedModuleScopedSecrets(
-            module.Id, module.NamespaceId, module.Namespace.StackId, module.Name,
+            module.Id, module.NamespaceId, module.Name,
             module.ModuleEnvVarFromSecrets, module.OrganizationId);
 
         // Get dependencies from output references
@@ -367,7 +359,7 @@ public class ResolvedConfigurationService : IDisposable
         foreach (var declaredOn in inputs.OfType<NamespaceInputFromSecret>().GroupBy(x => x.NamespaceId))
         {
             var ns = chain.First(n => n.Id == declaredOn.Key);
-            selected.AddRange(await GetSelectedNamespaceScopedSecrets(ns.Id, ns.StackId, ns.Name, declaredOn, organizationId));
+            selected.AddRange(await GetSelectedNamespaceScopedSecrets(ns.Id, ns.Name, declaredOn, organizationId));
         }
 
         return selected;
@@ -490,7 +482,7 @@ public class ResolvedConfigurationService : IDisposable
 
 
     public async Task<List<SelectedNamespaceSecret>> GetSelectedNamespaceScopedSecrets<T>(
-        Guid namespaceId, Guid stackId, string namespaceName, IEnumerable<T> inputsEnumerable, Guid organizationId)
+        Guid namespaceId, string namespaceName, IEnumerable<T> inputsEnumerable, Guid organizationId)
         where T : Entities.Definition.Base.NamespaceInput
     {
         var inputs = inputsEnumerable.ToList();
@@ -520,17 +512,12 @@ public class ResolvedConfigurationService : IDisposable
 
             if (secret is ModuleSecret moduleSecret)
                 throw new InvalidSecretScopeException(
-                    $"The referenced NamespaceInputFromSecret within Id {secret.Id} is scoped to a Module. A NamespaceInputFromSecret must be referenced from a Secret scoped either to the Namespace or to its Stack.");
+                    $"The referenced NamespaceInputFromSecret within Id {secret.Id} is scoped to a Module. A NamespaceInputFromSecret must be referenced from a Secret scoped to the Namespace or to one above it.");
 
             if (secret is NamespaceSecret namespaceSecret)
                 if (!ownAndAbove.Contains(namespaceSecret.NamespaceId))
                     throw new InvalidSecretScopeException(
                         $"The referenced secret within Id {secret.Id} is scoped to a namespace (ID {namespaceSecret.NamespaceId}) that is neither the one being processed (ID {namespaceId}) nor above it.");
-
-            if (secret is StackSecret stackSecret)
-                if (stackSecret.StackId != stackId)
-                    throw new InvalidSecretScopeException(
-                        $"The referenced secret within Id {secret.Id} is scoped to a different stack (ID {stackSecret.StackId}) than the one being processed (ID {stackId}).");
 
 
             var secretService = _secretServiceFactory.Create();
@@ -559,7 +546,7 @@ public class ResolvedConfigurationService : IDisposable
     }
 
     public async Task<List<SelectedModuleSecret>> GetSelectedModuleScopedSecrets<T>(
-        Guid moduleId, Guid namespaceId, Guid stackId, string moduleName, IEnumerable<T> inputsEnumerable, Guid organizationId)
+        Guid moduleId, Guid namespaceId, string moduleName, IEnumerable<T> inputsEnumerable, Guid organizationId)
         where T : Entities.Definition.Base.ModuleInput
     {
         var inputs = inputsEnumerable.ToList();
@@ -599,11 +586,6 @@ public class ResolvedConfigurationService : IDisposable
                 if (!ownAndAbove.Contains(namespaceSecret.NamespaceId))
                     throw new InvalidSecretScopeException(
                         $"The referenced secret within Id {secret.Id} is scoped to a namespace (ID {namespaceSecret.NamespaceId}) that is neither the one being processed (ID {namespaceId}) nor above it.");
-
-            if (secret is StackSecret stackSecret)
-                if (stackSecret.StackId != stackId)
-                    throw new InvalidSecretScopeException(
-                        $"The referenced secret within Id {secret.Id} is scoped to a different stack (ID {stackSecret.StackId}) than the one being processed (ID {stackId}).");
 
 
             var selected = new SelectedModuleSecret

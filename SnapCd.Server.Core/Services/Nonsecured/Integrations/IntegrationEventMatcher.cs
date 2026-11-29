@@ -46,7 +46,7 @@ public class IntegrationEventMatcher(SnapCdDbContext dbContext, IntegrationSuppl
 
         var scope = await dbContext.Modules
             .Where(m => m.Id == moduleId && m.OrganizationId == organizationId)
-            .Select(m => new { m.NamespaceId, m.Namespace.StackId })
+            .Select(m => new { m.NamespaceId })
             .FirstOrDefaultAsync(ct);
         if (scope is null) return [];
 
@@ -63,9 +63,6 @@ public class IntegrationEventMatcher(SnapCdDbContext dbContext, IntegrationSuppl
         candidates.AddRange(await dbContext.OrganizationIntegrationEvents
             .Where(x => x.OrganizationId == organizationId && !x.IsDisabled && x.Trigger == trigger)
             .Select(x => new IntegrationEventMatch(x.Id, IntegrationEventScope.Organization, x.IntegrationId, x.Trigger, x.Template, x.Filter)).ToListAsync(ct));
-        candidates.AddRange(await dbContext.StackIntegrationEvents
-            .Where(x => x.OrganizationId == organizationId && x.StackId == scope.StackId && !x.IsDisabled && x.Trigger == trigger)
-            .Select(x => new IntegrationEventMatch(x.Id, IntegrationEventScope.Stack, x.IntegrationId, x.Trigger, x.Template, x.Filter)).ToListAsync(ct));
         // The distance is the Namespace's position in the chain. Read the id and index it after the
         // query: a list lookup inside a projection is not translatable.
         var namespaceEvents = await dbContext.NamespaceIntegrationEvents
@@ -86,7 +83,6 @@ public class IntegrationEventMatcher(SnapCdDbContext dbContext, IntegrationSuppl
             var supplied = c.Scope switch
             {
                 IntegrationEventScope.Organization => await supply.IsIntegrationSuppliedOrgWide(c.IntegrationId, organizationId),
-                IntegrationEventScope.Stack => await supply.IsIntegrationSuppliedToStack(c.IntegrationId, scope.StackId, organizationId),
                 IntegrationEventScope.Namespace => await supply.IsIntegrationSuppliedToNamespace(c.IntegrationId, scope.NamespaceId, organizationId),
                 IntegrationEventScope.Module => await supply.IsIntegrationSuppliedToModule(c.IntegrationId, moduleId, organizationId),
                 _ => false

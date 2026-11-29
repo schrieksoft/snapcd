@@ -50,7 +50,7 @@ public class MissionMatcher
 
         var scope = await _dbContext.Modules
             .Where(m => m.Id == moduleId && m.OrganizationId == organizationId)
-            .Select(m => new { m.NamespaceId, m.Namespace.StackId })
+            .Select(m => new { m.NamespaceId })
             .FirstOrDefaultAsync(ct);
         if (scope is null) return false;
 
@@ -62,7 +62,7 @@ public class MissionMatcher
             : await InheritedNamespaces.ForNamespace(
                 _dbContext, scope.NamespaceId, organizationId, n => n.IgnoreInheritedMissions, ct);
 
-        var matches = await GatherMatchesAsync(_dbContext, organizationId, moduleId, namespaceIds, scope.StackId, triggeredType, ct);
+        var matches = await GatherMatchesAsync(_dbContext, organizationId, moduleId, namespaceIds, triggeredType, ct);
         if (matches.Count == 0)
             return false;
 
@@ -152,7 +152,7 @@ public class MissionMatcher
     }
 
     private static async Task<List<MissionMatch>> GatherMatchesAsync(
-        SnapCdDbContext _dbContext, Guid orgId, Guid moduleId, List<Guid> namespaceIds, Guid stackId,
+        SnapCdDbContext _dbContext, Guid orgId, Guid moduleId, List<Guid> namespaceIds,
         MissionType triggeredType, CancellationToken ct)
     {
         var matches = new List<MissionMatch>();
@@ -160,10 +160,6 @@ public class MissionMatcher
         matches.AddRange(await _dbContext.OrganizationMissions
             .Where(x => x.OrganizationId == orgId && !x.IsDisabled && x.MissionType == triggeredType)
             .Select(x => new MissionMatch(x.AgentId, x.Id, x.MissionType, x.SidecarName, int.MaxValue)).ToListAsync(ct));
-
-        matches.AddRange(await _dbContext.StackMissions
-            .Where(x => x.OrganizationId == orgId && x.StackId == stackId && !x.IsDisabled && x.MissionType == triggeredType)
-            .Select(x => new MissionMatch(x.AgentId, x.Id, x.MissionType, x.SidecarName, int.MaxValue - 1)).ToListAsync(ct));
 
         matches.AddRange(await _dbContext.ModuleMissions
             .Where(x => x.OrganizationId == orgId && x.ModuleId == moduleId && !x.IsDisabled && x.MissionType == triggeredType)

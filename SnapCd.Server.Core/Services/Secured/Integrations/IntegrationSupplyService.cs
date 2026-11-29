@@ -21,12 +21,28 @@ namespace SnapCd.Server.Core.Services.Secured.Integrations;
 /// read permission on the integration; adding/removing requires update permission (managing supply is an
 /// edit of the integration).</summary>
 public sealed class IntegrationSupplyService(
-    IntegrationStackSupplyRepositoryFactory stackRepoFactory,
     IntegrationNamespaceSupplyRepositoryFactory namespaceRepoFactory,
     IntegrationModuleSupplyRepositoryFactory moduleRepoFactory,
     IntegrationSecuredRepositoryFactory securedFactory,
     SnapCdDbContext dbContext)
 {
+    /// <summary>
+    /// A supply to a Stack is a supply to the root Namespace of its id that the Namespaces below
+    /// inherit. Any other supply to a Namespace is reported as one to that Namespace.
+    /// </summary>
+    private IQueryable<IntegrationSupplyDto> NamespaceSupplies(Guid integrationId, Guid organizationId) =>
+        dbContext.IntegrationNamespaceSupplies
+            .Where(x => x.IntegrationId == integrationId && x.OrganizationId == organizationId)
+            .Select(x => new IntegrationSupplyDto
+            {
+                Id = x.Id,
+                Scope = x.InheritedByDescendants && dbContext.Namespaces.Any(n =>
+                    n.Id == x.NamespaceId && n.ParentNamespaceId == null && n.Id == n.StackId)
+                    ? IntegrationSupplyScope.Stack
+                    : IntegrationSupplyScope.Namespace,
+                ScopeId = x.NamespaceId
+            });
+
     public async Task<List<IntegrationSupplyDto>> List(Guid integrationId, Guid organizationId)
     {
         using (var secured = securedFactory.Create())
@@ -35,40 +51,28 @@ public sealed class IntegrationSupplyService(
                 throw new PrincipalNotAuthorizedException($"Not permitted to read integration '{integrationId}'.");
         }
 
-
-        var stacks = await dbContext.IntegrationStackSupplies
-            .Where(x => x.IntegrationId == integrationId && x.OrganizationId == organizationId)
-            .Select(x => new IntegrationSupplyDto { Id = x.Id, Scope = IntegrationSupplyScope.Stack, ScopeId = x.StackId })
-            .ToListAsync();
-        var namespaces = await dbContext.IntegrationNamespaceSupplies
-            .Where(x => x.IntegrationId == integrationId && x.OrganizationId == organizationId)
-            .Select(x => new IntegrationSupplyDto { Id = x.Id, Scope = IntegrationSupplyScope.Namespace, ScopeId = x.NamespaceId })
-            .ToListAsync();
+        var namespaces = await NamespaceSupplies(integrationId, organizationId).ToListAsync();
         var modules = await dbContext.IntegrationModuleSupplies
             .Where(x => x.IntegrationId == integrationId && x.OrganizationId == organizationId)
             .Select(x => new IntegrationSupplyDto { Id = x.Id, Scope = IntegrationSupplyScope.Module, ScopeId = x.ModuleId })
             .ToListAsync();
 
-        return [.. stacks, .. namespaces, .. modules];
+        return [.. namespaces.OrderBy(x => x.Scope), .. modules];
     }
 
     public async Task<IntegrationSupplyDto> GetOne(Guid integrationId, Guid organizationId, IntegrationSupplyScope scope, Guid assignmentId)
     {
-        
         using (var secured = securedFactory.Create())
         {
             if (!secured.CanRead(integrationId, organizationId))
                 throw new PrincipalNotAuthorizedException($"Not permitted to read integration '{integrationId}'.");
         }
-        
+
         IntegrationSupplyDto? dto = scope switch
         {
-            IntegrationSupplyScope.Stack => await dbContext.IntegrationStackSupplies
-                .Where(x => x.Id == assignmentId && x.IntegrationId == integrationId && x.OrganizationId == organizationId)
-                .Select(x => new IntegrationSupplyDto { Id = x.Id, Scope = IntegrationSupplyScope.Stack, ScopeId = x.StackId }).FirstOrDefaultAsync(),
-            IntegrationSupplyScope.Namespace => await dbContext.IntegrationNamespaceSupplies
-                .Where(x => x.Id == assignmentId && x.IntegrationId == integrationId && x.OrganizationId == organizationId)
-                .Select(x => new IntegrationSupplyDto { Id = x.Id, Scope = IntegrationSupplyScope.Namespace, ScopeId = x.NamespaceId }).FirstOrDefaultAsync(),
+            IntegrationSupplyScope.Stack or IntegrationSupplyScope.Namespace =>
+                (await NamespaceSupplies(integrationId, organizationId).Where(x => x.Id == assignmentId).ToListAsync())
+                .FirstOrDefault(x => x.Scope == scope),
             IntegrationSupplyScope.Module => await dbContext.IntegrationModuleSupplies
                 .Where(x => x.Id == assignmentId && x.IntegrationId == integrationId && x.OrganizationId == organizationId)
                 .Select(x => new IntegrationSupplyDto { Id = x.Id, Scope = IntegrationSupplyScope.Module, ScopeId = x.ModuleId }).FirstOrDefaultAsync(),
@@ -89,8 +93,15 @@ public sealed class IntegrationSupplyService(
         switch (dto.Scope)
         {
             case IntegrationSupplyScope.Stack:
-                using (var repo = stackRepoFactory.Create())
-                    await repo.Create(new IntegrationStackSupply { Id = id, OrganizationId = organizationId, IntegrationId = integrationId, StackId = dto.ScopeId });
+                var isRoot = await dbContext.Namespaces.AnyAsync(n =>
+                    n.Id == dto.ScopeId && n.OrganizationId == organizationId && n.ParentNamespaceId == null && n.Id == n.StackId);
+                if (!isRoot) throw new EntityNotFoundException($"Stack '{dto.ScopeId}' not found");
+
+                using (var repo = namespaceRepoFactory.Create())
+                    await repo.Create(new IntegrationNamespaceSupply
+                    {
+                        Id = id, OrganizationId = organizationId, IntegrationId = integrationId, NamespaceId = dto.ScopeId, InheritedByDescendants = true
+                    });
                 break;
             case IntegrationSupplyScope.Namespace:
                 using (var repo = namespaceRepoFactory.Create())
@@ -109,16 +120,15 @@ public sealed class IntegrationSupplyService(
 
     public async Task Remove(Guid organizationId, IntegrationSupplyScope scope, Guid assignmentId)
     {
-        Guid? integrationId;
+        Guid? integrationId = scope switch
         {
-            integrationId = scope switch
-            {
-                IntegrationSupplyScope.Stack => await dbContext.IntegrationStackSupplies.Where(x => x.Id == assignmentId && x.OrganizationId == organizationId).Select(x => (Guid?)x.IntegrationId).FirstOrDefaultAsync(),
-                IntegrationSupplyScope.Namespace => await dbContext.IntegrationNamespaceSupplies.Where(x => x.Id == assignmentId && x.OrganizationId == organizationId).Select(x => (Guid?)x.IntegrationId).FirstOrDefaultAsync(),
-                IntegrationSupplyScope.Module => await dbContext.IntegrationModuleSupplies.Where(x => x.Id == assignmentId && x.OrganizationId == organizationId).Select(x => (Guid?)x.IntegrationId).FirstOrDefaultAsync(),
-                _ => throw new ArgumentOutOfRangeException(nameof(scope), scope, "Unknown assignment scope.")
-            };
-        }
+            IntegrationSupplyScope.Stack or IntegrationSupplyScope.Namespace => await dbContext.IntegrationNamespaceSupplies
+                .Where(x => x.Id == assignmentId && x.OrganizationId == organizationId).Select(x => (Guid?)x.IntegrationId).FirstOrDefaultAsync(),
+            IntegrationSupplyScope.Module => await dbContext.IntegrationModuleSupplies
+                .Where(x => x.Id == assignmentId && x.OrganizationId == organizationId).Select(x => (Guid?)x.IntegrationId).FirstOrDefaultAsync(),
+            _ => throw new ArgumentOutOfRangeException(nameof(scope), scope, "Unknown assignment scope.")
+        };
+
         if (integrationId is null) throw new EntityNotFoundException($"Assignment '{assignmentId}' not found");
 
         using (var secured = securedFactory.Create())
@@ -127,19 +137,17 @@ public sealed class IntegrationSupplyService(
                 throw new PrincipalNotAuthorizedException($"Not permitted to manage assignments on integration '{integrationId}'.");
         }
 
-        switch (scope)
+        if (scope == IntegrationSupplyScope.Module)
         {
-            case IntegrationSupplyScope.Stack:
-                using (var repo = stackRepoFactory.Create()) await repo.Delete(assignmentId, organizationId);
-                break;
-            case IntegrationSupplyScope.Namespace:
-                using (var repo = namespaceRepoFactory.Create()) await repo.Delete(assignmentId, organizationId);
-                break;
-            case IntegrationSupplyScope.Module:
-                using (var repo = moduleRepoFactory.Create()) await repo.Delete(assignmentId, organizationId);
-                break;
-            default:
-                throw new ArgumentOutOfRangeException(nameof(scope), scope, "Unknown assignment scope.");
+            using var repo = moduleRepoFactory.Create();
+            await repo.Delete(assignmentId, organizationId);
+        }
+        else
+        {
+            await GetOne(integrationId.Value, organizationId, scope, assignmentId);
+
+            using var repo = namespaceRepoFactory.Create();
+            await repo.Delete(assignmentId, organizationId);
         }
     }
 }

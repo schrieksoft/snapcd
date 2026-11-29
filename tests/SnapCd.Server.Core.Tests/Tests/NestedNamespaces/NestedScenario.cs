@@ -226,7 +226,6 @@ public sealed class NestedScenario(Fixture fixture) : IAsyncDisposable
 
         return new ResolvedConfigurationService(
             fixture.CreateDbContext(),
-            new StackSecretRepository(fixture.CreateDbContext(), owner, bus, Options.Create(new StackSecretRepositorySettings())),
             new NamespaceSecretRepository(fixture.CreateDbContext(), owner, bus, Options.Create(new NamespaceSecretRepositorySettings())),
             new ModuleSecretRepository(fixture.CreateDbContext(), owner, bus, Options.Create(new ModuleSecretRepositorySettings())),
             secretServiceFactory.Object);
