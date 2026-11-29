@@ -64,29 +64,25 @@ public class NamespaceIntegrationEventSecuredRepository : GenericNamespaceChildS
             OrganizationRole.IntegrationContributor, OrganizationRole.IntegrationReader
         ],
         NamespaceRoles = [NamespaceRole.Owner, NamespaceRole.Contributor, NamespaceRole.Reader],
-        NestedNamespaceRoles = [NamespaceRole.NestedNamespaceContributor, NamespaceRole.NestedNamespaceReader],
         IntegrationRoles = [IntegrationRole.Owner, IntegrationRole.Contributor, IntegrationRole.Reader]
     };
 
     public override PermissionMap UpdatePermissionMap => new()
     {
         OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.Contributor, OrganizationRole.StackContributor, OrganizationRole.IntegrationContributor],
-        NamespaceRoles = [NamespaceRole.Owner, NamespaceRole.Contributor],
-        NestedNamespaceRoles = [NamespaceRole.NestedNamespaceContributor]
+        NamespaceRoles = [NamespaceRole.Owner, NamespaceRole.Contributor]
     };
 
     public override PermissionMap CreatePermissionMap => new()
     {
         OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.Contributor, OrganizationRole.StackContributor, OrganizationRole.IntegrationContributor],
-        NamespaceRoles = [NamespaceRole.Owner, NamespaceRole.Contributor],
-        NestedNamespaceRoles = [NamespaceRole.NestedNamespaceContributor]
+        NamespaceRoles = [NamespaceRole.Owner, NamespaceRole.Contributor]
     };
 
     public override PermissionMap DeletePermissionMap => new()
     {
         OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.Contributor, OrganizationRole.StackContributor, OrganizationRole.IntegrationContributor],
-        NamespaceRoles = [NamespaceRole.Owner, NamespaceRole.Contributor],
-        NestedNamespaceRoles = [NamespaceRole.NestedNamespaceContributor]
+        NamespaceRoles = [NamespaceRole.Owner, NamespaceRole.Contributor]
     };
 
     public override IQueryable<NamespaceIntegrationEvent> ReadQuery(Guid organizationId)

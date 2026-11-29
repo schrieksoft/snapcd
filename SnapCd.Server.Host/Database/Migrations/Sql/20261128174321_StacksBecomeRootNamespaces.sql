@@ -32,31 +32,16 @@ WHERE n.ParentNamespaceId IS NULL AND n.Id <> n.StackId;
 GO
 
 -- Each copy keeps the id of the row it was made from, so an id held outside the server still resolves.
--- Contributor on a Stack could change the Namespaces in it, which on a Namespace is a second, nested role.
 INSERT INTO dbo.NamespaceRoleAssignments
     (Id, OrganizationId, NamespaceId, PrincipalDiscriminator, UserId, GroupId, ServicePrincipalId, RoleName,
      CreatedBy, CreatedByAgentId, CreatedByPrincipalDiscriminator, CreatedDateTime,
      ModifiedBy, ModifiedByAgentId, ModifiedByPrincipalDiscriminator, ModifiedDateTime)
-SELECT CASE WHEN m.KeepsId = 1 THEN ra.Id ELSE NEWID() END, ra.OrganizationId, ra.StackId, ra.PrincipalDiscriminator, ra.UserId, ra.GroupId, ra.ServicePrincipalId, m.NamespaceRole,
+SELECT ra.Id, ra.OrganizationId, ra.StackId, ra.PrincipalDiscriminator, ra.UserId, ra.GroupId, ra.ServicePrincipalId,
+       CASE ra.RoleName WHEN N'NamespaceCreator' THEN N'NestedNamespaceCreator' ELSE ra.RoleName END,
        ra.CreatedBy, ra.CreatedByAgentId, ra.CreatedByPrincipalDiscriminator, ra.CreatedDateTime,
        ra.ModifiedBy, ra.ModifiedByAgentId, ra.ModifiedByPrincipalDiscriminator, ra.ModifiedDateTime
 FROM dbo.StackRoleAssignments ra
-JOIN (VALUES
-        (N'Owner', N'Owner', 1),
-        (N'Contributor', N'Contributor', 1),
-        (N'Contributor', N'NestedNamespaceContributor', 0),
-        (N'Reader', N'Reader', 1),
-        (N'MetadataReader', N'MetadataReader', 1),
-        (N'NamespaceCreator', N'NestedNamespaceCreator', 1),
-        (N'IdentityAccessManager', N'IdentityAccessManager', 1),
-        (N'JobManager', N'JobManager', 1)
-     ) m (StackRole, NamespaceRole, KeepsId) ON m.StackRole = ra.RoleName
-WHERE NOT EXISTS (
-    SELECT 1 FROM dbo.NamespaceRoleAssignments c
-    WHERE (m.KeepsId = 1 AND c.Id = ra.Id)
-       OR (m.KeepsId = 0 AND c.NamespaceId = ra.StackId AND c.OrganizationId = ra.OrganizationId
-           AND c.PrincipalId = ra.PrincipalId AND c.PrincipalDiscriminator = ra.PrincipalDiscriminator
-           AND c.RoleName = m.NamespaceRole));
+WHERE NOT EXISTS (SELECT 1 FROM dbo.NamespaceRoleAssignments c WHERE c.Id = ra.Id);
 GO
 
 -- A supply to a Stack reaches every Namespace in it, so the copy is inherited.

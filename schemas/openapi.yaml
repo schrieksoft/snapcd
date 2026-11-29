@@ -18384,8 +18384,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -18431,8 +18429,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
   /api/{organizationId}/NamespaceAdditionalTriggerPath/Metadata/{namespaceId}/{path}:
@@ -18452,8 +18448,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -18499,8 +18493,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
   /api/{organizationId}/NamespaceAdditionalTriggerPath:
@@ -18518,7 +18510,6 @@ paths:
         - `Organization.Owner`
         - `Organization.StackContributor`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
         - `Namespace.Owner`
       parameters:
       - name: organizationId
@@ -18561,7 +18552,6 @@ paths:
         - Organization.Owner
         - Organization.StackContributor
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
         - Namespace.Owner
     get:
       tags:
@@ -18579,8 +18569,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -18619,8 +18607,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
   /api/{organizationId}/NamespaceAdditionalTriggerPath/{id}:
@@ -18640,8 +18626,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -18681,8 +18665,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
     put:
@@ -18699,7 +18681,6 @@ paths:
         - `Organization.Owner`
         - `Organization.StackContributor`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
         - `Namespace.Owner`
       parameters:
       - name: organizationId
@@ -18749,7 +18730,6 @@ paths:
         - Organization.Owner
         - Organization.StackContributor
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
         - Namespace.Owner
     delete:
       tags:
@@ -18765,7 +18745,6 @@ paths:
         - `Organization.Owner`
         - `Organization.StackContributor`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
         - `Namespace.Owner`
       parameters:
       - name: organizationId
@@ -18792,7 +18771,6 @@ paths:
         - Organization.Owner
         - Organization.StackContributor
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
         - Namespace.Owner
   /api/{organizationId}/NamespaceAdditionalTriggerPath/Metadata:
     get:
@@ -18811,8 +18789,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -18851,8 +18827,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
   /api/{organizationId}/NamespaceAdditionalTriggerPath/Metadata/{id}:
@@ -18872,8 +18846,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -18913,8 +18885,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
   /api/{organizationId}/Namespace/{stackId}/{name}:
@@ -18934,8 +18904,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -18970,8 +18938,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
   /api/{organizationId}/Namespace/Metadata/{stackId}/{name}:
@@ -18993,9 +18959,6 @@ paths:
         - `Organization.StackReader`
         - `Namespace.Contributor`
         - `Namespace.MetadataReader`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceMetadataReader`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
         - *any* role on a contained Namespace (`Namespace.*`)
@@ -19044,9 +19007,6 @@ paths:
         - Organization.StackReader
         - Namespace.Contributor
         - Namespace.MetadataReader
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceMetadataReader
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
         reverseInheritedAnyOf:
@@ -19071,9 +19031,6 @@ paths:
         - `Organization.StackReader`
         - `Namespace.Contributor`
         - `Namespace.MetadataReader`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceMetadataReader`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
         - *any* role on a contained Namespace (`Namespace.*`)
@@ -19116,9 +19073,6 @@ paths:
         - Organization.StackReader
         - Namespace.Contributor
         - Namespace.MetadataReader
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceMetadataReader
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
         reverseInheritedAnyOf:
@@ -19143,9 +19097,6 @@ paths:
         - `Organization.StackReader`
         - `Namespace.Contributor`
         - `Namespace.MetadataReader`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceMetadataReader`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
         - *any* role on a contained Namespace (`Namespace.*`)
@@ -19192,9 +19143,6 @@ paths:
         - Organization.StackReader
         - Namespace.Contributor
         - Namespace.MetadataReader
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceMetadataReader
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
         reverseInheritedAnyOf:
@@ -19215,7 +19163,6 @@ paths:
         - `Organization.Owner`
         - `Organization.StackContributor`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
         - `Namespace.NestedNamespaceCreator`
         - `Namespace.Owner`
       parameters:
@@ -19259,7 +19206,6 @@ paths:
         - Organization.Owner
         - Organization.StackContributor
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
         - Namespace.NestedNamespaceCreator
         - Namespace.Owner
     get:
@@ -19278,8 +19224,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -19318,8 +19262,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
   /api/{organizationId}/Namespace/{id}:
@@ -19339,8 +19281,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -19380,8 +19320,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
     put:
@@ -19397,7 +19335,7 @@ paths:
         - `Organization.Contributor`
         - `Organization.Owner`
         - `Organization.StackContributor`
-        - `Namespace.NestedNamespaceContributor`
+        - `Namespace.Contributor`
         - `Namespace.Owner`
       parameters:
       - name: organizationId
@@ -19446,7 +19384,7 @@ paths:
         - Organization.Contributor
         - Organization.Owner
         - Organization.StackContributor
-        - Namespace.NestedNamespaceContributor
+        - Namespace.Contributor
         - Namespace.Owner
     delete:
       tags:
@@ -19461,7 +19399,7 @@ paths:
         - `Organization.Contributor`
         - `Organization.Owner`
         - `Organization.StackContributor`
-        - `Namespace.NestedNamespaceContributor`
+        - `Namespace.Contributor`
         - `Namespace.Owner`
       parameters:
       - name: organizationId
@@ -19487,7 +19425,7 @@ paths:
         - Organization.Contributor
         - Organization.Owner
         - Organization.StackContributor
-        - Namespace.NestedNamespaceContributor
+        - Namespace.Contributor
         - Namespace.Owner
   /api/{organizationId}/Namespace/Metadata/{id}:
     get:
@@ -19508,9 +19446,6 @@ paths:
         - `Organization.StackReader`
         - `Namespace.Contributor`
         - `Namespace.MetadataReader`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceMetadataReader`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
         - *any* role on a contained Namespace (`Namespace.*`)
@@ -19554,9 +19489,6 @@ paths:
         - Organization.StackReader
         - Namespace.Contributor
         - Namespace.MetadataReader
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceMetadataReader
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
         reverseInheritedAnyOf:
@@ -19579,8 +19511,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -19625,8 +19555,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
   /api/{organizationId}/NamespaceExtraFile/Metadata/{namespaceId}/{name}:
@@ -19646,8 +19574,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -19692,8 +19618,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
   /api/{organizationId}/NamespaceExtraFile:
@@ -19711,7 +19635,6 @@ paths:
         - `Organization.Owner`
         - `Organization.StackContributor`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
         - `Namespace.Owner`
       parameters:
       - name: organizationId
@@ -19754,7 +19677,6 @@ paths:
         - Organization.Owner
         - Organization.StackContributor
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
         - Namespace.Owner
     get:
       tags:
@@ -19772,8 +19694,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -19812,8 +19732,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
   /api/{organizationId}/NamespaceExtraFile/{id}:
@@ -19833,8 +19751,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -19874,8 +19790,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
     put:
@@ -19892,7 +19806,6 @@ paths:
         - `Organization.Owner`
         - `Organization.StackContributor`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
         - `Namespace.Owner`
       parameters:
       - name: organizationId
@@ -19942,7 +19855,6 @@ paths:
         - Organization.Owner
         - Organization.StackContributor
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
         - Namespace.Owner
     delete:
       tags:
@@ -19958,7 +19870,6 @@ paths:
         - `Organization.Owner`
         - `Organization.StackContributor`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
         - `Namespace.Owner`
       parameters:
       - name: organizationId
@@ -19985,7 +19896,6 @@ paths:
         - Organization.Owner
         - Organization.StackContributor
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
         - Namespace.Owner
   /api/{organizationId}/NamespaceExtraFile/Metadata:
     get:
@@ -20004,8 +19914,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -20044,8 +19952,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
   /api/{organizationId}/NamespaceExtraFile/Metadata/{id}:
@@ -20065,8 +19971,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -20106,8 +20010,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
   /api/{organizationId}/NamespaceHook:
@@ -20125,7 +20027,6 @@ paths:
         - `Organization.Owner`
         - `Organization.StackContributor`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
         - `Namespace.Owner`
       parameters:
       - name: organizationId
@@ -20168,7 +20069,6 @@ paths:
         - Organization.Owner
         - Organization.StackContributor
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
         - Namespace.Owner
     get:
       tags:
@@ -20186,8 +20086,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -20226,8 +20124,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
   /api/{organizationId}/NamespaceHook/{id}:
@@ -20247,8 +20143,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -20288,8 +20182,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
     put:
@@ -20306,7 +20198,6 @@ paths:
         - `Organization.Owner`
         - `Organization.StackContributor`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
         - `Namespace.Owner`
       parameters:
       - name: organizationId
@@ -20356,7 +20247,6 @@ paths:
         - Organization.Owner
         - Organization.StackContributor
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
         - Namespace.Owner
     delete:
       tags:
@@ -20372,7 +20262,6 @@ paths:
         - `Organization.Owner`
         - `Organization.StackContributor`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
         - `Namespace.Owner`
       parameters:
       - name: organizationId
@@ -20399,7 +20288,6 @@ paths:
         - Organization.Owner
         - Organization.StackContributor
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
         - Namespace.Owner
   /api/{organizationId}/NamespaceHook/Metadata:
     get:
@@ -20418,8 +20306,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -20458,8 +20344,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
   /api/{organizationId}/NamespaceHook/Metadata/{id}:
@@ -20479,8 +20363,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -20520,8 +20402,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
   /api/{organizationId}/NamespaceInputFromDefinition/{namespaceId}/{name}:
@@ -20541,8 +20421,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -20587,8 +20465,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
   /api/{organizationId}/NamespaceInputFromDefinition/{id}:
@@ -20608,8 +20484,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -20649,8 +20523,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
     put:
@@ -20667,7 +20539,6 @@ paths:
         - `Organization.Owner`
         - `Organization.StackContributor`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
         - `Namespace.Owner`
       parameters:
       - name: organizationId
@@ -20717,7 +20588,6 @@ paths:
         - Organization.Owner
         - Organization.StackContributor
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
         - Namespace.Owner
     delete:
       tags:
@@ -20733,7 +20603,6 @@ paths:
         - `Organization.Owner`
         - `Organization.StackContributor`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
         - `Namespace.Owner`
       parameters:
       - name: organizationId
@@ -20760,7 +20629,6 @@ paths:
         - Organization.Owner
         - Organization.StackContributor
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
         - Namespace.Owner
   /api/{organizationId}/NamespaceInputFromDefinition:
     post:
@@ -20777,7 +20645,6 @@ paths:
         - `Organization.Owner`
         - `Organization.StackContributor`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
         - `Namespace.Owner`
       parameters:
       - name: organizationId
@@ -20820,7 +20687,6 @@ paths:
         - Organization.Owner
         - Organization.StackContributor
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
         - Namespace.Owner
   /api/{organizationId}/NamespaceInputFromDefinition/Metadata/{namespaceId}/{name}:
     get:
@@ -20839,8 +20705,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -20885,8 +20749,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
   /api/{organizationId}/NamespaceInputFromLiteral/{namespaceId}/{name}:
@@ -20906,8 +20768,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -20952,8 +20812,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
   /api/{organizationId}/NamespaceInputFromLiteral/{id}:
@@ -20973,8 +20831,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -21014,8 +20870,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
     put:
@@ -21032,7 +20886,6 @@ paths:
         - `Organization.Owner`
         - `Organization.StackContributor`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
         - `Namespace.Owner`
       parameters:
       - name: organizationId
@@ -21082,7 +20935,6 @@ paths:
         - Organization.Owner
         - Organization.StackContributor
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
         - Namespace.Owner
     delete:
       tags:
@@ -21098,7 +20950,6 @@ paths:
         - `Organization.Owner`
         - `Organization.StackContributor`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
         - `Namespace.Owner`
       parameters:
       - name: organizationId
@@ -21125,7 +20976,6 @@ paths:
         - Organization.Owner
         - Organization.StackContributor
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
         - Namespace.Owner
   /api/{organizationId}/NamespaceInputFromLiteral:
     post:
@@ -21142,7 +20992,6 @@ paths:
         - `Organization.Owner`
         - `Organization.StackContributor`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
         - `Namespace.Owner`
       parameters:
       - name: organizationId
@@ -21185,7 +21034,6 @@ paths:
         - Organization.Owner
         - Organization.StackContributor
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
         - Namespace.Owner
   /api/{organizationId}/NamespaceInputFromLiteral/Metadata/{namespaceId}/{name}:
     get:
@@ -21204,8 +21052,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -21250,8 +21096,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
   /api/{organizationId}/NamespaceInputFromSecret/{namespaceId}/{name}:
@@ -21271,8 +21115,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -21317,8 +21159,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
   /api/{organizationId}/NamespaceInputFromSecret/{id}:
@@ -21338,8 +21178,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -21379,8 +21217,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
     put:
@@ -21397,7 +21233,6 @@ paths:
         - `Organization.Owner`
         - `Organization.StackContributor`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
         - `Namespace.Owner`
       parameters:
       - name: organizationId
@@ -21447,7 +21282,6 @@ paths:
         - Organization.Owner
         - Organization.StackContributor
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
         - Namespace.Owner
     delete:
       tags:
@@ -21463,7 +21297,6 @@ paths:
         - `Organization.Owner`
         - `Organization.StackContributor`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
         - `Namespace.Owner`
       parameters:
       - name: organizationId
@@ -21490,7 +21323,6 @@ paths:
         - Organization.Owner
         - Organization.StackContributor
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
         - Namespace.Owner
   /api/{organizationId}/NamespaceInputFromSecret:
     post:
@@ -21507,7 +21339,6 @@ paths:
         - `Organization.Owner`
         - `Organization.StackContributor`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
         - `Namespace.Owner`
       parameters:
       - name: organizationId
@@ -21550,7 +21381,6 @@ paths:
         - Organization.Owner
         - Organization.StackContributor
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
         - Namespace.Owner
   /api/{organizationId}/NamespaceInputFromSecret/Metadata/{namespaceId}/{name}:
     get:
@@ -21569,8 +21399,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -21615,8 +21443,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
   /api/{organizationId}/NamespaceInputUnset/{namespaceId}/{name}:
@@ -21636,8 +21462,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -21682,8 +21506,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
   /api/{organizationId}/NamespaceInputUnset/{id}:
@@ -21703,8 +21525,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -21744,8 +21564,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
     put:
@@ -21762,7 +21580,6 @@ paths:
         - `Organization.Owner`
         - `Organization.StackContributor`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
         - `Namespace.Owner`
       parameters:
       - name: organizationId
@@ -21812,7 +21629,6 @@ paths:
         - Organization.Owner
         - Organization.StackContributor
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
         - Namespace.Owner
     delete:
       tags:
@@ -21828,7 +21644,6 @@ paths:
         - `Organization.Owner`
         - `Organization.StackContributor`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
         - `Namespace.Owner`
       parameters:
       - name: organizationId
@@ -21855,7 +21670,6 @@ paths:
         - Organization.Owner
         - Organization.StackContributor
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
         - Namespace.Owner
   /api/{organizationId}/NamespaceInputUnset:
     post:
@@ -21872,7 +21686,6 @@ paths:
         - `Organization.Owner`
         - `Organization.StackContributor`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
         - `Namespace.Owner`
       parameters:
       - name: organizationId
@@ -21915,7 +21728,6 @@ paths:
         - Organization.Owner
         - Organization.StackContributor
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
         - Namespace.Owner
   /api/{organizationId}/NamespaceInputUnset/Metadata/{namespaceId}/{name}:
     get:
@@ -21934,8 +21746,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -21980,8 +21790,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
   /api/{organizationId}/NamespaceIntegrationEvent:
@@ -22000,7 +21808,6 @@ paths:
         - `Organization.Owner`
         - `Organization.StackContributor`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
         - `Namespace.Owner`
       parameters:
       - name: organizationId
@@ -22044,7 +21851,6 @@ paths:
         - Organization.Owner
         - Organization.StackContributor
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
         - Namespace.Owner
     get:
       tags:
@@ -22064,8 +21870,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
         - `Integration.Contributor`
@@ -22109,8 +21913,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
         - Integration.Contributor
@@ -22135,8 +21937,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
         - `Integration.Contributor`
@@ -22187,8 +21987,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
         - Integration.Contributor
@@ -22213,8 +22011,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
         - `Integration.Contributor`
@@ -22265,8 +22061,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
         - Integration.Contributor
@@ -22291,8 +22085,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
         - `Integration.Contributor`
@@ -22337,8 +22129,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
         - Integration.Contributor
@@ -22359,7 +22149,6 @@ paths:
         - `Organization.Owner`
         - `Organization.StackContributor`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
         - `Namespace.Owner`
       parameters:
       - name: organizationId
@@ -22410,7 +22199,6 @@ paths:
         - Organization.Owner
         - Organization.StackContributor
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
         - Namespace.Owner
     delete:
       tags:
@@ -22427,7 +22215,6 @@ paths:
         - `Organization.Owner`
         - `Organization.StackContributor`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
         - `Namespace.Owner`
       parameters:
       - name: organizationId
@@ -22455,7 +22242,6 @@ paths:
         - Organization.Owner
         - Organization.StackContributor
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
         - Namespace.Owner
   /api/{organizationId}/NamespaceIntegrationEvent/Metadata:
     get:
@@ -22476,8 +22262,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
         - `Integration.Contributor`
@@ -22521,8 +22305,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
         - Integration.Contributor
@@ -22547,8 +22329,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
         - `Integration.Contributor`
@@ -22593,8 +22373,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
         - Integration.Contributor
@@ -22616,7 +22394,6 @@ paths:
         - `Organization.Owner`
         - `Organization.StackContributor`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
         - `Namespace.Owner`
       parameters:
       - name: organizationId
@@ -22660,7 +22437,6 @@ paths:
         - Organization.Owner
         - Organization.StackContributor
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
         - Namespace.Owner
     get:
       tags:
@@ -22680,8 +22456,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
         - `Agent.Contributor`
@@ -22725,8 +22499,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
         - Agent.Contributor
@@ -22751,8 +22523,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
         - `Agent.Contributor`
@@ -22803,8 +22573,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
         - Agent.Contributor
@@ -22829,8 +22597,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
         - `Agent.Contributor`
@@ -22881,8 +22647,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
         - Agent.Contributor
@@ -22907,8 +22671,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
         - `Agent.Contributor`
@@ -22953,8 +22715,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
         - Agent.Contributor
@@ -22975,7 +22735,6 @@ paths:
         - `Organization.Owner`
         - `Organization.StackContributor`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
         - `Namespace.Owner`
       parameters:
       - name: organizationId
@@ -23026,7 +22785,6 @@ paths:
         - Organization.Owner
         - Organization.StackContributor
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
         - Namespace.Owner
     delete:
       tags:
@@ -23043,7 +22801,6 @@ paths:
         - `Organization.Owner`
         - `Organization.StackContributor`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
         - `Namespace.Owner`
       parameters:
       - name: organizationId
@@ -23071,7 +22828,6 @@ paths:
         - Organization.Owner
         - Organization.StackContributor
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
         - Namespace.Owner
   /api/{organizationId}/NamespaceMission/Metadata:
     get:
@@ -23092,8 +22848,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
         - `Agent.Contributor`
@@ -23137,8 +22891,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
         - Agent.Contributor
@@ -23163,8 +22915,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
         - `Agent.Contributor`
@@ -23209,8 +22959,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
         - Agent.Contributor
@@ -23231,7 +22979,6 @@ paths:
         - `Organization.Owner`
         - `Organization.StackContributor`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
         - `Namespace.Owner`
       parameters:
       - name: organizationId
@@ -23274,7 +23021,6 @@ paths:
         - Organization.Owner
         - Organization.StackContributor
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
         - Namespace.Owner
     get:
       tags:
@@ -23292,8 +23038,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -23332,8 +23076,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
   /api/{organizationId}/NamespacePulumiArrayFlag/{id}:
@@ -23353,8 +23095,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -23394,8 +23134,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
     put:
@@ -23412,7 +23150,6 @@ paths:
         - `Organization.Owner`
         - `Organization.StackContributor`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
         - `Namespace.Owner`
       parameters:
       - name: organizationId
@@ -23462,7 +23199,6 @@ paths:
         - Organization.Owner
         - Organization.StackContributor
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
         - Namespace.Owner
     delete:
       tags:
@@ -23478,7 +23214,6 @@ paths:
         - `Organization.Owner`
         - `Organization.StackContributor`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
         - `Namespace.Owner`
       parameters:
       - name: organizationId
@@ -23505,7 +23240,6 @@ paths:
         - Organization.Owner
         - Organization.StackContributor
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
         - Namespace.Owner
   /api/{organizationId}/NamespacePulumiArrayFlag/Metadata:
     get:
@@ -23524,8 +23258,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -23564,8 +23296,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
   /api/{organizationId}/NamespacePulumiArrayFlag/Metadata/{id}:
@@ -23585,8 +23315,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -23626,8 +23354,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
   /api/{organizationId}/NamespacePulumiFlag:
@@ -23645,7 +23371,6 @@ paths:
         - `Organization.Owner`
         - `Organization.StackContributor`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
         - `Namespace.Owner`
       parameters:
       - name: organizationId
@@ -23688,7 +23413,6 @@ paths:
         - Organization.Owner
         - Organization.StackContributor
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
         - Namespace.Owner
     get:
       tags:
@@ -23706,8 +23430,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -23746,8 +23468,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
   /api/{organizationId}/NamespacePulumiFlag/{id}:
@@ -23767,8 +23487,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -23808,8 +23526,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
     put:
@@ -23826,7 +23542,6 @@ paths:
         - `Organization.Owner`
         - `Organization.StackContributor`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
         - `Namespace.Owner`
       parameters:
       - name: organizationId
@@ -23876,7 +23591,6 @@ paths:
         - Organization.Owner
         - Organization.StackContributor
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
         - Namespace.Owner
     delete:
       tags:
@@ -23892,7 +23606,6 @@ paths:
         - `Organization.Owner`
         - `Organization.StackContributor`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
         - `Namespace.Owner`
       parameters:
       - name: organizationId
@@ -23919,7 +23632,6 @@ paths:
         - Organization.Owner
         - Organization.StackContributor
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
         - Namespace.Owner
   /api/{organizationId}/NamespacePulumiFlag/Metadata:
     get:
@@ -23938,8 +23650,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -23978,8 +23688,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
   /api/{organizationId}/NamespacePulumiFlag/Metadata/{id}:
@@ -23999,8 +23707,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -24040,8 +23746,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
   /api/{organizationId}/NamespacePulumiInlinePolicy/{namespaceId}/{name}:
@@ -24061,8 +23765,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -24107,8 +23809,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
   /api/{organizationId}/NamespacePulumiInlinePolicy/Metadata/{namespaceId}/{name}:
@@ -24128,8 +23828,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -24174,8 +23872,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
   /api/{organizationId}/NamespacePulumiInlinePolicy:
@@ -24193,7 +23889,6 @@ paths:
         - `Organization.Owner`
         - `Organization.StackContributor`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
         - `Namespace.Owner`
       parameters:
       - name: organizationId
@@ -24236,7 +23931,6 @@ paths:
         - Organization.Owner
         - Organization.StackContributor
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
         - Namespace.Owner
     get:
       tags:
@@ -24254,8 +23948,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -24294,8 +23986,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
   /api/{organizationId}/NamespacePulumiInlinePolicy/{id}:
@@ -24315,8 +24005,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -24356,8 +24044,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
     put:
@@ -24374,7 +24060,6 @@ paths:
         - `Organization.Owner`
         - `Organization.StackContributor`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
         - `Namespace.Owner`
       parameters:
       - name: organizationId
@@ -24424,7 +24109,6 @@ paths:
         - Organization.Owner
         - Organization.StackContributor
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
         - Namespace.Owner
     delete:
       tags:
@@ -24440,7 +24124,6 @@ paths:
         - `Organization.Owner`
         - `Organization.StackContributor`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
         - `Namespace.Owner`
       parameters:
       - name: organizationId
@@ -24467,7 +24150,6 @@ paths:
         - Organization.Owner
         - Organization.StackContributor
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
         - Namespace.Owner
   /api/{organizationId}/NamespacePulumiInlinePolicy/Metadata:
     get:
@@ -24486,8 +24168,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -24526,8 +24206,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
   /api/{organizationId}/NamespacePulumiInlinePolicy/Metadata/{id}:
@@ -24547,8 +24225,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -24588,8 +24264,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
   /api/{organizationId}/NamespacePulumiLocalPolicy/{namespaceId}/{name}:
@@ -24609,8 +24283,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -24655,8 +24327,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
   /api/{organizationId}/NamespacePulumiLocalPolicy/Metadata/{namespaceId}/{name}:
@@ -24676,8 +24346,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -24722,8 +24390,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
   /api/{organizationId}/NamespacePulumiLocalPolicy:
@@ -24741,7 +24407,6 @@ paths:
         - `Organization.Owner`
         - `Organization.StackContributor`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
         - `Namespace.Owner`
       parameters:
       - name: organizationId
@@ -24784,7 +24449,6 @@ paths:
         - Organization.Owner
         - Organization.StackContributor
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
         - Namespace.Owner
     get:
       tags:
@@ -24802,8 +24466,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -24842,8 +24504,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
   /api/{organizationId}/NamespacePulumiLocalPolicy/{id}:
@@ -24863,8 +24523,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -24904,8 +24562,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
     put:
@@ -24922,7 +24578,6 @@ paths:
         - `Organization.Owner`
         - `Organization.StackContributor`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
         - `Namespace.Owner`
       parameters:
       - name: organizationId
@@ -24972,7 +24627,6 @@ paths:
         - Organization.Owner
         - Organization.StackContributor
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
         - Namespace.Owner
     delete:
       tags:
@@ -24988,7 +24642,6 @@ paths:
         - `Organization.Owner`
         - `Organization.StackContributor`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
         - `Namespace.Owner`
       parameters:
       - name: organizationId
@@ -25015,7 +24668,6 @@ paths:
         - Organization.Owner
         - Organization.StackContributor
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
         - Namespace.Owner
   /api/{organizationId}/NamespacePulumiLocalPolicy/Metadata:
     get:
@@ -25034,8 +24686,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -25074,8 +24724,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
   /api/{organizationId}/NamespacePulumiLocalPolicy/Metadata/{id}:
@@ -25095,8 +24743,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -25136,8 +24782,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
   /api/{organizationId}/NamespacePulumiRemotePolicy/{namespaceId}/{name}:
@@ -25157,8 +24801,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -25203,8 +24845,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
   /api/{organizationId}/NamespacePulumiRemotePolicy/Metadata/{namespaceId}/{name}:
@@ -25224,8 +24864,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -25270,8 +24908,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
   /api/{organizationId}/NamespacePulumiRemotePolicy:
@@ -25289,7 +24925,6 @@ paths:
         - `Organization.Owner`
         - `Organization.StackContributor`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
         - `Namespace.Owner`
       parameters:
       - name: organizationId
@@ -25332,7 +24967,6 @@ paths:
         - Organization.Owner
         - Organization.StackContributor
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
         - Namespace.Owner
     get:
       tags:
@@ -25350,8 +24984,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -25390,8 +25022,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
   /api/{organizationId}/NamespacePulumiRemotePolicy/{id}:
@@ -25411,8 +25041,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -25452,8 +25080,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
     put:
@@ -25470,7 +25096,6 @@ paths:
         - `Organization.Owner`
         - `Organization.StackContributor`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
         - `Namespace.Owner`
       parameters:
       - name: organizationId
@@ -25520,7 +25145,6 @@ paths:
         - Organization.Owner
         - Organization.StackContributor
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
         - Namespace.Owner
     delete:
       tags:
@@ -25536,7 +25160,6 @@ paths:
         - `Organization.Owner`
         - `Organization.StackContributor`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
         - `Namespace.Owner`
       parameters:
       - name: organizationId
@@ -25563,7 +25186,6 @@ paths:
         - Organization.Owner
         - Organization.StackContributor
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
         - Namespace.Owner
   /api/{organizationId}/NamespacePulumiRemotePolicy/Metadata:
     get:
@@ -25582,8 +25204,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -25622,8 +25242,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
   /api/{organizationId}/NamespacePulumiRemotePolicy/Metadata/{id}:
@@ -25643,8 +25261,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -25684,8 +25300,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
   /api/{organizationId}/NamespaceRoleAssignment:
@@ -25958,7 +25572,6 @@ paths:
         - `Organization.Owner`
         - `Organization.StackContributor`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
         - `Namespace.Owner`
       parameters:
       - name: organizationId
@@ -26001,7 +25614,6 @@ paths:
         - Organization.Owner
         - Organization.StackContributor
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
         - Namespace.Owner
     get:
       tags:
@@ -26019,8 +25631,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -26059,8 +25669,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
   /api/{organizationId}/NamespaceTerraformArrayFlag/{id}:
@@ -26080,8 +25688,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -26121,8 +25727,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
     put:
@@ -26139,7 +25743,6 @@ paths:
         - `Organization.Owner`
         - `Organization.StackContributor`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
         - `Namespace.Owner`
       parameters:
       - name: organizationId
@@ -26189,7 +25792,6 @@ paths:
         - Organization.Owner
         - Organization.StackContributor
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
         - Namespace.Owner
     delete:
       tags:
@@ -26205,7 +25807,6 @@ paths:
         - `Organization.Owner`
         - `Organization.StackContributor`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
         - `Namespace.Owner`
       parameters:
       - name: organizationId
@@ -26232,7 +25833,6 @@ paths:
         - Organization.Owner
         - Organization.StackContributor
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
         - Namespace.Owner
   /api/{organizationId}/NamespaceTerraformArrayFlag/Metadata:
     get:
@@ -26251,8 +25851,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -26291,8 +25889,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
   /api/{organizationId}/NamespaceTerraformArrayFlag/Metadata/{id}:
@@ -26312,8 +25908,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -26353,8 +25947,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
   /api/{organizationId}/NamespaceTerraformFlag:
@@ -26372,7 +25964,6 @@ paths:
         - `Organization.Owner`
         - `Organization.StackContributor`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
         - `Namespace.Owner`
       parameters:
       - name: organizationId
@@ -26415,7 +26006,6 @@ paths:
         - Organization.Owner
         - Organization.StackContributor
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
         - Namespace.Owner
     get:
       tags:
@@ -26433,8 +26023,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -26473,8 +26061,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
   /api/{organizationId}/NamespaceTerraformFlag/{id}:
@@ -26494,8 +26080,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -26535,8 +26119,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
     put:
@@ -26553,7 +26135,6 @@ paths:
         - `Organization.Owner`
         - `Organization.StackContributor`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
         - `Namespace.Owner`
       parameters:
       - name: organizationId
@@ -26603,7 +26184,6 @@ paths:
         - Organization.Owner
         - Organization.StackContributor
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
         - Namespace.Owner
     delete:
       tags:
@@ -26619,7 +26199,6 @@ paths:
         - `Organization.Owner`
         - `Organization.StackContributor`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
         - `Namespace.Owner`
       parameters:
       - name: organizationId
@@ -26646,7 +26225,6 @@ paths:
         - Organization.Owner
         - Organization.StackContributor
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
         - Namespace.Owner
   /api/{organizationId}/NamespaceTerraformFlag/Metadata:
     get:
@@ -26665,8 +26243,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -26705,8 +26281,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
   /api/{organizationId}/NamespaceTerraformFlag/Metadata/{id}:
@@ -26726,8 +26300,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -26767,8 +26339,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
   /api/{organizationId}/NamespaceTerraformInlinePolicy/{namespaceId}/{name}:
@@ -26788,8 +26358,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -26834,8 +26402,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
   /api/{organizationId}/NamespaceTerraformInlinePolicy/Metadata/{namespaceId}/{name}:
@@ -26855,8 +26421,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -26901,8 +26465,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
   /api/{organizationId}/NamespaceTerraformInlinePolicy:
@@ -26920,7 +26482,6 @@ paths:
         - `Organization.Owner`
         - `Organization.StackContributor`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
         - `Namespace.Owner`
       parameters:
       - name: organizationId
@@ -26963,7 +26524,6 @@ paths:
         - Organization.Owner
         - Organization.StackContributor
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
         - Namespace.Owner
     get:
       tags:
@@ -26981,8 +26541,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -27021,8 +26579,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
   /api/{organizationId}/NamespaceTerraformInlinePolicy/{id}:
@@ -27042,8 +26598,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -27083,8 +26637,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
     put:
@@ -27101,7 +26653,6 @@ paths:
         - `Organization.Owner`
         - `Organization.StackContributor`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
         - `Namespace.Owner`
       parameters:
       - name: organizationId
@@ -27151,7 +26702,6 @@ paths:
         - Organization.Owner
         - Organization.StackContributor
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
         - Namespace.Owner
     delete:
       tags:
@@ -27167,7 +26717,6 @@ paths:
         - `Organization.Owner`
         - `Organization.StackContributor`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
         - `Namespace.Owner`
       parameters:
       - name: organizationId
@@ -27194,7 +26743,6 @@ paths:
         - Organization.Owner
         - Organization.StackContributor
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
         - Namespace.Owner
   /api/{organizationId}/NamespaceTerraformInlinePolicy/Metadata:
     get:
@@ -27213,8 +26761,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -27253,8 +26799,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
   /api/{organizationId}/NamespaceTerraformInlinePolicy/Metadata/{id}:
@@ -27274,8 +26818,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -27315,8 +26857,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
   /api/{organizationId}/NamespaceTerraformLocalPolicy/{namespaceId}/{name}:
@@ -27336,8 +26876,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -27382,8 +26920,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
   /api/{organizationId}/NamespaceTerraformLocalPolicy/Metadata/{namespaceId}/{name}:
@@ -27403,8 +26939,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -27449,8 +26983,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
   /api/{organizationId}/NamespaceTerraformLocalPolicy:
@@ -27468,7 +27000,6 @@ paths:
         - `Organization.Owner`
         - `Organization.StackContributor`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
         - `Namespace.Owner`
       parameters:
       - name: organizationId
@@ -27511,7 +27042,6 @@ paths:
         - Organization.Owner
         - Organization.StackContributor
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
         - Namespace.Owner
     get:
       tags:
@@ -27529,8 +27059,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -27569,8 +27097,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
   /api/{organizationId}/NamespaceTerraformLocalPolicy/{id}:
@@ -27590,8 +27116,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -27631,8 +27155,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
     put:
@@ -27649,7 +27171,6 @@ paths:
         - `Organization.Owner`
         - `Organization.StackContributor`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
         - `Namespace.Owner`
       parameters:
       - name: organizationId
@@ -27699,7 +27220,6 @@ paths:
         - Organization.Owner
         - Organization.StackContributor
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
         - Namespace.Owner
     delete:
       tags:
@@ -27715,7 +27235,6 @@ paths:
         - `Organization.Owner`
         - `Organization.StackContributor`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
         - `Namespace.Owner`
       parameters:
       - name: organizationId
@@ -27742,7 +27261,6 @@ paths:
         - Organization.Owner
         - Organization.StackContributor
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
         - Namespace.Owner
   /api/{organizationId}/NamespaceTerraformLocalPolicy/Metadata:
     get:
@@ -27761,8 +27279,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -27801,8 +27317,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
   /api/{organizationId}/NamespaceTerraformLocalPolicy/Metadata/{id}:
@@ -27822,8 +27336,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -27863,8 +27375,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
   /api/{organizationId}/NamespaceTerraformRemotePolicy/{namespaceId}/{name}:
@@ -27884,8 +27394,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -27930,8 +27438,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
   /api/{organizationId}/NamespaceTerraformRemotePolicy/Metadata/{namespaceId}/{name}:
@@ -27951,8 +27457,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -27997,8 +27501,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
   /api/{organizationId}/NamespaceTerraformRemotePolicy:
@@ -28016,7 +27518,6 @@ paths:
         - `Organization.Owner`
         - `Organization.StackContributor`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
         - `Namespace.Owner`
       parameters:
       - name: organizationId
@@ -28059,7 +27560,6 @@ paths:
         - Organization.Owner
         - Organization.StackContributor
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
         - Namespace.Owner
     get:
       tags:
@@ -28077,8 +27577,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -28117,8 +27615,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
   /api/{organizationId}/NamespaceTerraformRemotePolicy/{id}:
@@ -28138,8 +27634,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -28179,8 +27673,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
     put:
@@ -28197,7 +27689,6 @@ paths:
         - `Organization.Owner`
         - `Organization.StackContributor`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
         - `Namespace.Owner`
       parameters:
       - name: organizationId
@@ -28247,7 +27738,6 @@ paths:
         - Organization.Owner
         - Organization.StackContributor
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
         - Namespace.Owner
     delete:
       tags:
@@ -28263,7 +27753,6 @@ paths:
         - `Organization.Owner`
         - `Organization.StackContributor`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
         - `Namespace.Owner`
       parameters:
       - name: organizationId
@@ -28290,7 +27779,6 @@ paths:
         - Organization.Owner
         - Organization.StackContributor
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
         - Namespace.Owner
   /api/{organizationId}/NamespaceTerraformRemotePolicy/Metadata:
     get:
@@ -28309,8 +27797,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -28349,8 +27835,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
   /api/{organizationId}/NamespaceTerraformRemotePolicy/Metadata/{id}:
@@ -28370,8 +27854,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -28411,8 +27893,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
   /api/{organizationId}/OrganizationIntegrationEvent:
@@ -34625,7 +34105,6 @@ paths:
         - `Organization.Owner`
         - `Organization.StackContributor`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
         - `Namespace.NestedNamespaceCreator`
         - `Namespace.Owner`
       parameters:
@@ -34669,7 +34148,6 @@ paths:
         - Organization.Owner
         - Organization.StackContributor
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
         - Namespace.NestedNamespaceCreator
         - Namespace.Owner
     get:
@@ -34688,8 +34166,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -34728,8 +34204,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
   /api/{organizationId}/Stack/{id}:
@@ -34749,8 +34223,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -34790,8 +34262,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
     put:
@@ -34807,7 +34277,7 @@ paths:
         - `Organization.Contributor`
         - `Organization.Owner`
         - `Organization.StackContributor`
-        - `Namespace.NestedNamespaceContributor`
+        - `Namespace.Contributor`
         - `Namespace.Owner`
       parameters:
       - name: organizationId
@@ -34856,7 +34326,7 @@ paths:
         - Organization.Contributor
         - Organization.Owner
         - Organization.StackContributor
-        - Namespace.NestedNamespaceContributor
+        - Namespace.Contributor
         - Namespace.Owner
     delete:
       tags:
@@ -34871,7 +34341,7 @@ paths:
         - `Organization.Contributor`
         - `Organization.Owner`
         - `Organization.StackContributor`
-        - `Namespace.NestedNamespaceContributor`
+        - `Namespace.Contributor`
         - `Namespace.Owner`
       parameters:
       - name: organizationId
@@ -34897,7 +34367,7 @@ paths:
         - Organization.Contributor
         - Organization.Owner
         - Organization.StackContributor
-        - Namespace.NestedNamespaceContributor
+        - Namespace.Contributor
         - Namespace.Owner
   /api/{organizationId}/Stack/ByName/{name}:
     get:
@@ -34916,8 +34386,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
       parameters:
@@ -34955,8 +34423,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
   /api/{organizationId}/Stack/Metadata:
@@ -34978,9 +34444,6 @@ paths:
         - `Organization.StackReader`
         - `Namespace.Contributor`
         - `Namespace.MetadataReader`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceMetadataReader`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
         - *any* role on a contained Namespace (`Namespace.*`)
@@ -35023,9 +34486,6 @@ paths:
         - Organization.StackReader
         - Namespace.Contributor
         - Namespace.MetadataReader
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceMetadataReader
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
         reverseInheritedAnyOf:
@@ -35050,9 +34510,6 @@ paths:
         - `Organization.StackReader`
         - `Namespace.Contributor`
         - `Namespace.MetadataReader`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceMetadataReader`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
         - *any* role on a contained Namespace (`Namespace.*`)
@@ -35096,9 +34553,6 @@ paths:
         - Organization.StackReader
         - Namespace.Contributor
         - Namespace.MetadataReader
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceMetadataReader
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
         reverseInheritedAnyOf:
@@ -35123,9 +34577,6 @@ paths:
         - `Organization.StackReader`
         - `Namespace.Contributor`
         - `Namespace.MetadataReader`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceMetadataReader`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
         - *any* role on a contained Namespace (`Namespace.*`)
@@ -35167,9 +34618,6 @@ paths:
         - Organization.StackReader
         - Namespace.Contributor
         - Namespace.MetadataReader
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceMetadataReader
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
         reverseInheritedAnyOf:
@@ -35191,7 +34639,6 @@ paths:
         - `Organization.Owner`
         - `Organization.StackContributor`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
         - `Namespace.Owner`
       parameters:
       - name: organizationId
@@ -35235,7 +34682,6 @@ paths:
         - Organization.Owner
         - Organization.StackContributor
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
         - Namespace.Owner
     get:
       tags:
@@ -35255,8 +34701,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
         - `Integration.Contributor`
@@ -35300,8 +34744,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
         - Integration.Contributor
@@ -35326,8 +34768,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
         - `Integration.Contributor`
@@ -35378,8 +34818,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
         - Integration.Contributor
@@ -35404,8 +34842,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
         - `Integration.Contributor`
@@ -35456,8 +34892,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
         - Integration.Contributor
@@ -35482,8 +34916,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
         - `Integration.Contributor`
@@ -35528,8 +34960,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
         - Integration.Contributor
@@ -35550,7 +34980,6 @@ paths:
         - `Organization.Owner`
         - `Organization.StackContributor`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
         - `Namespace.Owner`
       parameters:
       - name: organizationId
@@ -35601,7 +35030,6 @@ paths:
         - Organization.Owner
         - Organization.StackContributor
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
         - Namespace.Owner
     delete:
       tags:
@@ -35618,7 +35046,6 @@ paths:
         - `Organization.Owner`
         - `Organization.StackContributor`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
         - `Namespace.Owner`
       parameters:
       - name: organizationId
@@ -35646,7 +35073,6 @@ paths:
         - Organization.Owner
         - Organization.StackContributor
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
         - Namespace.Owner
   /api/{organizationId}/StackIntegrationEvent/Metadata:
     get:
@@ -35667,8 +35093,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
         - `Integration.Contributor`
@@ -35712,8 +35136,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
         - Integration.Contributor
@@ -35738,8 +35160,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
         - `Integration.Contributor`
@@ -35784,8 +35204,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
         - Integration.Contributor
@@ -35807,7 +35225,6 @@ paths:
         - `Organization.Owner`
         - `Organization.StackContributor`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
         - `Namespace.Owner`
       parameters:
       - name: organizationId
@@ -35851,7 +35268,6 @@ paths:
         - Organization.Owner
         - Organization.StackContributor
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
         - Namespace.Owner
     get:
       tags:
@@ -35871,8 +35287,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
         - `Agent.Contributor`
@@ -35916,8 +35330,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
         - Agent.Contributor
@@ -35942,8 +35354,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
         - `Agent.Contributor`
@@ -35994,8 +35404,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
         - Agent.Contributor
@@ -36020,8 +35428,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
         - `Agent.Contributor`
@@ -36072,8 +35478,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
         - Agent.Contributor
@@ -36098,8 +35502,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
         - `Agent.Contributor`
@@ -36144,8 +35546,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
         - Agent.Contributor
@@ -36166,7 +35566,6 @@ paths:
         - `Organization.Owner`
         - `Organization.StackContributor`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
         - `Namespace.Owner`
       parameters:
       - name: organizationId
@@ -36217,7 +35616,6 @@ paths:
         - Organization.Owner
         - Organization.StackContributor
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
         - Namespace.Owner
     delete:
       tags:
@@ -36234,7 +35632,6 @@ paths:
         - `Organization.Owner`
         - `Organization.StackContributor`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
         - `Namespace.Owner`
       parameters:
       - name: organizationId
@@ -36262,7 +35659,6 @@ paths:
         - Organization.Owner
         - Organization.StackContributor
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
         - Namespace.Owner
   /api/{organizationId}/StackMission/Metadata:
     get:
@@ -36283,8 +35679,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
         - `Agent.Contributor`
@@ -36328,8 +35722,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
         - Agent.Contributor
@@ -36354,8 +35746,6 @@ paths:
         - `Organization.StackContributor`
         - `Organization.StackReader`
         - `Namespace.Contributor`
-        - `Namespace.NestedNamespaceContributor`
-        - `Namespace.NestedNamespaceReader`
         - `Namespace.Owner`
         - `Namespace.Reader`
         - `Agent.Contributor`
@@ -36400,8 +35790,6 @@ paths:
         - Organization.StackContributor
         - Organization.StackReader
         - Namespace.Contributor
-        - Namespace.NestedNamespaceContributor
-        - Namespace.NestedNamespaceReader
         - Namespace.Owner
         - Namespace.Reader
         - Agent.Contributor
@@ -45371,9 +44759,6 @@ components:
       - IdentityAccessManager
       - JobManager
       - NestedNamespaceCreator
-      - NestedNamespaceContributor
-      - NestedNamespaceReader
-      - NestedNamespaceMetadataReader
     NamespaceRoleAssignmentReadDto:
       type: object
       properties:

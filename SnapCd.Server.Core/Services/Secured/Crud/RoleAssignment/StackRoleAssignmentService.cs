@@ -34,19 +34,13 @@ public class StackRoleAssignmentServiceFactory(
             groupFactory.Create(principalProvider));
 }
 
-/// <summary>
-/// A role on a Stack, held as a role on the root Namespace of that id. Contributor on a Stack could
-/// change the Namespaces in it, so it is two rows on the root: Contributor, whose id is the one
-/// returned here, and NestedNamespaceContributor, which is kept beside it.
-/// </summary>
+/// <summary>A role on a Stack, held as a role on the root Namespace of that id.</summary>
 public class StackRoleAssignmentService(
     NamespaceRoleAssignmentSecuredRepository all,
     UserNamespaceRoleAssignmentSecuredRepository users,
     ServicePrincipalNamespaceRoleAssignmentSecuredRepository servicePrincipals,
     GroupNamespaceRoleAssignmentSecuredRepository groups) : IDisposable
 {
-    private const NamespaceRole Companion = NamespaceRole.NestedNamespaceContributor;
-
     public void Dispose()
     {
         all.Dispose();
@@ -92,30 +86,22 @@ public class StackRoleAssignmentService(
         var rows = await all.List(organizationId, q => q.Where(r =>
             db.Namespaces.Any(n => n.Id == r.NamespaceId && n.ParentNamespaceId == null && n.Id == n.StackId)));
 
-        var withCompanion = rows
-            .Where(r => r.RoleName == Companion)
-            .Select(r => (r.NamespaceId, r.PrincipalId, r.PrincipalDiscriminator))
-            .ToHashSet();
-
-        return rows
-            .Where(r => r.RoleName != NamespaceRole.Contributor
-                        || withCompanion.Contains((r.NamespaceId, r.PrincipalId, r.PrincipalDiscriminator)))
-            .Select(ToDto)
-            .OfType<StackRoleAssignmentDto>()
-            .ToList();
+        return rows.Select(ToDto).OfType<StackRoleAssignmentDto>().ToList();
     }
 
     public async Task<StackRoleAssignmentDto> Create(StackRoleAssignmentDto dto, Guid organizationId)
     {
-        var db = DbFor(dto.PrincipalDiscriminator);
-        await EnsureIsRoot(db, dto.StackId, organizationId);
+        await EnsureIsRoot(DbFor(dto.PrincipalDiscriminator), dto.StackId, organizationId);
 
-        await using var transaction = await db.Database.BeginTransactionAsync();
+        var row = Row(dto.StackId, dto.PrincipalId, dto.PrincipalDiscriminator, ToNamespaceRole(dto.RoleName), organizationId);
 
-        var created = await CreateRow(Row(dto.StackId, dto.PrincipalId, dto.PrincipalDiscriminator, ToNamespaceRole(dto.RoleName), organizationId));
-        await KeepCompanion(db, created.NamespaceId, dto.PrincipalId, dto.PrincipalDiscriminator, organizationId);
-
-        await transaction.CommitAsync();
+        NamespaceRoleAssignment created = row switch
+        {
+            UserNamespaceRoleAssignment u => await users.Create(u),
+            ServicePrincipalNamespaceRoleAssignment s => await servicePrincipals.Create(s),
+            GroupNamespaceRoleAssignment g => await groups.Create(g),
+            _ => throw new ArgumentException($"Unknown PrincipalDiscriminator: {row.PrincipalDiscriminator}")
+        };
 
         return ToDto(created)!;
     }
@@ -130,10 +116,7 @@ public class StackRoleAssignmentService(
                 $"Cannot change PrincipalDiscriminator from {row.PrincipalDiscriminator} to {dto.PrincipalDiscriminator}. " +
                 "Delete the existing role assignment and create a new one instead.");
 
-        var db = DbFor(row.PrincipalDiscriminator);
-        await EnsureIsRoot(db, dto.StackId, organizationId);
-
-        var (stackBefore, principalBefore) = (row.NamespaceId, row.PrincipalId);
+        await EnsureIsRoot(DbFor(row.PrincipalDiscriminator), dto.StackId, organizationId);
 
         NamespaceRoleAssignmentMapper.UpdateEntity(row, new NamespaceRoleAssignmentUpdateDto
         {
@@ -144,20 +127,13 @@ public class StackRoleAssignmentService(
             RoleName = ToNamespaceRole(dto.RoleName)
         });
 
-        await using var transaction = await db.Database.BeginTransactionAsync();
-
-        var updated = row switch
+        NamespaceRoleAssignment updated = row switch
         {
-            UserNamespaceRoleAssignment u => (NamespaceRoleAssignment)await users.Update(u, false),
-            ServicePrincipalNamespaceRoleAssignment s => await servicePrincipals.Update(s, false),
-            GroupNamespaceRoleAssignment g => await groups.Update(g, false),
+            UserNamespaceRoleAssignment u => await users.Update(u),
+            ServicePrincipalNamespaceRoleAssignment s => await servicePrincipals.Update(s),
+            GroupNamespaceRoleAssignment g => await groups.Update(g),
             _ => throw new ArgumentException($"Unknown PrincipalDiscriminator: {row.PrincipalDiscriminator}")
         };
-
-        await KeepCompanion(db, stackBefore, principalBefore, row.PrincipalDiscriminator, organizationId);
-        await KeepCompanion(db, dto.StackId, dto.PrincipalId, dto.PrincipalDiscriminator, organizationId);
-
-        await transaction.CommitAsync();
 
         return ToDto(updated)!;
     }
@@ -169,56 +145,15 @@ public class StackRoleAssignmentService(
 
         if (row == null || await AsStackRole(all.Repository.DbContext, row) == null) throw NotFound(id);
 
-        var db = DbFor(row.PrincipalDiscriminator);
-        await using var transaction = await db.Database.BeginTransactionAsync();
-
-        await DeleteRow(row.PrincipalDiscriminator, id, organizationId);
-        await KeepCompanion(db, row.NamespaceId, row.PrincipalId, row.PrincipalDiscriminator, organizationId);
-
-        await transaction.CommitAsync();
+        await all.Delete(id, organizationId);
     }
 
-    /// <summary>
-    /// The nested role exists for a principal on a root exactly while that principal holds
-    /// Contributor there.
-    /// </summary>
-    private async Task KeepCompanion(
-        SnapCdDbContext db, Guid stackId, Guid principalId, RoleAssignmentPrincipalDiscriminator discriminator, Guid organizationId)
-    {
-        var held = await db.Set<NamespaceRoleAssignment>().AsNoTracking()
-            .Where(r => r.NamespaceId == stackId && r.OrganizationId == organizationId
-                        && r.PrincipalId == principalId && r.PrincipalDiscriminator == discriminator
-                        && (r.RoleName == NamespaceRole.Contributor || r.RoleName == Companion))
-            .Select(r => new { r.Id, r.RoleName })
-            .ToListAsync();
-
-        var isContributor = held.Any(r => r.RoleName == NamespaceRole.Contributor);
-        var companions = held.Where(r => r.RoleName == Companion).Select(r => r.Id).ToList();
-
-        if (isContributor && companions.Count == 0)
-            await CreateRow(Row(stackId, principalId, discriminator, Companion, organizationId));
-
-        if (!isContributor)
-            foreach (var companionId in companions)
-                await DeleteRow(discriminator, companionId, organizationId);
-    }
-
-    private async Task<StackRoleAssignmentDto?> AsStackRole(SnapCdDbContext db, NamespaceRoleAssignment row)
+    private static async Task<StackRoleAssignmentDto?> AsStackRole(SnapCdDbContext db, NamespaceRoleAssignment row)
     {
         var onRoot = await db.Namespaces.AnyAsync(n =>
             n.Id == row.NamespaceId && n.OrganizationId == row.OrganizationId && n.ParentNamespaceId == null && n.Id == n.StackId);
-        if (!onRoot) return null;
 
-        if (row.RoleName == NamespaceRole.Contributor)
-        {
-            var hasCompanion = await db.Set<NamespaceRoleAssignment>().AnyAsync(r =>
-                r.NamespaceId == row.NamespaceId && r.OrganizationId == row.OrganizationId
-                && r.PrincipalId == row.PrincipalId && r.PrincipalDiscriminator == row.PrincipalDiscriminator
-                && r.RoleName == Companion);
-            if (!hasCompanion) return null;
-        }
-
-        return ToDto(row);
+        return onRoot ? ToDto(row) : null;
     }
 
     private static StackRoleAssignmentDto? ToDto(NamespaceRoleAssignment row) =>
@@ -241,22 +176,6 @@ public class StackRoleAssignmentService(
                 NamespaceId = stackId, PrincipalId = principalId, PrincipalDiscriminator = discriminator, RoleName = role
             },
             organizationId);
-
-    private async Task<NamespaceRoleAssignment> CreateRow(NamespaceRoleAssignment row) => row switch
-    {
-        UserNamespaceRoleAssignment u => await users.Create(u, false),
-        ServicePrincipalNamespaceRoleAssignment s => await servicePrincipals.Create(s, false),
-        GroupNamespaceRoleAssignment g => await groups.Create(g, false),
-        _ => throw new ArgumentException($"Unknown PrincipalDiscriminator: {row.PrincipalDiscriminator}")
-    };
-
-    private Task DeleteRow(RoleAssignmentPrincipalDiscriminator discriminator, Guid id, Guid organizationId) => discriminator switch
-    {
-        RoleAssignmentPrincipalDiscriminator.User => users.Delete(id, organizationId, false),
-        RoleAssignmentPrincipalDiscriminator.ServicePrincipal => servicePrincipals.Delete(id, organizationId, false),
-        RoleAssignmentPrincipalDiscriminator.Group => groups.Delete(id, organizationId, false),
-        _ => throw new ArgumentException($"Unknown PrincipalDiscriminator: {discriminator}")
-    };
 
     private SnapCdDbContext DbFor(RoleAssignmentPrincipalDiscriminator discriminator) => discriminator switch
     {

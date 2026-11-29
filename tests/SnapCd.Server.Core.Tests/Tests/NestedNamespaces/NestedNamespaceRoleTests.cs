@@ -21,8 +21,9 @@ using SnapCd.Server.Core.Tests.Infrastructure;
 namespace SnapCd.Server.Core.Tests.Tests.NestedNamespaces;
 
 /// <summary>
-/// The NestedNamespace roles act on the Namespaces below the one they are granted on, and on
-/// nothing in them: not the Modules, and not the Namespace the role sits on.
+/// A role on a Namespace acts below it. Contributor changes, deletes and moves the Namespaces
+/// below the one it is on, and not that one. NestedNamespaceCreator creates Namespaces below and
+/// does nothing else.
 /// </summary>
 [Collection("NewRoleBasedSharedFixture")]
 public class NestedNamespaceRoleTests(Fixture fixture) : IAsyncLifetime
@@ -48,7 +49,6 @@ public class NestedNamespaceRoleTests(Fixture fixture) : IAsyncLifetime
     [InlineData(NamespaceRole.Owner)]
     [InlineData(NamespaceRole.Contributor)]
     [InlineData(NamespaceRole.NestedNamespaceCreator)]
-    [InlineData(NamespaceRole.NestedNamespaceContributor)]
     public async Task These_roles_on_a_namespace_allow_nesting_under_it_and_under_what_is_below_it(NamespaceRole role)
     {
         await _scenario.Grant(_user.Id, _top.Id, role);
@@ -63,8 +63,6 @@ public class NestedNamespaceRoleTests(Fixture fixture) : IAsyncLifetime
     [InlineData(NamespaceRole.ModuleCreator)]
     [InlineData(NamespaceRole.IdentityAccessManager)]
     [InlineData(NamespaceRole.JobManager)]
-    [InlineData(NamespaceRole.NestedNamespaceReader)]
-    [InlineData(NamespaceRole.NestedNamespaceMetadataReader)]
     public async Task These_roles_on_a_namespace_do_not_allow_nesting_under_it(NamespaceRole role)
     {
         await _scenario.Grant(_user.Id, _top.Id, role);
@@ -96,121 +94,65 @@ public class NestedNamespaceRoleTests(Fixture fixture) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task The_nested_contributor_updates_and_deletes_what_is_below_and_not_the_namespace_it_is_on()
+    public async Task A_contributor_changes_deletes_and_moves_what_is_below_and_not_the_namespace_it_is_on()
     {
-        await _scenario.Grant(_user.Id, _top.Id, NamespaceRole.NestedNamespaceContributor);
+        await _scenario.Grant(_user.Id, _top.Id, NamespaceRole.Contributor);
         var repository = _scenario.NamespaceRepositoryFor(_user.Id);
 
         Assert.True(repository.CanUpdate(_middle.Id, _scenario.OrganizationId));
         Assert.True(repository.CanDelete(_bottom.Id, _scenario.OrganizationId));
-        Assert.True(repository.CanRead(_bottom.Id, _scenario.OrganizationId));
 
+        Assert.True(repository.CanRead(_top.Id, _scenario.OrganizationId));
         Assert.False(repository.CanUpdate(_top.Id, _scenario.OrganizationId));
         Assert.False(repository.CanDelete(_top.Id, _scenario.OrganizationId));
-        Assert.False(repository.CanRead(_top.Id, _scenario.OrganizationId));
+
+        var moved = await _scenario.Load(_bottom.Id);
+        moved.ParentNamespaceId = _top.Id;
+        await repository.Update(moved);
+
+        Assert.Equal([_top.Id], await _scenario.AncestorsOf(_bottom.Id));
     }
 
     [Fact]
-    public async Task The_nested_reader_reads_what_is_below_and_changes_nothing()
+    public async Task A_contributor_on_a_namespace_changes_nothing_above_it()
     {
-        await _scenario.Grant(_user.Id, _top.Id, NamespaceRole.NestedNamespaceReader);
+        await _scenario.Grant(_user.Id, _middle.Id, NamespaceRole.Contributor);
         var repository = _scenario.NamespaceRepositoryFor(_user.Id);
 
-        Assert.True(repository.CanRead(_middle.Id, _scenario.OrganizationId));
-        Assert.True(repository.CanRead(_bottom.Id, _scenario.OrganizationId));
-
-        Assert.False(repository.CanRead(_top.Id, _scenario.OrganizationId));
+        Assert.False(repository.CanUpdate(_top.Id, _scenario.OrganizationId));
         Assert.False(repository.CanUpdate(_middle.Id, _scenario.OrganizationId));
+        Assert.True(repository.CanUpdate(_bottom.Id, _scenario.OrganizationId));
     }
 
     [Fact]
-    public async Task The_nested_metadata_reader_sees_names_below_and_reads_nothing()
+    public async Task The_namespace_creator_reads_and_changes_nothing_below()
     {
-        await _scenario.Grant(_user.Id, _top.Id, NamespaceRole.NestedNamespaceMetadataReader);
-        var repository = _scenario.NamespaceRepositoryFor(_user.Id);
-
-        Assert.True(repository.CanReadMetadata(_bottom.Id, _scenario.OrganizationId));
-        Assert.False(repository.CanRead(_bottom.Id, _scenario.OrganizationId));
-    }
-
-    [Fact]
-    public async Task The_nested_reader_reads_the_rows_of_a_namespace_below_and_changes_none()
-    {
-        await _scenario.Grant(_user.Id, _top.Id, NamespaceRole.NestedNamespaceReader);
-        var below = await AddInput(_middle.Id);
-        var own = await AddInput(_top.Id);
-        var inputs = Inputs();
-
-        Assert.True(inputs.CanRead(below.Id, _scenario.OrganizationId));
-
-        Assert.False(inputs.CanRead(own.Id, _scenario.OrganizationId));
-        Assert.False(inputs.CanUpdate(below.Id, _scenario.OrganizationId));
-        Assert.False(inputs.CanDelete(below.Id, _scenario.OrganizationId));
-        Assert.False(inputs.CanCreate(_middle.Id, _scenario.OrganizationId));
-    }
-
-    [Fact]
-    public async Task The_nested_contributor_changes_the_rows_of_a_namespace_below_and_not_of_the_one_it_is_on()
-    {
-        await _scenario.Grant(_user.Id, _top.Id, NamespaceRole.NestedNamespaceContributor);
-        var below = await AddInput(_bottom.Id);
-        var own = await AddInput(_top.Id);
-        var inputs = Inputs();
-
-        Assert.True(inputs.CanRead(below.Id, _scenario.OrganizationId));
-        Assert.True(inputs.CanUpdate(below.Id, _scenario.OrganizationId));
-        Assert.True(inputs.CanDelete(below.Id, _scenario.OrganizationId));
-        Assert.True(inputs.CanCreate(_bottom.Id, _scenario.OrganizationId));
-
-        Assert.False(inputs.CanRead(own.Id, _scenario.OrganizationId));
-        Assert.False(inputs.CanUpdate(own.Id, _scenario.OrganizationId));
-        Assert.False(inputs.CanCreate(_top.Id, _scenario.OrganizationId));
-    }
-
-    [Theory]
-    [InlineData(NamespaceRole.NestedNamespaceCreator)]
-    [InlineData(NamespaceRole.NestedNamespaceContributor)]
-    [InlineData(NamespaceRole.NestedNamespaceReader)]
-    [InlineData(NamespaceRole.NestedNamespaceMetadataReader)]
-    public async Task No_nested_role_reaches_a_module_in_a_namespace_below(NamespaceRole role)
-    {
-        await _scenario.Grant(_user.Id, _top.Id, role);
+        await _scenario.Grant(_user.Id, _top.Id, NamespaceRole.NestedNamespaceCreator);
         var module = await _scenario.AddModule(_middle.Id);
+        var input = await AddInput(_middle.Id);
         var principal = fixture.CreatePrincipalProvider(_user.Id, PrincipalDiscriminator.User, _scenario.OrganizationId);
+
+        var namespaces = _scenario.NamespaceRepositoryFor(_user.Id);
+        Assert.False(namespaces.CanRead(_middle.Id, _scenario.OrganizationId));
+        Assert.False(namespaces.CanUpdate(_middle.Id, _scenario.OrganizationId));
+        Assert.False(namespaces.CanDelete(_middle.Id, _scenario.OrganizationId));
+
+        var inputs = Inputs();
+        Assert.False(inputs.CanRead(input.Id, _scenario.OrganizationId));
+        Assert.False(inputs.CanCreate(_middle.Id, _scenario.OrganizationId));
 
         var modules = new ModuleSecuredRepository(
             new ModuleRepository(fixture.CreateDbContext(), principal, fixture.CreateMockBus(), fixture.CreateModuleSettings()),
             principal);
-
         Assert.False(modules.CanRead(module.Id, _scenario.OrganizationId));
         Assert.False(modules.CanReadMetadata(module.Id, _scenario.OrganizationId));
-        Assert.False(modules.CanUpdate(module.Id, _scenario.OrganizationId));
         Assert.False(modules.CanCreate(_middle.Id, _scenario.OrganizationId));
-    }
 
-    [Theory]
-    [InlineData(NamespaceRole.NestedNamespaceContributor)]
-    [InlineData(NamespaceRole.NestedNamespaceReader)]
-    public async Task No_nested_role_reads_a_secret_of_a_namespace_below(NamespaceRole role)
-    {
-        await _scenario.Grant(_user.Id, _top.Id, role);
-
-        Guid secretId;
-        await using (var db = fixture.CreateDbContext())
-        {
-            var secret = fixture.CreateTestNamespaceSecret($"nested_{Guid.NewGuid():N}", _middle.Id, _scenario.OrganizationId, db);
-            await db.SaveChangesAsync();
-            secretId = secret.Id;
-        }
-
-        var principal = fixture.CreatePrincipalProvider(_user.Id, PrincipalDiscriminator.User, _scenario.OrganizationId);
         var secrets = new NamespaceSecretSecuredRepository(
             new NamespaceSecretRepository(
                 fixture.CreateDbContext(), principal, fixture.CreateMockBus(),
                 Options.Create(new NamespaceSecretRepositorySettings())),
             principal);
-
-        Assert.False(secrets.CanRead(secretId, _scenario.OrganizationId));
         Assert.False(secrets.CanCreate(_middle.Id, _scenario.OrganizationId));
     }
 

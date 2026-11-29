@@ -65,29 +65,25 @@ public abstract class
     public override PermissionMap ReadPermissionMap => new()
     {
         OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.Contributor, OrganizationRole.Reader, OrganizationRole.StackContributor, OrganizationRole.StackReader],
-        NamespaceRoles = [NamespaceRole.Owner, NamespaceRole.Contributor, NamespaceRole.Reader],
-        NestedNamespaceRoles = [NamespaceRole.NestedNamespaceContributor, NamespaceRole.NestedNamespaceReader]
+        NamespaceRoles = [NamespaceRole.Owner, NamespaceRole.Contributor, NamespaceRole.Reader]
     };
 
     public override PermissionMap UpdatePermissionMap => new()
     {
         OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.Contributor, OrganizationRole.StackContributor],
-        NamespaceRoles = [NamespaceRole.Owner, NamespaceRole.Contributor],
-        NestedNamespaceRoles = [NamespaceRole.NestedNamespaceContributor]
+        NamespaceRoles = [NamespaceRole.Owner, NamespaceRole.Contributor]
     };
 
     public override PermissionMap CreatePermissionMap => new()
     {
         OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.Contributor, OrganizationRole.StackContributor],
-        NamespaceRoles = [NamespaceRole.Owner, NamespaceRole.Contributor],
-        NestedNamespaceRoles = [NamespaceRole.NestedNamespaceContributor]
+        NamespaceRoles = [NamespaceRole.Owner, NamespaceRole.Contributor]
     };
 
     public override PermissionMap DeletePermissionMap => new()
     {
         OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.Contributor, OrganizationRole.StackContributor],
-        NamespaceRoles = [NamespaceRole.Owner, NamespaceRole.Contributor],
-        NestedNamespaceRoles = [NamespaceRole.NestedNamespaceContributor]
+        NamespaceRoles = [NamespaceRole.Owner, NamespaceRole.Contributor]
     };
 
     public override bool CanCreate(Guid parentId, Guid organizationId)
@@ -154,9 +150,7 @@ public abstract class
     /// <summary>The rows a map's organization, stack and namespace roles reach.</summary>
     private IQueryable<TEntity> ScopeQuery(Guid organizationId, PermissionMap map)
     {
-        return map.NestedNamespaceRoles.Count == 0
-            ? RoleQueryDispatch(organizationId, map.OrganizationRoles, map.StackRoles, map.NamespaceRoles, [])
-            : Dispatch(organizationId, map.OrganizationRoles, map.StackRoles, map.NamespaceRoles, [], map.NestedNamespaceRoles);
+        return RoleQueryDispatch(organizationId, map.OrganizationRoles, map.StackRoles, map.NamespaceRoles, []);
     }
 
     protected virtual IQueryable<TEntity> RoleQueryDispatch(
@@ -166,7 +160,7 @@ public abstract class
         List<NamespaceRole> namespaceRoles,
         List<ModuleRole> moduleRoles)
     {
-        return Dispatch(organizationId, organizationRoles, stackRoles, namespaceRoles, moduleRoles, []);
+        return Dispatch(organizationId, organizationRoles, stackRoles, namespaceRoles, moduleRoles);
     }
 
     private IQueryable<TEntity> Dispatch(
@@ -174,8 +168,7 @@ public abstract class
         List<OrganizationRole> organizationRoles,
         List<StackRole> stackRoles,
         List<NamespaceRole> namespaceRoles,
-        List<ModuleRole> moduleRoles,
-        List<NamespaceRole> nestedNamespaceRoles)
+        List<ModuleRole> moduleRoles)
     {
         var principalId = PrincipalProvider.GetSubject(organizationId);
 
@@ -187,14 +180,14 @@ public abstract class
                 UserNamespaceRoleAssignment,
                 UserModuleRoleAssignment,
                 UserGroupMember>(
-                organizationId, principalId, organizationRoles, stackRoles, namespaceRoles, moduleRoles, nestedNamespaceRoles),
+                organizationId, principalId, organizationRoles, stackRoles, namespaceRoles, moduleRoles),
             PrincipalDiscriminator.ServicePrincipal => RoleQuery<
                 ServicePrincipalOrganizationRoleAssignment,
                 ServicePrincipalStackRoleAssignment,
                 ServicePrincipalNamespaceRoleAssignment,
                 ServicePrincipalModuleRoleAssignment,
                 ServicePrincipalGroupMember>(
-                organizationId, principalId, organizationRoles, stackRoles, namespaceRoles, moduleRoles, nestedNamespaceRoles),
+                organizationId, principalId, organizationRoles, stackRoles, namespaceRoles, moduleRoles),
             _ => throw new InvalidOperationException($"Unsupported principal discriminator: {PrincipalDiscriminator}")
         };
     }
@@ -206,8 +199,7 @@ public abstract class
         List<OrganizationRole> organizationRoles,
         List<StackRole> stackRoles,
         List<NamespaceRole> namespaceRoles,
-        List<ModuleRole> moduleRoles,
-        List<NamespaceRole>? nestedNamespaceRoles = null)
+        List<ModuleRole> moduleRoles)
         where TOrganizationRoleAssignment : class, IOrganizationRoleAssignment
         where TStackRoleAssignment : class, IStackRoleAssignment
         where TNamespaceRoleAssignment : class, INamespaceRoleAssignment
@@ -215,11 +207,9 @@ public abstract class
         where TGroupMember : class, IGroupMember
 
     {
-        var nestedRoles = nestedNamespaceRoles ?? [];
-
         // Direct role assignments
         // A role on any Namespace above the Module's own reaches it, so the assignment is matched
-        // against the ancestor chain rather than the one Namespace. A nested role is matched from depth 1 only.
+        // against the ancestor chain rather than the one Namespace.
         var modulesFromNamespaceRoles =
             from module in Repository.DbContext.Set<TEntity>()
             join ns in Repository.DbContext.Namespaces
@@ -230,8 +220,7 @@ public abstract class
                 on new { NamespaceId = ancestor.AncestorNamespaceId, ancestor.OrganizationId } equals new { assignment.NamespaceId, assignment.OrganizationId }
             where module.OrganizationId == organizationId
                   && assignment.PrincipalId == principalId
-                  && (namespaceRoles.Contains(assignment.RoleName)
-                      || (ancestor.Depth >= 1 && nestedRoles.Contains(assignment.RoleName)))
+                  && namespaceRoles.Contains(assignment.RoleName)
             select module;
 
         var modulesFromStackRoles =
@@ -271,7 +260,7 @@ public abstract class
 
         // Group-based role assignments
         var modulesFromGroupNamespaceRoles = NamespaceRolesFromGroupQuery<TGroupMember, TNamespaceRoleAssignment>(
-            organizationId, principalId, namespaceRoles, nestedRoles);
+            organizationId, principalId, namespaceRoles);
 
         var modulesFromGroupStackRoles = StackRolesFromGroupQuery<TGroupMember, TStackRoleAssignment>(
             organizationId, principalId, stackRoles);
@@ -296,8 +285,7 @@ public abstract class
     private IQueryable<TEntity> NamespaceRolesFromGroupQuery<TGroupMember, TNamespaceRoleAssignment>(
         Guid organizationId,
         Guid principalId,
-        List<NamespaceRole> namespaceRoles,
-        List<NamespaceRole> nestedRoles)
+        List<NamespaceRole> namespaceRoles)
         where TGroupMember : class, IGroupMember
         where TNamespaceRoleAssignment : class, INamespaceRoleAssignment
     {
@@ -316,8 +304,7 @@ public abstract class
                 on new { NamespaceId = ancestor.AncestorNamespaceId, OrganizationId = rgm.OrganizationId, PrincipalId = rgm.GroupId }
                 equals new { assignment.NamespaceId, assignment.OrganizationId, assignment.PrincipalId }
             where module.OrganizationId == organizationId
-                  && (namespaceRoles.Contains(assignment.RoleName)
-                      || (ancestor.Depth >= 1 && nestedRoles.Contains(assignment.RoleName)))
+                  && namespaceRoles.Contains(assignment.RoleName)
             select module;
     }
 
@@ -407,8 +394,6 @@ public abstract class
         where TNamespaceRoleAssignment : class, INamespaceRoleAssignment
         where TGroupMember : class, IGroupMember
     {
-        var nestedRoles = CreatePermissionMap.NestedNamespaceRoles;
-
         // Direct organization role assignment
         var namespacesFromOrgPermission =
             from ns in Repository.DbContext.Namespaces
@@ -470,8 +455,7 @@ public abstract class
             join assignment in Repository.DbContext.Set<TNamespaceRoleAssignment>()
                 on new { NamespaceId = ancestor.AncestorNamespaceId, ancestor.OrganizationId } equals new { assignment.NamespaceId, assignment.OrganizationId }
             where assignment.PrincipalId == principalId
-                  && (assignment.RoleName == NamespaceRole.Owner || assignment.RoleName == NamespaceRole.Contributor
-                      || (ancestor.Depth >= 1 && nestedRoles.Contains(assignment.RoleName)))
+                  && (assignment.RoleName == NamespaceRole.Owner || assignment.RoleName == NamespaceRole.Contributor)
             select ns;
 
         // Group-based namespace role assignment
@@ -490,7 +474,6 @@ public abstract class
                 on new { NamespaceId = ancestor.AncestorNamespaceId, OrganizationId = rgm.OrganizationId, PrincipalId = rgm.GroupId }
                 equals new { assignment.NamespaceId, assignment.OrganizationId, assignment.PrincipalId }
             where assignment.RoleName == NamespaceRole.Owner || assignment.RoleName == NamespaceRole.Contributor
-                  || (ancestor.Depth >= 1 && nestedRoles.Contains(assignment.RoleName))
             select ns;
 
 

@@ -99,11 +99,9 @@ public class StacksBecomeRootNamespacesTests(Fixture fixture)
             .Select(r => new { r.Id, r.RoleName })
             .ToListAsync();
         Assert.Equal(
-            [NamespaceRole.Contributor, NamespaceRole.Reader, NamespaceRole.NestedNamespaceCreator, NamespaceRole.NestedNamespaceContributor],
+            [NamespaceRole.Contributor, NamespaceRole.Reader, NamespaceRole.NestedNamespaceCreator],
             given.Select(r => r.RoleName).Order());
-        Assert.Equal(
-            roles.Select(r => r.Id).Order(),
-            given.Where(r => r.RoleName != NamespaceRole.NestedNamespaceContributor).Select(r => r.Id).Order());
+        Assert.Equal(roles.Select(r => r.Id).Order(), given.Select(r => r.Id).Order());
 
         var runnerSupply = await db.RunnerNamespaceSupplies.AsNoTracking().SingleAsync(x => x.NamespaceId == stack.Id);
         var agentSupply = await db.AgentNamespaceSupplies.AsNoTracking().SingleAsync(x => x.NamespaceId == stack.Id);

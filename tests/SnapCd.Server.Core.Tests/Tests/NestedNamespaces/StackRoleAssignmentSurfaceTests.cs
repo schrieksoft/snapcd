@@ -25,8 +25,7 @@ using SnapCd.Server.Core.Tests.Infrastructure;
 namespace SnapCd.Server.Core.Tests.Tests.NestedNamespaces;
 
 /// <summary>
-/// A role on a Stack is a role on the root Namespace of that id. Contributor is two rows there,
-/// and the Stack surface shows them as one.
+/// A role on a Stack is one role on the root Namespace of that id.
 /// </summary>
 [Collection("NewRoleBasedSharedFixture")]
 public class StackRoleAssignmentSurfaceTests(Fixture fixture) : IAsyncLifetime
@@ -70,30 +69,25 @@ public class StackRoleAssignmentSurfaceTests(Fixture fixture) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Contributor_on_a_stack_is_two_roles_on_its_root_and_reads_back_as_one()
+    public async Task Contributor_on_a_stack_changes_the_namespaces_in_it_and_not_the_root()
     {
-        var created = await Assign(StackRole.Contributor);
-
-        var held = await RolesHeld();
-        Assert.Equal([NamespaceRole.Contributor, NamespaceRole.NestedNamespaceContributor], held.Select(r => r.RoleName).Order());
-        Assert.Equal(created.Id, held.Single(r => r.RoleName == NamespaceRole.Contributor).Id);
-
-        Assert.Equal(StackRole.Contributor, (await _roles.Get(created.Id, _org)).RoleName);
-        Assert.Single(await _roles.List(_org), r => r.StackId == _stack.Id && r.PrincipalId == _user.Id);
+        await Assign(StackRole.Contributor);
 
         var asUser = _scenario.NamespaceRepositoryFor(_user.Id);
         Assert.True(asUser.CanUpdate(_child.Id, _org));
+        Assert.True(asUser.CanDelete(_child.Id, _org));
         Assert.False(asUser.CanUpdate(_stack.Id, _org));
     }
 
     [Theory]
     [InlineData(StackRole.Owner, NamespaceRole.Owner)]
+    [InlineData(StackRole.Contributor, NamespaceRole.Contributor)]
     [InlineData(StackRole.Reader, NamespaceRole.Reader)]
     [InlineData(StackRole.MetadataReader, NamespaceRole.MetadataReader)]
     [InlineData(StackRole.NamespaceCreator, NamespaceRole.NestedNamespaceCreator)]
     [InlineData(StackRole.IdentityAccessManager, NamespaceRole.IdentityAccessManager)]
     [InlineData(StackRole.JobManager, NamespaceRole.JobManager)]
-    public async Task Every_other_stack_role_is_one_role_on_the_root(StackRole stackRole, NamespaceRole namespaceRole)
+    public async Task A_stack_role_is_one_role_on_the_root(StackRole stackRole, NamespaceRole namespaceRole)
     {
         var created = await Assign(stackRole);
 
@@ -104,37 +98,26 @@ public class StackRoleAssignmentSurfaceTests(Fixture fixture) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Changing_a_role_to_and_from_contributor_adds_and_removes_the_nested_role()
+    public async Task A_role_is_changed_and_deleted_in_place()
     {
         var created = await Assign(StackRole.Reader);
 
-        await _roles.Update(Changed(created, StackRole.Contributor), created.Id, _org);
-        Assert.Equal(2, (await RolesHeld()).Count);
-
-        var updated = await _roles.Update(Changed(created, StackRole.Reader), created.Id, _org);
-        Assert.Equal(StackRole.Reader, updated.RoleName);
-        Assert.Equal(NamespaceRole.Reader, Assert.Single(await RolesHeld()).RoleName);
-    }
-
-    [Fact]
-    public async Task Deleting_contributor_removes_both_roles()
-    {
-        var created = await Assign(StackRole.Contributor);
+        var updated = await _roles.Update(Changed(created, StackRole.Contributor), created.Id, _org);
+        Assert.Equal(StackRole.Contributor, updated.RoleName);
+        Assert.Equal(created.Id, Assert.Single(await RolesHeld()).Id);
 
         await _roles.Delete(created.Id, _org);
-
         Assert.Empty(await RolesHeld());
     }
 
     [Fact]
-    public async Task Contributor_on_a_root_without_the_nested_role_is_not_a_stack_role()
+    public async Task A_role_the_stack_surface_has_no_name_for_is_not_a_stack_role()
     {
-        await _scenario.Grant(_user.Id, _stack.Id, NamespaceRole.Contributor);
-        var plain = Assert.Single(await RolesHeld());
+        await _scenario.Grant(_user.Id, _stack.Id, NamespaceRole.ModuleCreator);
+        var held = Assert.Single(await RolesHeld());
 
-        await Assert.ThrowsAsync<EntityNotFoundException>(() => _roles.Get(plain.Id, _org));
-        await Assert.ThrowsAsync<EntityNotFoundException>(() => _roles.Delete(plain.Id, _org));
-        Assert.DoesNotContain(await _roles.List(_org), r => r.Id == plain.Id);
+        await Assert.ThrowsAsync<EntityNotFoundException>(() => _roles.Get(held.Id, _org));
+        Assert.DoesNotContain(await _roles.List(_org), r => r.Id == held.Id);
     }
 
     [Fact]

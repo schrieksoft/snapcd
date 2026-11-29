@@ -57,18 +57,6 @@ public class NamespaceSecretSecuredRepository : GenericNamespaceChildSecuredRepo
     {
     }
 
-    // Read on a secret releases its value, so the nested roles are left out of every map.
-    public override PermissionMap ReadPermissionMap => WithoutNestedRoles(base.ReadPermissionMap);
-    public override PermissionMap CreatePermissionMap => WithoutNestedRoles(base.CreatePermissionMap);
-    public override PermissionMap UpdatePermissionMap => WithoutNestedRoles(base.UpdatePermissionMap);
-    public override PermissionMap DeletePermissionMap => WithoutNestedRoles(base.DeletePermissionMap);
-
-    private static PermissionMap WithoutNestedRoles(PermissionMap map)
-    {
-        map.NestedNamespaceRoles = [];
-        return map;
-    }
-
     public async Task<NamespaceSecret> GetByName(string name, Guid organizationId,
         Func<IQueryable<NamespaceSecret>, IQueryable<NamespaceSecret>>? include = null)
     {

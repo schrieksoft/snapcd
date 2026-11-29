@@ -53,7 +53,7 @@ public class NamespaceSecuredRepository : GenericSecuredRepository<Namespace, Na
     {
         OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.Contributor, OrganizationRole.StackContributor],
         NamespaceRoles = [NamespaceRole.Owner, NamespaceRole.Contributor],
-        NestedNamespaceRoles = [NamespaceRole.NestedNamespaceCreator, NamespaceRole.NestedNamespaceContributor]
+        NamespaceRolesBelowOnly = [NamespaceRole.NestedNamespaceCreator]
     };
 
     /// <summary>
@@ -64,14 +64,13 @@ public class NamespaceSecuredRepository : GenericSecuredRepository<Namespace, Na
     private PermissionMap NestPermissionMap => new()
     {
         OrganizationRoles = CreatePermissionMap.OrganizationRoles,
-        NamespaceRoles = [.. CreatePermissionMap.NamespaceRoles, .. CreatePermissionMap.NestedNamespaceRoles]
+        NamespaceRoles = [.. CreatePermissionMap.NamespaceRoles, .. CreatePermissionMap.NamespaceRolesBelowOnly]
     };
 
     public override PermissionMap ReadPermissionMap => new()
     {
         OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.Contributor, OrganizationRole.Reader, OrganizationRole.StackContributor, OrganizationRole.StackReader],
-        NamespaceRoles = [NamespaceRole.Owner, NamespaceRole.Contributor, NamespaceRole.Reader],
-        NestedNamespaceRoles = [NamespaceRole.NestedNamespaceContributor, NamespaceRole.NestedNamespaceReader]
+        NamespaceRoles = [NamespaceRole.Owner, NamespaceRole.Contributor, NamespaceRole.Reader]
     };
 
     /// <summary>
@@ -88,22 +87,21 @@ public class NamespaceSecuredRepository : GenericSecuredRepository<Namespace, Na
     public override PermissionMap ReadMetadataPermissionMap => new()
     {
         OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.Contributor, OrganizationRole.Reader, OrganizationRole.StackContributor, OrganizationRole.StackReader, OrganizationRole.StackMetadataReader],
-        NamespaceRoles = [NamespaceRole.Owner, NamespaceRole.Contributor, NamespaceRole.Reader, NamespaceRole.MetadataReader],
-        NestedNamespaceRoles = [NamespaceRole.NestedNamespaceContributor, NamespaceRole.NestedNamespaceReader, NamespaceRole.NestedNamespaceMetadataReader]
+        NamespaceRoles = [NamespaceRole.Owner, NamespaceRole.Contributor, NamespaceRole.Reader, NamespaceRole.MetadataReader]
     };
 
     public override PermissionMap UpdatePermissionMap => new()
     {
         OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.Contributor, OrganizationRole.StackContributor],
         NamespaceRoles = [NamespaceRole.Owner],
-        NestedNamespaceRoles = [NamespaceRole.NestedNamespaceContributor]
+        NamespaceRolesBelowOnly = [NamespaceRole.Contributor]
     };
 
     public override PermissionMap DeletePermissionMap => new()
     {
         OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.Contributor, OrganizationRole.StackContributor],
         NamespaceRoles = [NamespaceRole.Owner],
-        NestedNamespaceRoles = [NamespaceRole.NestedNamespaceContributor]
+        NamespaceRolesBelowOnly = [NamespaceRole.Contributor]
     };
 
     public override async Task<Namespace> Create(Namespace entity, bool inTransaction = true)
@@ -242,7 +240,7 @@ public class NamespaceSecuredRepository : GenericSecuredRepository<Namespace, Na
             CreatePermissionMap.OrganizationRoles,
             CreatePermissionMap.StackRoles,
             CreatePermissionMap.NamespaceRoles,
-            CreatePermissionMap.NestedNamespaceRoles
+            CreatePermissionMap.NamespaceRolesBelowOnly
         );
     }
 
@@ -253,7 +251,7 @@ public class NamespaceSecuredRepository : GenericSecuredRepository<Namespace, Na
             ReadPermissionMap.OrganizationRoles,
             ReadPermissionMap.StackRoles,
             ReadPermissionMap.NamespaceRoles,
-            ReadPermissionMap.NestedNamespaceRoles
+            ReadPermissionMap.NamespaceRolesBelowOnly
         );
     }
 
@@ -288,7 +286,7 @@ public class NamespaceSecuredRepository : GenericSecuredRepository<Namespace, Na
             ReadMetadataPermissionMap.OrganizationRoles,
             ReadMetadataPermissionMap.StackRoles,
             ReadMetadataPermissionMap.NamespaceRoles,
-            ReadMetadataPermissionMap.NestedNamespaceRoles
+            ReadMetadataPermissionMap.NamespaceRolesBelowOnly
         );
 
         var reverseInheritanceQuery = ReverseInheritanceQuery(organizationId);
@@ -306,7 +304,7 @@ public class NamespaceSecuredRepository : GenericSecuredRepository<Namespace, Na
             UpdatePermissionMap.OrganizationRoles,
             UpdatePermissionMap.StackRoles,
             UpdatePermissionMap.NamespaceRoles,
-            UpdatePermissionMap.NestedNamespaceRoles
+            UpdatePermissionMap.NamespaceRolesBelowOnly
         );
     }
 
@@ -317,7 +315,7 @@ public class NamespaceSecuredRepository : GenericSecuredRepository<Namespace, Na
             DeletePermissionMap.OrganizationRoles,
             DeletePermissionMap.StackRoles,
             DeletePermissionMap.NamespaceRoles,
-            DeletePermissionMap.NestedNamespaceRoles
+            DeletePermissionMap.NamespaceRolesBelowOnly
         );
     }
 
@@ -335,7 +333,7 @@ public class NamespaceSecuredRepository : GenericSecuredRepository<Namespace, Na
         List<OrganizationRole> organizationRoles,
         List<StackRole> stackRoles,
         List<NamespaceRole> namespaceRoles,
-        List<NamespaceRole> nestedNamespaceRoles)
+        List<NamespaceRole> namespaceRolesBelowOnly)
     {
         var principalId = PrincipalProvider.GetSubject(organizationId);
 
@@ -346,13 +344,13 @@ public class NamespaceSecuredRepository : GenericSecuredRepository<Namespace, Na
                 UserStackRoleAssignment,
                 UserNamespaceRoleAssignment,
                 UserGroupMember>(
-                organizationId, principalId, organizationRoles, stackRoles, namespaceRoles, nestedNamespaceRoles),
+                organizationId, principalId, organizationRoles, stackRoles, namespaceRoles, namespaceRolesBelowOnly),
             PrincipalDiscriminator.ServicePrincipal => RoleQuery<
                 ServicePrincipalOrganizationRoleAssignment,
                 ServicePrincipalStackRoleAssignment,
                 ServicePrincipalNamespaceRoleAssignment,
                 ServicePrincipalGroupMember>(
-                organizationId, principalId, organizationRoles, stackRoles, namespaceRoles, nestedNamespaceRoles),
+                organizationId, principalId, organizationRoles, stackRoles, namespaceRoles, namespaceRolesBelowOnly),
             _ => throw new InvalidOperationException($"Unsupported principal discriminator: {PrincipalDiscriminator}")
         };
     }
@@ -363,7 +361,7 @@ public class NamespaceSecuredRepository : GenericSecuredRepository<Namespace, Na
         List<OrganizationRole> organizationRoles,
         List<StackRole> stackRoles,
         List<NamespaceRole> namespaceRoles,
-        List<NamespaceRole> nestedNamespaceRoles)
+        List<NamespaceRole> namespaceRolesBelowOnly)
         where TOrganizationRoleAssignment : class, IOrganizationRoleAssignment
         where TStackRoleAssignment : class, IStackRoleAssignment
         where TNamespaceRoleAssignment : class, INamespaceRoleAssignment
@@ -371,7 +369,7 @@ public class NamespaceSecuredRepository : GenericSecuredRepository<Namespace, Na
     {
         // Direct role assignments
         // The closure holds each Namespace at depth 0, so one join covers a role on the Namespace
-        // itself and a role on anything above it. A nested role is matched from depth 1 only.
+        // itself and a role on anything above it. A below-only role is matched from depth 1.
         var namespacesFromNamespaceRoles =
             from ns in Repository.DbContext.Namespaces
             join ancestor in Repository.DbContext.NamespaceAncestors
@@ -381,7 +379,7 @@ public class NamespaceSecuredRepository : GenericSecuredRepository<Namespace, Na
             where ns.OrganizationId == organizationId
                   && assignment.PrincipalId == principalId
                   && (namespaceRoles.Contains(assignment.RoleName)
-                      || (ancestor.Depth >= 1 && nestedNamespaceRoles.Contains(assignment.RoleName)))
+                      || (ancestor.Depth >= 1 && namespaceRolesBelowOnly.Contains(assignment.RoleName)))
             select ns;
 
         var namespacesFromStackRoles =
@@ -406,7 +404,7 @@ public class NamespaceSecuredRepository : GenericSecuredRepository<Namespace, Na
 
         // Group-based role assignments
         var namespacesFromGroupNamespaceRoles = NamespaceRolesFromGroupQuery<TGroupMember, TNamespaceRoleAssignment>(
-            organizationId, principalId, namespaceRoles, nestedNamespaceRoles);
+            organizationId, principalId, namespaceRoles, namespaceRolesBelowOnly);
 
         var namespacesFromGroupStackRoles = StackRolesFromGroupQuery<TGroupMember, TStackRoleAssignment>(
             organizationId, principalId, stackRoles);
@@ -426,7 +424,7 @@ public class NamespaceSecuredRepository : GenericSecuredRepository<Namespace, Na
         Guid organizationId,
         Guid principalId,
         List<NamespaceRole> namespaceRoles,
-        List<NamespaceRole> nestedNamespaceRoles)
+        List<NamespaceRole> namespaceRolesBelowOnly)
         where TGroupMember : class, IGroupMember
         where TNamespaceRoleAssignment : class, INamespaceRoleAssignment
     {
@@ -444,7 +442,7 @@ public class NamespaceSecuredRepository : GenericSecuredRepository<Namespace, Na
                 equals new { assignment.NamespaceId, assignment.OrganizationId, assignment.PrincipalId }
             where ns.OrganizationId == organizationId
                   && (namespaceRoles.Contains(assignment.RoleName)
-                      || (ancestor.Depth >= 1 && nestedNamespaceRoles.Contains(assignment.RoleName)))
+                      || (ancestor.Depth >= 1 && namespaceRolesBelowOnly.Contains(assignment.RoleName)))
             select ns;
     }
 
