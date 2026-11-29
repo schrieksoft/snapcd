@@ -27,6 +27,7 @@ public static class AgentStackSupplyCustomEndpointNames
 }
 
 [Route(ControllerEndpoints.AgentStackSupply)]
+[DeprecatedRoute("the Agent Namespace Supply routes, with `inherited_by_descendants` set")]
 [PermissionSource(Repository = typeof(AgentNamespaceSupplySecuredRepository))]
 public class AgentStackSupplyController(AgentStackSupplyService service)
     : StackChildController<AgentStackSupplyService, AgentStackSupplyCreateDto, AgentStackSupplyUpdateDto, AgentStackSupplyReadDto, AgentStackSupplyMetadataReadDto>(service)

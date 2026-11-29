@@ -30,6 +30,7 @@ public static class StackSecretCustomEndpointNames
 }
 
 [Route(ControllerEndpoints.StackSecret)]
+[DeprecatedRoute("the Namespace Secret routes, on the Namespace that has the Stack's id")]
 [PermissionSource(Repository = typeof(NamespaceSecretSecuredRepository))]
 public class StackSecretController(StackSecretService service)
     : StackChildController<StackSecretService, StackSecretDto, StackSecretDto, StackSecretDto, StackSecretMetadataReadDto>(service)

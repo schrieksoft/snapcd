@@ -26,6 +26,7 @@ public static class StackCustomEndpointNames
 }
 
 [Route(ControllerEndpoints.Stack)]
+[DeprecatedRoute("the Namespace routes, where a Stack is a Namespace with no parent")]
 [ApiController]
 [Authorize("BearerPolicy")]
 [OrganizationScopedFeature]

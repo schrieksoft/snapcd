@@ -2708,6 +2708,8 @@ paths:
       - AgentStackSupply
       summary: Create a new AgentStackSupply
       description: |-
+        Deprecated. Use the Agent Namespace Supply routes, with `inherited_by_descendants` set.
+
         ##### Required permissions
 
         ---
@@ -2751,6 +2753,7 @@ paths:
             text/json:
               schema:
                 $ref: '#/components/schemas/AgentStackSupplyReadDto'
+      deprecated: true
       x-snapcd-permissions:
         verb: Create
         anyOf:
@@ -2763,6 +2766,8 @@ paths:
       - AgentStackSupply
       summary: List all AgentStackSupplies
       description: |-
+        Deprecated. Use the Agent Namespace Supply routes, with `inherited_by_descendants` set.
+
         ##### Required permissions
 
         ---
@@ -2803,6 +2808,7 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/AgentStackSupplyReadDto'
+      deprecated: true
       x-snapcd-permissions:
         verb: Read
         anyOf:
@@ -2820,6 +2826,8 @@ paths:
       - AgentStackSupply
       summary: Get a single AgentStackSupply
       description: |-
+        Deprecated. Use the Agent Namespace Supply routes, with `inherited_by_descendants` set.
+
         ##### Required permissions
 
         ---
@@ -2861,6 +2869,7 @@ paths:
             text/json:
               schema:
                 $ref: '#/components/schemas/AgentStackSupplyReadDto'
+      deprecated: true
       x-snapcd-permissions:
         verb: Read
         anyOf:
@@ -2877,6 +2886,8 @@ paths:
       - AgentStackSupply
       summary: Update an existing AgentStackSupply
       description: |-
+        Deprecated. Use the Agent Namespace Supply routes, with `inherited_by_descendants` set.
+
         ##### Required permissions
 
         ---
@@ -2927,6 +2938,7 @@ paths:
             text/json:
               schema:
                 $ref: '#/components/schemas/AgentStackSupplyReadDto'
+      deprecated: true
       x-snapcd-permissions:
         verb: Update
         anyOf:
@@ -2939,6 +2951,8 @@ paths:
       - AgentStackSupply
       summary: Delete an AgentStackSupply
       description: |-
+        Deprecated. Use the Agent Namespace Supply routes, with `inherited_by_descendants` set.
+
         ##### Required permissions
 
         ---
@@ -2966,6 +2980,7 @@ paths:
       responses:
         '200':
           description: OK
+      deprecated: true
       x-snapcd-permissions:
         verb: Delete
         anyOf:
@@ -2979,6 +2994,8 @@ paths:
       - AgentStackSupply
       summary: List all AgentStackSupplies
       description: |-
+        Deprecated. Use the Agent Namespace Supply routes, with `inherited_by_descendants` set.
+
         ##### Required permissions
 
         ---
@@ -3019,6 +3036,7 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/AgentStackSupplyMetadataReadDto'
+      deprecated: true
       x-snapcd-permissions:
         verb: ReadMetadata
         anyOf:
@@ -3036,6 +3054,8 @@ paths:
       - AgentStackSupply
       summary: Get a single AgentStackSupply
       description: |-
+        Deprecated. Use the Agent Namespace Supply routes, with `inherited_by_descendants` set.
+
         ##### Required permissions
 
         ---
@@ -3077,6 +3097,7 @@ paths:
             text/json:
               schema:
                 $ref: '#/components/schemas/AgentStackSupplyMetadataReadDto'
+      deprecated: true
       x-snapcd-permissions:
         verb: ReadMetadata
         anyOf:
@@ -5986,6 +6007,8 @@ paths:
       - IntegrationStackSupply
       summary: Create a new IntegrationStackSupply
       description: |-
+        Deprecated. Use the Integration Namespace Supply routes, with `inherited_by_descendants` set.
+
         ##### Required permissions
 
         ---
@@ -6029,6 +6052,7 @@ paths:
             text/json:
               schema:
                 $ref: '#/components/schemas/IntegrationStackSupplyReadDto'
+      deprecated: true
       x-snapcd-permissions:
         verb: Create
         anyOf:
@@ -6041,6 +6065,8 @@ paths:
       - IntegrationStackSupply
       summary: List all IntegrationStackSupplies
       description: |-
+        Deprecated. Use the Integration Namespace Supply routes, with `inherited_by_descendants` set.
+
         ##### Required permissions
 
         ---
@@ -6081,6 +6107,7 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/IntegrationStackSupplyReadDto'
+      deprecated: true
       x-snapcd-permissions:
         verb: Read
         anyOf:
@@ -6098,6 +6125,8 @@ paths:
       - IntegrationStackSupply
       summary: Get a single IntegrationStackSupply
       description: |-
+        Deprecated. Use the Integration Namespace Supply routes, with `inherited_by_descendants` set.
+
         ##### Required permissions
 
         ---
@@ -6139,6 +6168,7 @@ paths:
             text/json:
               schema:
                 $ref: '#/components/schemas/IntegrationStackSupplyReadDto'
+      deprecated: true
       x-snapcd-permissions:
         verb: Read
         anyOf:
@@ -6155,6 +6185,8 @@ paths:
       - IntegrationStackSupply
       summary: Update an existing IntegrationStackSupply
       description: |-
+        Deprecated. Use the Integration Namespace Supply routes, with `inherited_by_descendants` set.
+
         ##### Required permissions
 
         ---
@@ -6205,6 +6237,7 @@ paths:
             text/json:
               schema:
                 $ref: '#/components/schemas/IntegrationStackSupplyReadDto'
+      deprecated: true
       x-snapcd-permissions:
         verb: Update
         anyOf:
@@ -6217,6 +6250,8 @@ paths:
       - IntegrationStackSupply
       summary: Delete an IntegrationStackSupply
       description: |-
+        Deprecated. Use the Integration Namespace Supply routes, with `inherited_by_descendants` set.
+
         ##### Required permissions
 
         ---
@@ -6244,6 +6279,7 @@ paths:
       responses:
         '200':
           description: OK
+      deprecated: true
       x-snapcd-permissions:
         verb: Delete
         anyOf:
@@ -6257,6 +6293,8 @@ paths:
       - IntegrationStackSupply
       summary: List all IntegrationStackSupplies
       description: |-
+        Deprecated. Use the Integration Namespace Supply routes, with `inherited_by_descendants` set.
+
         ##### Required permissions
 
         ---
@@ -6297,6 +6335,7 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/IntegrationStackSupplyMetadataReadDto'
+      deprecated: true
       x-snapcd-permissions:
         verb: ReadMetadata
         anyOf:
@@ -6314,6 +6353,8 @@ paths:
       - IntegrationStackSupply
       summary: Get a single IntegrationStackSupply
       description: |-
+        Deprecated. Use the Integration Namespace Supply routes, with `inherited_by_descendants` set.
+
         ##### Required permissions
 
         ---
@@ -6355,6 +6396,7 @@ paths:
             text/json:
               schema:
                 $ref: '#/components/schemas/IntegrationStackSupplyMetadataReadDto'
+      deprecated: true
       x-snapcd-permissions:
         verb: ReadMetadata
         anyOf:
@@ -32832,6 +32874,8 @@ paths:
       - RunnerStackSupply
       summary: Create a new RunnerStackSupply
       description: |-
+        Deprecated. Use the Runner Namespace Supply routes, with `inherited_by_descendants` set.
+
         ##### Required permissions
 
         ---
@@ -32875,6 +32919,7 @@ paths:
             text/json:
               schema:
                 $ref: '#/components/schemas/RunnerStackSupplyReadDto'
+      deprecated: true
       x-snapcd-permissions:
         verb: Create
         anyOf:
@@ -32887,6 +32932,8 @@ paths:
       - RunnerStackSupply
       summary: List all RunnerStackSupplies
       description: |-
+        Deprecated. Use the Runner Namespace Supply routes, with `inherited_by_descendants` set.
+
         ##### Required permissions
 
         ---
@@ -32927,6 +32974,7 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/RunnerStackSupplyReadDto'
+      deprecated: true
       x-snapcd-permissions:
         verb: Read
         anyOf:
@@ -32944,6 +32992,8 @@ paths:
       - RunnerStackSupply
       summary: Get a single RunnerStackSupply
       description: |-
+        Deprecated. Use the Runner Namespace Supply routes, with `inherited_by_descendants` set.
+
         ##### Required permissions
 
         ---
@@ -32985,6 +33035,7 @@ paths:
             text/json:
               schema:
                 $ref: '#/components/schemas/RunnerStackSupplyReadDto'
+      deprecated: true
       x-snapcd-permissions:
         verb: Read
         anyOf:
@@ -33001,6 +33052,8 @@ paths:
       - RunnerStackSupply
       summary: Update an existing RunnerStackSupply
       description: |-
+        Deprecated. Use the Runner Namespace Supply routes, with `inherited_by_descendants` set.
+
         ##### Required permissions
 
         ---
@@ -33051,6 +33104,7 @@ paths:
             text/json:
               schema:
                 $ref: '#/components/schemas/RunnerStackSupplyReadDto'
+      deprecated: true
       x-snapcd-permissions:
         verb: Update
         anyOf:
@@ -33063,6 +33117,8 @@ paths:
       - RunnerStackSupply
       summary: Delete a RunnerStackSupply
       description: |-
+        Deprecated. Use the Runner Namespace Supply routes, with `inherited_by_descendants` set.
+
         ##### Required permissions
 
         ---
@@ -33090,6 +33146,7 @@ paths:
       responses:
         '200':
           description: OK
+      deprecated: true
       x-snapcd-permissions:
         verb: Delete
         anyOf:
@@ -33103,6 +33160,8 @@ paths:
       - RunnerStackSupply
       summary: List all RunnerStackSupplies
       description: |-
+        Deprecated. Use the Runner Namespace Supply routes, with `inherited_by_descendants` set.
+
         ##### Required permissions
 
         ---
@@ -33143,6 +33202,7 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/RunnerStackSupplyMetadataReadDto'
+      deprecated: true
       x-snapcd-permissions:
         verb: ReadMetadata
         anyOf:
@@ -33160,6 +33220,8 @@ paths:
       - RunnerStackSupply
       summary: Get a single RunnerStackSupply
       description: |-
+        Deprecated. Use the Runner Namespace Supply routes, with `inherited_by_descendants` set.
+
         ##### Required permissions
 
         ---
@@ -33201,6 +33263,7 @@ paths:
             text/json:
               schema:
                 $ref: '#/components/schemas/RunnerStackSupplyMetadataReadDto'
+      deprecated: true
       x-snapcd-permissions:
         verb: ReadMetadata
         anyOf:
@@ -34477,6 +34540,8 @@ paths:
       - Stack
       summary: Create a new Stack
       description: |-
+        Deprecated. Use the Namespace routes, where a Stack is a Namespace with no parent.
+
         ##### Required permissions
 
         ---
@@ -34522,6 +34587,7 @@ paths:
             text/json:
               schema:
                 $ref: '#/components/schemas/StackReadDto'
+      deprecated: true
       x-snapcd-permissions:
         verb: Create
         anyOf:
@@ -34536,6 +34602,8 @@ paths:
       - Stack
       summary: List all Stacks
       description: |-
+        Deprecated. Use the Namespace routes, where a Stack is a Namespace with no parent.
+
         ##### Required permissions
 
         ---
@@ -34576,6 +34644,7 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/StackReadDto'
+      deprecated: true
       x-snapcd-permissions:
         verb: Read
         anyOf:
@@ -34593,6 +34662,8 @@ paths:
       - Stack
       summary: Get a single Stack
       description: |-
+        Deprecated. Use the Namespace routes, where a Stack is a Namespace with no parent.
+
         ##### Required permissions
 
         ---
@@ -34634,6 +34705,7 @@ paths:
             text/json:
               schema:
                 $ref: '#/components/schemas/StackReadDto'
+      deprecated: true
       x-snapcd-permissions:
         verb: Read
         anyOf:
@@ -34650,6 +34722,8 @@ paths:
       - Stack
       summary: Update an existing Stack
       description: |-
+        Deprecated. Use the Namespace routes, where a Stack is a Namespace with no parent.
+
         ##### Required permissions
 
         ---
@@ -34701,6 +34775,7 @@ paths:
             text/json:
               schema:
                 $ref: '#/components/schemas/StackReadDto'
+      deprecated: true
       x-snapcd-permissions:
         verb: Update
         anyOf:
@@ -34714,6 +34789,8 @@ paths:
       - Stack
       summary: Delete a Stack
       description: |-
+        Deprecated. Use the Namespace routes, where a Stack is a Namespace with no parent.
+
         ##### Required permissions
 
         ---
@@ -34742,6 +34819,7 @@ paths:
       responses:
         '200':
           description: OK
+      deprecated: true
       x-snapcd-permissions:
         verb: Delete
         anyOf:
@@ -34756,6 +34834,8 @@ paths:
       - Stack
       summary: Get a single Stack
       description: |-
+        Deprecated. Use the Namespace routes, where a Stack is a Namespace with no parent.
+
         ##### Required permissions
 
         ---
@@ -34795,6 +34875,7 @@ paths:
             text/json:
               schema:
                 $ref: '#/components/schemas/StackReadDto'
+      deprecated: true
       x-snapcd-permissions:
         verb: Read
         anyOf:
@@ -34812,6 +34893,8 @@ paths:
       - Stack
       summary: List all Stacks
       description: |-
+        Deprecated. Use the Namespace routes, where a Stack is a Namespace with no parent.
+
         ##### Required permissions
 
         ---
@@ -34856,6 +34939,7 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/StackMetadataReadDto'
+      deprecated: true
       x-snapcd-permissions:
         verb: ReadMetadata
         anyOf:
@@ -34878,6 +34962,8 @@ paths:
       - Stack
       summary: Get a single Stack
       description: |-
+        Deprecated. Use the Namespace routes, where a Stack is a Namespace with no parent.
+
         ##### Required permissions
 
         ---
@@ -34923,6 +35009,7 @@ paths:
             text/json:
               schema:
                 $ref: '#/components/schemas/StackMetadataReadDto'
+      deprecated: true
       x-snapcd-permissions:
         verb: ReadMetadata
         anyOf:
@@ -34945,6 +35032,8 @@ paths:
       - Stack
       summary: Get a single Stack
       description: |-
+        Deprecated. Use the Namespace routes, where a Stack is a Namespace with no parent.
+
         ##### Required permissions
 
         ---
@@ -34988,6 +35077,7 @@ paths:
             text/json:
               schema:
                 $ref: '#/components/schemas/StackMetadataReadDto'
+      deprecated: true
       x-snapcd-permissions:
         verb: ReadMetadata
         anyOf:
@@ -35010,6 +35100,8 @@ paths:
       - StackIntegrationEvent
       summary: Create a new StackIntegrationEvent
       description: |-
+        Deprecated. Use the Namespace Integration Event routes, on the Namespace that has the Stack's id.
+
         ##### Required permissions
 
         ---
@@ -35055,6 +35147,7 @@ paths:
             text/json:
               schema:
                 $ref: '#/components/schemas/StackIntegrationEventReadDto'
+      deprecated: true
       x-snapcd-permissions:
         verb: Create
         anyOf:
@@ -35069,6 +35162,8 @@ paths:
       - StackIntegrationEvent
       summary: List all StackIntegrationEvents
       description: |-
+        Deprecated. Use the Namespace Integration Event routes, on the Namespace that has the Stack's id.
+
         ##### Required permissions
 
         ---
@@ -35114,6 +35209,7 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/StackIntegrationEventReadDto'
+      deprecated: true
       x-snapcd-permissions:
         verb: Read
         anyOf:
@@ -35136,6 +35232,8 @@ paths:
       - StackIntegrationEvent
       summary: List all StackIntegrationEvents
       description: |-
+        Deprecated. Use the Namespace Integration Event routes, on the Namespace that has the Stack's id.
+
         ##### Required permissions
 
         ---
@@ -35188,6 +35286,7 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/StackIntegrationEventReadDto'
+      deprecated: true
       x-snapcd-permissions:
         verb: Read
         anyOf:
@@ -35210,6 +35309,8 @@ paths:
       - StackIntegrationEvent
       summary: List all StackIntegrationEvents
       description: |-
+        Deprecated. Use the Namespace Integration Event routes, on the Namespace that has the Stack's id.
+
         ##### Required permissions
 
         ---
@@ -35262,6 +35363,7 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/StackIntegrationEventReadDto'
+      deprecated: true
       x-snapcd-permissions:
         verb: Read
         anyOf:
@@ -35284,6 +35386,8 @@ paths:
       - StackIntegrationEvent
       summary: Get a single StackIntegrationEvent
       description: |-
+        Deprecated. Use the Namespace Integration Event routes, on the Namespace that has the Stack's id.
+
         ##### Required permissions
 
         ---
@@ -35330,6 +35434,7 @@ paths:
             text/json:
               schema:
                 $ref: '#/components/schemas/StackIntegrationEventReadDto'
+      deprecated: true
       x-snapcd-permissions:
         verb: Read
         anyOf:
@@ -35351,6 +35456,8 @@ paths:
       - StackIntegrationEvent
       summary: Update an existing StackIntegrationEvent
       description: |-
+        Deprecated. Use the Namespace Integration Event routes, on the Namespace that has the Stack's id.
+
         ##### Required permissions
 
         ---
@@ -35403,6 +35510,7 @@ paths:
             text/json:
               schema:
                 $ref: '#/components/schemas/StackIntegrationEventReadDto'
+      deprecated: true
       x-snapcd-permissions:
         verb: Update
         anyOf:
@@ -35417,6 +35525,8 @@ paths:
       - StackIntegrationEvent
       summary: Delete a StackIntegrationEvent
       description: |-
+        Deprecated. Use the Namespace Integration Event routes, on the Namespace that has the Stack's id.
+
         ##### Required permissions
 
         ---
@@ -35446,6 +35556,7 @@ paths:
       responses:
         '200':
           description: OK
+      deprecated: true
       x-snapcd-permissions:
         verb: Delete
         anyOf:
@@ -35461,6 +35572,8 @@ paths:
       - StackIntegrationEvent
       summary: List all StackIntegrationEvents
       description: |-
+        Deprecated. Use the Namespace Integration Event routes, on the Namespace that has the Stack's id.
+
         ##### Required permissions
 
         ---
@@ -35506,6 +35619,7 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/StackIntegrationEventMetadataReadDto'
+      deprecated: true
       x-snapcd-permissions:
         verb: ReadMetadata
         anyOf:
@@ -35528,6 +35642,8 @@ paths:
       - StackIntegrationEvent
       summary: Get a single StackIntegrationEvent
       description: |-
+        Deprecated. Use the Namespace Integration Event routes, on the Namespace that has the Stack's id.
+
         ##### Required permissions
 
         ---
@@ -35574,6 +35690,7 @@ paths:
             text/json:
               schema:
                 $ref: '#/components/schemas/StackIntegrationEventMetadataReadDto'
+      deprecated: true
       x-snapcd-permissions:
         verb: ReadMetadata
         anyOf:
@@ -35596,6 +35713,8 @@ paths:
       - StackMission
       summary: Create a new StackMission
       description: |-
+        Deprecated. Use the Namespace Mission routes, on the Namespace that has the Stack's id.
+
         ##### Required permissions
 
         ---
@@ -35641,6 +35760,7 @@ paths:
             text/json:
               schema:
                 $ref: '#/components/schemas/StackMissionReadDto'
+      deprecated: true
       x-snapcd-permissions:
         verb: Create
         anyOf:
@@ -35655,6 +35775,8 @@ paths:
       - StackMission
       summary: List all StackMissions
       description: |-
+        Deprecated. Use the Namespace Mission routes, on the Namespace that has the Stack's id.
+
         ##### Required permissions
 
         ---
@@ -35700,6 +35822,7 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/StackMissionReadDto'
+      deprecated: true
       x-snapcd-permissions:
         verb: Read
         anyOf:
@@ -35722,6 +35845,8 @@ paths:
       - StackMission
       summary: List StackMissions assigned to a specific Agent
       description: |-
+        Deprecated. Use the Namespace Mission routes, on the Namespace that has the Stack's id.
+
         ##### Required permissions
 
         ---
@@ -35774,6 +35899,7 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/StackMissionReadDto'
+      deprecated: true
       x-snapcd-permissions:
         verb: Read
         anyOf:
@@ -35796,6 +35922,8 @@ paths:
       - StackMission
       summary: List StackMissions targeting a specific Stack
       description: |-
+        Deprecated. Use the Namespace Mission routes, on the Namespace that has the Stack's id.
+
         ##### Required permissions
 
         ---
@@ -35848,6 +35976,7 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/StackMissionReadDto'
+      deprecated: true
       x-snapcd-permissions:
         verb: Read
         anyOf:
@@ -35870,6 +35999,8 @@ paths:
       - StackMission
       summary: Get a single StackMission
       description: |-
+        Deprecated. Use the Namespace Mission routes, on the Namespace that has the Stack's id.
+
         ##### Required permissions
 
         ---
@@ -35916,6 +36047,7 @@ paths:
             text/json:
               schema:
                 $ref: '#/components/schemas/StackMissionReadDto'
+      deprecated: true
       x-snapcd-permissions:
         verb: Read
         anyOf:
@@ -35937,6 +36069,8 @@ paths:
       - StackMission
       summary: Update an existing StackMission
       description: |-
+        Deprecated. Use the Namespace Mission routes, on the Namespace that has the Stack's id.
+
         ##### Required permissions
 
         ---
@@ -35989,6 +36123,7 @@ paths:
             text/json:
               schema:
                 $ref: '#/components/schemas/StackMissionReadDto'
+      deprecated: true
       x-snapcd-permissions:
         verb: Update
         anyOf:
@@ -36003,6 +36138,8 @@ paths:
       - StackMission
       summary: Delete a StackMission
       description: |-
+        Deprecated. Use the Namespace Mission routes, on the Namespace that has the Stack's id.
+
         ##### Required permissions
 
         ---
@@ -36032,6 +36169,7 @@ paths:
       responses:
         '200':
           description: OK
+      deprecated: true
       x-snapcd-permissions:
         verb: Delete
         anyOf:
@@ -36047,6 +36185,8 @@ paths:
       - StackMission
       summary: List all StackMissions
       description: |-
+        Deprecated. Use the Namespace Mission routes, on the Namespace that has the Stack's id.
+
         ##### Required permissions
 
         ---
@@ -36092,6 +36232,7 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/StackMissionMetadataReadDto'
+      deprecated: true
       x-snapcd-permissions:
         verb: ReadMetadata
         anyOf:
@@ -36114,6 +36255,8 @@ paths:
       - StackMission
       summary: Get a single StackMission
       description: |-
+        Deprecated. Use the Namespace Mission routes, on the Namespace that has the Stack's id.
+
         ##### Required permissions
 
         ---
@@ -36160,6 +36303,7 @@ paths:
             text/json:
               schema:
                 $ref: '#/components/schemas/StackMissionMetadataReadDto'
+      deprecated: true
       x-snapcd-permissions:
         verb: ReadMetadata
         anyOf:
@@ -36182,6 +36326,8 @@ paths:
       - StackRoleAssignment
       summary: Create a new StackRoleAssignment
       description: |-
+        Deprecated. Use the Namespace Role Assignment routes, on the Namespace that has the Stack's id.
+
         ##### Required permissions
 
         ---
@@ -36225,6 +36371,7 @@ paths:
             text/json:
               schema:
                 $ref: '#/components/schemas/StackRoleAssignmentDto'
+      deprecated: true
       x-snapcd-permissions:
         verb: Create
         anyOf:
@@ -36237,6 +36384,8 @@ paths:
       - StackRoleAssignment
       summary: List all StackRoleAssignments
       description: |-
+        Deprecated. Use the Namespace Role Assignment routes, on the Namespace that has the Stack's id.
+
         ##### Required permissions
 
         ---
@@ -36273,6 +36422,7 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/StackRoleAssignmentDto'
+      deprecated: true
       x-snapcd-permissions:
         verb: Read
         anyOf:
@@ -36286,6 +36436,8 @@ paths:
       - StackRoleAssignment
       summary: Get a single StackRoleAssignment
       description: |-
+        Deprecated. Use the Namespace Role Assignment routes, on the Namespace that has the Stack's id.
+
         ##### Required permissions
 
         ---
@@ -36323,6 +36475,7 @@ paths:
             text/json:
               schema:
                 $ref: '#/components/schemas/StackRoleAssignmentDto'
+      deprecated: true
       x-snapcd-permissions:
         verb: Read
         anyOf:
@@ -36335,6 +36488,8 @@ paths:
       - StackRoleAssignment
       summary: Update an existing StackRoleAssignment
       description: |-
+        Deprecated. Use the Namespace Role Assignment routes, on the Namespace that has the Stack's id.
+
         ##### Required permissions
 
         ---
@@ -36385,6 +36540,7 @@ paths:
             text/json:
               schema:
                 $ref: '#/components/schemas/StackRoleAssignmentDto'
+      deprecated: true
       x-snapcd-permissions:
         verb: Update
         anyOf:
@@ -36397,6 +36553,8 @@ paths:
       - StackRoleAssignment
       summary: Delete a StackRoleAssignment
       description: |-
+        Deprecated. Use the Namespace Role Assignment routes, on the Namespace that has the Stack's id.
+
         ##### Required permissions
 
         ---
@@ -36424,6 +36582,7 @@ paths:
       responses:
         '200':
           description: OK
+      deprecated: true
       x-snapcd-permissions:
         verb: Delete
         anyOf:
@@ -38840,6 +38999,8 @@ paths:
       - StackSecret
       summary: Get a single StackSecret
       description: |-
+        Deprecated. Use the Namespace Secret routes, on the Namespace that has the Stack's id.
+
         ##### Required permissions
 
         ---
@@ -38879,6 +39040,7 @@ paths:
             text/json:
               schema:
                 $ref: '#/components/schemas/StackSecretDto'
+      deprecated: true
       x-snapcd-permissions:
         verb: Read
         anyOf:
@@ -38896,6 +39058,8 @@ paths:
       - StackSecret
       summary: Get a single StackSecret
       description: |-
+        Deprecated. Use the Namespace Secret routes, on the Namespace that has the Stack's id.
+
         ##### Required permissions
 
         ---
@@ -38935,6 +39099,7 @@ paths:
             text/json:
               schema:
                 $ref: '#/components/schemas/StackSecretMetadataReadDto'
+      deprecated: true
       x-snapcd-permissions:
         verb: ReadMetadata
         anyOf:
@@ -38952,6 +39117,8 @@ paths:
       - StackSecret
       summary: Create a new StackSecret
       description: |-
+        Deprecated. Use the Namespace Secret routes, on the Namespace that has the Stack's id.
+
         ##### Required permissions
 
         ---
@@ -38996,6 +39163,7 @@ paths:
             text/json:
               schema:
                 $ref: '#/components/schemas/StackSecretDto'
+      deprecated: true
       x-snapcd-permissions:
         verb: Create
         anyOf:
@@ -39009,6 +39177,8 @@ paths:
       - StackSecret
       summary: List all StackSecrets
       description: |-
+        Deprecated. Use the Namespace Secret routes, on the Namespace that has the Stack's id.
+
         ##### Required permissions
 
         ---
@@ -39049,6 +39219,7 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/StackSecretDto'
+      deprecated: true
       x-snapcd-permissions:
         verb: Read
         anyOf:
@@ -39066,6 +39237,8 @@ paths:
       - StackSecret
       summary: Get a single StackSecret
       description: |-
+        Deprecated. Use the Namespace Secret routes, on the Namespace that has the Stack's id.
+
         ##### Required permissions
 
         ---
@@ -39107,6 +39280,7 @@ paths:
             text/json:
               schema:
                 $ref: '#/components/schemas/StackSecretDto'
+      deprecated: true
       x-snapcd-permissions:
         verb: Read
         anyOf:
@@ -39123,6 +39297,8 @@ paths:
       - StackSecret
       summary: Update an existing StackSecret
       description: |-
+        Deprecated. Use the Namespace Secret routes, on the Namespace that has the Stack's id.
+
         ##### Required permissions
 
         ---
@@ -39174,6 +39350,7 @@ paths:
             text/json:
               schema:
                 $ref: '#/components/schemas/StackSecretDto'
+      deprecated: true
       x-snapcd-permissions:
         verb: Update
         anyOf:
@@ -39187,6 +39364,8 @@ paths:
       - StackSecret
       summary: Delete a StackSecret
       description: |-
+        Deprecated. Use the Namespace Secret routes, on the Namespace that has the Stack's id.
+
         ##### Required permissions
 
         ---
@@ -39215,6 +39394,7 @@ paths:
       responses:
         '200':
           description: OK
+      deprecated: true
       x-snapcd-permissions:
         verb: Delete
         anyOf:
@@ -39229,6 +39409,8 @@ paths:
       - StackSecret
       summary: List all StackSecrets
       description: |-
+        Deprecated. Use the Namespace Secret routes, on the Namespace that has the Stack's id.
+
         ##### Required permissions
 
         ---
@@ -39269,6 +39451,7 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/StackSecretMetadataReadDto'
+      deprecated: true
       x-snapcd-permissions:
         verb: ReadMetadata
         anyOf:
@@ -39286,6 +39469,8 @@ paths:
       - StackSecret
       summary: Get a single StackSecret
       description: |-
+        Deprecated. Use the Namespace Secret routes, on the Namespace that has the Stack's id.
+
         ##### Required permissions
 
         ---
@@ -39327,6 +39512,7 @@ paths:
             text/json:
               schema:
                 $ref: '#/components/schemas/StackSecretMetadataReadDto'
+      deprecated: true
       x-snapcd-permissions:
         verb: ReadMetadata
         anyOf:

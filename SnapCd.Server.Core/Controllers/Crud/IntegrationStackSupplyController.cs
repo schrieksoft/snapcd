@@ -22,6 +22,7 @@ using SnapCd.Server.Core.Views.Metadata;
 namespace SnapCd.Server.Core.Controllers.Crud;
 
 [Route(ControllerEndpoints.IntegrationStackSupply)]
+[DeprecatedRoute("the Integration Namespace Supply routes, with `inherited_by_descendants` set")]
 [PermissionSource(Repository = typeof(IntegrationNamespaceSupplySecuredRepository))]
 public class IntegrationStackSupplyController(IntegrationStackSupplyService service)
     : StackChildController<IntegrationStackSupplyService, IntegrationStackSupplyCreateDto, IntegrationStackSupplyUpdateDto, IntegrationStackSupplyReadDto, IntegrationStackSupplyMetadataReadDto>(service)

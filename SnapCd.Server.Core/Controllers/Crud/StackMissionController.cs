@@ -24,6 +24,7 @@ using SnapCd.Server.Core.Views.Metadata;
 namespace SnapCd.Server.Core.Controllers.Crud;
 
 [Route(ControllerEndpoints.StackMission)]
+[DeprecatedRoute("the Namespace Mission routes, on the Namespace that has the Stack's id")]
 [McpEntity(Singular = "StackMission", Plural = "StackMissions")]
 [PermissionSource(Repository = typeof(NamespaceMissionSecuredRepository))]
 public class StackMissionController(StackMissionService service)

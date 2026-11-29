@@ -24,6 +24,7 @@ using SnapCd.Server.Core.Views.Metadata;
 namespace SnapCd.Server.Core.Controllers.Crud;
 
 [Route(ControllerEndpoints.StackIntegrationEvent)]
+[DeprecatedRoute("the Namespace Integration Event routes, on the Namespace that has the Stack's id")]
 [McpEntity(Singular = "StackIntegrationEvent", Plural = "StackIntegrationEvents")]
 [PermissionSource(Repository = typeof(NamespaceIntegrationEventSecuredRepository))]
 public class StackIntegrationEventController(StackIntegrationEventService service)

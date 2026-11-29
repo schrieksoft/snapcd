@@ -20,6 +20,7 @@ using SnapCd.Server.Core.Services.Secured.Crud.RoleAssignment;
 namespace SnapCd.Server.Core.Controllers.Crud;
 
 [Route(ControllerEndpoints.StackRoleAssignment)]
+[DeprecatedRoute("the Namespace Role Assignment routes, on the Namespace that has the Stack's id")]
 [PermissionSource(Repository = typeof(NamespaceRoleAssignmentSecuredRepository))]
 [ApiController]
 [Authorize("BearerPolicy")]

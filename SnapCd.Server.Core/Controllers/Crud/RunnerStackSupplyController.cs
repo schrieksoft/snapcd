@@ -27,6 +27,7 @@ public static class RunnerStackSupplyCustomEndpointNames
 }
 
 [Route(ControllerEndpoints.RunnerStackSupply)]
+[DeprecatedRoute("the Runner Namespace Supply routes, with `inherited_by_descendants` set")]
 [PermissionSource(Repository = typeof(RunnerNamespaceSupplySecuredRepository))]
 public class RunnerStackSupplyController(RunnerStackSupplyService service)
     : StackChildController<RunnerStackSupplyService, RunnerStackSupplyCreateDto, RunnerStackSupplyUpdateDto, RunnerStackSupplyReadDto, RunnerStackSupplyMetadataReadDto>(service)
