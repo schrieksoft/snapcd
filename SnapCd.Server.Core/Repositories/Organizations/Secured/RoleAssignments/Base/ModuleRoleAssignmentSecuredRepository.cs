@@ -59,7 +59,6 @@ public class ModuleRoleAssignmentSecuredRepository : GenericModuleChildSecuredRe
     public override PermissionMap ReadPermissionMap => new()
     {
         OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.IdentityAccessManager],
-        StackRoles = [StackRole.Owner, StackRole.IdentityAccessManager],
         NamespaceRoles = [NamespaceRole.Owner, NamespaceRole.IdentityAccessManager],
         ModuleRoles = [ModuleRole.Owner, ModuleRole.IdentityAccessManager]
     };
@@ -67,7 +66,6 @@ public class ModuleRoleAssignmentSecuredRepository : GenericModuleChildSecuredRe
     public override PermissionMap UpdatePermissionMap => new()
     {
         OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.IdentityAccessManager],
-        StackRoles = [StackRole.Owner, StackRole.IdentityAccessManager],
         NamespaceRoles = [NamespaceRole.Owner, NamespaceRole.IdentityAccessManager],
         ModuleRoles = [ModuleRole.Owner, ModuleRole.IdentityAccessManager]
     };
@@ -75,7 +73,6 @@ public class ModuleRoleAssignmentSecuredRepository : GenericModuleChildSecuredRe
     public override PermissionMap CreatePermissionMap => new()
     {
         OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.IdentityAccessManager],
-        StackRoles = [StackRole.Owner, StackRole.IdentityAccessManager],
         NamespaceRoles = [NamespaceRole.Owner, NamespaceRole.IdentityAccessManager],
         ModuleRoles = [ModuleRole.Owner, ModuleRole.IdentityAccessManager]
     };
@@ -83,7 +80,6 @@ public class ModuleRoleAssignmentSecuredRepository : GenericModuleChildSecuredRe
     public override PermissionMap DeletePermissionMap => new()
     {
         OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.IdentityAccessManager],
-        StackRoles = [StackRole.Owner, StackRole.IdentityAccessManager],
         NamespaceRoles = [NamespaceRole.Owner, NamespaceRole.IdentityAccessManager],
         ModuleRoles = [ModuleRole.Owner, ModuleRole.IdentityAccessManager]
     };

@@ -81,23 +81,18 @@ public class NestedNamespaceRoleTests(Fixture fixture) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task The_stack_role_that_creates_a_root_namespace_does_not_allow_nesting_in_that_stack()
+    public async Task What_was_namespace_creator_on_a_stack_creates_namespaces_anywhere_in_it_and_changes_none()
     {
-        await using (var db = fixture.CreateDbContext())
-        {
-            db.UserStackRoleAssignments.Add(new UserStackRoleAssignment
-            {
-                Id = Guid.NewGuid(),
-                OrganizationId = _scenario.OrganizationId,
-                StackId = fixture.Stacks["00"].Id,
-                UserId = _user.Id,
-                RoleName = StackRole.NamespaceCreator
-            });
-            await db.SaveChangesAsync();
-        }
+        var root = fixture.Stacks["00"].Id;
+        var inStack = await _scenario.AddNamespace("00", root);
+        await _scenario.Grant(_user.Id, root, NamespaceRole.NestedNamespaceCreator);
 
-        await Assert.ThrowsAsync<PrincipalNotAuthorizedException>(() => CreateUnder(_top.Id));
         Assert.Null(await Record.ExceptionAsync(() => CreateUnder(null)));
+        Assert.Null(await Record.ExceptionAsync(() => CreateUnder(inStack.Id)));
+
+        var asUser = _scenario.NamespaceRepositoryFor(_user.Id);
+        Assert.False(asUser.CanUpdate(inStack.Id, _scenario.OrganizationId));
+        Assert.False(asUser.CanUpdate(root, _scenario.OrganizationId));
     }
 
     [Fact]

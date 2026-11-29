@@ -50,7 +50,13 @@ JOIN (VALUES
         (N'NamespaceCreator', N'NestedNamespaceCreator', 1),
         (N'IdentityAccessManager', N'IdentityAccessManager', 1),
         (N'JobManager', N'JobManager', 1)
-     ) m (StackRole, NamespaceRole, KeepsId) ON m.StackRole = ra.RoleName;
+     ) m (StackRole, NamespaceRole, KeepsId) ON m.StackRole = ra.RoleName
+WHERE NOT EXISTS (
+    SELECT 1 FROM dbo.NamespaceRoleAssignments c
+    WHERE (m.KeepsId = 1 AND c.Id = ra.Id)
+       OR (m.KeepsId = 0 AND c.NamespaceId = ra.StackId AND c.OrganizationId = ra.OrganizationId
+           AND c.PrincipalId = ra.PrincipalId AND c.PrincipalDiscriminator = ra.PrincipalDiscriminator
+           AND c.RoleName = m.NamespaceRole));
 GO
 
 -- A supply to a Stack reaches every Namespace in it, so the copy is inherited.
@@ -61,7 +67,8 @@ INSERT INTO dbo.RunnerNamespaceSupplies
 SELECT x.Id, x.OrganizationId, x.RunnerId, x.StackId, 1,
        x.CreatedBy, x.CreatedByAgentId, x.CreatedByPrincipalDiscriminator, x.CreatedDateTime,
        x.ModifiedBy, x.ModifiedByAgentId, x.ModifiedByPrincipalDiscriminator, x.ModifiedDateTime
-FROM dbo.RunnerStackSupplies x;
+FROM dbo.RunnerStackSupplies x
+WHERE NOT EXISTS (SELECT 1 FROM dbo.RunnerNamespaceSupplies c WHERE c.Id = x.Id);
 GO
 
 INSERT INTO dbo.AgentNamespaceSupplies
@@ -71,7 +78,8 @@ INSERT INTO dbo.AgentNamespaceSupplies
 SELECT x.Id, x.OrganizationId, x.AgentId, x.StackId, 1,
        x.CreatedBy, x.CreatedByAgentId, x.CreatedByPrincipalDiscriminator, x.CreatedDateTime,
        x.ModifiedBy, x.ModifiedByAgentId, x.ModifiedByPrincipalDiscriminator, x.ModifiedDateTime
-FROM dbo.AgentStackSupplies x;
+FROM dbo.AgentStackSupplies x
+WHERE NOT EXISTS (SELECT 1 FROM dbo.AgentNamespaceSupplies c WHERE c.Id = x.Id);
 GO
 
 INSERT INTO dbo.IntegrationNamespaceSupplies
@@ -81,7 +89,8 @@ INSERT INTO dbo.IntegrationNamespaceSupplies
 SELECT x.Id, x.OrganizationId, x.IntegrationId, x.StackId, 1,
        x.CreatedBy, x.CreatedByAgentId, x.CreatedByPrincipalDiscriminator, x.CreatedDateTime,
        x.ModifiedBy, x.ModifiedByAgentId, x.ModifiedByPrincipalDiscriminator, x.ModifiedDateTime
-FROM dbo.IntegrationStackSupplies x;
+FROM dbo.IntegrationStackSupplies x
+WHERE NOT EXISTS (SELECT 1 FROM dbo.IntegrationNamespaceSupplies c WHERE c.Id = x.Id);
 GO
 
 INSERT INTO dbo.NamespaceMissions
@@ -91,7 +100,8 @@ INSERT INTO dbo.NamespaceMissions
 SELECT x.Id, x.OrganizationId, x.AgentId, x.StackId, x.MissionType, x.SidecarName, x.IsDisabled,
        x.CreatedBy, x.CreatedByAgentId, x.CreatedByPrincipalDiscriminator, x.CreatedDateTime,
        x.ModifiedBy, x.ModifiedByAgentId, x.ModifiedByPrincipalDiscriminator, x.ModifiedDateTime
-FROM dbo.StackMissions x;
+FROM dbo.StackMissions x
+WHERE NOT EXISTS (SELECT 1 FROM dbo.NamespaceMissions c WHERE c.Id = x.Id);
 GO
 
 INSERT INTO dbo.NamespaceIntegrationEvents
@@ -101,7 +111,8 @@ INSERT INTO dbo.NamespaceIntegrationEvents
 SELECT x.Id, x.OrganizationId, x.IntegrationId, x.StackId, x.[Trigger], x.Template, x.Filter, x.IsDisabled,
        x.CreatedBy, x.CreatedByAgentId, x.CreatedByPrincipalDiscriminator, x.CreatedDateTime,
        x.ModifiedBy, x.ModifiedByAgentId, x.ModifiedByPrincipalDiscriminator, x.ModifiedDateTime
-FROM dbo.StackIntegrationEvents x;
+FROM dbo.StackIntegrationEvents x
+WHERE NOT EXISTS (SELECT 1 FROM dbo.NamespaceIntegrationEvents c WHERE c.Id = x.Id);
 GO
 
 -- A Secret's value is stored in the vault under its own id, so the row is kept and changes owner.

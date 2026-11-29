@@ -50,7 +50,6 @@ public class LiteralOutputSecuredRepository : OutputSecuredRepository
     public override PermissionMap DeletePermissionMap => new()
     {
         OrganizationRoles = [],
-        StackRoles = [],
         NamespaceRoles = [],
         ModuleRoles = []
     };

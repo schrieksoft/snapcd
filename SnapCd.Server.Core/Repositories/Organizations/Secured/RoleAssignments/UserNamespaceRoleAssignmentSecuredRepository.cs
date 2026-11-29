@@ -59,28 +59,24 @@ public class UserNamespaceRoleAssignmentSecuredRepository : GenericNamespaceChil
     public override PermissionMap ReadPermissionMap => new()
     {
         OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.IdentityAccessManager],
-        StackRoles = [StackRole.Owner, StackRole.IdentityAccessManager],
         NamespaceRoles = [NamespaceRole.Owner, NamespaceRole.IdentityAccessManager]
     };
 
     public override PermissionMap UpdatePermissionMap => new()
     {
         OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.IdentityAccessManager],
-        StackRoles = [StackRole.Owner, StackRole.IdentityAccessManager],
         NamespaceRoles = [NamespaceRole.Owner, NamespaceRole.IdentityAccessManager]
     };
 
     public override PermissionMap CreatePermissionMap => new()
     {
         OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.IdentityAccessManager],
-        StackRoles = [StackRole.Owner, StackRole.IdentityAccessManager],
         NamespaceRoles = [NamespaceRole.Owner, NamespaceRole.IdentityAccessManager]
     };
 
     public override PermissionMap DeletePermissionMap => new()
     {
         OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.IdentityAccessManager],
-        StackRoles = [StackRole.Owner, StackRole.IdentityAccessManager],
         NamespaceRoles = [NamespaceRole.Owner, NamespaceRole.IdentityAccessManager]
     };
 

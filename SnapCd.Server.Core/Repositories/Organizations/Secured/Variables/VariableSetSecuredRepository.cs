@@ -62,7 +62,6 @@ public class VariableSetSecuredRepository : GenericModuleChildSecuredRepository<
     public override PermissionMap ReadPermissionMap => new()
     {
         OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.Contributor, OrganizationRole.Reader, OrganizationRole.StackContributor, OrganizationRole.StackReader],
-        StackRoles = [StackRole.Owner, StackRole.Contributor, StackRole.Reader],
         NamespaceRoles = [NamespaceRole.Owner, NamespaceRole.Contributor, NamespaceRole.Reader],
         ModuleRoles = [ModuleRole.Owner, ModuleRole.Reader]
     };
@@ -70,15 +69,13 @@ public class VariableSetSecuredRepository : GenericModuleChildSecuredRepository<
     public override PermissionMap UpdatePermissionMap => new()
     {
         OrganizationRoles = [],
-        StackRoles = [],
         NamespaceRoles = [],
-        ModuleRoles = [],
+        ModuleRoles = []
     };
 
     public override PermissionMap CreatePermissionMap => new()
     {
         OrganizationRoles = [],
-        StackRoles = [],
         NamespaceRoles = [],
         ModuleRoles = []
     };
@@ -86,7 +83,6 @@ public class VariableSetSecuredRepository : GenericModuleChildSecuredRepository<
     public override PermissionMap DeletePermissionMap => new()
     {
         OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.Contributor, OrganizationRole.StackContributor],
-        StackRoles = [StackRole.Owner, StackRole.Contributor],
         NamespaceRoles = [NamespaceRole.Owner, NamespaceRole.Contributor],
         ModuleRoles = [ModuleRole.Owner]
     };

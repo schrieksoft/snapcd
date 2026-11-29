@@ -52,7 +52,6 @@ public class NamespaceSecuredRepository : GenericSecuredRepository<Namespace, Na
     public override PermissionMap CreatePermissionMap => new()
     {
         OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.Contributor, OrganizationRole.StackContributor],
-        StackRoles = [StackRole.Owner, StackRole.Contributor, StackRole.NamespaceCreator],
         NamespaceRoles = [NamespaceRole.Owner, NamespaceRole.Contributor],
         NestedNamespaceRoles = [NamespaceRole.NestedNamespaceCreator, NamespaceRole.NestedNamespaceContributor]
     };
@@ -65,14 +64,12 @@ public class NamespaceSecuredRepository : GenericSecuredRepository<Namespace, Na
     private PermissionMap NestPermissionMap => new()
     {
         OrganizationRoles = CreatePermissionMap.OrganizationRoles,
-        StackRoles = [StackRole.Owner, StackRole.Contributor],
         NamespaceRoles = [.. CreatePermissionMap.NamespaceRoles, .. CreatePermissionMap.NestedNamespaceRoles]
     };
 
     public override PermissionMap ReadPermissionMap => new()
     {
         OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.Contributor, OrganizationRole.Reader, OrganizationRole.StackContributor, OrganizationRole.StackReader],
-        StackRoles = [StackRole.Owner, StackRole.Contributor, StackRole.Reader],
         NamespaceRoles = [NamespaceRole.Owner, NamespaceRole.Contributor, NamespaceRole.Reader],
         NestedNamespaceRoles = [NamespaceRole.NestedNamespaceContributor, NamespaceRole.NestedNamespaceReader]
     };
@@ -91,7 +88,6 @@ public class NamespaceSecuredRepository : GenericSecuredRepository<Namespace, Na
     public override PermissionMap ReadMetadataPermissionMap => new()
     {
         OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.Contributor, OrganizationRole.Reader, OrganizationRole.StackContributor, OrganizationRole.StackReader, OrganizationRole.StackMetadataReader],
-        StackRoles = [StackRole.Owner, StackRole.Contributor, StackRole.Reader, StackRole.MetadataReader],
         NamespaceRoles = [NamespaceRole.Owner, NamespaceRole.Contributor, NamespaceRole.Reader, NamespaceRole.MetadataReader],
         NestedNamespaceRoles = [NamespaceRole.NestedNamespaceContributor, NamespaceRole.NestedNamespaceReader, NamespaceRole.NestedNamespaceMetadataReader]
     };
@@ -99,7 +95,6 @@ public class NamespaceSecuredRepository : GenericSecuredRepository<Namespace, Na
     public override PermissionMap UpdatePermissionMap => new()
     {
         OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.Contributor, OrganizationRole.StackContributor],
-        StackRoles = [StackRole.Owner, StackRole.Contributor],
         NamespaceRoles = [NamespaceRole.Owner],
         NestedNamespaceRoles = [NamespaceRole.NestedNamespaceContributor]
     };
@@ -107,13 +102,17 @@ public class NamespaceSecuredRepository : GenericSecuredRepository<Namespace, Na
     public override PermissionMap DeletePermissionMap => new()
     {
         OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.Contributor, OrganizationRole.StackContributor],
-        StackRoles = [StackRole.Owner, StackRole.Contributor],
         NamespaceRoles = [NamespaceRole.Owner],
         NestedNamespaceRoles = [NamespaceRole.NestedNamespaceContributor]
     };
 
     public override async Task<Namespace> Create(Namespace entity, bool inTransaction = true)
     {
+        // Named by its Stack alone, a Namespace goes under the root that carries the Stack's id.
+        if (entity.ParentNamespaceId == null && entity.StackId != Guid.Empty && Repository.DbContext.Namespaces.Any(n =>
+                n.Id == entity.StackId && n.OrganizationId == entity.OrganizationId && n.ParentNamespaceId == null))
+            entity.ParentNamespaceId = entity.StackId;
+
         if (entity.ParentNamespaceId is not { } parentId)
         {
             if (entity.StackId != Guid.Empty) return await base.Create(entity, inTransaction);

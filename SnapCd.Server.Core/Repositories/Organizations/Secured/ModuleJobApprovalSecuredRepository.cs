@@ -92,7 +92,6 @@ public class ModuleJobApprovalSecuredRepository : GenericSecuredRepository<
     public override PermissionMap CreatePermissionMap => new()
     {
         OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.Contributor, OrganizationRole.StackContributor],
-        StackRoles = [StackRole.Owner, StackRole.Contributor],
         NamespaceRoles = [NamespaceRole.Owner, NamespaceRole.Contributor],
         ModuleRoles = [ModuleRole.Owner, ModuleRole.Contributor]
     };
@@ -100,7 +99,6 @@ public class ModuleJobApprovalSecuredRepository : GenericSecuredRepository<
     public override PermissionMap ReadPermissionMap => new()
     {
         OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.Contributor, OrganizationRole.Reader, OrganizationRole.StackContributor, OrganizationRole.StackReader],
-        StackRoles = [StackRole.Owner, StackRole.Contributor, StackRole.Reader],
         NamespaceRoles = [NamespaceRole.Owner, NamespaceRole.Contributor, NamespaceRole.Reader],
         ModuleRoles = [ModuleRole.Owner, ModuleRole.Contributor, ModuleRole.Reader]
     };
@@ -108,7 +106,6 @@ public class ModuleJobApprovalSecuredRepository : GenericSecuredRepository<
     public override PermissionMap UpdatePermissionMap => new()
     {
         OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.Contributor, OrganizationRole.StackContributor],
-        StackRoles = [StackRole.Owner, StackRole.Contributor],
         NamespaceRoles = [NamespaceRole.Owner, NamespaceRole.Contributor],
         ModuleRoles = [ModuleRole.Owner, ModuleRole.Contributor]
     };
@@ -116,7 +113,6 @@ public class ModuleJobApprovalSecuredRepository : GenericSecuredRepository<
     public override PermissionMap DeletePermissionMap => new()
     {
         OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.Contributor, OrganizationRole.StackContributor],
-        StackRoles = [StackRole.Owner, StackRole.Contributor],
         NamespaceRoles = [NamespaceRole.Owner, NamespaceRole.Contributor],
         ModuleRoles = [ModuleRole.Owner, ModuleRole.Contributor]
     };

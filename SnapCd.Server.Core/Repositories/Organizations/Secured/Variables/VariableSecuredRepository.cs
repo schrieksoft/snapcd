@@ -63,33 +63,29 @@ public class VariableSecuredRepository : GenericSecuredRepository<
     public override PermissionMap ReadPermissionMap => new()
     {
         OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.Contributor, OrganizationRole.Reader, OrganizationRole.StackContributor, OrganizationRole.StackReader],
-        StackRoles = [StackRole.Owner, StackRole.Contributor, StackRole.Reader],
         NamespaceRoles = [NamespaceRole.Owner, NamespaceRole.Contributor, NamespaceRole.Reader],
-        ModuleRoles = [ModuleRole.Owner, ModuleRole.Reader],
+        ModuleRoles = [ModuleRole.Owner, ModuleRole.Reader]
     };
 
     public override PermissionMap CreatePermissionMap => new()
     {
         OrganizationRoles = [],
-        StackRoles = [],
         NamespaceRoles = [],
-        ModuleRoles = [],
+        ModuleRoles = []
     };
 
     public override PermissionMap UpdatePermissionMap => new()
     {
         OrganizationRoles = [],
-        StackRoles = [],
         NamespaceRoles = [],
-        ModuleRoles = [],
+        ModuleRoles = []
     };
 
     public override PermissionMap DeletePermissionMap => new()
     {
         OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.Contributor, OrganizationRole.StackContributor],
-        StackRoles = [StackRole.Owner, StackRole.Contributor],
         NamespaceRoles = [NamespaceRole.Owner, NamespaceRole.Contributor],
-        ModuleRoles = [ModuleRole.Owner],
+        ModuleRoles = [ModuleRole.Owner]
     };
 
     public override IQueryable<Variable> ReadQuery(Guid organizationId)

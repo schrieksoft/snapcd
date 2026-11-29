@@ -267,6 +267,39 @@ public class Fixture : IAsyncLifetime
 
         // Seed all test data
         await SeedTestData(dbContext);
+
+        await GiveEachStackItsRoot(dbContext);
+    }
+
+    /// <summary>
+    /// Puts the seeded Stacks in the state a migrated database is in: each has a root Namespace of
+    /// its own id, holding its Namespaces, roles, supplies, missions and integration events. The
+    /// statements are the migration's own. Two things differ from a migrated database: the Secrets
+    /// are left on the Stack, and the roots set no output restriction.
+    /// </summary>
+    private static async Task GiveEachStackItsRoot(SnapCdDbContext dbContext)
+    {
+        const string resource = "SnapCd.Server.Host.Database.Migrations.Sql.20261128174321_StacksBecomeRootNamespaces.sql";
+        const string index = "IX_Namespaces_OrganizationId_StackId_ParentNamespaceId_Name";
+
+        await using var stream = typeof(SnapCd.Server.Host.Database.SelfHostedSnapCdDbContext).Assembly.GetManifestResourceStream(resource)!;
+        using var reader = new StreamReader(stream);
+        var batches = System.Text.RegularExpressions.Regex
+            .Split(await reader.ReadToEndAsync(), @"^\s*GO\s*$",
+                System.Text.RegularExpressions.RegexOptions.Multiline | System.Text.RegularExpressions.RegexOptions.IgnoreCase)
+            .Where(batch => !string.IsNullOrWhiteSpace(batch) && !batch.Contains("dbo.Secrets"));
+
+        await dbContext.Database.ExecuteSqlRawAsync($"DROP INDEX {index} ON dbo.Namespaces");
+
+        foreach (var batch in batches)
+            await dbContext.Database.ExecuteSqlRawAsync(batch);
+
+        await dbContext.Database.ExecuteSqlRawAsync(
+            $"CREATE UNIQUE INDEX {index} ON dbo.Namespaces (OrganizationId, StackId, ParentNamespaceId, Name)");
+
+        // The seeded trees set no output restriction, which is what the tests of that rule start from.
+        await dbContext.Database.ExecuteSqlRawAsync(
+            "UPDATE dbo.Namespaces SET DefaultOutputSetDownstreamRestriction = NULL, DefaultOutputRestrictionExemption = NULL WHERE Id = StackId");
     }
 
     private async Task SeedTestData(SnapCdDbContext dbContext)

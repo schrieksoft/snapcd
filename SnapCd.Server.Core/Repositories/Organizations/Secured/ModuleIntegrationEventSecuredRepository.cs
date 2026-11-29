@@ -63,7 +63,6 @@ public class ModuleIntegrationEventSecuredRepository : GenericModuleChildSecured
             OrganizationRole.StackContributor, OrganizationRole.StackReader,
             OrganizationRole.IntegrationContributor, OrganizationRole.IntegrationReader
         ],
-        StackRoles = [StackRole.Owner, StackRole.Contributor, StackRole.Reader],
         NamespaceRoles = [NamespaceRole.Owner, NamespaceRole.Contributor, NamespaceRole.Reader],
         ModuleRoles = [ModuleRole.Owner, ModuleRole.Contributor, ModuleRole.Reader],
         IntegrationRoles = [IntegrationRole.Owner, IntegrationRole.Contributor, IntegrationRole.Reader]
@@ -72,7 +71,6 @@ public class ModuleIntegrationEventSecuredRepository : GenericModuleChildSecured
     public override PermissionMap UpdatePermissionMap => new()
     {
         OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.Contributor, OrganizationRole.StackContributor, OrganizationRole.IntegrationContributor],
-        StackRoles = [StackRole.Owner, StackRole.Contributor],
         NamespaceRoles = [NamespaceRole.Owner, NamespaceRole.Contributor],
         ModuleRoles = [ModuleRole.Owner, ModuleRole.Contributor]
     };
@@ -80,7 +78,6 @@ public class ModuleIntegrationEventSecuredRepository : GenericModuleChildSecured
     public override PermissionMap CreatePermissionMap => new()
     {
         OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.Contributor, OrganizationRole.StackContributor, OrganizationRole.IntegrationContributor],
-        StackRoles = [StackRole.Owner, StackRole.Contributor],
         NamespaceRoles = [NamespaceRole.Owner, NamespaceRole.Contributor],
         ModuleRoles = [ModuleRole.Owner, ModuleRole.Contributor]
     };
@@ -88,7 +85,6 @@ public class ModuleIntegrationEventSecuredRepository : GenericModuleChildSecured
     public override PermissionMap DeletePermissionMap => new()
     {
         OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.Contributor, OrganizationRole.StackContributor, OrganizationRole.IntegrationContributor],
-        StackRoles = [StackRole.Owner, StackRole.Contributor],
         NamespaceRoles = [NamespaceRole.Owner, NamespaceRole.Contributor],
         ModuleRoles = [ModuleRole.Owner, ModuleRole.Contributor]
     };

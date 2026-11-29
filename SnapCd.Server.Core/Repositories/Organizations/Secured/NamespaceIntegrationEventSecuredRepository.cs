@@ -63,7 +63,6 @@ public class NamespaceIntegrationEventSecuredRepository : GenericNamespaceChildS
             OrganizationRole.StackContributor, OrganizationRole.StackReader,
             OrganizationRole.IntegrationContributor, OrganizationRole.IntegrationReader
         ],
-        StackRoles = [StackRole.Owner, StackRole.Contributor, StackRole.Reader],
         NamespaceRoles = [NamespaceRole.Owner, NamespaceRole.Contributor, NamespaceRole.Reader],
         NestedNamespaceRoles = [NamespaceRole.NestedNamespaceContributor, NamespaceRole.NestedNamespaceReader],
         IntegrationRoles = [IntegrationRole.Owner, IntegrationRole.Contributor, IntegrationRole.Reader]
@@ -72,7 +71,6 @@ public class NamespaceIntegrationEventSecuredRepository : GenericNamespaceChildS
     public override PermissionMap UpdatePermissionMap => new()
     {
         OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.Contributor, OrganizationRole.StackContributor, OrganizationRole.IntegrationContributor],
-        StackRoles = [StackRole.Owner, StackRole.Contributor],
         NamespaceRoles = [NamespaceRole.Owner, NamespaceRole.Contributor],
         NestedNamespaceRoles = [NamespaceRole.NestedNamespaceContributor]
     };
@@ -80,7 +78,6 @@ public class NamespaceIntegrationEventSecuredRepository : GenericNamespaceChildS
     public override PermissionMap CreatePermissionMap => new()
     {
         OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.Contributor, OrganizationRole.StackContributor, OrganizationRole.IntegrationContributor],
-        StackRoles = [StackRole.Owner, StackRole.Contributor],
         NamespaceRoles = [NamespaceRole.Owner, NamespaceRole.Contributor],
         NestedNamespaceRoles = [NamespaceRole.NestedNamespaceContributor]
     };
@@ -88,7 +85,6 @@ public class NamespaceIntegrationEventSecuredRepository : GenericNamespaceChildS
     public override PermissionMap DeletePermissionMap => new()
     {
         OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.Contributor, OrganizationRole.StackContributor, OrganizationRole.IntegrationContributor],
-        StackRoles = [StackRole.Owner, StackRole.Contributor],
         NamespaceRoles = [NamespaceRole.Owner, NamespaceRole.Contributor],
         NestedNamespaceRoles = [NamespaceRole.NestedNamespaceContributor]
     };
