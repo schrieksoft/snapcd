@@ -101,6 +101,86 @@ public class SupplyMetadataReaderTests(Fixture fixture) : IAsyncLifetime
         Assert.False(await NamesTheRunner());
     }
 
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, true)]
+    public async Task A_role_on_a_module_below_the_namespace_supplied_names_the_runner_only_when_the_supply_is_inherited(bool inherited, bool names)
+    {
+        var module = await _scenario.AddModule(_bottom.Id);
+        await GrantOnModule(module.Id);
+        await Supply(_top.Id, inherited);
+
+        Assert.Equal(names, await NamesTheRunner());
+    }
+
+    [Fact]
+    public async Task A_role_on_a_module_in_the_namespace_supplied_names_the_runner()
+    {
+        var module = await _scenario.AddModule(_top.Id);
+        await Supply(_top.Id, inherited: false);
+        await GrantOnModule(module.Id);
+
+        Assert.True(await NamesTheRunner());
+    }
+
+    [Fact]
+    public async Task Moving_a_module_reconciles_who_names_the_runner()
+    {
+        var elsewhere = await _scenario.AddNamespace("00");
+        var module = await _scenario.AddModule(elsewhere.Id);
+        await GrantOnModule(module.Id);
+        await Supply(_top.Id, inherited: false);
+        Assert.False(await NamesTheRunner());
+
+        await MoveModule(module.Id, _top.Id);
+        Assert.True(await NamesTheRunner());
+
+        await MoveModule(module.Id, elsewhere.Id);
+        Assert.False(await NamesTheRunner());
+    }
+
+    [Fact]
+    public async Task Moving_a_module_supplied_a_runner_gives_the_name_to_the_roles_above_its_new_namespace()
+    {
+        var elsewhere = await _scenario.AddNamespace("00");
+        var module = await _scenario.AddModule(elsewhere.Id);
+        await _scenario.Grant(_user.Id, _top.Id, NamespaceRole.Reader);
+
+        await using (var db = fixture.CreateDbContext())
+        {
+            db.Add(new RunnerModuleSupply
+            {
+                Id = Guid.NewGuid(), OrganizationId = _scenario.OrganizationId, RunnerId = _runner.Id, ModuleId = module.Id
+            });
+            await db.SaveChangesAsync();
+        }
+
+        Assert.False(await NamesTheRunner());
+
+        await MoveModule(module.Id, _bottom.Id);
+        Assert.True(await NamesTheRunner());
+
+        await MoveModule(module.Id, elsewhere.Id);
+        Assert.False(await NamesTheRunner());
+    }
+
+    private async Task GrantOnModule(Guid moduleId)
+    {
+        await using var db = fixture.CreateDbContext();
+        db.UserModuleRoleAssignments.Add(new UserModuleRoleAssignment
+        {
+            Id = Guid.NewGuid(), OrganizationId = _scenario.OrganizationId, ModuleId = moduleId, UserId = _user.Id, RoleName = ModuleRole.Reader
+        });
+        await db.SaveChangesAsync();
+    }
+
+    private async Task MoveModule(Guid moduleId, Guid namespaceId)
+    {
+        await using var db = fixture.CreateDbContext();
+        await db.Modules.Where(m => m.Id == moduleId)
+            .ExecuteUpdateAsync(m => m.SetProperty(x => x.NamespaceId, namespaceId));
+    }
+
     private async Task<Guid> Supply(Guid namespaceId, bool inherited)
     {
         var supply = new RunnerNamespaceSupply

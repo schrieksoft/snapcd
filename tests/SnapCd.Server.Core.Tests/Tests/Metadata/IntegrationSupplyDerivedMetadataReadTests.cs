@@ -19,8 +19,8 @@ namespace SnapCd.Server.Core.Tests.Tests.Metadata;
 
 /// <summary>
 /// An Integration supplied to a stack, namespace or module can be named by anyone who can read
-/// that scope. A role above the supply point reaches it, a role below it does not, and a role at a
-/// sibling of the supply point does not.
+/// that scope. A role above the supply point reaches it, a role below it reaches it where the
+/// supply reaches that scope, and a role at a sibling of the supply point does not.
 /// </summary>
 [Collection("NewRoleBasedSharedFixture")]
 public class IntegrationSupplyDerivedMetadataReadTests : IAsyncLifetime
@@ -74,15 +74,15 @@ public class IntegrationSupplyDerivedMetadataReadTests : IAsyncLifetime
     }
 
     /// <summary>
-    /// A module role does not reach a supply made at the namespace above it.
+    /// A module uses what is supplied to its namespace and what it inherits from the namespaces above.
     /// </summary>
     [Fact]
-    public async Task AModuleReaderDoesNotResolveTheIntegrationSuppliedToItsNamespace()
+    public async Task AModuleReaderResolvesTheIntegrationsThatReachItsModuleThroughItsNamespace()
     {
         var listed = await Repo("Module0000.Reader").ListMetadata(_organizationId);
 
-        Assert.DoesNotContain(listed, i => i.Id == _fixture.Integrations["Namespace"].Id);
-        Assert.DoesNotContain(listed, i => i.Id == _fixture.Integrations["Stack"].Id);
+        Assert.Contains(listed, i => i.Id == _fixture.Integrations["Namespace"].Id);
+        Assert.Contains(listed, i => i.Id == _fixture.Integrations["Stack"].Id);
     }
 
     [Fact]
