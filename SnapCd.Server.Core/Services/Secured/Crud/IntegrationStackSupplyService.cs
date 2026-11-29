@@ -7,52 +7,51 @@
 // for terms covering either use.
 
 using SnapCd.Contracts.Dto.IntegrationStackSupplies;
+using SnapCd.Server.Core.Database;
 using SnapCd.Server.Core.Entities.Definition.IntegrationSupplies;
-using SnapCd.Server.Core.Events.Repository.Organization;
-using SnapCd.Server.Core.Mappers;
-using SnapCd.Server.Core.Repositories.Organizations.Nonsecured;
 using SnapCd.Server.Core.Repositories.Organizations.Secured.IntegrationSupplies;
 using SnapCd.Server.Core.Services.Secured.Crud.Generic;
-using SnapCd.Server.Core.Settings.Repositories;
-using SnapCd.Server.Core.Views.Metadata;
+using System.Linq.Expressions;
 
 namespace SnapCd.Server.Core.Services.Secured.Crud;
 
-public class IntegrationStackSupplyService : GenericCrudService<
-    IntegrationStackSupply, IntegrationStackSupplyMetadata,
-    IntegrationStackSupplyCreateDto,
-    IntegrationStackSupplyUpdateDto,
-    IntegrationStackSupplyReadDto,
-    IntegrationStackSupplyMetadataReadDto,
-    IntegrationStackSupplySecuredRepository,
-    IntegrationStackSupplyRepository,
-    IntegrationStackSupplyCreatedEvent,
-    IntegrationStackSupplyUpdatedEvent,
-    IntegrationStackSupplyDeletedEvent,
-    IntegrationStackSupplyRepositorySettings>
+public class IntegrationStackSupplyService(IntegrationNamespaceSupplySecuredRepository repository)
+    : StackChildService<IntegrationNamespaceSupply, IntegrationStackSupplyCreateDto, IntegrationStackSupplyUpdateDto, IntegrationStackSupplyReadDto, IntegrationStackSupplyMetadataReadDto>(repository)
 {
-    public IntegrationStackSupplyService(
-        IntegrationStackSupplySecuredRepository securedRepository) : base(securedRepository)
+    protected override SnapCdDbContext Db => repository.Repository.DbContext;
+
+    protected override Expression<Func<IntegrationNamespaceSupply, bool>> OnRoot =>
+        e => Db.Namespaces.Any(n => n.Id == e.NamespaceId && n.ParentNamespaceId == null && n.Id == n.StackId);
+
+    protected override Guid StackIdOf(IntegrationStackSupplyCreateDto dto) => dto.StackId;
+
+    protected override IntegrationNamespaceSupply New(Guid organizationId) => new() { Id = Guid.NewGuid(), OrganizationId = organizationId };
+
+    protected override void Apply(IntegrationNamespaceSupply entity, IntegrationStackSupplyCreateDto dto)
     {
+        entity.NamespaceId = dto.StackId;
+        entity.IntegrationId = dto.IntegrationId;
+        // A supply to a Stack reached every Namespace in it.
+        entity.InheritedByDescendants = true;
     }
 
-    protected override IntegrationStackSupply MapToEntity(IntegrationStackSupplyCreateDto dto, Guid organizationId)
+    protected override IntegrationStackSupplyReadDto ToDto(IntegrationNamespaceSupply entity) => new()
     {
-        return IntegrationStackSupplyMapper.ToEntity(dto, organizationId);
-    }
+        Id = entity.Id,
+        StackId = entity.NamespaceId,
+        IntegrationId = entity.IntegrationId,
+    };
 
-    protected override IntegrationStackSupplyReadDto MapToDto(IntegrationStackSupply entity)
-    {
-        return IntegrationStackSupplyMapper.ToDto(entity);
-    }
+    public override async Task<List<IntegrationStackSupplyMetadataReadDto>> ListMetadata(Guid organizationId) =>
+        (await repository.ListMetadata(organizationId, q => q.Where(OnRoot)))
+        .Select(m => new IntegrationStackSupplyMetadataReadDto { Id = m.Id, IntegrationId = m.IntegrationId, StackId = m.NamespaceId })
+        .ToList();
 
-    protected override IntegrationStackSupplyMetadataReadDto MapToMetadataDto(IntegrationStackSupplyMetadata view)
+    public override async Task<IntegrationStackSupplyMetadataReadDto> GetMetadata(Guid id, Guid organizationId)
     {
-        return IntegrationStackSupplyMapper.ToMetadataDto(view);
-    }
+        await EnsureOnRoot(id, organizationId);
+        var m = await repository.GetMetadata(id, organizationId);
 
-    protected override void UpdateEntityFromDto(IntegrationStackSupply entity, IntegrationStackSupplyUpdateDto dto)
-    {
-        IntegrationStackSupplyMapper.UpdateEntity(entity, dto);
+        return new IntegrationStackSupplyMetadataReadDto { Id = m.Id, IntegrationId = m.IntegrationId, StackId = m.NamespaceId };
     }
 }

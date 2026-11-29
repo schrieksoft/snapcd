@@ -7,6 +7,7 @@
 // for terms covering either use.
 
 using Microsoft.AspNetCore.Mvc;
+using SnapCd.Server.Core.Misc.Attributes;
 using SnapCd.Contracts.Constants;
 using SnapCd.Contracts.Dto.RunnerStackSupplies;
 using SnapCd.Server.Core.Controllers.Crud.Generic;
@@ -26,21 +27,8 @@ public static class RunnerStackSupplyCustomEndpointNames
 }
 
 [Route(ControllerEndpoints.RunnerStackSupply)]
-public class RunnerStackSupplyController : GenericCrudController<
-    RunnerStackSupply, RunnerStackSupplyMetadata,
-    RunnerStackSupplyCreateDto,
-    RunnerStackSupplyUpdateDto,
-    RunnerStackSupplyReadDto,
-    RunnerStackSupplyMetadataReadDto,
-    RunnerStackSupplySecuredRepository,
-    RunnerStackSupplyRepository,
-    RunnerStackSupplyService,
-    RunnerStackSupplyCreatedEvent,
-    RunnerStackSupplyUpdatedEvent,
-    RunnerStackSupplyDeletedEvent,
-    RunnerStackSupplyRepositorySettings>
+[PermissionSource(Repository = typeof(RunnerNamespaceSupplySecuredRepository))]
+public class RunnerStackSupplyController(RunnerStackSupplyService service)
+    : StackChildController<RunnerStackSupplyService, RunnerStackSupplyCreateDto, RunnerStackSupplyUpdateDto, RunnerStackSupplyReadDto, RunnerStackSupplyMetadataReadDto>(service)
 {
-    public RunnerStackSupplyController(RunnerStackSupplyService service) : base(service)
-    {
-    }
 }

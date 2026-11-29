@@ -7,6 +7,7 @@
 // for terms covering either use.
 
 using Microsoft.AspNetCore.Mvc;
+using SnapCd.Server.Core.Misc.Attributes;
 using SnapCd.Contracts.Constants;
 using SnapCd.Contracts.Dto.IntegrationEvents;
 using SnapCd.Contracts.Mcp;
@@ -24,25 +25,11 @@ namespace SnapCd.Server.Core.Controllers.Crud;
 
 [Route(ControllerEndpoints.StackIntegrationEvent)]
 [McpEntity(Singular = "StackIntegrationEvent", Plural = "StackIntegrationEvents")]
-public class StackIntegrationEventController : GenericCrudController<
-    StackIntegrationEvent, StackIntegrationEventMetadata,
-    StackIntegrationEventCreateDto,
-    StackIntegrationEventUpdateDto,
-    StackIntegrationEventReadDto,
-    StackIntegrationEventMetadataReadDto,
-    StackIntegrationEventSecuredRepository,
-    StackIntegrationEventRepository,
-    StackIntegrationEventService,
-    StackIntegrationEventCreatedEvent,
-    StackIntegrationEventUpdatedEvent,
-    StackIntegrationEventDeletedEvent,
-    StackIntegrationEventRepositorySettings>
+[PermissionSource(Repository = typeof(NamespaceIntegrationEventSecuredRepository))]
+public class StackIntegrationEventController(StackIntegrationEventService service)
+    : StackChildController<StackIntegrationEventService, StackIntegrationEventCreateDto, StackIntegrationEventUpdateDto, StackIntegrationEventReadDto, StackIntegrationEventMetadataReadDto>(service)
 {
-    public StackIntegrationEventController(StackIntegrationEventService service) : base(service)
-    {
-    }
-
-    [HttpPost]
+[HttpPost]
     [ExposeAsMcpTool]
     public override Task<ActionResult<StackIntegrationEventReadDto>> Create(Guid organizationId, StackIntegrationEventCreateDto dto)
         => base.Create(organizationId, dto);

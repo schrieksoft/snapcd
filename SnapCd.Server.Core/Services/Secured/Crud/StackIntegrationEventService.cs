@@ -7,65 +7,63 @@
 // for terms covering either use.
 
 using SnapCd.Contracts.Dto.IntegrationEvents;
+using SnapCd.Server.Core.Database;
 using SnapCd.Server.Core.Entities.Definition.IntegrationEvents;
-using SnapCd.Server.Core.Events.Repository.Organization;
-using SnapCd.Server.Core.Mappers;
-using SnapCd.Server.Core.Repositories.Organizations.Nonsecured;
 using SnapCd.Server.Core.Repositories.Organizations.Secured;
 using SnapCd.Server.Core.Services.Secured.Crud.Generic;
-using SnapCd.Server.Core.Settings.Repositories;
-using SnapCd.Server.Core.Views.Metadata;
+using System.Linq.Expressions;
 
 namespace SnapCd.Server.Core.Services.Secured.Crud;
 
-public class StackIntegrationEventService : GenericCrudService<
-    StackIntegrationEvent, StackIntegrationEventMetadata,
-    StackIntegrationEventCreateDto,
-    StackIntegrationEventUpdateDto,
-    StackIntegrationEventReadDto,
-    StackIntegrationEventMetadataReadDto,
-    StackIntegrationEventSecuredRepository,
-    StackIntegrationEventRepository,
-    StackIntegrationEventCreatedEvent,
-    StackIntegrationEventUpdatedEvent,
-    StackIntegrationEventDeletedEvent,
-    StackIntegrationEventRepositorySettings>
+public class StackIntegrationEventService(NamespaceIntegrationEventSecuredRepository repository)
+    : StackChildService<NamespaceIntegrationEvent, StackIntegrationEventCreateDto, StackIntegrationEventUpdateDto, StackIntegrationEventReadDto, StackIntegrationEventMetadataReadDto>(repository)
 {
-    public StackIntegrationEventService(
-        StackIntegrationEventSecuredRepository securedRepository
-    ) : base(securedRepository)
+    protected override SnapCdDbContext Db => repository.Repository.DbContext;
+
+    protected override Expression<Func<NamespaceIntegrationEvent, bool>> OnRoot =>
+        e => Db.Namespaces.Any(n => n.Id == e.NamespaceId && n.ParentNamespaceId == null && n.Id == n.StackId);
+
+    protected override Guid StackIdOf(StackIntegrationEventCreateDto dto) => dto.StackId;
+
+    protected override NamespaceIntegrationEvent New(Guid organizationId) => new() { Id = Guid.NewGuid(), OrganizationId = organizationId };
+
+    protected override void Apply(NamespaceIntegrationEvent entity, StackIntegrationEventCreateDto dto)
     {
+        entity.NamespaceId = dto.StackId;
+        entity.IntegrationId = dto.IntegrationId;
+        entity.Trigger = dto.Trigger;
+        entity.Template = dto.Template;
+        entity.Filter = dto.Filter;
+        entity.IsDisabled = dto.IsDisabled;
     }
 
-    protected override StackIntegrationEvent MapToEntity(StackIntegrationEventCreateDto dto, Guid organizationId)
+    protected override StackIntegrationEventReadDto ToDto(NamespaceIntegrationEvent entity) => new()
     {
-        return StackIntegrationEventMapper.ToEntity(dto, organizationId);
+        Id = entity.Id,
+        StackId = entity.NamespaceId,
+        IntegrationId = entity.IntegrationId,
+        Trigger = entity.Trigger,
+        Template = entity.Template,
+        Filter = entity.Filter,
+        IsDisabled = entity.IsDisabled,
+    };
+
+    public override async Task<List<StackIntegrationEventMetadataReadDto>> ListMetadata(Guid organizationId) =>
+        (await repository.ListMetadata(organizationId, q => q.Where(OnRoot)))
+        .Select(m => new StackIntegrationEventMetadataReadDto { Id = m.Id, IntegrationId = m.IntegrationId, StackId = m.NamespaceId })
+        .ToList();
+
+    public override async Task<StackIntegrationEventMetadataReadDto> GetMetadata(Guid id, Guid organizationId)
+    {
+        await EnsureOnRoot(id, organizationId);
+        var m = await repository.GetMetadata(id, organizationId);
+
+        return new StackIntegrationEventMetadataReadDto { Id = m.Id, IntegrationId = m.IntegrationId, StackId = m.NamespaceId };
     }
 
-    protected override StackIntegrationEventReadDto MapToDto(StackIntegrationEvent entity)
-    {
-        return StackIntegrationEventMapper.ToDto(entity);
-    }
+    public Task<List<StackIntegrationEventReadDto>> ListByIntegration(Guid integrationId, Guid organizationId) =>
+        ListWhere(organizationId, e => e.IntegrationId == integrationId);
 
-    protected override StackIntegrationEventMetadataReadDto MapToMetadataDto(StackIntegrationEventMetadata view)
-    {
-        return StackIntegrationEventMapper.ToMetadataDto(view);
-    }
-
-    protected override void UpdateEntityFromDto(StackIntegrationEvent entity, StackIntegrationEventUpdateDto dto)
-    {
-        StackIntegrationEventMapper.UpdateEntity(entity, dto);
-    }
-
-    public async Task<List<StackIntegrationEventReadDto>> ListByIntegration(Guid integrationId, Guid organizationId)
-    {
-        var entities = await SecuredRepository.ListByIntegration(integrationId, organizationId);
-        return entities.Select(MapToDto).ToList();
-    }
-
-    public async Task<List<StackIntegrationEventReadDto>> ListByStack(Guid stackId, Guid organizationId)
-    {
-        var entities = await SecuredRepository.ListByStack(stackId, organizationId);
-        return entities.Select(MapToDto).ToList();
-    }
+    public Task<List<StackIntegrationEventReadDto>> ListByStack(Guid stackId, Guid organizationId) =>
+        ListWhere(organizationId, e => e.NamespaceId == stackId);
 }

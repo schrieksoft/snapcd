@@ -37378,6 +37378,9 @@ paths:
         - `Organization.StackContributor`
         - `Stack.Contributor`
         - `Stack.Owner`
+        - `Namespace.Contributor`
+        - `Namespace.NestedNamespaceContributor`
+        - `Namespace.Owner`
       parameters:
       - name: organizationId
         in: path
@@ -37421,6 +37424,9 @@ paths:
         - Organization.StackContributor
         - Stack.Contributor
         - Stack.Owner
+        - Namespace.Contributor
+        - Namespace.NestedNamespaceContributor
+        - Namespace.Owner
     get:
       tags:
       - StackIntegrationEvent
@@ -37441,6 +37447,11 @@ paths:
         - `Stack.Contributor`
         - `Stack.Owner`
         - `Stack.Reader`
+        - `Namespace.Contributor`
+        - `Namespace.NestedNamespaceContributor`
+        - `Namespace.NestedNamespaceReader`
+        - `Namespace.Owner`
+        - `Namespace.Reader`
         - `Integration.Contributor`
         - `Integration.Owner`
         - `Integration.Reader`
@@ -37484,6 +37495,11 @@ paths:
         - Stack.Contributor
         - Stack.Owner
         - Stack.Reader
+        - Namespace.Contributor
+        - Namespace.NestedNamespaceContributor
+        - Namespace.NestedNamespaceReader
+        - Namespace.Owner
+        - Namespace.Reader
         - Integration.Contributor
         - Integration.Owner
         - Integration.Reader
@@ -37508,6 +37524,11 @@ paths:
         - `Stack.Contributor`
         - `Stack.Owner`
         - `Stack.Reader`
+        - `Namespace.Contributor`
+        - `Namespace.NestedNamespaceContributor`
+        - `Namespace.NestedNamespaceReader`
+        - `Namespace.Owner`
+        - `Namespace.Reader`
         - `Integration.Contributor`
         - `Integration.Owner`
         - `Integration.Reader`
@@ -37558,6 +37579,11 @@ paths:
         - Stack.Contributor
         - Stack.Owner
         - Stack.Reader
+        - Namespace.Contributor
+        - Namespace.NestedNamespaceContributor
+        - Namespace.NestedNamespaceReader
+        - Namespace.Owner
+        - Namespace.Reader
         - Integration.Contributor
         - Integration.Owner
         - Integration.Reader
@@ -37582,6 +37608,11 @@ paths:
         - `Stack.Contributor`
         - `Stack.Owner`
         - `Stack.Reader`
+        - `Namespace.Contributor`
+        - `Namespace.NestedNamespaceContributor`
+        - `Namespace.NestedNamespaceReader`
+        - `Namespace.Owner`
+        - `Namespace.Reader`
         - `Integration.Contributor`
         - `Integration.Owner`
         - `Integration.Reader`
@@ -37632,6 +37663,11 @@ paths:
         - Stack.Contributor
         - Stack.Owner
         - Stack.Reader
+        - Namespace.Contributor
+        - Namespace.NestedNamespaceContributor
+        - Namespace.NestedNamespaceReader
+        - Namespace.Owner
+        - Namespace.Reader
         - Integration.Contributor
         - Integration.Owner
         - Integration.Reader
@@ -37656,6 +37692,11 @@ paths:
         - `Stack.Contributor`
         - `Stack.Owner`
         - `Stack.Reader`
+        - `Namespace.Contributor`
+        - `Namespace.NestedNamespaceContributor`
+        - `Namespace.NestedNamespaceReader`
+        - `Namespace.Owner`
+        - `Namespace.Reader`
         - `Integration.Contributor`
         - `Integration.Owner`
         - `Integration.Reader`
@@ -37700,6 +37741,11 @@ paths:
         - Stack.Contributor
         - Stack.Owner
         - Stack.Reader
+        - Namespace.Contributor
+        - Namespace.NestedNamespaceContributor
+        - Namespace.NestedNamespaceReader
+        - Namespace.Owner
+        - Namespace.Reader
         - Integration.Contributor
         - Integration.Owner
         - Integration.Reader
@@ -37719,6 +37765,9 @@ paths:
         - `Organization.StackContributor`
         - `Stack.Contributor`
         - `Stack.Owner`
+        - `Namespace.Contributor`
+        - `Namespace.NestedNamespaceContributor`
+        - `Namespace.Owner`
       parameters:
       - name: organizationId
         in: path
@@ -37769,6 +37818,9 @@ paths:
         - Organization.StackContributor
         - Stack.Contributor
         - Stack.Owner
+        - Namespace.Contributor
+        - Namespace.NestedNamespaceContributor
+        - Namespace.Owner
     delete:
       tags:
       - StackIntegrationEvent
@@ -37785,6 +37837,9 @@ paths:
         - `Organization.StackContributor`
         - `Stack.Contributor`
         - `Stack.Owner`
+        - `Namespace.Contributor`
+        - `Namespace.NestedNamespaceContributor`
+        - `Namespace.Owner`
       parameters:
       - name: organizationId
         in: path
@@ -37812,6 +37867,9 @@ paths:
         - Organization.StackContributor
         - Stack.Contributor
         - Stack.Owner
+        - Namespace.Contributor
+        - Namespace.NestedNamespaceContributor
+        - Namespace.Owner
   /api/{organizationId}/StackIntegrationEvent/Metadata:
     get:
       tags:
@@ -37833,6 +37891,11 @@ paths:
         - `Stack.Contributor`
         - `Stack.Owner`
         - `Stack.Reader`
+        - `Namespace.Contributor`
+        - `Namespace.NestedNamespaceContributor`
+        - `Namespace.NestedNamespaceReader`
+        - `Namespace.Owner`
+        - `Namespace.Reader`
         - `Integration.Contributor`
         - `Integration.Owner`
         - `Integration.Reader`
@@ -37876,6 +37939,11 @@ paths:
         - Stack.Contributor
         - Stack.Owner
         - Stack.Reader
+        - Namespace.Contributor
+        - Namespace.NestedNamespaceContributor
+        - Namespace.NestedNamespaceReader
+        - Namespace.Owner
+        - Namespace.Reader
         - Integration.Contributor
         - Integration.Owner
         - Integration.Reader
@@ -37900,6 +37968,11 @@ paths:
         - `Stack.Contributor`
         - `Stack.Owner`
         - `Stack.Reader`
+        - `Namespace.Contributor`
+        - `Namespace.NestedNamespaceContributor`
+        - `Namespace.NestedNamespaceReader`
+        - `Namespace.Owner`
+        - `Namespace.Reader`
         - `Integration.Contributor`
         - `Integration.Owner`
         - `Integration.Reader`
@@ -37944,6 +38017,11 @@ paths:
         - Stack.Contributor
         - Stack.Owner
         - Stack.Reader
+        - Namespace.Contributor
+        - Namespace.NestedNamespaceContributor
+        - Namespace.NestedNamespaceReader
+        - Namespace.Owner
+        - Namespace.Reader
         - Integration.Contributor
         - Integration.Owner
         - Integration.Reader
@@ -37964,6 +38042,9 @@ paths:
         - `Organization.StackContributor`
         - `Stack.Contributor`
         - `Stack.Owner`
+        - `Namespace.Contributor`
+        - `Namespace.NestedNamespaceContributor`
+        - `Namespace.Owner`
       parameters:
       - name: organizationId
         in: path
@@ -38007,6 +38088,9 @@ paths:
         - Organization.StackContributor
         - Stack.Contributor
         - Stack.Owner
+        - Namespace.Contributor
+        - Namespace.NestedNamespaceContributor
+        - Namespace.Owner
     get:
       tags:
       - StackMission
@@ -38027,6 +38111,11 @@ paths:
         - `Stack.Contributor`
         - `Stack.Owner`
         - `Stack.Reader`
+        - `Namespace.Contributor`
+        - `Namespace.NestedNamespaceContributor`
+        - `Namespace.NestedNamespaceReader`
+        - `Namespace.Owner`
+        - `Namespace.Reader`
         - `Agent.Contributor`
         - `Agent.Owner`
         - `Agent.Reader`
@@ -38070,6 +38159,11 @@ paths:
         - Stack.Contributor
         - Stack.Owner
         - Stack.Reader
+        - Namespace.Contributor
+        - Namespace.NestedNamespaceContributor
+        - Namespace.NestedNamespaceReader
+        - Namespace.Owner
+        - Namespace.Reader
         - Agent.Contributor
         - Agent.Owner
         - Agent.Reader
@@ -38094,6 +38188,11 @@ paths:
         - `Stack.Contributor`
         - `Stack.Owner`
         - `Stack.Reader`
+        - `Namespace.Contributor`
+        - `Namespace.NestedNamespaceContributor`
+        - `Namespace.NestedNamespaceReader`
+        - `Namespace.Owner`
+        - `Namespace.Reader`
         - `Agent.Contributor`
         - `Agent.Owner`
         - `Agent.Reader`
@@ -38144,6 +38243,11 @@ paths:
         - Stack.Contributor
         - Stack.Owner
         - Stack.Reader
+        - Namespace.Contributor
+        - Namespace.NestedNamespaceContributor
+        - Namespace.NestedNamespaceReader
+        - Namespace.Owner
+        - Namespace.Reader
         - Agent.Contributor
         - Agent.Owner
         - Agent.Reader
@@ -38168,6 +38272,11 @@ paths:
         - `Stack.Contributor`
         - `Stack.Owner`
         - `Stack.Reader`
+        - `Namespace.Contributor`
+        - `Namespace.NestedNamespaceContributor`
+        - `Namespace.NestedNamespaceReader`
+        - `Namespace.Owner`
+        - `Namespace.Reader`
         - `Agent.Contributor`
         - `Agent.Owner`
         - `Agent.Reader`
@@ -38218,6 +38327,11 @@ paths:
         - Stack.Contributor
         - Stack.Owner
         - Stack.Reader
+        - Namespace.Contributor
+        - Namespace.NestedNamespaceContributor
+        - Namespace.NestedNamespaceReader
+        - Namespace.Owner
+        - Namespace.Reader
         - Agent.Contributor
         - Agent.Owner
         - Agent.Reader
@@ -38242,6 +38356,11 @@ paths:
         - `Stack.Contributor`
         - `Stack.Owner`
         - `Stack.Reader`
+        - `Namespace.Contributor`
+        - `Namespace.NestedNamespaceContributor`
+        - `Namespace.NestedNamespaceReader`
+        - `Namespace.Owner`
+        - `Namespace.Reader`
         - `Agent.Contributor`
         - `Agent.Owner`
         - `Agent.Reader`
@@ -38286,6 +38405,11 @@ paths:
         - Stack.Contributor
         - Stack.Owner
         - Stack.Reader
+        - Namespace.Contributor
+        - Namespace.NestedNamespaceContributor
+        - Namespace.NestedNamespaceReader
+        - Namespace.Owner
+        - Namespace.Reader
         - Agent.Contributor
         - Agent.Owner
         - Agent.Reader
@@ -38305,6 +38429,9 @@ paths:
         - `Organization.StackContributor`
         - `Stack.Contributor`
         - `Stack.Owner`
+        - `Namespace.Contributor`
+        - `Namespace.NestedNamespaceContributor`
+        - `Namespace.Owner`
       parameters:
       - name: organizationId
         in: path
@@ -38355,6 +38482,9 @@ paths:
         - Organization.StackContributor
         - Stack.Contributor
         - Stack.Owner
+        - Namespace.Contributor
+        - Namespace.NestedNamespaceContributor
+        - Namespace.Owner
     delete:
       tags:
       - StackMission
@@ -38371,6 +38501,9 @@ paths:
         - `Organization.StackContributor`
         - `Stack.Contributor`
         - `Stack.Owner`
+        - `Namespace.Contributor`
+        - `Namespace.NestedNamespaceContributor`
+        - `Namespace.Owner`
       parameters:
       - name: organizationId
         in: path
@@ -38398,6 +38531,9 @@ paths:
         - Organization.StackContributor
         - Stack.Contributor
         - Stack.Owner
+        - Namespace.Contributor
+        - Namespace.NestedNamespaceContributor
+        - Namespace.Owner
   /api/{organizationId}/StackMission/Metadata:
     get:
       tags:
@@ -38419,6 +38555,11 @@ paths:
         - `Stack.Contributor`
         - `Stack.Owner`
         - `Stack.Reader`
+        - `Namespace.Contributor`
+        - `Namespace.NestedNamespaceContributor`
+        - `Namespace.NestedNamespaceReader`
+        - `Namespace.Owner`
+        - `Namespace.Reader`
         - `Agent.Contributor`
         - `Agent.Owner`
         - `Agent.Reader`
@@ -38462,6 +38603,11 @@ paths:
         - Stack.Contributor
         - Stack.Owner
         - Stack.Reader
+        - Namespace.Contributor
+        - Namespace.NestedNamespaceContributor
+        - Namespace.NestedNamespaceReader
+        - Namespace.Owner
+        - Namespace.Reader
         - Agent.Contributor
         - Agent.Owner
         - Agent.Reader
@@ -38486,6 +38632,11 @@ paths:
         - `Stack.Contributor`
         - `Stack.Owner`
         - `Stack.Reader`
+        - `Namespace.Contributor`
+        - `Namespace.NestedNamespaceContributor`
+        - `Namespace.NestedNamespaceReader`
+        - `Namespace.Owner`
+        - `Namespace.Reader`
         - `Agent.Contributor`
         - `Agent.Owner`
         - `Agent.Reader`
@@ -38530,6 +38681,11 @@ paths:
         - Stack.Contributor
         - Stack.Owner
         - Stack.Reader
+        - Namespace.Contributor
+        - Namespace.NestedNamespaceContributor
+        - Namespace.NestedNamespaceReader
+        - Namespace.Owner
+        - Namespace.Reader
         - Agent.Contributor
         - Agent.Owner
         - Agent.Reader
@@ -41306,6 +41462,9 @@ paths:
         - `Stack.Contributor`
         - `Stack.Owner`
         - `Stack.Reader`
+        - `Namespace.Contributor`
+        - `Namespace.Owner`
+        - `Namespace.Reader`
       parameters:
       - name: organizationId
         in: path
@@ -41343,6 +41502,9 @@ paths:
         - Stack.Contributor
         - Stack.Owner
         - Stack.Reader
+        - Namespace.Contributor
+        - Namespace.Owner
+        - Namespace.Reader
   /api/{organizationId}/StackSecret/Metadata/ByName/{name}:
     get:
       tags:
@@ -41362,6 +41524,9 @@ paths:
         - `Stack.Contributor`
         - `Stack.Owner`
         - `Stack.Reader`
+        - `Namespace.Contributor`
+        - `Namespace.Owner`
+        - `Namespace.Reader`
       parameters:
       - name: organizationId
         in: path
@@ -41399,6 +41564,9 @@ paths:
         - Stack.Contributor
         - Stack.Owner
         - Stack.Reader
+        - Namespace.Contributor
+        - Namespace.Owner
+        - Namespace.Reader
   /api/{organizationId}/StackSecret:
     post:
       tags:
@@ -41415,6 +41583,8 @@ paths:
         - `Organization.StackContributor`
         - `Stack.Contributor`
         - `Stack.Owner`
+        - `Namespace.Contributor`
+        - `Namespace.Owner`
       parameters:
       - name: organizationId
         in: path
@@ -41457,6 +41627,8 @@ paths:
         - Organization.StackContributor
         - Stack.Contributor
         - Stack.Owner
+        - Namespace.Contributor
+        - Namespace.Owner
     get:
       tags:
       - StackSecret
@@ -41475,6 +41647,9 @@ paths:
         - `Stack.Contributor`
         - `Stack.Owner`
         - `Stack.Reader`
+        - `Namespace.Contributor`
+        - `Namespace.Owner`
+        - `Namespace.Reader`
       parameters:
       - name: organizationId
         in: path
@@ -41513,6 +41688,9 @@ paths:
         - Stack.Contributor
         - Stack.Owner
         - Stack.Reader
+        - Namespace.Contributor
+        - Namespace.Owner
+        - Namespace.Reader
   /api/{organizationId}/StackSecret/{id}:
     get:
       tags:
@@ -41532,6 +41710,9 @@ paths:
         - `Stack.Contributor`
         - `Stack.Owner`
         - `Stack.Reader`
+        - `Namespace.Contributor`
+        - `Namespace.Owner`
+        - `Namespace.Reader`
       parameters:
       - name: organizationId
         in: path
@@ -41571,6 +41752,9 @@ paths:
         - Stack.Contributor
         - Stack.Owner
         - Stack.Reader
+        - Namespace.Contributor
+        - Namespace.Owner
+        - Namespace.Reader
     put:
       tags:
       - StackSecret
@@ -41586,6 +41770,8 @@ paths:
         - `Organization.StackContributor`
         - `Stack.Contributor`
         - `Stack.Owner`
+        - `Namespace.Contributor`
+        - `Namespace.Owner`
       parameters:
       - name: organizationId
         in: path
@@ -41635,6 +41821,8 @@ paths:
         - Organization.StackContributor
         - Stack.Contributor
         - Stack.Owner
+        - Namespace.Contributor
+        - Namespace.Owner
     delete:
       tags:
       - StackSecret
@@ -41650,6 +41838,8 @@ paths:
         - `Organization.StackContributor`
         - `Stack.Contributor`
         - `Stack.Owner`
+        - `Namespace.Contributor`
+        - `Namespace.Owner`
       parameters:
       - name: organizationId
         in: path
@@ -41676,6 +41866,8 @@ paths:
         - Organization.StackContributor
         - Stack.Contributor
         - Stack.Owner
+        - Namespace.Contributor
+        - Namespace.Owner
   /api/{organizationId}/StackSecret/Metadata:
     get:
       tags:
@@ -41695,6 +41887,9 @@ paths:
         - `Stack.Contributor`
         - `Stack.Owner`
         - `Stack.Reader`
+        - `Namespace.Contributor`
+        - `Namespace.Owner`
+        - `Namespace.Reader`
       parameters:
       - name: organizationId
         in: path
@@ -41733,6 +41928,9 @@ paths:
         - Stack.Contributor
         - Stack.Owner
         - Stack.Reader
+        - Namespace.Contributor
+        - Namespace.Owner
+        - Namespace.Reader
   /api/{organizationId}/StackSecret/Metadata/{id}:
     get:
       tags:
@@ -41752,6 +41950,9 @@ paths:
         - `Stack.Contributor`
         - `Stack.Owner`
         - `Stack.Reader`
+        - `Namespace.Contributor`
+        - `Namespace.Owner`
+        - `Namespace.Reader`
       parameters:
       - name: organizationId
         in: path
@@ -41791,6 +41992,9 @@ paths:
         - Stack.Contributor
         - Stack.Owner
         - Stack.Reader
+        - Namespace.Contributor
+        - Namespace.Owner
+        - Namespace.Reader
 components:
   schemas:
     AgentCreateDto:

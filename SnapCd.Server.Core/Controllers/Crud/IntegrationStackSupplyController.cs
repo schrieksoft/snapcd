@@ -7,6 +7,7 @@
 // for terms covering either use.
 
 using Microsoft.AspNetCore.Mvc;
+using SnapCd.Server.Core.Misc.Attributes;
 using SnapCd.Contracts.Constants;
 using SnapCd.Contracts.Dto.IntegrationStackSupplies;
 using SnapCd.Server.Core.Controllers.Crud.Generic;
@@ -21,21 +22,8 @@ using SnapCd.Server.Core.Views.Metadata;
 namespace SnapCd.Server.Core.Controllers.Crud;
 
 [Route(ControllerEndpoints.IntegrationStackSupply)]
-public class IntegrationStackSupplyController : GenericCrudController<
-    IntegrationStackSupply, IntegrationStackSupplyMetadata,
-    IntegrationStackSupplyCreateDto,
-    IntegrationStackSupplyUpdateDto,
-    IntegrationStackSupplyReadDto,
-    IntegrationStackSupplyMetadataReadDto,
-    IntegrationStackSupplySecuredRepository,
-    IntegrationStackSupplyRepository,
-    IntegrationStackSupplyService,
-    IntegrationStackSupplyCreatedEvent,
-    IntegrationStackSupplyUpdatedEvent,
-    IntegrationStackSupplyDeletedEvent,
-    IntegrationStackSupplyRepositorySettings>
+[PermissionSource(Repository = typeof(IntegrationNamespaceSupplySecuredRepository))]
+public class IntegrationStackSupplyController(IntegrationStackSupplyService service)
+    : StackChildController<IntegrationStackSupplyService, IntegrationStackSupplyCreateDto, IntegrationStackSupplyUpdateDto, IntegrationStackSupplyReadDto, IntegrationStackSupplyMetadataReadDto>(service)
 {
-    public IntegrationStackSupplyController(IntegrationStackSupplyService service) : base(service)
-    {
-    }
 }

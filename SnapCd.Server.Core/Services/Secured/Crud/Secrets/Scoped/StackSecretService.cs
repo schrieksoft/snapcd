@@ -6,55 +6,69 @@
 // Snap CD Source-Available License (including any Competing Product as defined therein). Contact info@snapcd.io
 // for terms covering either use.
 
+using System.Linq.Expressions;
+using Microsoft.EntityFrameworkCore;
 using SnapCd.Contracts.Dto.Secrets.Scoped;
+using SnapCd.Server.Core.Database;
 using SnapCd.Server.Core.Entities.Definition.Secrets.Scoped;
-using SnapCd.Server.Core.Events.Repository.Organization;
-using SnapCd.Server.Core.Mappers;
-using SnapCd.Server.Core.Repositories.Organizations.Nonsecured.Secrets;
+using SnapCd.Server.Core.Misc.Exceptions;
 using SnapCd.Server.Core.Repositories.Organizations.Secured.Secrets.Scoped;
 using SnapCd.Server.Core.Services.Secured.Crud.Generic;
-using SnapCd.Server.Core.Settings.Repositories;
-using SnapCd.Server.Core.Views.Metadata;
 
 namespace SnapCd.Server.Core.Services.Secured.Crud.Secrets.Scoped;
 
-public class StackSecretService : GenericCrudService<StackSecret, StackSecretMetadata, StackSecretDto, StackSecretDto, StackSecretDto, StackSecretMetadataReadDto, StackSecretSecuredRepository, StackSecretRepository, StackSecretCreatedEvent, StackSecretUpdatedEvent,
-    StackSecretDeletedEvent, StackSecretRepositorySettings>
+public class StackSecretService(NamespaceSecretSecuredRepository repository)
+    : StackChildService<NamespaceSecret, StackSecretDto, StackSecretDto, StackSecretDto, StackSecretMetadataReadDto>(repository)
 {
-    public StackSecretService(
-        StackSecretSecuredRepository securedRepository
-    ) : base(securedRepository)
+    protected override SnapCdDbContext Db => repository.Repository.DbContext;
+
+    protected override Expression<Func<NamespaceSecret, bool>> OnRoot =>
+        e => Db.Namespaces.Any(n => n.Id == e.NamespaceId && n.ParentNamespaceId == null && n.Id == n.StackId);
+
+    protected override Guid StackIdOf(StackSecretDto dto) => dto.StackId;
+
+    protected override NamespaceSecret New(Guid organizationId) => new() { Id = Guid.NewGuid(), OrganizationId = organizationId };
+
+    protected override void Apply(NamespaceSecret entity, StackSecretDto dto)
     {
+        entity.NamespaceId = dto.StackId;
+        entity.Name = dto.Name;
     }
 
-    protected override StackSecret MapToEntity(StackSecretDto dto, Guid organizationId)
+    protected override StackSecretDto ToDto(NamespaceSecret entity) => new()
     {
-        return StackSecretMapper.ToEntity(dto, organizationId);
+        Id = entity.Id,
+        Name = entity.Name,
+        StackId = entity.NamespaceId
+    };
+
+    public override async Task<List<StackSecretMetadataReadDto>> ListMetadata(Guid organizationId) =>
+        (await repository.ListMetadata(organizationId, q => q.Where(OnRoot)))
+        .Select(m => new StackSecretMetadataReadDto { Id = m.Id, Name = m.Name, StackId = m.NamespaceId })
+        .ToList();
+
+    public override async Task<StackSecretMetadataReadDto> GetMetadata(Guid id, Guid organizationId)
+    {
+        await EnsureOnRoot(id, organizationId);
+        var m = await repository.GetMetadata(id, organizationId);
+
+        return new StackSecretMetadataReadDto { Id = m.Id, Name = m.Name, StackId = m.NamespaceId };
     }
 
-    protected override StackSecretDto MapToDto(StackSecret entity)
-    {
-        return StackSecretMapper.ToDto(entity);
-    }
+    public async Task<StackSecretDto> GetByName(string name, Guid organizationId) =>
+        await Get(await IdByName(name, organizationId), organizationId);
 
-    protected override StackSecretMetadataReadDto MapToMetadataDto(StackSecretMetadata view)
-    {
-        return StackSecretMapper.ToMetadataDto(view);
-    }
+    public async Task<StackSecretMetadataReadDto> GetMetadataByName(string name, Guid organizationId) =>
+        await GetMetadata(await IdByName(name, organizationId), organizationId);
 
-    protected override void UpdateEntityFromDto(StackSecret entity, StackSecretDto dto)
+    private async Task<Guid> IdByName(string name, Guid organizationId)
     {
-        StackSecretMapper.UpdateEntity(entity, dto);
-    }
+        var id = await Db.Set<NamespaceSecret>()
+            .Where(s => s.Name == name && s.OrganizationId == organizationId)
+            .Where(OnRoot)
+            .Select(s => (Guid?)s.Id)
+            .SingleOrDefaultAsync();
 
-    public async Task<StackSecretDto> GetByName(string name, Guid organizationId)
-    {
-        return await GetByCriteria(repo => repo.GetByName(name, organizationId, null));
-    }
-
-    public async Task<StackSecretMetadataReadDto> GetMetadataByName(string name, Guid organizationId)
-    {
-        var view = await SecuredRepository.GetMetadataByName(name, organizationId);
-        return StackSecretMapper.ToMetadataDto(view);
+        return id ?? throw new EntityNotFoundException($"Stack Secret with Name {name} not found.");
     }
 }

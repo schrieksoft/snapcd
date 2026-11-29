@@ -7,6 +7,7 @@
 // for terms covering either use.
 
 using Microsoft.AspNetCore.Mvc;
+using SnapCd.Server.Core.Misc.Attributes;
 using SnapCd.Contracts.Constants;
 using SnapCd.Contracts.Dto.Missions;
 using SnapCd.Contracts.Mcp;
@@ -24,25 +25,11 @@ namespace SnapCd.Server.Core.Controllers.Crud;
 
 [Route(ControllerEndpoints.StackMission)]
 [McpEntity(Singular = "StackMission", Plural = "StackMissions")]
-public class StackMissionController : GenericCrudController<
-    StackMission, StackMissionMetadata,
-    StackMissionCreateDto,
-    StackMissionUpdateDto,
-    StackMissionReadDto,
-    StackMissionMetadataReadDto,
-    StackMissionSecuredRepository,
-    StackMissionRepository,
-    StackMissionService,
-    StackMissionCreatedEvent,
-    StackMissionUpdatedEvent,
-    StackMissionDeletedEvent,
-    StackMissionRepositorySettings>
+[PermissionSource(Repository = typeof(NamespaceMissionSecuredRepository))]
+public class StackMissionController(StackMissionService service)
+    : StackChildController<StackMissionService, StackMissionCreateDto, StackMissionUpdateDto, StackMissionReadDto, StackMissionMetadataReadDto>(service)
 {
-    public StackMissionController(StackMissionService service) : base(service)
-    {
-    }
-
-    [HttpPost]
+[HttpPost]
     [ExposeAsMcpTool(Instructions = "Fires for events on modules within the targeted Stack.")]
     public override Task<ActionResult<StackMissionReadDto>> Create(Guid organizationId, StackMissionCreateDto dto)
         => base.Create(organizationId, dto);

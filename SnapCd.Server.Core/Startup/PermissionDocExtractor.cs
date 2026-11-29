@@ -205,7 +205,8 @@ public static class PermissionDocExtractor
 
         var baseDefinition = method.GetBaseDefinition();
         if (baseDefinition.DeclaringType is { IsGenericType: true } declaring
-            && declaring.GetGenericTypeDefinition() == typeof(GenericCrudController<,,,,,,,,,,,,>))
+            && (declaring.GetGenericTypeDefinition() == typeof(GenericCrudController<,,,,,,,,,,,,>)
+                || declaring.GetGenericTypeDefinition() == typeof(StackChildController<,,,,>)))
         {
             return baseDefinition.Name switch
             {

@@ -7,53 +7,51 @@
 // for terms covering either use.
 
 using SnapCd.Contracts.Dto.RunnerStackSupplies;
+using SnapCd.Server.Core.Database;
 using SnapCd.Server.Core.Entities.Definition.RunnerSupplies;
-using SnapCd.Server.Core.Events.Repository.Organization;
-using SnapCd.Server.Core.Mappers;
-using SnapCd.Server.Core.Repositories.Organizations.Nonsecured.RunnerSupplies;
 using SnapCd.Server.Core.Repositories.Organizations.Secured.RunnerSupplies;
 using SnapCd.Server.Core.Services.Secured.Crud.Generic;
-using SnapCd.Server.Core.Settings.Repositories;
-using SnapCd.Server.Core.Views.Metadata;
+using System.Linq.Expressions;
 
 namespace SnapCd.Server.Core.Services.Secured.Crud;
 
-public class RunnerStackSupplyService : GenericCrudService<
-    RunnerStackSupply, RunnerStackSupplyMetadata,
-    RunnerStackSupplyCreateDto,
-    RunnerStackSupplyUpdateDto,
-    RunnerStackSupplyReadDto,
-    RunnerStackSupplyMetadataReadDto,
-    RunnerStackSupplySecuredRepository,
-    RunnerStackSupplyRepository,
-    RunnerStackSupplyCreatedEvent,
-    RunnerStackSupplyUpdatedEvent,
-    RunnerStackSupplyDeletedEvent,
-    RunnerStackSupplyRepositorySettings>
+public class RunnerStackSupplyService(RunnerNamespaceSupplySecuredRepository repository)
+    : StackChildService<RunnerNamespaceSupply, RunnerStackSupplyCreateDto, RunnerStackSupplyUpdateDto, RunnerStackSupplyReadDto, RunnerStackSupplyMetadataReadDto>(repository)
 {
-    public RunnerStackSupplyService(
-        RunnerStackSupplySecuredRepository securedRepository) : base(securedRepository)
+    protected override SnapCdDbContext Db => repository.Repository.DbContext;
+
+    protected override Expression<Func<RunnerNamespaceSupply, bool>> OnRoot =>
+        e => Db.Namespaces.Any(n => n.Id == e.NamespaceId && n.ParentNamespaceId == null && n.Id == n.StackId);
+
+    protected override Guid StackIdOf(RunnerStackSupplyCreateDto dto) => dto.StackId;
+
+    protected override RunnerNamespaceSupply New(Guid organizationId) => new() { Id = Guid.NewGuid(), OrganizationId = organizationId };
+
+    protected override void Apply(RunnerNamespaceSupply entity, RunnerStackSupplyCreateDto dto)
     {
+        entity.NamespaceId = dto.StackId;
+        entity.RunnerId = dto.RunnerId;
+        // A supply to a Stack reached every Namespace in it.
+        entity.InheritedByDescendants = true;
     }
 
-
-    protected override RunnerStackSupply MapToEntity(RunnerStackSupplyCreateDto dto, Guid organizationId)
+    protected override RunnerStackSupplyReadDto ToDto(RunnerNamespaceSupply entity) => new()
     {
-        return RunnerStackSupplyMapper.ToEntity(dto, organizationId);
-    }
+        Id = entity.Id,
+        StackId = entity.NamespaceId,
+        RunnerId = entity.RunnerId,
+    };
 
-    protected override RunnerStackSupplyReadDto MapToDto(RunnerStackSupply entity)
-    {
-        return RunnerStackSupplyMapper.ToDto(entity);
-    }
+    public override async Task<List<RunnerStackSupplyMetadataReadDto>> ListMetadata(Guid organizationId) =>
+        (await repository.ListMetadata(organizationId, q => q.Where(OnRoot)))
+        .Select(m => new RunnerStackSupplyMetadataReadDto { Id = m.Id, RunnerId = m.RunnerId, StackId = m.NamespaceId })
+        .ToList();
 
-    protected override RunnerStackSupplyMetadataReadDto MapToMetadataDto(RunnerStackSupplyMetadata view)
+    public override async Task<RunnerStackSupplyMetadataReadDto> GetMetadata(Guid id, Guid organizationId)
     {
-        return RunnerStackSupplyMapper.ToMetadataDto(view);
-    }
+        await EnsureOnRoot(id, organizationId);
+        var m = await repository.GetMetadata(id, organizationId);
 
-    protected override void UpdateEntityFromDto(RunnerStackSupply entity, RunnerStackSupplyUpdateDto dto)
-    {
-        RunnerStackSupplyMapper.UpdateEntity(entity, dto);
+        return new RunnerStackSupplyMetadataReadDto { Id = m.Id, RunnerId = m.RunnerId, StackId = m.NamespaceId };
     }
 }

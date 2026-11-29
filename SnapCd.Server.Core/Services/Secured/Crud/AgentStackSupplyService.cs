@@ -7,53 +7,51 @@
 // for terms covering either use.
 
 using SnapCd.Contracts.Dto.AgentStackSupplies;
+using SnapCd.Server.Core.Database;
 using SnapCd.Server.Core.Entities.Definition.AgentSupplies;
-using SnapCd.Server.Core.Events.Repository.Organization;
-using SnapCd.Server.Core.Mappers;
-using SnapCd.Server.Core.Repositories.Organizations.Nonsecured.AgentSupplies;
 using SnapCd.Server.Core.Repositories.Organizations.Secured.AgentSupplies;
 using SnapCd.Server.Core.Services.Secured.Crud.Generic;
-using SnapCd.Server.Core.Settings.Repositories;
-using SnapCd.Server.Core.Views.Metadata;
+using System.Linq.Expressions;
 
 namespace SnapCd.Server.Core.Services.Secured.Crud;
 
-public class AgentStackSupplyService : GenericCrudService<
-    AgentStackSupply, AgentStackSupplyMetadata,
-    AgentStackSupplyCreateDto,
-    AgentStackSupplyUpdateDto,
-    AgentStackSupplyReadDto,
-    AgentStackSupplyMetadataReadDto,
-    AgentStackSupplySecuredRepository,
-    AgentStackSupplyRepository,
-    AgentStackSupplyCreatedEvent,
-    AgentStackSupplyUpdatedEvent,
-    AgentStackSupplyDeletedEvent,
-    AgentStackSupplyRepositorySettings>
+public class AgentStackSupplyService(AgentNamespaceSupplySecuredRepository repository)
+    : StackChildService<AgentNamespaceSupply, AgentStackSupplyCreateDto, AgentStackSupplyUpdateDto, AgentStackSupplyReadDto, AgentStackSupplyMetadataReadDto>(repository)
 {
-    public AgentStackSupplyService(
-        AgentStackSupplySecuredRepository securedRepository) : base(securedRepository)
+    protected override SnapCdDbContext Db => repository.Repository.DbContext;
+
+    protected override Expression<Func<AgentNamespaceSupply, bool>> OnRoot =>
+        e => Db.Namespaces.Any(n => n.Id == e.NamespaceId && n.ParentNamespaceId == null && n.Id == n.StackId);
+
+    protected override Guid StackIdOf(AgentStackSupplyCreateDto dto) => dto.StackId;
+
+    protected override AgentNamespaceSupply New(Guid organizationId) => new() { Id = Guid.NewGuid(), OrganizationId = organizationId };
+
+    protected override void Apply(AgentNamespaceSupply entity, AgentStackSupplyCreateDto dto)
     {
+        entity.NamespaceId = dto.StackId;
+        entity.AgentId = dto.AgentId;
+        // A supply to a Stack reached every Namespace in it.
+        entity.InheritedByDescendants = true;
     }
 
-
-    protected override AgentStackSupply MapToEntity(AgentStackSupplyCreateDto dto, Guid organizationId)
+    protected override AgentStackSupplyReadDto ToDto(AgentNamespaceSupply entity) => new()
     {
-        return AgentStackSupplyMapper.ToEntity(dto, organizationId);
-    }
+        Id = entity.Id,
+        StackId = entity.NamespaceId,
+        AgentId = entity.AgentId,
+    };
 
-    protected override AgentStackSupplyReadDto MapToDto(AgentStackSupply entity)
-    {
-        return AgentStackSupplyMapper.ToDto(entity);
-    }
+    public override async Task<List<AgentStackSupplyMetadataReadDto>> ListMetadata(Guid organizationId) =>
+        (await repository.ListMetadata(organizationId, q => q.Where(OnRoot)))
+        .Select(m => new AgentStackSupplyMetadataReadDto { Id = m.Id, AgentId = m.AgentId, StackId = m.NamespaceId })
+        .ToList();
 
-    protected override AgentStackSupplyMetadataReadDto MapToMetadataDto(AgentStackSupplyMetadata view)
+    public override async Task<AgentStackSupplyMetadataReadDto> GetMetadata(Guid id, Guid organizationId)
     {
-        return AgentStackSupplyMapper.ToMetadataDto(view);
-    }
+        await EnsureOnRoot(id, organizationId);
+        var m = await repository.GetMetadata(id, organizationId);
 
-    protected override void UpdateEntityFromDto(AgentStackSupply entity, AgentStackSupplyUpdateDto dto)
-    {
-        AgentStackSupplyMapper.UpdateEntity(entity, dto);
+        return new AgentStackSupplyMetadataReadDto { Id = m.Id, AgentId = m.AgentId, StackId = m.NamespaceId };
     }
 }

@@ -7,6 +7,7 @@
 // for terms covering either use.
 
 using Microsoft.AspNetCore.Mvc;
+using SnapCd.Server.Core.Misc.Attributes;
 using SnapCd.Contracts.Constants;
 using SnapCd.Contracts.Dto.AgentStackSupplies;
 using SnapCd.Server.Core.Controllers.Crud.Generic;
@@ -26,21 +27,8 @@ public static class AgentStackSupplyCustomEndpointNames
 }
 
 [Route(ControllerEndpoints.AgentStackSupply)]
-public class AgentStackSupplyController : GenericCrudController<
-    AgentStackSupply, AgentStackSupplyMetadata,
-    AgentStackSupplyCreateDto,
-    AgentStackSupplyUpdateDto,
-    AgentStackSupplyReadDto,
-    AgentStackSupplyMetadataReadDto,
-    AgentStackSupplySecuredRepository,
-    AgentStackSupplyRepository,
-    AgentStackSupplyService,
-    AgentStackSupplyCreatedEvent,
-    AgentStackSupplyUpdatedEvent,
-    AgentStackSupplyDeletedEvent,
-    AgentStackSupplyRepositorySettings>
+[PermissionSource(Repository = typeof(AgentNamespaceSupplySecuredRepository))]
+public class AgentStackSupplyController(AgentStackSupplyService service)
+    : StackChildController<AgentStackSupplyService, AgentStackSupplyCreateDto, AgentStackSupplyUpdateDto, AgentStackSupplyReadDto, AgentStackSupplyMetadataReadDto>(service)
 {
-    public AgentStackSupplyController(AgentStackSupplyService service) : base(service)
-    {
-    }
 }

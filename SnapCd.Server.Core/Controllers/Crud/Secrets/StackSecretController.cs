@@ -30,26 +30,10 @@ public static class StackSecretCustomEndpointNames
 }
 
 [Route(ControllerEndpoints.StackSecret)]
-[ApiController]
-[Authorize("BearerPolicy")]
-public class StackSecretController : GenericCrudController<
-    StackSecret, StackSecretMetadata,
-    StackSecretDto,
-    StackSecretDto,
-    StackSecretDto,
-    StackSecretMetadataReadDto,
-    StackSecretSecuredRepository,
-    StackSecretRepository,
-    StackSecretService,
-    StackSecretCreatedEvent, 
-    StackSecretUpdatedEvent, 
-    StackSecretDeletedEvent, 
-    StackSecretRepositorySettings>
+[PermissionSource(Repository = typeof(NamespaceSecretSecuredRepository))]
+public class StackSecretController(StackSecretService service)
+    : StackChildController<StackSecretService, StackSecretDto, StackSecretDto, StackSecretDto, StackSecretMetadataReadDto>(service)
 {
-    public StackSecretController(StackSecretService service) : base(service)
-    {
-    }
-
     [HttpGet($"{StackSecretCustomEndpointNames.GetByName}/{{name}}")]
     public async Task<ActionResult<StackSecretDto>> GetByName(Guid organizationId, string name)
     {
@@ -74,7 +58,7 @@ public class StackSecretController : GenericCrudController<
     }
 
     [HttpGet($"Metadata/{StackSecretCustomEndpointNames.GetByName}/{{name}}")]
-    [PermissionSource(Repository = typeof(StackSecretSecuredRepository), Verb = PermissionVerb.ReadMetadata)]
+    [PermissionSource(Repository = typeof(NamespaceSecretSecuredRepository), Verb = PermissionVerb.ReadMetadata)]
     public async Task<ActionResult<StackSecretMetadataReadDto>> GetMetadataByName(Guid organizationId, string name)
     {
         try
