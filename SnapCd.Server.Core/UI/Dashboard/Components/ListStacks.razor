@@ -177,7 +177,7 @@ else
 
     /// <summary>A name either selects within the page or navigates to one, never both.</summary>
     private RenderFragment StackTitle(NamespaceMetadata stack) => !OnSelected.HasDelegate
-        ? @<MudLink Href="@($"/Tree?stack={stack.Name}")">@GetHighlightedStackName(stack.Name)</MudLink>
+        ? @<MudLink Href="@HierarchyRoute.ForNamespace(stack.Number)">@GetHighlightedStackName(stack.Name)</MudLink>
         : @<span class="tree-node-name"
                 @onclick="@(() => OnSelected.InvokeAsync(HierarchySelection.OfStack(stack.Name)))"
                 @onclick:stopPropagation="true">

@@ -17,12 +17,13 @@ public class NamespaceRoot
     public Guid NamespaceId { get; set; }
     public Guid Id { get; set; }
     public string Name { get; set; } = null!;
+    public int Number { get; set; }
 
     public static IQueryable<NamespaceRoot> Of(SnapCdDbContext db) =>
         from a in db.NamespaceAncestors
         join r in db.Namespaces on a.AncestorNamespaceId equals r.Id
         where r.ParentNamespaceId == null
-        select new NamespaceRoot { NamespaceId = a.NamespaceId, Id = r.Id, Name = r.Name };
+        select new NamespaceRoot { NamespaceId = a.NamespaceId, Id = r.Id, Name = r.Name, Number = r.Number };
 
     public static Task<NamespaceRoot> Of(SnapCdDbContext db, Guid namespaceId, CancellationToken ct = default) =>
         Of(db).SingleAsync(r => r.NamespaceId == namespaceId, ct);

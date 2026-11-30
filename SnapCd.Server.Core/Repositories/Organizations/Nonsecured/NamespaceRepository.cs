@@ -57,7 +57,9 @@ public class NamespaceRepository : GenericRepository<Namespace, NamespaceReadDto
                 Id = e.Id,
                 OrganizationId = e.OrganizationId,
                 Name = e.Name,
-                StackId = roots.Where(r => r.NamespaceId == e.Id).Select(r => r.Id).First()
+                Number = e.Number,
+                StackId = roots.Where(r => r.NamespaceId == e.Id).Select(r => r.Id).First(),
+                RootNumber = roots.Where(r => r.NamespaceId == e.Id).Select(r => r.Number).First()
             };
         }
     }

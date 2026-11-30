@@ -109,6 +109,7 @@
 @code {
     [Parameter] public required Guid NamespaceId { get; set; }
     [Parameter] public required string NamespaceName { get; set; }
+    [Parameter] public required int NamespaceNumber { get; set; }
     [Parameter] public required string StackName { get; set; }
     [Parameter] public List<string> SearchTerms { get; set; } = new();
     [Parameter] public SearchScope SearchScope { get; set; } = SearchScope.Stack;
@@ -132,7 +133,7 @@
 
     /// <summary>A name either selects within the page or navigates to one, never both.</summary>
     private RenderFragment ModuleTitle(ModuleMetadata module) => !OnSelected.HasDelegate
-        ? @<MudLink Href="@($"/Tree?stack={StackName}&namespace={NamespaceName}&module={module.Name}")">@GetHighlightedModuleName(module.Name)</MudLink>
+        ? @<MudLink Href="@HierarchyRoute.ForModule(NamespaceNumber, module.Name)">@GetHighlightedModuleName(module.Name)</MudLink>
         : @<span class="tree-node-name"
                 @onclick="@(() => OnSelected.InvokeAsync(HierarchySelection.OfModule(StackName, NamespaceName, module.Name)))"
                 @onclick:stopPropagation="true">

@@ -64,7 +64,7 @@
             @if (IsSection(Section.Missions))
             {
                 <ManageNamespaceMissions NamespaceId="Namespace.Id" StackId="Namespace.StackId"
-                                         StackName="@StackName"/>
+                                         RootNamespaceNumber="Namespace.RootNumber"/>
             }
         </ChildContent>
     </MudExpansionPanel>
@@ -81,7 +81,7 @@
             @if (IsSection(Section.IntegrationEvents))
             {
                 <ManageNamespaceIntegrationEvents NamespaceId="Namespace.Id" StackId="Namespace.StackId"
-                                                    StackName="@StackName"/>
+                                                    RootNamespaceNumber="Namespace.RootNumber"/>
             }
         </ChildContent>
     </MudExpansionPanel>
@@ -99,7 +99,7 @@
             {
                 <ManageNamespaceSecrets NamespaceId="Namespace.Id"
                                         StackId="Namespace.StackId"
-                                        StackName="@StackName"
+                                        RootNamespaceNumber="Namespace.RootNumber"
                                         PrincipalProvider="@PrincipalProvider"/>
             }
         </ChildContent>
@@ -226,7 +226,6 @@
         : null;
 
     [Parameter] public required NamespaceMetadata Namespace { get; set; }
-    [Parameter] public required string StackName { get; set; }
     [Parameter] public IPrincipalProvider? PrincipalProvider { get; set; }
     [Parameter] public string? InitialSection { get; set; }
     [Parameter] public EventCallback<string?> OnSectionChanged { get; set; }

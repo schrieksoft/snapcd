@@ -29,7 +29,7 @@ public record LogChunkSummary(long Sequence, Guid? ModuleId, IReadOnlyList<strin
 }
 
 /// <summary>Where a probe wave started, for naming it to a reader.</summary>
-public record ProbeWaveOrigin(Guid WaveId, string StackName, string NamespaceName, string ModuleName);
+public record ProbeWaveOrigin(Guid WaveId, int NamespaceNumber, string NamespaceName, string ModuleName);
 
 /// <summary>Values every table's logs share, whatever family they belong to.</summary>
 public static class JobLogs
@@ -258,14 +258,12 @@ public class JobLogReader<TJob, TChunk, TLogEntry>
     {
         if (waveIds.Count == 0) return [];
 
-        var roots = NamespaceRoot.Of(_dbContext);
-
         return await _dbContext.ProbeWaves
             .AsNoTracking()
             .Where(w => waveIds.Contains(w.Id) && w.OrganizationId == organizationId)
             .Select(w => new ProbeWaveOrigin(
                 w.Id,
-                roots.Where(r => r.NamespaceId == w.OriginModuleJob.Module.NamespaceId).Select(r => r.Name).First(),
+                w.OriginModuleJob.Module.Namespace.Number,
                 w.OriginModuleJob.Module.Namespace.Name,
                 w.OriginModuleJob.Module.Name))
             .ToDictionaryAsync(o => o.WaveId);

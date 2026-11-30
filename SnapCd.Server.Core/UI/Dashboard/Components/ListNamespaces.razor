@@ -103,6 +103,7 @@ else
                         <ListModules
                             NamespaceId="@ns.Id"
                             NamespaceName="@ns.Name"
+                            NamespaceNumber="@ns.Number"
                             StackName="@StackName"
                             SearchTerms="@SearchTerms" SearchScope="@SearchScope"
                             OnCreateRequested="OnCreateRequested"
@@ -176,7 +177,7 @@ else
 
     /// <summary>A name either selects within the page or navigates to one, never both.</summary>
     private RenderFragment NamespaceTitle(NamespaceMetadata ns) => !OnSelected.HasDelegate
-        ? @<MudLink Href="@($"/Tree?stack={StackName}&namespace={ns.Name}")">@GetHighlightedNamespaceName(ns.Name)</MudLink>
+        ? @<MudLink Href="@HierarchyRoute.ForNamespace(ns.Number)">@GetHighlightedNamespaceName(ns.Name)</MudLink>
         : @<span class="tree-node-name"
                 @onclick="@(() => OnSelected.InvokeAsync(HierarchySelection.OfNamespace(StackName, ns.Name)))"
                 @onclick:stopPropagation="true">

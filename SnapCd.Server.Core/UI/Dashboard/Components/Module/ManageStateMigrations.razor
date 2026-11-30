@@ -668,16 +668,15 @@ else
             : transfer.ModuleId;
 
         await using var db = await TransferDbContextFactory.CreateDbContextAsync();
-        var roots = NamespaceRoot.Of(db);
         var other = await db.Modules.AsNoTracking()
             .Where(m => m.Id == otherId && m.OrganizationId == OrganizationId)
-            .Select(m => new { m.Name, Namespace = m.Namespace.Name, Stack = roots.Where(r => r.NamespaceId == m.NamespaceId).Select(r => r.Name).First() })
+            .Select(m => new { m.Name, Namespace = m.Namespace.Name, NamespaceNumber = m.Namespace.Number })
             .FirstOrDefaultAsync();
 
         _otherModuleName = other is null ? null : $"{other.Namespace}/{other.Name}";
         _otherModuleHref = other is null
             ? null
-            : $"/Tree?stack={other.Stack}&namespace={other.Namespace}&module={other.Name}&action=StateMigrations";
+            : $"{HierarchyRoute.ForModule(other.NamespaceNumber, other.Name)}&action=StateMigrations";
     }
 
     /// <summary>Answers a transfer this Module has been asked to agree to.</summary>

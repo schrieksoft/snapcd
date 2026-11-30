@@ -80,17 +80,7 @@
                 </div>
                 <MudText Typo="Typo.body2" Class="module-page-subtitle">
                     <span class="module-page-parents">
-                        @if (NamespaceNumber is { } number)
-                        {
-                            <text>In: </text><MudLink Href="@($"{HierarchyRoute.ForNamespace(number)}{_parentQuery}")">@ModuleAddress.Label(_namespaceName, number)</MudLink>
-                        }
-                        else
-                        {
-                            <text>In: </text><MudLink Href="@($"/Tree?stack={StackName}{_parentQuery}")">@StackName</MudLink>
-                            <text> / </text>
-                            <MudLink
-                                Href="@($"/Tree?stack={StackName}&namespace={NamespaceName}{_parentQuery}")">@NamespaceName</MudLink>
-                        }
+                        <text>In: </text><MudLink Href="@($"{NamespaceUrl}{_parentQuery.Replace("?", "&")}")">@ModuleAddress.Label(_namespaceName, _namespaceNumber)</MudLink>
                     </span>
                     @if (_moduleSaga?.ActualResourceCount.HasValue == true
                          || _revisionSummary != null
@@ -209,8 +199,8 @@
                     {
                         <ConfigureModule Module="_module"
                                          StackId="_stackId"
-                                         StackName="@StackName"
-                                         NamespaceName="@NamespaceName"
+                                         NamespaceNumber="_namespaceNumber"
+                                         RootNamespaceNumber="_rootNamespaceNumber"
                                          PrincipalProvider="_literalPrincipalProvider"
                                          InitialSection="@_configureSection"
                                          OnSectionChanged="HandleConfigureSectionChanged"
@@ -220,12 +210,12 @@
 
                     @if (_showing == ShowingType.Outputs)
                     {
-                        <ViewOutputs Module="_module" StackName="@StackName"/>
+                        <ViewOutputs Module="_module"/>
                     }
 
                     @if (_showing == ShowingType.Variables)
                     {
-                        <ViewVariables Module="_module" StackName="@StackName"/>
+                        <ViewVariables Module="_module"/>
                     }
 
                     @if (_showing == ShowingType.StateMigrations)
@@ -385,13 +375,12 @@
 
     private string _namespaceName = "";
 
-    private string NamespaceUrl => NamespaceNumber is { } number
-        ? HierarchyRoute.ForNamespace(number)
-        : $"/Tree?stack={StackName}&namespace={NamespaceName}";
+    private int _namespaceNumber;
+    private int _rootNamespaceNumber;
 
-    private string ModuleUrl(string moduleName) => NamespaceNumber is { } number
-        ? HierarchyRoute.ForModule(number, moduleName)
-        : $"/Tree?stack={StackName}&namespace={NamespaceName}&module={moduleName}";
+    private string NamespaceUrl => HierarchyRoute.ForNamespace(_namespaceNumber);
+
+    private string ModuleUrl(string moduleName) => HierarchyRoute.ForModule(_namespaceNumber, moduleName);
 
     private async Task<Module> LoadModule(ModuleSecuredRepository moduleRepo) => NamespaceNumber is { }
         ? await moduleRepo.Get(_namespaceId, ModuleName, OrganizationId)
@@ -1234,7 +1223,11 @@
 
             // The Module's own navigation would need read on the Namespace; its metadata is enough.
             using var namespaceRepo = NamespaceRepoFactory.Create(_literalPrincipalProvider);
-            _stackId = (await namespaceRepo.GetMetadata(_meta.NamespaceId, OrganizationId)).StackId;
+            var owner = await namespaceRepo.GetMetadata(_meta.NamespaceId, OrganizationId);
+            _stackId = owner.StackId;
+            _namespaceName = owner.Name;
+            _namespaceNumber = owner.Number;
+            _rootNamespaceNumber = owner.RootNumber;
 
             if (!_canRead)
                 return;
@@ -1467,7 +1460,7 @@
             queryParams.Add($"search={Uri.EscapeDataString(Search)}");
 
         var queryString = queryParams.Any() ? "?" + string.Join("&", queryParams) : "";
-        var newUrl = $"/Tree?stack={StackName}&namespace={NamespaceName}&module={ModuleName}{queryString.Replace("?", "&")}";
+        var newUrl = $"{ModuleUrl(ModuleName)}{queryString.Replace("?", "&")}";
         NavigationManager.NavigateTo(newUrl, false);
     }
 

@@ -20,6 +20,7 @@ using SnapCd.Server.Core.Services.Interfaces.Integrations.Codecs;
 using SnapCd.Server.Core.Services.Nonsecured.Integrations;
 using SnapCd.Server.Core.Services.Utils.Integrations;
 using SnapCd.Server.Core.Settings;
+using SnapCd.Server.Core.UI.Dashboard.Components;
 using SnapCd.Server.Core.Views;
 
 namespace SnapCd.Server.Core.Consumers.System.Competing;
@@ -126,7 +127,7 @@ public class IntegrationEventDispatcher :
         var roots = NamespaceRoot.Of(_dbContext);
         var moduleScope = await _dbContext.Modules
             .Where(m => m.Id == moduleId && m.OrganizationId == organizationId)
-            .Select(m => new { m.Name, NamespaceName = m.Namespace.Name, StackName = roots.Where(r => r.NamespaceId == m.NamespaceId).Select(r => r.Name).First() })
+            .Select(m => new { m.Name, NamespaceName = m.Namespace.Name, NamespaceNumber = m.Namespace.Number, StackName = roots.Where(r => r.NamespaceId == m.NamespaceId).Select(r => r.Name).First() })
             .FirstOrDefaultAsync(ct);
         ctx["moduleName"] = moduleScope?.Name ?? "";
         ctx["namespaceName"] = moduleScope?.NamespaceName ?? "";
@@ -135,7 +136,7 @@ public class IntegrationEventDispatcher :
         if (moduleScope is not null && jobId is not null)
         {
             var tab = trigger == IntegrationTrigger.JobAwaitingApproval ? "approvals" : "logs";
-            ctx["jobUrl"] = $"{_serverHost}/Tree?stack={Uri.EscapeDataString(moduleScope.StackName)}&namespace={Uri.EscapeDataString(moduleScope.NamespaceName)}&module={Uri.EscapeDataString(moduleScope.Name)}&action=Jobs&job={jobId}&tab={tab}";
+            ctx["jobUrl"] = $"{_serverHost}{HierarchyRoute.ForModule(moduleScope.NamespaceNumber, moduleScope.Name)}&action=Jobs&job={jobId}&tab={tab}";
         }
         else
         {

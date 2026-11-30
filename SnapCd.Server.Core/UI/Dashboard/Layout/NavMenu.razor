@@ -383,36 +383,32 @@
             if (moduleIds.Any())
             {
                 using var moduleRepo = ModuleRepoFactory.Create(principal);
-                var moduleRoots = moduleRepo.NamespaceRoots();
                 var modules = await moduleRepo.List(orgId, q => q
                     .Where(m => moduleIds.Contains(m.Id))
-                    .Select(m => new { m.Id, m.Name, NamespaceName = m.Namespace.Name, StackName = moduleRoots.Where(r => r.NamespaceId == m.NamespaceId).Select(r => r.Name).First() }));
+                    .Select(m => new { m.Id, m.Name, NamespaceName = m.Namespace.Name, NamespaceNumber = m.Namespace.Number }));
                 moduleLookup = modules.ToDictionary(
                     m => m.Id,
                     m => new FavoriteLink(
                         FavoriteTargetType.Module,
                         m.Name,
-                        $"/Tree?stack={m.StackName}&namespace={m.NamespaceName}&module={m.Name}",
-                        $"{m.StackName}/{m.NamespaceName}/{m.Name}"));
+                        HierarchyRoute.ForModule(m.NamespaceNumber, m.Name),
+                        ModuleAddress.Label(m.NamespaceName, m.NamespaceNumber, m.Name)));
             }
 
             var namespaceLookup = new Dictionary<Guid, FavoriteLink>();
             if (namespaceIds.Any())
             {
                 using var namespaceRepo = NamespaceRepoFactory.Create(principal);
-                var namespaceRoots = namespaceRepo.NamespaceRoots();
                 var namespaces = await namespaceRepo.List(orgId, q => q
                     .Where(n => namespaceIds.Contains(n.Id))
-                    .Select(n => new { n.Id, n.Name, StackName = namespaceRoots.Where(r => r.NamespaceId == n.Id).Select(r => r.Name).First(), IsRoot = n.ParentNamespaceId == null }));
+                    .Select(n => new { n.Id, n.Name, n.Number }));
                 namespaceLookup = namespaces.ToDictionary(
                     n => n.Id,
-                    n => n.IsRoot
-                        ? new FavoriteLink(FavoriteTargetType.Namespace, n.Name, $"/Tree?stack={n.Name}", n.Name)
-                        : new FavoriteLink(
-                            FavoriteTargetType.Namespace,
-                            n.Name,
-                            $"/Tree?stack={n.StackName}&namespace={n.Name}",
-                            $"{n.StackName}/{n.Name}"));
+                    n => new FavoriteLink(
+                        FavoriteTargetType.Namespace,
+                        n.Name,
+                        HierarchyRoute.ForNamespace(n.Number),
+                        ModuleAddress.Label(n.Name, n.Number)));
             }
 
             foreach (var favorite in favorites)

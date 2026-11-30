@@ -219,13 +219,10 @@ else
                                 @switch (favorite.TargetType)
                                 {
                                     case FavoriteTargetType.Module:
-                                        @PathLinks(favorite.StackName, favorite.NamespaceName!, favorite.ModuleName!)
-                                        break;
-                                    case FavoriteTargetType.Namespace when favorite.NamespaceName != null:
-                                        <span class="dash-path"><a href="@($"/Tree?stack={favorite.StackName}")">@favorite.StackName</a><span class="dash-path-sep">/</span><a href="@($"/Tree?stack={favorite.StackName}&namespace={favorite.NamespaceName}")">@favorite.NamespaceName</a></span>
+                                        @PathLinks(favorite.NamespaceName, favorite.NamespaceNumber, favorite.ModuleName!)
                                         break;
                                     default:
-                                        <span class="dash-path"><a href="@($"/Tree?stack={favorite.StackName}")">@favorite.StackName</a></span>
+                                        <span class="dash-path"><a href="@HierarchyRoute.ForNamespace(favorite.NamespaceNumber)">@ModuleAddress.Label(favorite.NamespaceName, favorite.NamespaceNumber)</a></span>
                                         break;
                                 }
                             </span>
@@ -278,18 +275,18 @@ else
                                 <div class="attn-row">
                                     <span class="dash-dot dash-dot-accent"></span>
                                     <span class="attn-main">
-                                        @FormatJobType(item.Approval!.JobType) @PathLinks(item.Approval.StackName, item.Approval.NamespaceName, item.Approval.ModuleName)
+                                        @FormatJobType(item.Approval!.JobType) @PathLinks(item.Approval.NamespaceName, item.Approval.NamespaceNumber, item.Approval.ModuleName)
                                     </span>
                                     <span class="attn-sub">
                                         waiting @FormatWaitTime(item.Approval.TimestampStart) ·
-                                        <a class="attn-action" href="@($"{ModuleUrl(item.Approval.StackName, item.Approval.NamespaceName, item.Approval.ModuleName)}&Job={item.Approval.JobId}&Tab=approvals")">review Job #@item.Approval.JobNumber →</a>
+                                        <a class="attn-action" href="@($"{ModuleUrl(item.Approval.NamespaceNumber, item.Approval.ModuleName)}&Job={item.Approval.JobId}&Tab=approvals")">review Job #@item.Approval.JobNumber →</a>
                                     </span>
                                 </div>
                                 break;
                             case AttentionKind.Failed:
                                 <div class="attn-row">
                                     <span class="dash-dot dash-dot-accent"></span>
-                                    <span class="attn-main">@PathLinks(item.Module!.StackName, item.Module.NamespaceName, item.Module.Name)</span>
+                                    <span class="attn-main">@PathLinks(item.Module.NamespaceName, item.Module.NamespaceNumber, item.Module.Name)</span>
                                     <span class="attn-sub">@FormatActualState(item.Module.ActualState)</span>
                                 </div>
                                 break;
@@ -347,9 +344,9 @@ else
                                     </span>
                                 </td>
                                 <td class="dash-mono">
-                                    <a href="@($"{ModuleUrl(job.StackName, job.NamespaceName, job.ModuleName)}&Job={job.JobId}")">#@job.JobNumber</a>
+                                    <a href="@($"{ModuleUrl(job.NamespaceNumber, job.ModuleName)}&Job={job.JobId}")">#@job.JobNumber</a>
                                 </td>
-                                <td>@PathLinks(job.StackName, job.NamespaceName, job.ModuleName)</td>
+                                <td>@PathLinks(job.NamespaceName, job.NamespaceNumber, job.ModuleName)</td>
                                 <td>@FormatJobType(job.JobType)</td>
                                 <td>@FormatTimeAgo(job.TimestampStart)</td>
                                 <td class="dash-mono">@(FormatDuration(job.TimestampStart, job.TimestampEnd) ?? "—")</td>
@@ -375,7 +372,7 @@ else
                     {
                         <div class="attn-row">
                             <span class="dash-dot dash-dot-running"></span>
-                            <span class="attn-main">@PathLinks(module.StackName, module.NamespaceName, module.Name)</span>
+                            <span class="attn-main">@PathLinks(module.NamespaceName, module.NamespaceNumber, module.Name)</span>
                             @if (module.CurrentJobStart != null)
                             {
                                 <span class="attn-sub dash-mono">@(FormatDuration(module.CurrentJobStart.Value, null))</span>
@@ -400,7 +397,7 @@ else
                     {
                         <div class="attn-row">
                             <span class="dash-dot dash-dot-accent"></span>
-                            <span class="attn-main">@PathLinks(module.StackName, module.NamespaceName, module.Name)</span>
+                            <span class="attn-main">@PathLinks(module.NamespaceName, module.NamespaceNumber, module.Name)</span>
                             <span class="attn-sub">@FormatQueuedReason(module.QueuedReasonValue)</span>
                         </div>
                     }
@@ -822,8 +819,8 @@ else
         await FavoritesModifiedNotificationService.Notify(_principalId);
     }
 
-    private RenderFragment PathLinks(string stack, string ns, string module) =>
-        @<span class="dash-path"><a href="@($"/Tree?stack={stack}")">@stack</a><span class="dash-path-sep">/</span><a href="@($"/Tree?stack={stack}&namespace={ns}")">@ns</a><span class="dash-path-sep">/</span><a href="@($"/Tree?stack={stack}&namespace={ns}&module={module}")">@module</a></span>;
+    private RenderFragment PathLinks(string ns, int number, string module) =>
+        @<span class="dash-path"><a href="@HierarchyRoute.ForNamespace(number)">@ModuleAddress.Label(ns, number)</a><span class="dash-path-sep">/</span><a href="@HierarchyRoute.ForModule(number, module)">@module</a></span>;
 
     protected override async Task OnInitializedAsync()
     {
@@ -980,13 +977,12 @@ else
     private async Task LoadModules()
     {
         using var moduleRepo = ModuleRepoFactory.Create(Principal());
-        var moduleRoots = moduleRepo.NamespaceRoots();
         _modules = await moduleRepo.List(OrganizationId, q => q.Select(m => new ModuleRow
         {
             Id = m.Id,
             Name = m.Name,
             NamespaceName = m.Namespace.Name,
-            StackName = moduleRoots.Where(r => r.NamespaceId == m.NamespaceId).Select(r => r.Name).First(),
+            NamespaceNumber = m.Namespace.Number,
             CurrentStatus = m.ModuleJobs.Where(j => j.IsCurrent == true).Select(j => (ExecutionStatus?)j.Status).FirstOrDefault(),
             CurrentJobStart = m.ModuleJobs.Where(j => j.IsCurrent == true).Select(j => (DateTimeOffset?)j.TimestampStart).FirstOrDefault(),
             // Actual state: most recent finished job that recorded a state headline (same semantics as ModulePage)
@@ -1006,12 +1002,12 @@ else
 
         _queuedModules = _modules
             .Where(m => m.QueuedDesired != null)
-            .OrderBy(m => m.StackName).ThenBy(m => m.NamespaceName).ThenBy(m => m.Name)
+            .OrderBy(m => m.NamespaceName).ThenBy(m => m.NamespaceNumber).ThenBy(m => m.Name)
             .ToList();
 
         _failedModules = _modules
             .Where(m => Classify(m) == FleetState.Failed)
-            .OrderBy(m => m.StackName).ThenBy(m => m.NamespaceName).ThenBy(m => m.Name)
+            .OrderBy(m => m.NamespaceName).ThenBy(m => m.NamespaceNumber).ThenBy(m => m.Name)
             .ToList();
     }
 
@@ -1084,10 +1080,9 @@ else
         if (namespaceIds.Any())
         {
             using var namespaceRepo = NamespaceRepoFactory.Create(Principal());
-            var namespaceRoots = namespaceRepo.NamespaceRoots();
             var namespaces = await namespaceRepo.List(OrganizationId, q => q
                 .Where(n => namespaceIds.Contains(n.Id))
-                .Select(n => new NamespaceNameRow { Id = n.Id, Name = n.Name, StackName = namespaceRoots.Where(r => r.NamespaceId == n.Id).Select(r => r.Name).First(), IsRoot = n.ParentNamespaceId == null }));
+                .Select(n => new NamespaceNameRow { Id = n.Id, Name = n.Name, Number = n.Number }));
             namespaceLookup = namespaces.ToDictionary(n => n.Id);
         }
 
@@ -1102,7 +1097,7 @@ else
                     {
                         Id = favorite.Id,
                         TargetType = FavoriteTargetType.Module,
-                        StackName = module.StackName,
+                        NamespaceNumber = module.NamespaceNumber,
                         NamespaceName = module.NamespaceName,
                         ModuleName = module.Name,
                         ModuleFleetState = Classify(module)
@@ -1113,8 +1108,8 @@ else
                     {
                         Id = favorite.Id,
                         TargetType = FavoriteTargetType.Namespace,
-                        StackName = ns.IsRoot ? ns.Name : ns.StackName,
-                        NamespaceName = ns.IsRoot ? null : ns.Name
+                        NamespaceNumber = ns.Number,
+                        NamespaceName = ns.Name
                     });
                     break;
                 // Unresolvable favorites (target deleted or no longer readable) are silently omitted
@@ -1124,7 +1119,6 @@ else
         // Same presentation as the nav menu: grouped by target type, alphabetical within each group
         _favorites = rows
             .OrderBy(r => r.TargetType)
-            .ThenBy(r => r.StackName, StringComparer.OrdinalIgnoreCase)
             .ThenBy(r => r.NamespaceName, StringComparer.OrdinalIgnoreCase)
             .ThenBy(r => r.ModuleName, StringComparer.OrdinalIgnoreCase)
             .ToList();
@@ -1133,7 +1127,6 @@ else
     private async Task LoadApprovals()
     {
         using var jobRepo = JobRepoFactory.Create(Principal());
-        var jobRoots = jobRepo.NamespaceRoots();
         _pendingApprovals = await jobRepo.List(OrganizationId, q => q
                 .Where(j => j.WaitingForApproval == true && j.Status == ExecutionStatus.Running)
                 .Select(j => new PendingApprovalRow
@@ -1144,7 +1137,7 @@ else
                     TimestampStart = j.TimestampStart,
                     ModuleName = j.Module.Name,
                     NamespaceName = j.Module.Namespace.Name,
-                    StackName = jobRoots.Where(r => r.NamespaceId == j.Module.NamespaceId).Select(r => r.Name).First()
+                    NamespaceNumber = j.Module.Namespace.Number
                 }),
             orderBy: q => q.OrderBy(x => x.TimestampStart));
     }
@@ -1170,7 +1163,6 @@ else
     private async Task<List<ActivityRow>> FetchActivityPage(int page)
     {
         using var jobRepo = JobRepoFactory.Create(Principal());
-        var jobRoots = jobRepo.NamespaceRoots();
         return await jobRepo.List(OrganizationId, q => q
                 .Select(j => new ActivityRow
                 {
@@ -1183,7 +1175,7 @@ else
                     TimestampEnd = j.TimestampEnd,
                     ModuleName = j.Module.Name,
                     NamespaceName = j.Module.Namespace.Name,
-                    StackName = jobRoots.Where(r => r.NamespaceId == j.Module.NamespaceId).Select(r => r.Name).First()
+                    NamespaceNumber = j.Module.Namespace.Number
                 }),
             orderBy: q => q.OrderByDescending(x => x.TimestampStart),
             pageNumber: page,
@@ -1338,7 +1330,7 @@ else
         }
     }
 
-    private static string ModuleUrl(string stack, string ns, string module) => $"/Tree?stack={stack}&namespace={ns}&module={module}";
+    private static string ModuleUrl(int namespaceNumber, string module) => HierarchyRoute.ForModule(namespaceNumber, module);
 
     private static string GetFavoriteGroupLabel(FavoriteTargetType targetType) => targetType switch
     {
@@ -1466,7 +1458,7 @@ else
         public Guid Id { get; set; }
         public string Name { get; set; } = null!;
         public string NamespaceName { get; set; } = null!;
-        public string StackName { get; set; } = null!;
+        public int NamespaceNumber { get; set; }
         public ExecutionStatus? CurrentStatus { get; set; }
         public ActualStateHeadline? ActualState { get; set; }
         public DateTimeOffset? CurrentJobStart { get; set; }
@@ -1485,8 +1477,8 @@ else
     {
         public Guid Id { get; set; }
         public FavoriteTargetType TargetType { get; set; }
-        public string StackName { get; set; } = null!;
-        public string? NamespaceName { get; set; }
+        public int NamespaceNumber { get; set; }
+        public string NamespaceName { get; set; } = null!;
         public string? ModuleName { get; set; }
         public FleetState? ModuleFleetState { get; set; }
     }
@@ -1495,8 +1487,7 @@ else
     {
         public Guid Id { get; set; }
         public string Name { get; set; } = null!;
-        public string StackName { get; set; } = null!;
-        public bool IsRoot { get; set; }
+        public int Number { get; set; }
     }
 
     private class WeekBucket
@@ -1514,7 +1505,7 @@ else
         public DateTimeOffset TimestampStart { get; set; }
         public string ModuleName { get; set; } = null!;
         public string NamespaceName { get; set; } = null!;
-        public string StackName { get; set; } = null!;
+        public int NamespaceNumber { get; set; }
     }
 
     private class ActivityRow
@@ -1528,7 +1519,7 @@ else
         public DateTimeOffset? TimestampEnd { get; set; }
         public string ModuleName { get; set; } = null!;
         public string NamespaceName { get; set; } = null!;
-        public string StackName { get; set; } = null!;
+        public int NamespaceNumber { get; set; }
     }
 
     private class FleetSegment

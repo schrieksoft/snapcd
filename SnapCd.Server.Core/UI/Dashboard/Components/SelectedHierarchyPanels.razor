@@ -79,10 +79,10 @@ else
                 <FavoriteToggle TargetType="FavoriteTargetType.Namespace" TargetId="_namespace.Id"/>
             }
         </div>
-        @if (Selection.Scope == SearchScope.Namespace && Selection.NamespaceNumber == null)
+        @if (Selection.Scope == SearchScope.Namespace && Selection.NamespaceNumber == null && _namespace != null)
         {
             <MudText Typo="Typo.body2" Class="hierarchy-parents">
-                In: <MudLink Href="@HierarchyRoute.ForStack(Selection.StackName)">@Selection.StackName</MudLink>
+                In: <MudLink Href="@HierarchyRoute.ForNamespace(_namespace.RootNumber)">@Selection.StackName</MudLink>
             </MudText>
         }
     </div>
@@ -108,7 +108,6 @@ else
             @if (_namespace != null)
             {
                 <ConfigureNamespace Namespace="_namespace"
-                                    StackName="@Selection.StackName"
                                     PrincipalProvider="_principalProvider"
                                     OnNamespaceDeleted="OnChanged"
                                     OnNamespaceSaved="OnChanged"/>

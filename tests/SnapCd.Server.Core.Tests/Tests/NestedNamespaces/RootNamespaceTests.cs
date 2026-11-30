@@ -125,6 +125,21 @@ public class RootNamespaceTests(Fixture fixture) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task The_metadata_of_a_namespace_carries_its_number_and_the_number_of_its_top()
+    {
+        var root = await CreateRoot();
+        var child = await Create(New(parentId: root.Id));
+        var grandchild = await Create(New(parentId: child.Id));
+
+        var deep = await _asOwner.GetMetadata(grandchild.Id, _scenario.OrganizationId);
+        var top = await _asOwner.GetMetadata(root.Id, _scenario.OrganizationId);
+
+        Assert.Equal(grandchild.Number, deep.Number);
+        Assert.Equal(root.Number, deep.RootNumber);
+        Assert.Equal(root.Number, top.RootNumber);
+    }
+
+    [Fact]
     public async Task A_namespace_read_through_the_service_carries_the_id_of_its_top_as_its_stack()
     {
         var root = await CreateRoot();

@@ -112,7 +112,7 @@
             <MudTabPanel Text="Inherited from the namespaces above" Style="text-transform: none">
                 <div style="opacity: 0.6;">
                     <MudText Typo="Typo.caption" Class="mb-2">
-                        Manage these from <MudLink Typo="Typo.caption" Style="font-weight: bold; color: var(--snap-accent, #E85D1A); text-decoration: underline;" Href="@($"/Tree?stack={StackName}&action=configure&section=integrationevents")">here</MudLink>.
+                        Manage these from <MudLink Typo="Typo.caption" Style="font-weight: bold; color: var(--snap-accent, #E85D1A); text-decoration: underline;" Href="@($"{HierarchyRoute.ForNamespace(RootNamespaceNumber)}&action=configure&section=integrationevents")">here</MudLink>.
                     </MudText>
                     <MudDivider Class="mb-3"/>
                     <IntegrationGroupedEvents TRow="NamespaceIntegrationEvent"
@@ -151,7 +151,7 @@
 @code {
     [Parameter] public required Guid NamespaceId { get; set; }
     [Parameter] public required Guid StackId { get; set; }
-    [Parameter] public required string StackName { get; set; }
+    [Parameter] public required int RootNamespaceNumber { get; set; }
     [CascadingParameter] public Guid OrganizationId { get; set; }
 
     [Inject] private NamespaceIntegrationEventSecuredRepositoryFactory NsEventRepoFactory { get; set; } = null!;
