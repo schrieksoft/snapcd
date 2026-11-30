@@ -88,8 +88,6 @@ public class ModuleRepository : GenericNamespaceChildRepository<Module, ModuleRe
         int? pageNumber = null,
         int? pageSize = null)
     {
-        var roots = NamespaceRoot.Of(DbContext);
-
         return List(
             organizationId,
             q => (queryModifier is null ? q : queryModifier(q)).Select(e => new QualifiedModule
@@ -98,7 +96,7 @@ public class ModuleRepository : GenericNamespaceChildRepository<Module, ModuleRe
                 OrganizationId = e.OrganizationId,
                 Name = e.Name,
                 NamespaceName = e.Namespace.Name,
-                StackName = roots.Where(r => r.NamespaceId == e.NamespaceId).Select(r => r.Name).First()
+                NamespaceNumber = e.Namespace.Number
             }),
             query,
             orderBy,

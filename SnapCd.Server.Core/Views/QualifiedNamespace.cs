@@ -20,8 +20,8 @@ public class QualifiedNamespace
 
     public string Name { get; set; } = null!;
 
-    public string StackName { get; set; } = null!;
+    public int Number { get; set; }
 
-    /// <summary>The name with the Stack above it, as a picker shows it.</summary>
-    public string QualifiedName => $"{StackName} / {Name}";
+    /// <summary>The name with the number that tells it from another of the same name, as a picker shows it.</summary>
+    public string QualifiedName => ModuleAddress.Label(Name, Number);
 }

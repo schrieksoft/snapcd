@@ -49,7 +49,7 @@
                 <MudExpansionPanel>
                     <TitleContent>
                         <MudStack Row Spacing="2" AlignItems="AlignItems.Baseline">
-                            <MudLink Href="@supply.Href" @onclick:stopPropagation="true">@supply.ScopeName</MudLink>
+                            <MudLink Href="@supply.Href" @onclick:stopPropagation="true">@supply.ScopeLabel</MudLink>
                             @if (supply.ParentPath is not null)
                             {
                                 <MudText Typo="Typo.caption">in @supply.ParentPath</MudText>
@@ -101,7 +101,7 @@
                 <MudExpansionPanel>
                     <TitleContent>
                         <MudStack Row Spacing="2" AlignItems="AlignItems.Baseline">
-                            <MudLink Href="@supply.Href" @onclick:stopPropagation="true">@supply.ScopeName</MudLink>
+                            <MudLink Href="@supply.Href" @onclick:stopPropagation="true">@supply.ScopeLabel</MudLink>
                             @if (supply.ParentPath is not null)
                             {
                                 <MudText Typo="Typo.caption">in @supply.ParentPath</MudText>
@@ -160,28 +160,26 @@
         // Projected rather than loaded: the list needs the names above the scope to tell one
         // "default" from another, not the entities themselves.
         using var moduleSupplyRepo = ModuleSupplyRepoFactory.Create();
-        var moduleSupplyRoots = moduleSupplyRepo.NamespaceRoots();
         _runnerModuleSupplies = await moduleSupplyRepo.ListByParentId(
             RunnerId, OrganizationId,
             x => x.Select(y => new SuppliedScopeRow
             {
                 SupplyId = y.Id,
                 OwnerName = y.Runner.Name,
-                StackName = moduleSupplyRoots.Where(r => r.NamespaceId == y.Module.NamespaceId).Select(r => r.Name).First(),
+                NamespaceNumber = y.Module.Namespace.Number,
                 NamespaceName = y.Module.Namespace.Name,
                 ModuleName = y.Module.Name
             }));
 
         using var namespaceSupplyRepo = NamespaceSupplyRepoFactory.Create();
-        var namespaceSupplyRoots = namespaceSupplyRepo.NamespaceRoots();
         _runnerNamespaceSupplies = await namespaceSupplyRepo.ListByParentId(
             RunnerId, OrganizationId,
             x => x.Select(y => new SuppliedScopeRow
             {
                 SupplyId = y.Id,
                 OwnerName = y.Runner.Name,
-                StackName = namespaceSupplyRoots.Where(r => r.NamespaceId == y.NamespaceId).Select(r => r.Name).First(),
-                NamespaceName = y.Namespace.ParentNamespaceId == null ? null : y.Namespace.Name,
+                NamespaceNumber = y.Namespace.Number,
+                NamespaceName = y.Namespace.Name,
                 InheritedByDescendants = y.InheritedByDescendants
             }));
     }

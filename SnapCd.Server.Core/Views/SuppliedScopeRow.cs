@@ -6,11 +6,13 @@
 // Snap CD Source-Available License (including any Competing Product as defined therein). Contact info@snapcd.io
 // for terms covering either use.
 
+using SnapCd.Server.Core.UI.Dashboard.Components;
+
 namespace SnapCd.Server.Core.Views;
 
 /// <summary>
-/// A supply row as the supplies list shows it: the scope's name together with the names above
-/// it, which is what makes one "default" distinguishable from another and what the links need.
+/// A supply row as the supplies list shows it: the Namespace by name and number, which is what
+/// tells one "default" from another, and the Module where the supply is to one.
 /// </summary>
 public class SuppliedScopeRow
 {
@@ -18,10 +20,9 @@ public class SuppliedScopeRow
 
     public string OwnerName { get; set; } = null!;
 
-    public string StackName { get; set; } = null!;
+    public string NamespaceName { get; set; } = null!;
 
-    /// <summary>Null where the supply is to a Namespace with nothing above it.</summary>
-    public string? NamespaceName { get; set; }
+    public int NamespaceNumber { get; set; }
 
     /// <summary>Whether a supply to a Namespace also reaches the Namespaces below it.</summary>
     public bool InheritedByDescendants { get; set; }
@@ -29,20 +30,17 @@ public class SuppliedScopeRow
     /// <summary>Null unless the supply is to a Module.</summary>
     public string? ModuleName { get; set; }
 
-    /// <summary>The scope's own name, which is the last of the three that is set.</summary>
-    public string ScopeName => ModuleName ?? NamespaceName ?? StackName;
+    /// <summary>The scope's own name.</summary>
+    public string ScopeName => ModuleName ?? NamespaceName;
 
-    /// <summary>The names above the scope, as a path, or null where nothing is above it.</summary>
-    public string? ParentPath => ModuleName is not null
-        ? $"{StackName} / {NamespaceName}"
-        : NamespaceName is not null
-            ? StackName
-            : null;
+    /// <summary>The scope as the list shows it.</summary>
+    public string ScopeLabel => ModuleName ?? ModuleAddress.Label(NamespaceName, NamespaceNumber);
+
+    /// <summary>The Namespace a supplied Module is in, or null where the supply is to a Namespace.</summary>
+    public string? ParentPath => ModuleName is not null ? ModuleAddress.Label(NamespaceName, NamespaceNumber) : null;
 
     /// <summary>Where the scope's own page lives.</summary>
     public string Href => ModuleName is not null
-        ? $"/Tree?stack={StackName}&namespace={NamespaceName}&module={ModuleName}"
-        : NamespaceName is not null
-            ? $"/Tree?stack={StackName}&namespace={NamespaceName}"
-            : $"/Tree?stack={StackName}";
+        ? HierarchyRoute.ForModule(NamespaceNumber, ModuleName)
+        : HierarchyRoute.ForNamespace(NamespaceNumber);
 }

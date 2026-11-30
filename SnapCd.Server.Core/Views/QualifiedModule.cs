@@ -23,8 +23,8 @@ public class QualifiedModule
 
     public string NamespaceName { get; set; } = null!;
 
-    public string StackName { get; set; } = null!;
+    public int NamespaceNumber { get; set; }
 
-    /// <summary>The name with the Namespace and Stack above it, as a picker shows it.</summary>
-    public string QualifiedName => $"{StackName} / {NamespaceName} / {Name}";
+    /// <summary>The name with its Namespace and that Namespace's number, as a picker shows it.</summary>
+    public string QualifiedName => ModuleAddress.Label(NamespaceName, NamespaceNumber, Name);
 }

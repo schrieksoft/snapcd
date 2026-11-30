@@ -132,8 +132,6 @@ public class NamespaceRepository : GenericRepository<Namespace, NamespaceReadDto
         int? pageNumber = null,
         int? pageSize = null)
     {
-        var roots = NamespaceRoot.Of(DbContext);
-
         return List(
             organizationId,
             q => (queryModifier is null ? q : queryModifier(q)).Select(e => new QualifiedNamespace
@@ -141,7 +139,7 @@ public class NamespaceRepository : GenericRepository<Namespace, NamespaceReadDto
                 Id = e.Id,
                 OrganizationId = e.OrganizationId,
                 Name = e.Name,
-                StackName = roots.Where(r => r.NamespaceId == e.Id).Select(r => r.Name).First()
+                Number = e.Number
             }),
             query,
             orderBy,
