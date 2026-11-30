@@ -20,7 +20,18 @@
 }
 else if (_namespaces.Count == 0)
 {
-    <MudText Typo="Typo.body2" Class="mt-2">No namespaces yet, or you do not have permission to see any.</MudText>
+    @if (!SearchTerms.Any() && OnCreateRequested.HasDelegate)
+    {
+        <div class="list-heading-row">
+            <div class="list-heading">Namespaces</div>
+            <MudTooltip Text="Create a namespace">
+                <MudIconButton Icon="@SnapCdIcons.Add"
+                               Color="Color.Secondary"
+                               Size="Size.Small"
+                               OnClick="@(() => OnCreateRequested.InvokeAsync(HierarchyCreation.OfNamespace(ParentNamespaceId)))"/>
+            </MudTooltip>
+        </div>
+    }
 }
 else
 {
@@ -32,7 +43,7 @@ else
                 <MudIconButton Icon="@SnapCdIcons.Add"
                                Color="Color.Secondary"
                                Size="Size.Small"
-                               OnClick="@(() => OnCreateRequested.InvokeAsync(HierarchyCreation.OfNamespace(StackId)))"/>
+                               OnClick="@(() => OnCreateRequested.InvokeAsync(HierarchyCreation.OfNamespace(ParentNamespaceId)))"/>
             </MudTooltip>
         }
         <MudTooltip Text="Select multiple">
@@ -69,7 +80,7 @@ else
     <div class="namespace-list">
         @foreach (var ns in _namespaces)
         {
-            <MudExpansionPanel @key="ns.Id" Expanded="_expandedNamespaces.Contains(ns.Id)" Class="@(IsSelected(ns) ? "mb-1 tree-node-selected" : "mb-1")">
+            <MudExpansionPanel @key="ns.Id" Expanded="_expandedNamespaces.Contains(ns.Id)" ExpandedChanged="@(open => SetExpanded(ns.Id, open))" Class="@(IsSelected(ns) ? "mb-1 tree-node-selected" : "mb-1")">
                 <TitleContent>
                     @if (ShowCheckboxes || _selecting)
                     {
@@ -99,17 +110,28 @@ else
                     }
                 </TitleContent>
                 <ChildContent>
-                    <div class="mt-2">
-                        <ListModules
-                            NamespaceId="@ns.Id"
-                            NamespaceName="@ns.Name"
-                            NamespaceNumber="@ns.Number"
-                            StackName="@StackName"
-                            SearchTerms="@SearchTerms" SearchScope="@SearchScope"
-                            OnCreateRequested="OnCreateRequested"
-                            OnSelected="OnSelected"
-                            Selected="Selected"/>
-                    </div>
+                    @if (_expandedNamespaces.Contains(ns.Id))
+                    {
+                        <div class="mt-2">
+                            <ListNamespaces
+                                ParentNamespaceId="@ns.Id"
+                                StackName="@StackName"
+                                SearchTerms="@SearchTerms" SearchScope="@SearchScope"
+                                OnCreateRequested="OnCreateRequested"
+                                OnSelected="OnSelected"
+                                Selected="Selected"
+                                SelectedPath="SelectedPath"/>
+                            <ListModules
+                                NamespaceId="@ns.Id"
+                                NamespaceName="@ns.Name"
+                                NamespaceNumber="@ns.Number"
+                                StackName="@StackName"
+                                SearchTerms="@SearchTerms" SearchScope="@SearchScope"
+                                OnCreateRequested="OnCreateRequested"
+                                OnSelected="OnSelected"
+                                Selected="Selected"/>
+                        </div>
+                    }
                 </ChildContent>
             </MudExpansionPanel>
         }
@@ -134,7 +156,8 @@ else
 </style>
 
 @code {
-    [Parameter] public Guid StackId { get; set; }
+    /// <summary>The Namespace whose children this lists.</summary>
+    [Parameter] public Guid ParentNamespaceId { get; set; }
     [Parameter] public string StackName { get; set; } = null!;
     [Parameter] public List<string> SearchTerms { get; set; } = new();
     [Parameter] public SearchScope SearchScope { get; set; } = SearchScope.Stack;
@@ -198,6 +221,12 @@ else
     private HashSet<Guid> _selectedNamespaces = new();
     private bool _selecting;
     private bool _selectAll;
+
+    private void SetExpanded(Guid namespaceId, bool open)
+    {
+        if (open) _expandedNamespaces.Add(namespaceId);
+        else _expandedNamespaces.Remove(namespaceId);
+    }
 
     private void ToggleSelecting()
     {
@@ -290,7 +319,7 @@ else
         await LoadNamespaces();
 
         // Pre-rendering persistence - commented out since pre-rendering is disabled
-        // var cacheKey = $"cachedNamespaces_{StackId}";
+        // var cacheKey = $"cachedNamespaces_{ParentNamespaceId}";
         // _persistenceSubscription = ApplicationState.RegisterOnPersisting(() =>
         // {
         //     ApplicationState.PersistAsJson(cacheKey, new CachedNamespacesData
@@ -298,7 +327,7 @@ else
         //         Namespaces = _namespaces,
         //         CurrentPage = _currentPage,
         //         TotalPages = _totalPages,
-        //         StackId = StackId
+        //         ParentNamespaceId = ParentNamespaceId
         //     });
         //     return Task.CompletedTask;
         // });
@@ -328,7 +357,7 @@ else
             using var pinnedRepo = NamespaceRepoFactory.Create();
             var found = await pinnedRepo.ListMetadata(
                 OrganizationId,
-                q => q.Where(x => x.ParentNamespaceId == StackId && x.Name == pinned.NamespaceName),
+                q => q.Where(x => x.ParentNamespaceId == ParentNamespaceId && x.Name == pinned.NamespaceName),
                 orderBy: q => q.OrderBy(x => x.Name));
 
             // The namespace a pin names can be deleted or renamed, so the pin goes rather than
@@ -350,77 +379,54 @@ else
 
         if (SearchTerms.Any() && SearchScope != SearchScope.Stack)
         {
-            // The Stack above already matched; within it, narrow to what matches here. As in
-            // ListStacks, the pager counts matches at the scope's level, so a Module search pages
-            // through Modules while the rows are the Namespaces holding them.
-            if (SearchScope == SearchScope.Namespace)
-            {
-                _matchCount = await namespaceRepository.CountMetadata(
+            // A match may sit any number of levels down, so a child is listed where it holds one.
+            var holdingMatch = SearchScope == SearchScope.Namespace
+                ? (await namespaceRepository.ListMetadata(
                     OrganizationId,
-                    q => q
-                        .Where(x => x.ParentNamespaceId == StackId)
-                        .Where(x => SearchTerms.All(term => x.Name.Contains(term))));
+                    q => q.Where(x => SearchTerms.All(term => x.Name.Contains(term)))))
+                .Select(x => x.Id).ToList()
+                : (await moduleRepository.ListMetadata(
+                    OrganizationId,
+                    q => q.Where(x => SearchTerms.All(term => x.Name.Contains(term)))))
+                .Select(x => x.NamespaceId).Distinct().ToList();
 
-                _namespaces = await namespaceRepository.ListMetadata(
+            var ancestors = namespaceRepository.NamespaceAncestors();
+
+            _matchCount = holdingMatch.Count == 0
+                ? 0
+                : await namespaceRepository.CountMetadata(
                     OrganizationId,
                     q => q
-                        .Where(x => x.ParentNamespaceId == StackId)
-                        .Where(x => SearchTerms.All(term => x.Name.Contains(term))),
+                        .Where(x => x.ParentNamespaceId == ParentNamespaceId)
+                        .Where(x => ancestors.Any(a => a.AncestorNamespaceId == x.Id && holdingMatch.Contains(a.NamespaceId))));
+
+            _namespaces = holdingMatch.Count == 0
+                ? new List<NamespaceMetadata>()
+                : await namespaceRepository.ListMetadata(
+                    OrganizationId,
+                    q => q
+                        .Where(x => x.ParentNamespaceId == ParentNamespaceId)
+                        .Where(x => ancestors.Any(a => a.AncestorNamespaceId == x.Id && holdingMatch.Contains(a.NamespaceId))),
                     orderBy: q => q.OrderBy(x => x.Name),
                     pageNumber: _currentPage,
                     pageSize: PageSize);
-            }
-            else
-            {
-                var stackNamespaceIds = (await namespaceRepository.ListMetadata(
-                        OrganizationId,
-                        q => q.Where(x => x.ParentNamespaceId == StackId)))
-                    .Select(x => x.Id)
-                    .ToList();
 
-                _matchCount = stackNamespaceIds.Count == 0
-                    ? 0
-                    : await moduleRepository.CountMetadata(
-                        OrganizationId,
-                        q => q
-                            .Where(x => stackNamespaceIds.Contains(x.NamespaceId))
-                            .Where(x => SearchTerms.All(term => x.Name.Contains(term))));
-
-                var modules = stackNamespaceIds.Count == 0
-                    ? new List<ModuleMetadata>()
-                    : await moduleRepository.ListMetadata(
-                        OrganizationId,
-                        q => q
-                            .Where(x => stackNamespaceIds.Contains(x.NamespaceId))
-                            .Where(x => SearchTerms.All(term => x.Name.Contains(term))),
-                        orderBy: q => q.OrderBy(x => x.Name),
-                        pageNumber: _currentPage,
-                        pageSize: PageSize);
-
-                var matchedNamespaceIds = modules.Select(x => x.NamespaceId).Distinct().ToList();
-
-                _namespaces = matchedNamespaceIds.Count == 0
-                    ? new List<NamespaceMetadata>()
-                    : await namespaceRepository.ListMetadata(
-                        OrganizationId,
-                        q => q.Where(x => matchedNamespaceIds.Contains(x.Id)),
-                        orderBy: q => q.OrderBy(x => x.Name));
-
-                foreach (var ns in _namespaces)
+            // A Namespace that is itself the only match stays closed; one that holds a match opens to it.
+            foreach (var ns in _namespaces)
+                if (SearchScope == SearchScope.Module || !SearchTerms.All(term => ns.Name.Contains(term, StringComparison.OrdinalIgnoreCase)))
                     _expandedNamespaces.Add(ns.Id);
-            }
 
             _totalPages = (int)Math.Ceiling(_matchCount / (double)PageSize);
         }
         else
         {
             // No search terms, use normal pagination
-            var totalCount = await namespaceRepository.Count(OrganizationId, q => q.Where(x => x.ParentNamespaceId == StackId));
+            var totalCount = await namespaceRepository.Count(OrganizationId, q => q.Where(x => x.ParentNamespaceId == ParentNamespaceId));
             _totalPages = (int)Math.Ceiling(totalCount / (double)PageSize);
 
             var namespaces = await namespaceRepository.ListMetadata(
                 OrganizationId,
-                q => q.Where(ns => ns.ParentNamespaceId == StackId),
+                q => q.Where(ns => ns.ParentNamespaceId == ParentNamespaceId),
                 orderBy: q => q.OrderBy(ns => ns.Name),
                 pageNumber: _currentPage,
                 pageSize: PageSize
@@ -505,7 +511,7 @@ else
 
     private class CachedNamespacesData
     {
-        public Guid StackId { get; set; }
+        public Guid ParentNamespaceId { get; set; }
         public List<NamespaceMetadata>? Namespaces { get; set; }
         public int CurrentPage { get; set; }
         public int TotalPages { get; set; }

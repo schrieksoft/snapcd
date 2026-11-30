@@ -125,6 +125,27 @@ public class RootNamespaceTests(Fixture fixture) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task The_children_holding_a_match_are_found_however_far_down_the_match_is()
+    {
+        var root = await CreateRoot();
+        var holding = await Create(New(parentId: root.Id));
+        var other = await Create(New(parentId: root.Id));
+        var middle = await Create(New(parentId: holding.Id));
+        var match = await Create(New(parentId: middle.Id));
+        var holdingMatch = new List<Guid> { match.Id };
+        var ancestors = _asOwner.NamespaceAncestors();
+
+        var found = await _asOwner.ListMetadata(
+            _scenario.OrganizationId,
+            q => q
+                .Where(x => x.ParentNamespaceId == root.Id)
+                .Where(x => ancestors.Any(a => a.AncestorNamespaceId == x.Id && holdingMatch.Contains(a.NamespaceId))));
+
+        Assert.Equal([holding.Id], found.Select(x => x.Id));
+        Assert.DoesNotContain(other.Id, found.Select(x => x.Id));
+    }
+
+    [Fact]
     public async Task The_path_to_a_namespace_lists_the_numbers_from_the_top_down_to_it()
     {
         var root = await CreateRoot();

@@ -56,6 +56,9 @@ public abstract class GenericRepository<TEntity, TDto, TMetadata, TCreateEvent, 
     /// <summary>The top-level Namespace above each Namespace, to compose into a query on this repository.</summary>
     public IQueryable<NamespaceRoot> NamespaceRoots() => NamespaceRoot.Of(DbContext);
 
+    /// <summary>Each Namespace with every Namespace at or above it, to compose into a query on this repository.</summary>
+    public IQueryable<NamespaceAncestor> NamespaceAncestors() => DbContext.NamespaceAncestors;
+
     public GenericRepository(SnapCdDbContext dbContext, IPrincipalProvider principalProvider, IPublishEndpoint bus, IOptions<TSettings> options, QuotaService? quotaService = null, bool suppressEvents = false)
     {
         DbContext = dbContext;

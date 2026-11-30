@@ -63,6 +63,9 @@ public abstract class GenericSecuredRepository<TEntity, TDto, TMetadata, TReposi
     /// <summary>The top-level Namespace above each Namespace, to compose into a query on this repository.</summary>
     public IQueryable<NamespaceRoot> NamespaceRoots() => Repository.NamespaceRoots();
 
+    /// <summary>Each Namespace with every Namespace at or above it, to compose into a query on this repository.</summary>
+    public IQueryable<NamespaceAncestor> NamespaceAncestors() => Repository.NamespaceAncestors();
+
     public GenericSecuredRepository(TRepository repository, IPrincipalProvider principalProvider)
     {
         Repository = repository;
