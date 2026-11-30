@@ -69,7 +69,7 @@ else
     <div class="stack-list tree-scroll">
         @foreach (var stack in _stacks)
         {
-            <MudExpansionPanel @key="stack.Id" Expanded="_expandedStacks.Contains(stack.Id)" Class="@(IsSelected(stack.Name) ? "mb-1 tree-node-selected" : "mb-1")">
+            <MudExpansionPanel @key="stack.Id" Expanded="_expandedStacks.Contains(stack.Id)" Class="@(IsSelected(stack) ? "mb-1 tree-node-selected" : "mb-1")">
                 <TitleContent>
                     @if (ShowCheckboxes || _selecting)
                     {
@@ -100,7 +100,7 @@ else
                 </TitleContent>
                 <ChildContent>
                     <div class="mt-2">
-                        <ListNamespaces StackName="@stack.Name" StackId="@stack.Id" SearchTerms="@SearchTerms" SearchScope="@SearchScope" OnSelected="OnSelected" OnCreateRequested="OnCreateRequested" Selected="Selected" Pin="Pin" OnPinRequested="OnPinRequested"/>
+                        <ListNamespaces StackName="@stack.Name" StackId="@stack.Id" SearchTerms="@SearchTerms" SearchScope="@SearchScope" OnSelected="OnSelected" OnCreateRequested="OnCreateRequested" Selected="Selected" SelectedPath="SelectedPath" Pin="Pin" OnPinRequested="OnPinRequested"/>
                     </div>
                 </ChildContent>
             </MudExpansionPanel>
@@ -154,6 +154,9 @@ else
     /// <summary>What the tree has selected, so this level can mark its own node.</summary>
     [Parameter] public HierarchySelection? Selected { get; set; }
 
+    /// <summary>The numbers from the top of the tree down to the selected Namespace, where the selection came by address.</summary>
+    [Parameter] public IReadOnlyList<int>? SelectedPath { get; set; }
+
     /// <summary>The stack or namespace the tree is narrowed to, or null for all of them.</summary>
     [Parameter] public HierarchyPin? Pin { get; set; }
 
@@ -166,8 +169,8 @@ else
         OnPinRequested.InvokeAsync(IsPinned(stackName) ? null : HierarchyPin.OfStack(stackName));
 
     /// <summary>A Stack is the selected node only when no Namespace below it is.</summary>
-    private bool IsSelected(string stackName) =>
-        Selected is { Scope: SearchScope.Stack } sel && sel.StackName == stackName;
+    private bool IsSelected(NamespaceMetadata stack) =>
+        Selected is { ModuleName: null } sel && sel.NamespaceNumber == stack.Number;
 
     /// <summary>
     /// Set where the tree sits beside panels that show what is selected. Unset, a name is a link
@@ -179,7 +182,7 @@ else
     private RenderFragment StackTitle(NamespaceMetadata stack) => !OnSelected.HasDelegate
         ? @<MudLink Href="@HierarchyRoute.ForNamespace(stack.Number)">@GetHighlightedStackName(stack.Name)</MudLink>
         : @<span class="tree-node-name"
-                @onclick="@(() => OnSelected.InvokeAsync(HierarchySelection.OfStack(stack.Name)))"
+                @onclick="@(() => OnSelected.InvokeAsync(HierarchySelection.OfNamespace(stack.Number)))"
                 @onclick:stopPropagation="true">
                @GetHighlightedStackName(stack.Name)
            </span>;
@@ -208,8 +211,16 @@ else
         await LoadStacks();
     }
 
+    private IReadOnlyList<int>? _expandedFor;
+
     protected override async Task OnParametersSetAsync()
     {
+        if (!ReferenceEquals(SelectedPath, _expandedFor))
+        {
+            _expandedFor = SelectedPath;
+            ExpandToSelection();
+        }
+
         if (!SearchTerms.SequenceEqual(_previousSearchTerms))
         {
             _previousSearchTerms = new List<string>(SearchTerms);
@@ -379,9 +390,9 @@ else
     /// </summary>
     private void ExpandToSelection()
     {
-        if (Selected is null || _stacks is null) return;
+        if (SelectedPath is not { Count: > 0 } path || _stacks is null) return;
 
-        var stack = _stacks.FirstOrDefault(x => x.Name == Selected.StackName);
+        var stack = _stacks.FirstOrDefault(x => x.Number == path[0]);
 
         if (stack != null) _expandedStacks.Add(stack.Id);
     }

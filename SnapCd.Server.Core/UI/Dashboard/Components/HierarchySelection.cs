@@ -9,33 +9,15 @@
 namespace SnapCd.Server.Core.UI.Dashboard.Components;
 
 /// <summary>
-/// What the hierarchy tree has selected, which decides what the panels beside it show. A Stack
-/// carries no namespace; a Namespace carries both names because that is how it is fetched.
+/// What the hierarchy tree has selected, which decides what the panels beside it show. A Namespace
+/// is named by its number, which reaches any depth and survives a rename and a move.
 /// </summary>
-/// <param name="Scope">Which level the selection is at.</param>
-/// <param name="StackName">The selected Stack, or the Stack a selected Namespace belongs to.</param>
-/// <param name="NamespaceName">The selected Namespace, or the one a selected Module belongs to.</param>
+/// <param name="NamespaceNumber">The selected Namespace, or the one a selected Module is in.</param>
 /// <param name="ModuleName">The selected Module, where one is selected.</param>
-/// <param name="NamespaceNumber">The Namespace by its number, where the address named it that way. The names are then not set.</param>
-public record HierarchySelection(
-    SearchScope Scope,
-    string StackName,
-    string? NamespaceName = null,
-    string? ModuleName = null,
-    int? NamespaceNumber = null)
+public record HierarchySelection(int NamespaceNumber, string? ModuleName = null)
 {
-    public static HierarchySelection OfStack(string stackName) =>
-        new(SearchScope.Stack, stackName);
-
-    public static HierarchySelection OfNamespace(string stackName, string namespaceName) =>
-        new(SearchScope.Namespace, stackName, namespaceName);
-
-    public static HierarchySelection OfModule(string stackName, string namespaceName, string moduleName) =>
-        new(SearchScope.Module, stackName, namespaceName, moduleName);
-
-    public static HierarchySelection OfNamespace(int namespaceNumber) =>
-        new(SearchScope.Namespace, "", NamespaceNumber: namespaceNumber);
+    public static HierarchySelection OfNamespace(int namespaceNumber) => new(namespaceNumber);
 
     public static HierarchySelection OfModule(int namespaceNumber, string moduleName) =>
-        new(SearchScope.Module, "", ModuleName: moduleName, NamespaceNumber: namespaceNumber);
+        new(namespaceNumber, moduleName);
 }

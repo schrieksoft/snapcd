@@ -593,6 +593,10 @@ public class NamespaceSecuredRepository : GenericSecuredRepository<Namespace, Na
             id => Repository.GetMetadata(id, organizationId),
             $"name \"{name}\" under Namespace {parentNamespaceId}");
 
+    /// <summary>The numbers from the top of the tree down to a Namespace the principal may name.</summary>
+    public async Task<List<int>> ListPathNumbers(int number, Guid organizationId) =>
+        await Repository.ListPathNumbers((await GetMetadataByNumber(number, organizationId)).Id, organizationId);
+
     public Task<NamespaceMetadata> GetMetadataByNumber(int number, Guid organizationId)
         => GetMetadataByKey(
             organizationId,

@@ -366,12 +366,9 @@
 
 @code {
     private Guid OrganizationId => OrganizationContext.CurrentOrganizationId ?? Guid.Empty;
-    [Parameter] public required string StackName { get; set; }
-    [Parameter] public required string NamespaceName { get; set; }
     [Parameter] public required string ModuleName { get; set; }
 
-    /// <summary>The Module's Namespace by number. Where it is set, the two names above are not.</summary>
-    [Parameter] public int? NamespaceNumber { get; set; }
+    [Parameter] public required int NamespaceNumber { get; set; }
 
     private string _namespaceName = "";
 
@@ -382,9 +379,8 @@
 
     private string ModuleUrl(string moduleName) => HierarchyRoute.ForModule(_namespaceNumber, moduleName);
 
-    private async Task<Module> LoadModule(ModuleSecuredRepository moduleRepo) => NamespaceNumber is { }
-        ? await moduleRepo.Get(_namespaceId, ModuleName, OrganizationId)
-        : await moduleRepo.Get(StackName, NamespaceName, ModuleName, OrganizationId);
+    private Task<Module> LoadModule(ModuleSecuredRepository moduleRepo) =>
+        moduleRepo.Get(_namespaceId, ModuleName, OrganizationId);
 
     private Guid _namespaceId;
     [SupplyParameterFromQuery] public string? Action { get; set; }
@@ -1202,18 +1198,10 @@
 
             // Metadata establishes identity, so the page still renders for someone who may
             // name the module but not read it. The tabs all need the full entity.
-            if (NamespaceNumber is { } number)
-            {
-                using var byNumber = NamespaceRepoFactory.Create(_literalPrincipalProvider);
-                var ns = await byNumber.GetMetadataByNumber(number, OrganizationId);
-                _namespaceId = ns.Id;
-                _namespaceName = ns.Name;
-                _meta = await moduleRepo.GetMetadata(ns.Id, ModuleName, OrganizationId);
-            }
-            else
-            {
-                _meta = await moduleRepo.GetMetadata(StackName, NamespaceName, ModuleName, OrganizationId);
-            }
+            using var byNumber = NamespaceRepoFactory.Create(_literalPrincipalProvider);
+            var ns = await byNumber.GetMetadataByNumber(NamespaceNumber, OrganizationId);
+            _namespaceId = ns.Id;
+            _meta = await moduleRepo.GetMetadata(ns.Id, ModuleName, OrganizationId);
 
             _canRead = moduleRepo.CanRead(_meta.Id, OrganizationId);
             _module = _canRead
@@ -1258,7 +1246,7 @@
         }
         catch (EntityNotFoundException)
         {
-            Snackbar.Add($"Module \"{(NamespaceNumber is { } n ? ModuleAddress.Of(n, ModuleName) : $"{StackName}/{NamespaceName}/{ModuleName}")}\" does not exist.", Severity.Error);
+            Snackbar.Add($"Module \"{ModuleAddress.Of(NamespaceNumber, ModuleName)}\" does not exist.", Severity.Error);
             NavigationManager.NavigateTo("/Tree", true);
             return;
         }
@@ -1322,7 +1310,7 @@
     }
 
     // Route identity of the module currently requested by the URL.
-    private string ModuleKey => $"{StackName}/{NamespaceName}/{NamespaceNumber}/{ModuleName}";
+    private string ModuleKey => ModuleAddress.Of(NamespaceNumber, ModuleName);
 
     protected override async Task OnParametersSetAsync()
     {

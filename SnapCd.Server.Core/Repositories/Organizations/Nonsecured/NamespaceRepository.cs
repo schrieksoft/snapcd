@@ -64,6 +64,15 @@ public class NamespaceRepository : GenericRepository<Namespace, NamespaceReadDto
         }
     }
 
+    /// <summary>The numbers of the Namespaces from the top of the tree down to this one, itself included.</summary>
+    public Task<List<int>> ListPathNumbers(Guid namespaceId, Guid organizationId) =>
+        (from a in DbContext.NamespaceAncestors
+         join n in DbContext.Namespaces on a.AncestorNamespaceId equals n.Id
+         where a.NamespaceId == namespaceId && a.OrganizationId == organizationId
+         orderby a.Depth descending
+         select n.Number)
+        .ToListAsync();
+
     /// <summary>The top-level Namespace above each of these Namespaces, by Namespace id.</summary>
     public Task<Dictionary<Guid, Guid>> RootIdsOf(IReadOnlyCollection<Guid> namespaceIds, Guid organizationId) =>
         (from a in DbContext.NamespaceAncestors

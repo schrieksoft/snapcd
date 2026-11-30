@@ -58,33 +58,23 @@ else if (_loading)
 {
     <MudProgressCircular Indeterminate="true"/>
 }
-else if (Selection.Scope == SearchScope.Module)
+else if (Selection.ModuleName != null)
 {
-    <ModulePanel StackName="@Selection.StackName"
-                 NamespaceName="@(Selection.NamespaceName ?? "")"
-                 NamespaceNumber="@Selection.NamespaceNumber"
-                 ModuleName="@(Selection.ModuleName!)"/>
+    <ModulePanel NamespaceNumber="Selection.NamespaceNumber"
+                 ModuleName="@Selection.ModuleName"/>
 }
 else
 {
     <div class="page-header">
         <div class="d-flex align-center gap-2">
             <MudText Typo="Typo.h4" Class="page-header-title">
-                Namespace: @(Selection.NamespaceNumber is { } number && _namespace != null
-                               ? ModuleAddress.Label(_namespace.Name, number)
-                               : Selection.NamespaceName ?? Selection.StackName)
+                Namespace: @(_namespace != null ? ModuleAddress.Label(_namespace.Name, _namespace.Number) : $"#{Selection.NamespaceNumber}")
             </MudText>
             @if (_namespace != null)
             {
                 <FavoriteToggle TargetType="FavoriteTargetType.Namespace" TargetId="_namespace.Id"/>
             }
         </div>
-        @if (Selection.Scope == SearchScope.Namespace && Selection.NamespaceNumber == null && _namespace != null)
-        {
-            <MudText Typo="Typo.body2" Class="hierarchy-parents">
-                In: <MudLink Href="@HierarchyRoute.ForNamespace(_namespace.RootNumber)">@Selection.StackName</MudLink>
-            </MudText>
-        }
     </div>
 
     <TabBar Tabs="_tabs" ActiveKey="@_showing.ToString()" OnTabChanged="HandleTabChanged"/>
@@ -92,7 +82,7 @@ else
     @if (_showing == PanelType.Dependencies)
     {
         <MudPaper Elevation="0" Class="pa-4 mb-4 dependencies-surface">
-            @if (_namespace != null && Selection.Scope == SearchScope.Stack)
+            @if (_namespace != null && _namespace.Id == _namespace.StackId)
             {
                 <StackDependencyGraph StackId="_namespace.Id" StackName="@_namespace.Name"/>
             }
@@ -193,7 +183,7 @@ else
 
         _loading = true;
 
-        if (Selection.Scope == SearchScope.Module)
+        if (Selection.ModuleName != null)
         {
             _loading = false;
             return;
@@ -203,12 +193,7 @@ else
         {
             using var repo = NamespaceRepoFactory.Create();
 
-            // The tree's top level is the Namespaces with nothing above them.
-            _namespace = Selection.NamespaceNumber is { } number
-                ? await repo.GetMetadataByNumber(number, OrganizationId)
-                : Selection.Scope == SearchScope.Namespace
-                    ? await repo.GetMetadata(Selection.StackName, Selection.NamespaceName!, OrganizationId)
-                    : await repo.GetRootMetadata(Selection.StackName, OrganizationId);
+            _namespace = await repo.GetMetadataByNumber(Selection.NamespaceNumber, OrganizationId);
             _canReadForConfiguration = repo.CanRead(_namespace.Id, OrganizationId);
         }
         catch (EntityNotFoundException)

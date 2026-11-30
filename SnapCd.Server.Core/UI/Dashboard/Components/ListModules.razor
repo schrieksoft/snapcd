@@ -135,16 +135,13 @@
     private RenderFragment ModuleTitle(ModuleMetadata module) => !OnSelected.HasDelegate
         ? @<MudLink Href="@HierarchyRoute.ForModule(NamespaceNumber, module.Name)">@GetHighlightedModuleName(module.Name)</MudLink>
         : @<span class="tree-node-name"
-                @onclick="@(() => OnSelected.InvokeAsync(HierarchySelection.OfModule(StackName, NamespaceName, module.Name)))"
+                @onclick="@(() => OnSelected.InvokeAsync(HierarchySelection.OfModule(NamespaceNumber, module.Name)))"
                 @onclick:stopPropagation="true">
                @GetHighlightedModuleName(module.Name)
            </span>;
 
     private bool IsSelected(string moduleName) =>
-        Selected is { Scope: SearchScope.Module } sel
-        && sel.StackName == StackName
-        && sel.NamespaceName == NamespaceName
-        && sel.ModuleName == moduleName;
+        Selected is { } sel && sel.NamespaceNumber == NamespaceNumber && sel.ModuleName == moduleName;
     [CascadingParameter] public Guid OrganizationId { get; set; }
 
     [Inject] private ModuleSecuredRepositoryFactory RepoFactory { get; set; } = null!;

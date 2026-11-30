@@ -18,8 +18,11 @@
 @inject HttpContextPrincipalProvider HttpContextPrincipalProvider
 @inject IOrganizationContext OrganizationContext
 @inject IJSRuntime JS
+@inject NamespaceSecuredRepositoryFactory NamespaceRepoFactory
 @implements IAsyncDisposable
 
+@using SnapCd.Server.Core.Misc.Exceptions
+@using SnapCd.Server.Core.Repositories.Organizations.Secured
 @using Microsoft.AspNetCore.Authorization
 @using SnapCd.Server.Core.Entities.Definition
 @using SnapCd.Server.Core.Filters
@@ -106,7 +109,8 @@
                             PageSize="@_stackPageSize"
                             OnSelected="@HandleSelected"
                             OnCreateRequested="@HandleCreateRequested"
-                            Selected="@_selection">
+                            Selected="@_selection"
+                            SelectedPath="@_selectionPath">
                     <HeadingActions>
                         <MudTooltip Text="Search">
                             <MudIconButton Icon="@SnapCdIcons.Search"
@@ -135,13 +139,13 @@
     private Guid OrganizationId => OrganizationContext.CurrentOrganizationId ?? Guid.Empty;
     [SupplyParameterFromQuery] public string? Search { get; set; }
 
-    /// <summary>Selects a Stack on arrival, so a link elsewhere can point at one.</summary>
+    /// <summary>A top-level Namespace by name. An address that carries it is sent on to the number form.</summary>
     [SupplyParameterFromQuery(Name = "stack")] public string? SelectedStack { get; set; }
 
-    /// <summary>Given alongside stack, selects that Namespace within it.</summary>
+    /// <summary>The Namespace number to select. Beside stack, a Namespace name under that top-level Namespace.</summary>
     [SupplyParameterFromQuery(Name = "namespace")] public string? SelectedNamespace { get; set; }
 
-    /// <summary>Given alongside stack and namespace, selects that Module within them.</summary>
+    /// <summary>Given alongside namespace, selects that Module within it.</summary>
     [SupplyParameterFromQuery(Name = "module")] public string? SelectedModule { get; set; }
 
     private ListStacks? _listStacksComponent;
@@ -172,26 +176,76 @@
     /// A click sets both the selection and the address bar, so the two agree and this is a no-op
     /// until the address bar names something else.
     /// </summary>
-    protected override void OnParametersSet()
+    protected override async Task OnParametersSetAsync()
     {
-        // With no stack named, the namespace is a Namespace number, which reaches any depth.
-        var fromUrl = string.IsNullOrEmpty(SelectedStack)
-            ? int.TryParse(SelectedNamespace, out var number)
-                ? string.IsNullOrEmpty(SelectedModule)
-                    ? HierarchySelection.OfNamespace(number)
-                    : HierarchySelection.OfModule(number, SelectedModule)
-                : null
-            : string.IsNullOrEmpty(SelectedNamespace)
-                ? HierarchySelection.OfStack(SelectedStack)
-                : string.IsNullOrEmpty(SelectedModule)
-                    ? HierarchySelection.OfNamespace(SelectedStack, SelectedNamespace)
-                    : HierarchySelection.OfModule(SelectedStack, SelectedNamespace, SelectedModule);
+        if (!string.IsNullOrEmpty(SelectedStack))
+        {
+            await RedirectFromNames(SelectedStack, SelectedNamespace, SelectedModule);
+            return;
+        }
+
+        var fromUrl = int.TryParse(SelectedNamespace, out var number)
+            ? string.IsNullOrEmpty(SelectedModule)
+                ? HierarchySelection.OfNamespace(number)
+                : HierarchySelection.OfModule(number, SelectedModule)
+            : null;
+
+        if (fromUrl == null || fromUrl == _selection) return;
+
+        var path = await PathTo(fromUrl.NamespaceNumber);
 
         // Changing the selection changes the panels' @key, which disposes one keyed component and
         // builds another. Done inside the location-changed event, that mutates the set of
         // query-parameter subscribers Blazor is still iterating, so it is applied after the render.
-        if (fromUrl != null && fromUrl != _selection) _pendingSelection = fromUrl;
+        _pendingPath = path;
+        _pendingSelection = fromUrl;
     }
+
+    /// <summary>The numbers down to a Namespace, or none where it is gone or may not be named.</summary>
+    private async Task<IReadOnlyList<int>> PathTo(int namespaceNumber)
+    {
+        try
+        {
+            using var repo = NamespaceRepoFactory.Create();
+            return await repo.ListPathNumbers(namespaceNumber, OrganizationId);
+        }
+        catch (Exception e) when (e is EntityNotFoundException or PrincipalNotAuthorizedException)
+        {
+            return [];
+        }
+    }
+
+    /// <summary>Sends an address written in names on to the same place by Namespace number.</summary>
+    private async Task RedirectFromNames(string stack, string? namespaceName, string? moduleName)
+    {
+        try
+        {
+            using var repo = NamespaceRepoFactory.Create();
+            var target = string.IsNullOrEmpty(namespaceName)
+                ? await repo.GetRootMetadata(stack, OrganizationId)
+                : await repo.GetMetadata(stack, namespaceName, OrganizationId);
+
+            var uri = new Uri(NavigationManager.Uri);
+            var kept = System.Web.HttpUtility.ParseQueryString(uri.Query);
+            kept.Remove("stack");
+            kept.Remove("namespace");
+            kept.Remove("module");
+
+            var link = string.IsNullOrEmpty(moduleName)
+                ? HierarchyRoute.ForNamespace(target.Number)
+                : HierarchyRoute.ForModule(target.Number, moduleName);
+
+            NavigationManager.NavigateTo(kept.Count == 0 ? link : $"{link}&{kept}", forceLoad: false, replace: true);
+        }
+        catch (Exception e) when (e is EntityNotFoundException or PrincipalNotAuthorizedException)
+        {
+            Snackbar.Add("That address names something that no longer exists.", Severity.Warning);
+            NavigationManager.NavigateTo(HierarchyRoute.Page, forceLoad: false, replace: true);
+        }
+    }
+
+    private IReadOnlyList<int>? _selectionPath;
+    private IReadOnlyList<int>? _pendingPath;
 
     private HierarchySelection? _pendingSelection;
 
@@ -284,6 +338,7 @@
         if (_pendingSelection != null)
         {
             _selection = _pendingSelection;
+            _selectionPath = _pendingPath;
             _pendingSelection = null;
             StateHasChanged();
             return;
@@ -432,10 +487,7 @@
 
         if (_selection != null)
         {
-            query.Add($"stack={Uri.EscapeDataString(_selection.StackName)}");
-
-            if (_selection.NamespaceName != null)
-                query.Add($"namespace={Uri.EscapeDataString(_selection.NamespaceName)}");
+            query.Add($"namespace={_selection.NamespaceNumber}");
 
             if (_selection.ModuleName != null)
                 query.Add($"module={Uri.EscapeDataString(_selection.ModuleName)}");
