@@ -68,7 +68,7 @@
                     {
                         <div class="d-flex align-center gap-2">
                             <MudChip T="string" Color="Color.Secondary" Variant="Variant.Filled"
-                                     Size="Size.Medium">@moduleNode.DisplayName</MudChip>
+                                     Size="Size.Medium">@moduleNode.Label</MudChip>
                             @if (_modulePermissions.TryGetValue(moduleNode.ModuleId, out var hasPermission) && !hasPermission)
                             {
                                 <MudTooltip Text="You do not have permission to apply this module">
@@ -100,7 +100,7 @@
                     {
                         <div class="d-flex align-center gap-2">
                             <MudChip T="string" Color="Color.Secondary" Variant="Variant.Filled"
-                                     Size="Size.Medium">@moduleNode.DisplayName</MudChip>
+                                     Size="Size.Medium">@moduleNode.Label</MudChip>
                             @if (_modulePermissions.TryGetValue(moduleNode.ModuleId, out var hasPermission) && !hasPermission)
                             {
                                 <MudTooltip Text="You do not have permission to apply this module">

@@ -51,7 +51,7 @@ public class NamespaceSecuredRepository : GenericSecuredRepository<Namespace, Na
 
     public override PermissionMap CreatePermissionMap => new()
     {
-        OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.Contributor, OrganizationRole.StackContributor],
+        OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.Contributor, OrganizationRole.NamespaceContributor],
         NamespaceRoles = [NamespaceRole.Owner, NamespaceRole.Contributor],
         NamespaceRolesBelowOnly = [NamespaceRole.NestedNamespaceCreator]
     };
@@ -69,7 +69,7 @@ public class NamespaceSecuredRepository : GenericSecuredRepository<Namespace, Na
 
     public override PermissionMap ReadPermissionMap => new()
     {
-        OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.Contributor, OrganizationRole.Reader, OrganizationRole.StackContributor, OrganizationRole.StackReader],
+        OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.Contributor, OrganizationRole.Reader, OrganizationRole.NamespaceContributor, OrganizationRole.NamespaceReader],
         NamespaceRoles = [NamespaceRole.Owner, NamespaceRole.Contributor, NamespaceRole.Reader]
     };
 
@@ -86,20 +86,20 @@ public class NamespaceSecuredRepository : GenericSecuredRepository<Namespace, Na
 
     public override PermissionMap ReadMetadataPermissionMap => new()
     {
-        OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.Contributor, OrganizationRole.Reader, OrganizationRole.StackContributor, OrganizationRole.StackReader, OrganizationRole.StackMetadataReader],
+        OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.Contributor, OrganizationRole.Reader, OrganizationRole.NamespaceContributor, OrganizationRole.NamespaceReader, OrganizationRole.NamespaceMetadataReader],
         NamespaceRoles = [NamespaceRole.Owner, NamespaceRole.Contributor, NamespaceRole.Reader, NamespaceRole.MetadataReader]
     };
 
     public override PermissionMap UpdatePermissionMap => new()
     {
-        OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.Contributor, OrganizationRole.StackContributor],
+        OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.Contributor, OrganizationRole.NamespaceContributor],
         NamespaceRoles = [NamespaceRole.Owner],
         NamespaceRolesBelowOnly = [NamespaceRole.Contributor]
     };
 
     public override PermissionMap DeletePermissionMap => new()
     {
-        OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.Contributor, OrganizationRole.StackContributor],
+        OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.Contributor, OrganizationRole.NamespaceContributor],
         NamespaceRoles = [NamespaceRole.Owner],
         NamespaceRolesBelowOnly = [NamespaceRole.Contributor]
     };
@@ -145,8 +145,8 @@ public class NamespaceSecuredRepository : GenericSecuredRepository<Namespace, Na
     }
 
     /// <summary>What allows creating a Namespace with nothing above it. Decided on the organization, as there is no parent to hold a role on.</summary>
-    public static readonly List<OrganizationRole> CreateRootRoles =
-        [OrganizationRole.Owner, OrganizationRole.Contributor, OrganizationRole.StackContributor, OrganizationRole.StackCreator];
+    public static readonly List<OrganizationRole> CreateRootRoles = DeprecatedOrganizationRoles.WithBothNames(
+        [OrganizationRole.Owner, OrganizationRole.Contributor, OrganizationRole.NamespaceContributor, OrganizationRole.NamespaceCreator]);
 
     public bool CanCreateRoot(Guid organizationId)
     {

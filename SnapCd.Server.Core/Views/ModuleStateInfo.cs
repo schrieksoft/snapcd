@@ -19,9 +19,10 @@ public class ModuleStateInfo
     public string Name { get; set; } = null!;
     public string NamespaceName { get; set; } = null!;
     public Guid NamespaceId { get; set; }
-    public string StackName { get; set; } = null!;
-    public Guid StackId { get; set; }
+    public int NamespaceNumber { get; set; }
     public string DisplayName { get; set; } = null!;
+
+    public string Label => ModuleAddress.Label(NamespaceName, NamespaceNumber, Name);
 
     // State fields
     public ActualStateHeadline? LatestActualState { get; set; }

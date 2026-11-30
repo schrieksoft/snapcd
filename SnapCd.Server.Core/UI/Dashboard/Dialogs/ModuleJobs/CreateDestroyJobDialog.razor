@@ -16,6 +16,7 @@
 @using SnapCd.Server.Core.Repositories.Organizations.Secured
 @using SnapCd.Server.Core.Services.Nonsecured.DependencyGraph
 @using SnapCd.Server.Core.Services.Secured.Crud.Jobs
+@using SnapCd.Server.Core.Views
 @inject ModuleJobSecuredRepositoryFactory JobSecuredRepoFactory
 @inject ISnackbar Snackbar
 @inject ILogger<CreateDestroyJobDialog> Logger
@@ -58,7 +59,7 @@
             <div class="mb-3">
                 @if (IsModulePath(_currentModuleDisplayName))
                 {
-                    <MudLink Href="@(HierarchyRoute.ForDisplayName(_currentModuleDisplayName))" Typo="Typo.body1">@_currentModuleDisplayName</MudLink>
+                    <MudLink Href="@(HierarchyRoute.ForDisplayName(_currentModuleDisplayName))" Typo="Typo.body1">@LabelOf(_currentModuleDisplayName)</MudLink>
                 }
                 else
                 {
@@ -78,11 +79,11 @@
                     {
                         @if (IsModulePath(dep))
                         {
-                            <MudLink Href="@(HierarchyRoute.ForDisplayName(dep))" Typo="Typo.body2">@dep</MudLink>
+                            <MudLink Href="@(HierarchyRoute.ForDisplayName(dep))" Typo="Typo.body2">@LabelOf(dep)</MudLink>
                         }
                         else
                         {
-                            <MudText Typo="Typo.body2">@dep</MudText>
+                            <MudText Typo="Typo.body2">@LabelOf(dep)</MudText>
                         }
                     }
                 </MudStack>
@@ -196,9 +197,13 @@
 </MudDialog>
 
 @code {
-    // The module route is /Tree?stack={stack}&namespace={namespace}&module={module}, so a shorter name has nowhere to link.
+    // Only a Module address, "namespaceNumber/moduleName", has somewhere to link.
     private static bool IsModulePath(string? displayName) =>
-        !string.IsNullOrWhiteSpace(displayName) && displayName.Split('/').Length == 3;
+        !string.IsNullOrWhiteSpace(displayName) && ModuleAddress.Parse(displayName) != null;
+
+    private readonly Dictionary<string, string> _labels = new();
+
+    private string LabelOf(string address) => _labels.GetValueOrDefault(address, address);
 
     private string? DestroyDisabledReason =>
         Module == null ? "No module selected."
@@ -302,14 +307,20 @@
                 .Select(x => x.ReferencedDisplayName)
                 .FirstOrDefault();
 
+            foreach (var x in allDependencies)
+            {
+                _labels[x.DefinedDisplayName] = x.DefinedLabel;
+                if (x.ReferencedDisplayName != null) _labels[x.ReferencedDisplayName] = x.ReferencedLabel!;
+            }
+
             if (currentModuleRef != null)
             {
                 _currentModuleDisplayName = currentModuleRef;
             }
             else if (Module != null)
             {
-                // Fallback: construct display name from module info
-                _currentModuleDisplayName = $"{Module.Namespace.Name}/{Module.Name}";
+                _currentModuleDisplayName = ModuleAddress.Of(Module.Namespace.Number, Module.Name);
+                _labels[_currentModuleDisplayName] = ModuleAddress.Label(Module.Namespace.Name, Module.Namespace.Number, Module.Name);
             }
 
             // Group by the dependent module to show each one only once

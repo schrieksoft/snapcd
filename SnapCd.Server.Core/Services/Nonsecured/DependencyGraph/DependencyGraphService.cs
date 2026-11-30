@@ -76,17 +76,21 @@ public class DependencyGraphService : IDisposable
             .ToListAsync();
     }
 
-    public virtual async Task<List<Dependency>> ListForDefinedStack(Guid stackId)
+    /// <summary>Dependencies whose defining Module is in this Namespace or in one below it.</summary>
+    public virtual async Task<List<Dependency>> ListForDefinedUnder(Guid namespaceId)
     {
         return await DependencyGraphQueries.Dependencies(_dbContext)
-            .Where(e => e.DefinedStackId == stackId)
+            .Where(e => _dbContext.NamespaceAncestors.Any(a =>
+                a.NamespaceId == e.DefinedNamespaceId && a.AncestorNamespaceId == namespaceId))
             .ToListAsync();
     }
 
-    public virtual async Task<List<Dependency>> ListForReferencedStack(Guid stackId)
+    /// <summary>Dependencies whose referenced Module is in this Namespace or in one below it.</summary>
+    public virtual async Task<List<Dependency>> ListForReferencedUnder(Guid namespaceId)
     {
         return await DependencyGraphQueries.Dependencies(_dbContext)
-            .Where(e => e.ReferencedStackId == stackId)
+            .Where(e => _dbContext.NamespaceAncestors.Any(a =>
+                a.NamespaceId == e.ReferencedNamespaceId && a.AncestorNamespaceId == namespaceId))
             .ToListAsync();
     }
 
@@ -95,7 +99,6 @@ public class DependencyGraphService : IDisposable
         // this method is meant to be used in order to update individual module state (e.g. on event triggering that must make a single node in a displayed dependency graph update)
         var query = from m in _dbContext.Modules
             join ns in _dbContext.Namespaces on m.NamespaceId equals ns.Id
-            join st in NamespaceRoot.Of(_dbContext) on ns.Id equals st.NamespaceId
             where m.Id == moduleId
             let currentJob = _dbContext.ModuleJobs
                 .Where(mj => mj.ModuleId == m.Id && mj.IsCurrent == true)
@@ -115,9 +118,8 @@ public class DependencyGraphService : IDisposable
                 Name = m.Name,
                 NamespaceName = ns.Name,
                 NamespaceId = ns.Id,
-                StackName = st.Name,
-                StackId = st.Id,
-                DisplayName = st.Name + "/" + ns.Name + "/" + m.Name,
+                NamespaceNumber = ns.Number,
+                DisplayName = ns.Number.ToString() + "/" + m.Name,
                 // State fields
                 LatestActualState = latestCompletedJob != null ? latestCompletedJob.ActualStateHeadline : null,
                 DesiredState = saga != null ? saga.DesiredStateHeadline : null,

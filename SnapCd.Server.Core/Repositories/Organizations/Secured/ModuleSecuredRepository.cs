@@ -49,27 +49,27 @@ public class ModuleSecuredRepository : GenericNamespaceChildSecuredRepository<Mo
 
     public override PermissionMap CreatePermissionMap => new()
     {
-        OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.Contributor, OrganizationRole.StackContributor],
+        OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.Contributor, OrganizationRole.NamespaceContributor],
         NamespaceRoles = [NamespaceRole.Owner, NamespaceRole.Contributor, NamespaceRole.ModuleCreator]
     };
 
     public override PermissionMap ReadPermissionMap => new()
     {
-        OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.Contributor, OrganizationRole.Reader, OrganizationRole.StackContributor, OrganizationRole.StackReader],
+        OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.Contributor, OrganizationRole.Reader, OrganizationRole.NamespaceContributor, OrganizationRole.NamespaceReader],
         NamespaceRoles = [NamespaceRole.Owner, NamespaceRole.Contributor, NamespaceRole.Reader],
         ModuleRoles = [ModuleRole.Owner, ModuleRole.Reader]
     };
 
     public override PermissionMap UpdatePermissionMap => new()
     {
-        OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.Contributor, OrganizationRole.StackContributor],
+        OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.Contributor, OrganizationRole.NamespaceContributor],
         NamespaceRoles = [NamespaceRole.Owner, NamespaceRole.Contributor],
         ModuleRoles = [ModuleRole.Owner]
     };
 
     public override PermissionMap DeletePermissionMap => new()
     {
-        OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.Contributor, OrganizationRole.StackContributor],
+        OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.Contributor, OrganizationRole.NamespaceContributor],
         NamespaceRoles = [NamespaceRole.Owner, NamespaceRole.Contributor],
         ModuleRoles = [ModuleRole.Owner]
     };
@@ -101,7 +101,7 @@ public class ModuleSecuredRepository : GenericNamespaceChildSecuredRepository<Mo
 
     public override PermissionMap ReadMetadataPermissionMap => new()
     {
-        OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.Contributor, OrganizationRole.Reader, OrganizationRole.StackContributor, OrganizationRole.StackReader, OrganizationRole.StackMetadataReader],
+        OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.Contributor, OrganizationRole.Reader, OrganizationRole.NamespaceContributor, OrganizationRole.NamespaceReader, OrganizationRole.NamespaceMetadataReader],
         NamespaceRoles = [NamespaceRole.Owner, NamespaceRole.Contributor, NamespaceRole.Reader, NamespaceRole.MetadataReader],
         ModuleRoles = [ModuleRole.Owner, ModuleRole.Reader, ModuleRole.MetadataReader]
     };
@@ -153,7 +153,7 @@ public class ModuleSecuredRepository : GenericNamespaceChildSecuredRepository<Mo
     /// <summary>Pausing is an operational act, not a definition change, so Contributors may do it.</summary>
     public PermissionMap PausePermissionMap => new()
     {
-        OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.Contributor, OrganizationRole.StackContributor],
+        OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.Contributor, OrganizationRole.NamespaceContributor],
         NamespaceRoles = [NamespaceRole.Owner, NamespaceRole.Contributor],
         ModuleRoles = [ModuleRole.Owner, ModuleRole.Contributor]
     };

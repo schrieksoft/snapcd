@@ -181,6 +181,35 @@ public class SupplyMetadataReaderTests(Fixture fixture) : IAsyncLifetime
             .ExecuteUpdateAsync(m => m.SetProperty(x => x.NamespaceId, namespaceId));
     }
 
+    [Theory]
+    [InlineData(OrganizationRole.StackReader)]
+    [InlineData(OrganizationRole.NamespaceReader)]
+    [InlineData(OrganizationRole.StackContributor)]
+    [InlineData(OrganizationRole.NamespaceContributor)]
+    public async Task A_role_that_reads_every_namespace_names_the_runner_under_either_of_its_names(OrganizationRole role)
+    {
+        await using (var db = fixture.CreateDbContext())
+        {
+            db.UserOrganizationRoleAssignments.Add(new UserOrganizationRoleAssignment
+            {
+                Id = Guid.NewGuid(), OrganizationId = _scenario.OrganizationId, UserId = _user.Id, RoleName = role
+            });
+            await db.SaveChangesAsync();
+        }
+
+        try
+        {
+            await Supply(_bottom.Id, inherited: false);
+
+            Assert.True(await NamesTheRunner());
+        }
+        finally
+        {
+            await using var db = fixture.CreateDbContext();
+            await db.UserOrganizationRoleAssignments.Where(r => r.UserId == _user.Id).ExecuteDeleteAsync();
+        }
+    }
+
     private async Task<Guid> Supply(Guid namespaceId, bool inherited)
     {
         var supply = new RunnerNamespaceSupply

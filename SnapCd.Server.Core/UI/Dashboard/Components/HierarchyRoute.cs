@@ -6,11 +6,13 @@
 // Snap CD Source-Available License (including any Competing Product as defined therein). Contact info@snapcd.io
 // for terms covering either use.
 
+using SnapCd.Server.Core.Views;
+
 namespace SnapCd.Server.Core.UI.Dashboard.Components;
 
 /// <summary>
 /// Links into the one hierarchy page. The selection is a query string, so a caller holding only a
-/// "stack/namespace/module" display name does not have to take it apart itself.
+/// Module address does not have to take it apart itself.
 /// </summary>
 public static class HierarchyRoute
 {
@@ -25,20 +27,29 @@ public static class HierarchyRoute
     public static string ForModule(string stackName, string namespaceName, string moduleName) =>
         $"{ForNamespace(stackName, namespaceName)}&module={Uri.EscapeDataString(moduleName)}";
 
+    public static string ForNamespace(int namespaceNumber) =>
+        $"{Page}?namespace={namespaceNumber}";
+
+    public static string ForModule(int namespaceNumber, string moduleName) =>
+        $"{ForNamespace(namespaceNumber)}&module={Uri.EscapeDataString(moduleName)}";
+
     /// <summary>
-    /// The link for a "stack/namespace/module" display name, with an optional query of its own to
-    /// carry onto it. A name with fewer parts links to the deepest level it does name.
+    /// The link for a Module address, "namespaceNumber/moduleName", with an optional query of its
+    /// own to carry onto it. A "stack/namespace/module" name of names links to the deepest level it
+    /// names.
     /// </summary>
     public static string ForDisplayName(string displayName, string? extraQuery = null)
     {
         var parts = displayName.Split('/');
 
-        var link = parts.Length switch
-        {
-            >= 3 => ForModule(parts[0], parts[1], parts[2]),
-            2 => ForNamespace(parts[0], parts[1]),
-            _ => ForStack(displayName)
-        };
+        var link = ModuleAddress.Parse(displayName) is { } address
+            ? ForModule(address.NamespaceNumber, address.ModuleName)
+            : parts.Length switch
+            {
+                >= 3 => ForModule(parts[0], parts[1], parts[2]),
+                2 => ForNamespace(parts[0], parts[1]),
+                _ => ForStack(displayName)
+            };
 
         return string.IsNullOrEmpty(extraQuery) ? link : $"{link}&{extraQuery}";
     }

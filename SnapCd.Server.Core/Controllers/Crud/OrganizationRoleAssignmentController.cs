@@ -15,6 +15,8 @@ using SnapCd.Server.Core.Filters;
 using SnapCd.Server.Core.Misc.Constants;
 using SnapCd.Server.Core.Misc.Exceptions;
 using SnapCd.Server.Core.Services.Secured.Crud.RoleAssignment;
+using SnapCd.Server.Core.Misc.Helpers;
+using SnapCd.Contracts;
 
 namespace SnapCd.Server.Core.Controllers.Crud;
 
@@ -31,12 +33,20 @@ public class OrganizationRoleAssignmentController : ControllerBase
         Service = service;
     }
 
+    /// <summary>One Warning header for each deprecated role name in the response, RFC 7234 code 299.</summary>
+    private void WarnOfDeprecatedRoles(params OrganizationRole[] roles)
+    {
+        foreach (var role in roles.Distinct().Where(DeprecatedOrganizationRoles.IsDeprecated))
+            Response.Headers.Append("Warning", $"299 - \"{DeprecatedOrganizationRoles.Warning(role)}\"");
+    }
+
     [HttpPost]
     public virtual async Task<ActionResult<OrganizationRoleAssignmentReadDto>> Create(Guid organizationId, OrganizationRoleAssignmentReadDto dto)
     {
         try
         {
             var createdEntity = await Service.Create(dto, organizationId);
+            WarnOfDeprecatedRoles(createdEntity.RoleName);
             return Ok(createdEntity);
         }
         catch (UniqueConstraintException e)
@@ -63,6 +73,7 @@ public class OrganizationRoleAssignmentController : ControllerBase
         try
         {
             var entities = await Service.List(organizationId);
+            WarnOfDeprecatedRoles(entities.Select(e => e.RoleName).ToArray());
             return Ok(entities);
         }
         catch (PrincipalNotAuthorizedException e)
@@ -81,6 +92,7 @@ public class OrganizationRoleAssignmentController : ControllerBase
         try
         {
             var entity = await Service.Get(id, organizationId);
+            WarnOfDeprecatedRoles(entity.RoleName);
             return Ok(entity);
         }
         catch (EntityNotFoundException e)
@@ -103,6 +115,7 @@ public class OrganizationRoleAssignmentController : ControllerBase
         try
         {
             var updatedEntity = await Service.Update(dto, id, organizationId);
+            WarnOfDeprecatedRoles(updatedEntity.RoleName);
             return Ok(updatedEntity);
         }
         catch (EntityNotFoundException e)

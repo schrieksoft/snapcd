@@ -378,14 +378,18 @@ public enum OrganizationRole
     Owner,
     Contributor,
     Reader,
+    /// <summary>Deprecated. The same role as <see cref="NamespaceCreator"/>.</summary>
     StackCreator,
     IdentityAccessManager,
     IdentityAccessMetadataReader,
     JobManager,
     SourceChangeNotifier,
     SubscriptionManager,
+    /// <summary>Deprecated. The same role as <see cref="NamespaceContributor"/>.</summary>
     StackContributor,
+    /// <summary>Deprecated. The same role as <see cref="NamespaceReader"/>.</summary>
     StackReader,
+    /// <summary>Deprecated. The same role as <see cref="NamespaceMetadataReader"/>.</summary>
     StackMetadataReader,
     RunnerCreator,
     RunnerContributor,
@@ -402,6 +406,18 @@ public enum OrganizationRole
     StateStoreCreator,
     StateStoreContributor,
     StateStoreReader,
+
+    /// <summary>Create a Namespace with nothing above it.</summary>
+    NamespaceCreator,
+
+    /// <summary>Contribute to every Namespace and Module.</summary>
+    NamespaceContributor,
+
+    /// <summary>Read every Namespace and Module.</summary>
+    NamespaceReader,
+
+    /// <summary>Read the name and id of every Namespace and Module.</summary>
+    NamespaceMetadataReader,
 }
 
 public enum StackRole

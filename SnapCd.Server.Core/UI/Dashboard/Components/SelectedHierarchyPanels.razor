@@ -15,6 +15,7 @@
 @using SnapCd.Server.Core.UI.Dashboard.Components.Module
 @using SnapCd.Server.Core.UI.Dashboard.Components.Namespace
 @using SnapCd.Server.Core.Views.Metadata
+@using SnapCd.Server.Core.Views
 
 @inject HttpContextPrincipalProvider HttpContextPrincipalProvider
 @inject NamespaceSecuredRepositoryFactory NamespaceRepoFactory
@@ -60,7 +61,8 @@ else if (_loading)
 else if (Selection.Scope == SearchScope.Module)
 {
     <ModulePanel StackName="@Selection.StackName"
-                 NamespaceName="@(Selection.NamespaceName!)"
+                 NamespaceName="@(Selection.NamespaceName ?? "")"
+                 NamespaceNumber="@Selection.NamespaceNumber"
                  ModuleName="@(Selection.ModuleName!)"/>
 }
 else
@@ -68,14 +70,16 @@ else
     <div class="page-header">
         <div class="d-flex align-center gap-2">
             <MudText Typo="Typo.h4" Class="page-header-title">
-                Namespace: @(Selection.NamespaceName ?? Selection.StackName)
+                Namespace: @(Selection.NamespaceNumber is { } number && _namespace != null
+                               ? ModuleAddress.Label(_namespace.Name, number)
+                               : Selection.NamespaceName ?? Selection.StackName)
             </MudText>
             @if (_namespace != null)
             {
                 <FavoriteToggle TargetType="FavoriteTargetType.Namespace" TargetId="_namespace.Id"/>
             }
         </div>
-        @if (Selection.Scope == SearchScope.Namespace)
+        @if (Selection.Scope == SearchScope.Namespace && Selection.NamespaceNumber == null)
         {
             <MudText Typo="Typo.body2" Class="hierarchy-parents">
                 In: <MudLink Href="@HierarchyRoute.ForStack(Selection.StackName)">@Selection.StackName</MudLink>
@@ -201,9 +205,11 @@ else
             using var repo = NamespaceRepoFactory.Create();
 
             // The tree's top level is the Namespaces with nothing above them.
-            _namespace = Selection.Scope == SearchScope.Namespace
-                ? await repo.GetMetadata(Selection.StackName, Selection.NamespaceName!, OrganizationId)
-                : await repo.GetRootMetadata(Selection.StackName, OrganizationId);
+            _namespace = Selection.NamespaceNumber is { } number
+                ? await repo.GetMetadataByNumber(number, OrganizationId)
+                : Selection.Scope == SearchScope.Namespace
+                    ? await repo.GetMetadata(Selection.StackName, Selection.NamespaceName!, OrganizationId)
+                    : await repo.GetRootMetadata(Selection.StackName, OrganizationId);
             _canReadForConfiguration = repo.CanRead(_namespace.Id, OrganizationId);
         }
         catch (EntityNotFoundException)

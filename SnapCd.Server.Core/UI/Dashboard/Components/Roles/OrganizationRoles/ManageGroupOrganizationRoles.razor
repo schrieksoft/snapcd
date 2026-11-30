@@ -14,6 +14,7 @@
 @using SnapCd.Server.Core.Entities.Definition.RoleAssignments.Org
 @using SnapCd.Server.Core.Repositories.Organizations.Secured
 @using SnapCd.Server.Core.Repositories.Organizations.Secured.RoleAssignments
+@using SnapCd.Server.Core.Misc.Helpers
 
 @implements IDisposable
 
@@ -41,7 +42,7 @@
                        Label="Select Role"
                        Variant="Variant.Outlined"
                        Class="mb-3">
-                @foreach (OrganizationRole role in Enum.GetValues(typeof(OrganizationRole)))
+                @foreach (var role in Enum.GetValues<OrganizationRole>().Where(r => !DeprecatedOrganizationRoles.IsDeprecated(r)))
                 {
                     <MudSelectItem Value="@role">@role.ToString()</MudSelectItem>
                 }

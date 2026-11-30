@@ -62,7 +62,7 @@ public class OutputSecuredRepository : GenericSecuredRepository<
 
     public override PermissionMap ReadPermissionMap => new()
     {
-        OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.Contributor, OrganizationRole.Reader, OrganizationRole.StackContributor, OrganizationRole.StackReader],
+        OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.Contributor, OrganizationRole.Reader, OrganizationRole.NamespaceContributor, OrganizationRole.NamespaceReader],
         NamespaceRoles = [NamespaceRole.Owner, NamespaceRole.Contributor, NamespaceRole.Reader],
         ModuleRoles = [ModuleRole.Owner, ModuleRole.Reader]
     };
@@ -83,7 +83,7 @@ public class OutputSecuredRepository : GenericSecuredRepository<
 
     public override PermissionMap DeletePermissionMap => new()
     {
-        OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.Contributor, OrganizationRole.StackContributor],
+        OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.Contributor, OrganizationRole.NamespaceContributor],
         NamespaceRoles = [NamespaceRole.Owner, NamespaceRole.Contributor],
         ModuleRoles = [ModuleRole.Owner]
     };

@@ -113,7 +113,7 @@ public class ModuleJobSecuredRepository : GenericModuleChildSecuredRepository<
 
     public PermissionMap RunJobPermissionMap => new()
     {
-        OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.Contributor, OrganizationRole.StackContributor, OrganizationRole.JobManager],
+        OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.Contributor, OrganizationRole.NamespaceContributor, OrganizationRole.JobManager],
         NamespaceRoles = [NamespaceRole.Owner, NamespaceRole.Contributor, NamespaceRole.JobManager],
         ModuleRoles = [ModuleRole.Owner, ModuleRole.Contributor, ModuleRole.JobManager]
     };

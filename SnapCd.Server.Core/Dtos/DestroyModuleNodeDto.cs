@@ -8,6 +8,7 @@
 
 using SnapCd.Contracts;
 using SnapCd.Server.Core.Enums;
+using SnapCd.Server.Core.Views;
 
 namespace SnapCd.Server.Core.Dtos;
 
@@ -17,9 +18,10 @@ public class DestroyModuleNodeDto
     public string ModuleName { get; set; } = null!;
     public Guid NamespaceId { get; set; }
     public string NamespaceName { get; set; } = null!;
-    public Guid StackId { get; set; }
-    public string StackName { get; set; } = null!;
+    public int NamespaceNumber { get; set; }
     public string DisplayName { get; set; } = null!;
+
+    public string Label => ModuleAddress.Label(NamespaceName, NamespaceNumber, ModuleName);
 
     public ActualStateHeadline? ActualState { get; set; }
     public DesiredStateHeadline? DesiredState { get; set; }

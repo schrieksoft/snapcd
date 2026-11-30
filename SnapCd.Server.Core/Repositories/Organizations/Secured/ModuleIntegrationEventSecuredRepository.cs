@@ -60,7 +60,7 @@ public class ModuleIntegrationEventSecuredRepository : GenericModuleChildSecured
     {
         OrganizationRoles = [
             OrganizationRole.Owner, OrganizationRole.Contributor, OrganizationRole.Reader,
-            OrganizationRole.StackContributor, OrganizationRole.StackReader,
+            OrganizationRole.NamespaceContributor, OrganizationRole.NamespaceReader,
             OrganizationRole.IntegrationContributor, OrganizationRole.IntegrationReader
         ],
         NamespaceRoles = [NamespaceRole.Owner, NamespaceRole.Contributor, NamespaceRole.Reader],
@@ -70,21 +70,21 @@ public class ModuleIntegrationEventSecuredRepository : GenericModuleChildSecured
 
     public override PermissionMap UpdatePermissionMap => new()
     {
-        OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.Contributor, OrganizationRole.StackContributor, OrganizationRole.IntegrationContributor],
+        OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.Contributor, OrganizationRole.NamespaceContributor, OrganizationRole.IntegrationContributor],
         NamespaceRoles = [NamespaceRole.Owner, NamespaceRole.Contributor],
         ModuleRoles = [ModuleRole.Owner, ModuleRole.Contributor]
     };
 
     public override PermissionMap CreatePermissionMap => new()
     {
-        OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.Contributor, OrganizationRole.StackContributor, OrganizationRole.IntegrationContributor],
+        OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.Contributor, OrganizationRole.NamespaceContributor, OrganizationRole.IntegrationContributor],
         NamespaceRoles = [NamespaceRole.Owner, NamespaceRole.Contributor],
         ModuleRoles = [ModuleRole.Owner, ModuleRole.Contributor]
     };
 
     public override PermissionMap DeletePermissionMap => new()
     {
-        OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.Contributor, OrganizationRole.StackContributor, OrganizationRole.IntegrationContributor],
+        OrganizationRoles = [OrganizationRole.Owner, OrganizationRole.Contributor, OrganizationRole.NamespaceContributor, OrganizationRole.IntegrationContributor],
         NamespaceRoles = [NamespaceRole.Owner, NamespaceRole.Contributor],
         ModuleRoles = [ModuleRole.Owner, ModuleRole.Contributor]
     };

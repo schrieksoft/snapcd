@@ -22,8 +22,6 @@ public class RecursiveApplyDependency : IRecursiveDependency
     public Guid RootNamespaceId { get; set; }
     public string RootNamespaceName { get; set; } = null!;
     public int RootNamespaceNumber { get; set; }
-    public Guid RootStackId { get; set; }
-    public string RootStackName { get; set; } = null!;
     public string RootDisplayName { get; set; } = null!;
     public ActualStateHeadline? RootLatestActualState { get; set; }
     public DesiredStateHeadline? RootDesiredState { get; set; }
@@ -39,8 +37,6 @@ public class RecursiveApplyDependency : IRecursiveDependency
     public Guid DefinedNamespaceId { get; set; }
     public string DefinedNamespaceName { get; set; } = null!;
     public int DefinedNamespaceNumber { get; set; }
-    public Guid DefinedStackId { get; set; }
-    public string DefinedStackName { get; set; } = null!;
     public string DefinedDisplayName { get; set; } = null!;
     public ActualStateHeadline? DefinedLatestActualState { get; set; }
     public DesiredStateHeadline? DefinedDesiredState { get; set; }
@@ -58,9 +54,13 @@ public class RecursiveApplyDependency : IRecursiveDependency
     public Guid? ReferencedNamespaceId { get; set; }
     public string? ReferencedNamespaceName { get; set; }
     public int? ReferencedNamespaceNumber { get; set; }
-    public Guid? ReferencedStackId { get; set; }
-    public string? ReferencedStackName { get; set; }
     public string? ReferencedDisplayName { get; set; }
+
+    public string DefinedLabel => ModuleAddress.Label(DefinedNamespaceName, DefinedNamespaceNumber, DefinedModuleName);
+
+    public string? ReferencedLabel => ReferencedModuleId == null
+        ? null
+        : ModuleAddress.Label(ReferencedNamespaceName!, ReferencedNamespaceNumber!.Value, ReferencedModuleName!);
     public ActualStateHeadline? ReferencedLatestActualState { get; set; }
     public DesiredStateHeadline? ReferencedDesiredState { get; set; }
     public DesiredStateHeadline? ReferencedQueuedDesiredState { get; set; }

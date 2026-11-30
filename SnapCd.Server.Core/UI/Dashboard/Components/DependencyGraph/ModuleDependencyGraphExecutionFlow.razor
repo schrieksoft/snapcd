@@ -52,7 +52,7 @@
                         <MudCardHeader Class="pa-2 pb-1">
                             <CardHeaderContent>
                                 <div style="display: flex; align-items: center; gap: 6px;">
-                                    <MudLink Href="@($"/Tree?stack={namespaceGroup.First().StackName}&namespace={namespaceGroup.First().NamespaceName}")"
+                                    <MudLink Href="@HierarchyRoute.ForNamespace(namespaceGroup.First().NamespaceNumber)"
                                              Typo="Typo.body2" Class="font-weight-bold">
                                         @namespaceGroup.First().NamespaceName
                                     </MudLink>
@@ -119,7 +119,7 @@
                                                                         <MudLink Typo="Typo.caption"
                                                                                  Href="@(HierarchyRoute.ForDisplayName(dep.DisplayName))"
                                                                                  Style="font-size: 0.8rem;">
-                                                                            @dep.ShortDisplayName
+                                                                            @dep.Label
                                                                         </MudLink>
                                                                     }
                                                                 </MudStack>
@@ -143,7 +143,7 @@
                                                                         <MudLink Typo="Typo.caption"
                                                                                  Href="@(HierarchyRoute.ForDisplayName(trigger.DisplayName))"
                                                                                  Style="font-size: 0.8rem;">
-                                                                            @trigger.ShortDisplayName
+                                                                            @trigger.Label
                                                                         </MudLink>
                                                                     }
                                                                 </MudStack>

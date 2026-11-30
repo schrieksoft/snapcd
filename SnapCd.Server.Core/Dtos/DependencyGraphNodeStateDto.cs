@@ -9,6 +9,7 @@
 using SnapCd.Contracts;
 using SnapCd.Server.Core.Enums;
 using SnapCd.Server.Core.UI.Dashboard.Theme;
+using SnapCd.Server.Core.Views;
 
 namespace SnapCd.Server.Core.Dtos;
 
@@ -17,6 +18,8 @@ public class DependencyGraphNodeStateDto
     public Guid ModuleId { get; set; }
     public Guid NamespaceId { get; set; }
     public string DisplayName { get; set; } = null!;
+
+    public string Label => ModuleAddress.Label(NamespaceName, NamespaceNumber, ModuleName);
     public ActualStateHeadline? LatestActualState { get; set; } // The actual state from the last completed job (used when a job is running)
     public DesiredStateHeadline? DesiredState { get; set; } // The module's actual desired state from ModuleSaga
     public DesiredStateHeadline? QueuedDesiredState { get; set; } // The module's queued desired state from ModuleSaga
@@ -54,7 +57,7 @@ public class DependencyGraphNodeStateDto
 
     public string ModuleName { get; set; } = "";
     public string NamespaceName { get; set; } = "";
-    public string StackName { get; set; } = "";
+    public int NamespaceNumber { get; set; }
 
-    public string NamespaceDisplayName => $"{StackName}/{NamespaceName}";
+    public string NamespaceDisplayName => ModuleAddress.Label(NamespaceName, NamespaceNumber);
 }

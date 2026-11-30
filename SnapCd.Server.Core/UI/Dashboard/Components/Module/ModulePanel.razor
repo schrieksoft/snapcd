@@ -29,6 +29,7 @@
 @using SnapCd.Server.Core.Services.Utils.Notification
 @using SnapCd.Server.Core.Services.Utils.PrincipalProvider
 @using SnapCd.Server.Core.Views.Metadata
+@using SnapCd.Server.Core.Views
 
 @implements IDisposable
 
@@ -79,10 +80,17 @@
                 </div>
                 <MudText Typo="Typo.body2" Class="module-page-subtitle">
                     <span class="module-page-parents">
-                        In: <MudLink Href="@($"/Tree?stack={StackName}{_parentQuery}")">@StackName</MudLink>
-                        /
-                        <MudLink
-                            Href="@($"/Tree?stack={StackName}&namespace={NamespaceName}{_parentQuery}")">@NamespaceName</MudLink>
+                        @if (NamespaceNumber is { } number)
+                        {
+                            <text>In: </text><MudLink Href="@($"{HierarchyRoute.ForNamespace(number)}{_parentQuery}")">@ModuleAddress.Label(_namespaceName, number)</MudLink>
+                        }
+                        else
+                        {
+                            <text>In: </text><MudLink Href="@($"/Tree?stack={StackName}{_parentQuery}")">@StackName</MudLink>
+                            <text> / </text>
+                            <MudLink
+                                Href="@($"/Tree?stack={StackName}&namespace={NamespaceName}{_parentQuery}")">@NamespaceName</MudLink>
+                        }
                     </span>
                     @if (_moduleSaga?.ActualResourceCount.HasValue == true
                          || _revisionSummary != null
@@ -371,6 +379,25 @@
     [Parameter] public required string StackName { get; set; }
     [Parameter] public required string NamespaceName { get; set; }
     [Parameter] public required string ModuleName { get; set; }
+
+    /// <summary>The Module's Namespace by number. Where it is set, the two names above are not.</summary>
+    [Parameter] public int? NamespaceNumber { get; set; }
+
+    private string _namespaceName = "";
+
+    private string NamespaceUrl => NamespaceNumber is { } number
+        ? HierarchyRoute.ForNamespace(number)
+        : $"/Tree?stack={StackName}&namespace={NamespaceName}";
+
+    private string ModuleUrl(string moduleName) => NamespaceNumber is { } number
+        ? HierarchyRoute.ForModule(number, moduleName)
+        : $"/Tree?stack={StackName}&namespace={NamespaceName}&module={moduleName}";
+
+    private async Task<Module> LoadModule(ModuleSecuredRepository moduleRepo) => NamespaceNumber is { }
+        ? await moduleRepo.Get(_namespaceId, ModuleName, OrganizationId)
+        : await moduleRepo.Get(StackName, NamespaceName, ModuleName, OrganizationId);
+
+    private Guid _namespaceId;
     [SupplyParameterFromQuery] public string? Action { get; set; }
     [SupplyParameterFromQuery] public string? Search { get; set; }
     [SupplyParameterFromQuery] public string? Direction { get; set; }
@@ -1186,10 +1213,22 @@
 
             // Metadata establishes identity, so the page still renders for someone who may
             // name the module but not read it. The tabs all need the full entity.
-            _meta = await moduleRepo.GetMetadata(StackName, NamespaceName, ModuleName, OrganizationId);
+            if (NamespaceNumber is { } number)
+            {
+                using var byNumber = NamespaceRepoFactory.Create(_literalPrincipalProvider);
+                var ns = await byNumber.GetMetadataByNumber(number, OrganizationId);
+                _namespaceId = ns.Id;
+                _namespaceName = ns.Name;
+                _meta = await moduleRepo.GetMetadata(ns.Id, ModuleName, OrganizationId);
+            }
+            else
+            {
+                _meta = await moduleRepo.GetMetadata(StackName, NamespaceName, ModuleName, OrganizationId);
+            }
+
             _canRead = moduleRepo.CanRead(_meta.Id, OrganizationId);
             _module = _canRead
-                ? await moduleRepo.Get(StackName, NamespaceName, ModuleName, OrganizationId)
+                ? await LoadModule(moduleRepo)
                 : null;
             _canReadForConfiguration = _canRead;
 
@@ -1226,7 +1265,7 @@
         }
         catch (EntityNotFoundException)
         {
-            Snackbar.Add($"Module \"{StackName}/{NamespaceName}/{ModuleName}\" does not exist.", Severity.Error);
+            Snackbar.Add($"Module \"{(NamespaceNumber is { } n ? ModuleAddress.Of(n, ModuleName) : $"{StackName}/{NamespaceName}/{ModuleName}")}\" does not exist.", Severity.Error);
             NavigationManager.NavigateTo("/Tree", true);
             return;
         }
@@ -1290,7 +1329,7 @@
     }
 
     // Route identity of the module currently requested by the URL.
-    private string ModuleKey => $"{StackName}/{NamespaceName}/{ModuleName}";
+    private string ModuleKey => $"{StackName}/{NamespaceName}/{NamespaceNumber}/{ModuleName}";
 
     protected override async Task OnParametersSetAsync()
     {
@@ -1377,7 +1416,7 @@
         if (!string.IsNullOrEmpty(Search))
             queryParams.Add($"search={Uri.EscapeDataString(Search)}");
 
-        var newUrl = $"/Tree?stack={StackName}&namespace={NamespaceName}&module={ModuleName}&" + string.Join("&", queryParams);
+        var newUrl = $"{ModuleUrl(ModuleName)}&" + string.Join("&", queryParams);
         NavigationManager.NavigateTo(newUrl, false, true);
     }
 
@@ -1389,7 +1428,7 @@
 
     private void HandleModuleDeleted()
     {
-        NavigationManager.NavigateTo($"/Tree?stack={StackName}&namespace={NamespaceName}");
+        NavigationManager.NavigateTo(NamespaceUrl);
     }
 
     private async Task HandleModuleSaved()
@@ -1404,11 +1443,11 @@
         var current = await moduleRepo.GetMetadata(_module.Id, OrganizationId);
         if (!string.Equals(current.Name, ModuleName, StringComparison.Ordinal))
         {
-            NavigationManager.NavigateTo($"/Tree?stack={StackName}&namespace={NamespaceName}&module={current.Name}", false);
+            NavigationManager.NavigateTo(ModuleUrl(current.Name), false);
             return;
         }
 
-        _module = await moduleRepo.Get(StackName, NamespaceName, ModuleName, OrganizationId);
+        _module = await LoadModule(moduleRepo);
         _canReadForConfiguration = moduleRepo.CanRead(_module.Id, OrganizationId);
         StateHasChanged();
     }

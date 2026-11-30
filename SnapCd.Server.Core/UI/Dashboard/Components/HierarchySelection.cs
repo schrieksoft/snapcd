@@ -16,11 +16,13 @@ namespace SnapCd.Server.Core.UI.Dashboard.Components;
 /// <param name="StackName">The selected Stack, or the Stack a selected Namespace belongs to.</param>
 /// <param name="NamespaceName">The selected Namespace, or the one a selected Module belongs to.</param>
 /// <param name="ModuleName">The selected Module, where one is selected.</param>
+/// <param name="NamespaceNumber">The Namespace by its number, where the address named it that way. The names are then not set.</param>
 public record HierarchySelection(
     SearchScope Scope,
     string StackName,
     string? NamespaceName = null,
-    string? ModuleName = null)
+    string? ModuleName = null,
+    int? NamespaceNumber = null)
 {
     public static HierarchySelection OfStack(string stackName) =>
         new(SearchScope.Stack, stackName);
@@ -30,4 +32,10 @@ public record HierarchySelection(
 
     public static HierarchySelection OfModule(string stackName, string namespaceName, string moduleName) =>
         new(SearchScope.Module, stackName, namespaceName, moduleName);
+
+    public static HierarchySelection OfNamespace(int namespaceNumber) =>
+        new(SearchScope.Namespace, "", NamespaceNumber: namespaceNumber);
+
+    public static HierarchySelection OfModule(int namespaceNumber, string moduleName) =>
+        new(SearchScope.Module, "", ModuleName: moduleName, NamespaceNumber: namespaceNumber);
 }

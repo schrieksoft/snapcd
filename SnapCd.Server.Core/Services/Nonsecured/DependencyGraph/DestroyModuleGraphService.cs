@@ -80,8 +80,6 @@ public class DestroyModuleGraphService : ModuleGraphServiceBase, IDisposable
 
         if (rootModule == null) throw new ArgumentException($"Module with ID {rootModuleId} not found");
 
-        var root = await NamespaceRoot.Of(_dbContext, rootModule.NamespaceId);
-
         // Get all unique module IDs from the dependency edges, including the root module
         var moduleIds = allEdges.SelectMany(e => e.ReferencedModuleId.HasValue ? new[] { e.DefinedModuleId, e.ReferencedModuleId.Value } : new[] { e.DefinedModuleId }).Distinct().ToList();
         moduleIds.Add(rootModuleId); // Ensure root module is included even if it has no dependencies
@@ -101,9 +99,8 @@ public class DestroyModuleGraphService : ModuleGraphServiceBase, IDisposable
                 Name = rootModule.Name,
                 NamespaceName = rootModule.Namespace.Name,
                 NamespaceId = rootModule.NamespaceId,
-                StackName = root.Name,
-                StackId = root.Id,
-                DisplayName = $"{root.Name}/{rootModule.Namespace.Name}/{rootModule.Name}"
+                NamespaceNumber = rootModule.Namespace.Number,
+                DisplayName = ModuleAddress.Of(rootModule.Namespace.Number, rootModule.Name)
             };
 
         foreach (var moduleId in moduleIds)
@@ -115,8 +112,7 @@ public class DestroyModuleGraphService : ModuleGraphServiceBase, IDisposable
                 ModuleName = moduleInfo.Name,
                 NamespaceId = moduleInfo.NamespaceId,
                 NamespaceName = moduleInfo.NamespaceName,
-                StackId = moduleInfo.StackId,
-                StackName = moduleInfo.StackName,
+                NamespaceNumber = moduleInfo.NamespaceNumber,
                 DisplayName = moduleInfo.DisplayName,
                 ActualState = moduleInfo.LatestActualState ?? ActualStateHeadline.None,
                 DesiredState = moduleInfo.DesiredState
@@ -266,8 +262,6 @@ public class DestroyModuleGraphService : ModuleGraphServiceBase, IDisposable
 
             if (rootModule != null)
             {
-                var root = await NamespaceRoot.Of(_dbContext, rootModule.NamespaceId);
-
                 // Additionally add root module
                 var rootModuleSaga = await _dbContext.ModuleSagas
                     .FirstOrDefaultAsync(ms => ms.CorrelationId == moduleId);
@@ -288,9 +282,8 @@ public class DestroyModuleGraphService : ModuleGraphServiceBase, IDisposable
                     Name = rootModule.Name,
                     NamespaceName = rootModule.Namespace.Name,
                     NamespaceId = rootModule.NamespaceId,
-                    StackName = root.Name,
-                    StackId = root.Id,
-                    DisplayName = $"{root.Name}/{rootModule.Namespace.Name}/{rootModule.Name}",
+                    NamespaceNumber = rootModule.Namespace.Number,
+                    DisplayName = ModuleAddress.Of(rootModule.Namespace.Number, rootModule.Name),
                     LatestActualState = latestCompletedJob?.ActualStateHeadline,
                     DesiredState = rootModuleSaga?.DesiredStateHeadline,
                     QueuedDesiredState = rootModuleSaga?.QueuedDesiredStateHeadline,
@@ -316,6 +309,7 @@ public class DestroyModuleGraphService : ModuleGraphServiceBase, IDisposable
                 {
                     ModuleId = d.ReferencedModuleId!.Value,
                     DisplayName = d.ReferencedDisplayName!,
+                    Label = d.ReferencedLabel!,
                     NamespaceId = d.ReferencedNamespaceId!.Value
                 })
                 .Distinct()
@@ -329,6 +323,7 @@ public class DestroyModuleGraphService : ModuleGraphServiceBase, IDisposable
                 {
                     ModuleId = d.DefinedModuleId,
                     DisplayName = d.DefinedDisplayName,
+                    Label = d.DefinedLabel,
                     NamespaceId = d.DefinedNamespaceId
                 })
                 .Distinct()
@@ -384,6 +379,7 @@ public class DestroyModuleGraphService : ModuleGraphServiceBase, IDisposable
                 .Select(e => new DependencyGraphEdgeDto
                 {
                     DisplayName = e.DefinedDisplayName,
+                    Label = e.DefinedLabel,
                     ModuleId = e.DefinedModuleId,
                     NamespaceId = e.DefinedNamespaceId
                 })
@@ -397,6 +393,7 @@ public class DestroyModuleGraphService : ModuleGraphServiceBase, IDisposable
                 .Select(e => new DependencyGraphEdgeDto
                 {
                     DisplayName = e.ReferencedDisplayName!,
+                    Label = e.ReferencedLabel!,
                     ModuleId = e.ReferencedModuleId!.Value,
                     NamespaceId = e.ReferencedNamespaceId!.Value
                 })
@@ -482,7 +479,7 @@ public class DestroyModuleGraphService : ModuleGraphServiceBase, IDisposable
     public async Task<StackDependencyGraphDto> BuildStackDestroyGraphAsync(Guid stackId, string stackName)
     {
         var directDependencyService = new DependencyGraphService(_dbContext);
-        var dependencies = await directDependencyService.ListForDefinedStack(stackId);
+        var dependencies = await directDependencyService.ListForDefinedUnder(stackId);
 
         // Get all unique modules involved
         var moduleIds = dependencies
@@ -510,6 +507,7 @@ public class DestroyModuleGraphService : ModuleGraphServiceBase, IDisposable
                 .Select(e => new DependencyGraphEdgeDto
                 {
                     DisplayName = e.DefinedDisplayName,
+                    Label = e.DefinedLabel,
                     ModuleId = e.DefinedModuleId,
                     NamespaceId = e.DefinedNamespaceId
                 })
@@ -523,6 +521,7 @@ public class DestroyModuleGraphService : ModuleGraphServiceBase, IDisposable
                 .Select(e => new DependencyGraphEdgeDto
                 {
                     DisplayName = e.ReferencedDisplayName!,
+                    Label = e.ReferencedLabel!,
                     ModuleId = e.ReferencedModuleId!.Value,
                     NamespaceId = e.ReferencedNamespaceId!.Value
                 })
@@ -536,8 +535,8 @@ public class DestroyModuleGraphService : ModuleGraphServiceBase, IDisposable
 
         return new StackDependencyGraphDto
         {
-            StackId = stackId,
-            StackName = stackName,
+            NamespaceId = stackId,
+            NamespaceName = stackName,
             Direction = "Destroy",
             TargetState = DesiredStateHeadline.Destroyed,
             NodeStates = nodeStates

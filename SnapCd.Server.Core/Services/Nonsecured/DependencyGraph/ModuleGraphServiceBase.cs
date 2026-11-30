@@ -131,7 +131,7 @@ public abstract class ModuleGraphServiceBase
             DisplayName = moduleInfo.DisplayName,
             ModuleName = moduleInfo.Name,
             NamespaceName = moduleInfo.NamespaceName,
-            StackName = moduleInfo.StackName,
+            NamespaceNumber = moduleInfo.NamespaceNumber,
             LatestActualState = moduleInfo.LatestActualState,
             DesiredState = moduleInfo.DesiredState,
             QueuedDesiredState = moduleInfo.QueuedDesiredState,

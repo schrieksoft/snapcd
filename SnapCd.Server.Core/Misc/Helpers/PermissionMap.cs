@@ -12,7 +12,14 @@ namespace SnapCd.Server.Core.Misc.Helpers;
 
 public class PermissionMap
 {
-    public List<OrganizationRole> OrganizationRoles { get; set; } = new();
+    private List<OrganizationRole> _organizationRoles = new();
+
+    /// <summary>A role with a deprecated name and its replacement always appear together here.</summary>
+    public List<OrganizationRole> OrganizationRoles
+    {
+        get => _organizationRoles;
+        set => _organizationRoles = DeprecatedOrganizationRoles.WithBothNames(value);
+    }
     public List<NamespaceRole> NamespaceRoles { get; set; } = new();
 
     /// <summary>Namespace roles that grant the action on the Namespaces below the one they are granted on, and not on that one.</summary>

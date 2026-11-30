@@ -21,8 +21,6 @@ public interface IRecursiveDependency
     Guid RootNamespaceId { get; }
     string RootNamespaceName { get; }
     int RootNamespaceNumber { get; }
-    Guid RootStackId { get; }
-    string RootStackName { get; }
     string RootDisplayName { get; }
     ActualStateHeadline? RootLatestActualState { get; }
     DesiredStateHeadline? RootDesiredState { get; }
@@ -37,8 +35,6 @@ public interface IRecursiveDependency
     Guid DefinedNamespaceId { get; }
     string DefinedNamespaceName { get; }
     int DefinedNamespaceNumber { get; }
-    Guid DefinedStackId { get; }
-    string DefinedStackName { get; }
     string DefinedDisplayName { get; }
     ActualStateHeadline? DefinedLatestActualState { get; }
     DesiredStateHeadline? DefinedDesiredState { get; }
@@ -55,9 +51,9 @@ public interface IRecursiveDependency
     Guid? ReferencedNamespaceId { get; }
     string? ReferencedNamespaceName { get; }
     int? ReferencedNamespaceNumber { get; }
-    Guid? ReferencedStackId { get; }
-    string? ReferencedStackName { get; }
     string? ReferencedDisplayName { get; }
+    string DefinedLabel { get; }
+    string? ReferencedLabel { get; }
     ActualStateHeadline? ReferencedLatestActualState { get; }
     DesiredStateHeadline? ReferencedDesiredState { get; }
     DesiredStateHeadline? ReferencedQueuedDesiredState { get; }

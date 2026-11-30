@@ -255,6 +255,7 @@ public class ApplyModuleGraphService : ModuleGraphServiceBase, IDisposable
                 .Select(e => new DependencyGraphEdgeDto
                 {
                     DisplayName = e.ReferencedDisplayName!,
+                    Label = e.ReferencedLabel!,
                     ModuleId = e.ReferencedModuleId!.Value,
                     NamespaceId = e.ReferencedNamespaceId!.Value
                 })
@@ -268,6 +269,7 @@ public class ApplyModuleGraphService : ModuleGraphServiceBase, IDisposable
                 .Select(e => new DependencyGraphEdgeDto
                 {
                     DisplayName = e.DefinedDisplayName,
+                    Label = e.DefinedLabel,
                     ModuleId = e.DefinedModuleId,
                     NamespaceId = e.DefinedNamespaceId
                 })
@@ -381,8 +383,6 @@ public class ApplyModuleGraphService : ModuleGraphServiceBase, IDisposable
 
             if (rootModule != null)
             {
-                var root = await NamespaceRoot.Of(_dbContext, rootModule.NamespaceId);
-
                 var rootModuleSaga = await _dbContext.ModuleSagas
                     .FirstOrDefaultAsync(ms => ms.CorrelationId == moduleId);
 
@@ -402,9 +402,8 @@ public class ApplyModuleGraphService : ModuleGraphServiceBase, IDisposable
                     Name = rootModule.Name,
                     NamespaceName = rootModule.Namespace.Name,
                     NamespaceId = rootModule.NamespaceId,
-                    StackName = root.Name,
-                    StackId = root.Id,
-                    DisplayName = $"{root.Name}/{rootModule.Namespace.Name}/{rootModule.Name}",
+                    NamespaceNumber = rootModule.Namespace.Number,
+                    DisplayName = ModuleAddress.Of(rootModule.Namespace.Number, rootModule.Name),
                     LatestActualState = latestCompletedJob?.ActualStateHeadline,
                     DesiredState = rootModuleSaga?.DesiredStateHeadline,
                     QueuedDesiredState = rootModuleSaga?.QueuedDesiredStateHeadline,
@@ -430,6 +429,7 @@ public class ApplyModuleGraphService : ModuleGraphServiceBase, IDisposable
                 {
                     ModuleId = d.DefinedModuleId,
                     DisplayName = d.DefinedDisplayName,
+                    Label = d.DefinedLabel,
                     NamespaceId = d.DefinedNamespaceId
                 })
                 .Distinct()
@@ -443,6 +443,7 @@ public class ApplyModuleGraphService : ModuleGraphServiceBase, IDisposable
                 {
                     ModuleId = d.ReferencedModuleId!.Value,
                     DisplayName = d.ReferencedDisplayName!,
+                    Label = d.ReferencedLabel!,
                     NamespaceId = d.ReferencedNamespaceId!.Value
                 })
                 .Distinct()
@@ -472,7 +473,7 @@ public class ApplyModuleGraphService : ModuleGraphServiceBase, IDisposable
     {
         // Get direct dependencies for the stack using DependencyGraphService
         var directDependencyService = new DependencyGraphService(_dbContext);
-        var dependencies = await directDependencyService.ListForDefinedStack(stackId);
+        var dependencies = await directDependencyService.ListForDefinedUnder(stackId);
 
         // Get all unique modules involved
         var moduleIds = dependencies
@@ -502,6 +503,7 @@ public class ApplyModuleGraphService : ModuleGraphServiceBase, IDisposable
                 .Select(e => new DependencyGraphEdgeDto
                 {
                     DisplayName = e.ReferencedDisplayName!,
+                    Label = e.ReferencedLabel!,
                     ModuleId = e.ReferencedModuleId!.Value,
                     NamespaceId = e.ReferencedNamespaceId!.Value
                 })
@@ -515,6 +517,7 @@ public class ApplyModuleGraphService : ModuleGraphServiceBase, IDisposable
                 .Select(e => new DependencyGraphEdgeDto
                 {
                     DisplayName = e.DefinedDisplayName,
+                    Label = e.DefinedLabel,
                     ModuleId = e.DefinedModuleId,
                     NamespaceId = e.DefinedNamespaceId
                 })
@@ -528,8 +531,8 @@ public class ApplyModuleGraphService : ModuleGraphServiceBase, IDisposable
 
         return new StackDependencyGraphDto
         {
-            StackId = stackId,
-            StackName = stackName,
+            NamespaceId = stackId,
+            NamespaceName = stackName,
             Direction = "Apply",
             TargetState = DesiredStateHeadline.Applied,
             NodeStates = nodeStates

@@ -10,16 +10,11 @@ namespace SnapCd.Server.Core.Dtos;
 
 public class DependencyGraphEdgeDto
 {
+    /// <summary>The Module's address, "namespaceNumber/moduleName".</summary>
     public string DisplayName { get; set; } = null!;
     public Guid ModuleId { get; set; }
     public Guid NamespaceId { get; set; }
 
-    public string ShortDisplayName
-    {
-        get
-        {
-            var parts = DisplayName.Split('/');
-            return parts.Length >= 3 ? $"{parts[1]}/{parts[2]}" : DisplayName;
-        }
-    }
+    /// <summary>The Module as a person reads it: its Namespace's name and number, then its own name.</summary>
+    public string Label { get; set; } = "";
 }

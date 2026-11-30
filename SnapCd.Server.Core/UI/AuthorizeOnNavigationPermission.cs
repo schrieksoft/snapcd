@@ -7,6 +7,7 @@
 // for terms covering either use.
 
 using SnapCd.Contracts;
+using SnapCd.Server.Core.Misc.Helpers;
 
 namespace SnapCd.Server.Core.UI;
 
@@ -25,6 +26,6 @@ public class AuthorizeOnNavigationPermission : Attribute
 
     public AuthorizeOnNavigationPermission(params OrganizationRole[] anyOf)
     {
-        AnyOf = anyOf;
+        AnyOf = DeprecatedOrganizationRoles.WithBothNames(anyOf).ToArray();
     }
 }

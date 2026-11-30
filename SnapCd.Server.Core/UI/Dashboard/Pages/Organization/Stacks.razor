@@ -174,8 +174,13 @@
     /// </summary>
     protected override void OnParametersSet()
     {
+        // With no stack named, the namespace is a Namespace number, which reaches any depth.
         var fromUrl = string.IsNullOrEmpty(SelectedStack)
-            ? null
+            ? int.TryParse(SelectedNamespace, out var number)
+                ? string.IsNullOrEmpty(SelectedModule)
+                    ? HierarchySelection.OfNamespace(number)
+                    : HierarchySelection.OfModule(number, SelectedModule)
+                : null
             : string.IsNullOrEmpty(SelectedNamespace)
                 ? HierarchySelection.OfStack(SelectedStack)
                 : string.IsNullOrEmpty(SelectedModule)
