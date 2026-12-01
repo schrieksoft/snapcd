@@ -94,11 +94,11 @@ else
         <MudPaper Elevation="0" Class="pa-4 mb-4 dependencies-surface">
             @if (_stack != null)
             {
-                <StackDependencyGraph StackId="_stack.Id" StackName="@_stack.Name"/>
+                <StackDependenciesPanel StackId="_stack.Id" StackName="@_stack.Name"/>
             }
             else if (_namespace != null)
             {
-                <NamespaceDependencyGraph NamespaceId="_namespace.Id" NamespaceName="@_namespace.Name"/>
+                <NamespaceDependenciesPanel NamespaceId="_namespace.Id" NamespaceName="@_namespace.Name"/>
             }
         </MudPaper>
     }

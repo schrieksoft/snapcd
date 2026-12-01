@@ -1,0 +1,531 @@
+﻿@* SPDX-License-Identifier: LicenseRef-Snap-CD-Source-Available-1.1
+   Copyright (c) 2026 Karl Schriek / Schrieksoft.
+   No license is granted to use this file, in whole or in part, (a) as training, fine-tuning, retrieval, or
+   embedding data for any machine-learning model, or (b) as input to any machine-learning model, agent, or automated
+   system for the purpose of producing a derivative work or reimplementation that is not otherwise permitted by the
+   Snap CD Source-Available License (including any Competing Product as defined therein). Contact info@snapcd.io
+   for terms covering either use. *@
+@using SnapCd.Contracts
+@using SnapCd.Server.Core.Dtos
+@using SnapCd.Server.Core.Enums
+@using SnapCd.Server.Core.Repositories.Organizations.Secured
+@using SnapCd.Server.Core.Services.Nonsecured.DependencyGraph
+@using SnapCd.Server.Core.Services.Secured.Crud.Jobs
+
+@inject ISnackbar Snackbar
+@inject SecuredJobServiceFactory SecuredJobServiceFactory
+@inject ApplyModuleGraphServiceFactory ApplyServiceFactory
+@inject DestroyModuleGraphServiceFactory DestroyServiceFactory
+@inject ModuleJobSecuredRepositoryFactory ModuleJobSecuredRepositoryFactory
+@inject ILogger<StackDependenciesPanel> Logger
+
+@* The Dependencies tab of a Stack: Apply All, Destroy All, and the graph they act on. *@
+<div class="apply-destroy-all">
+
+    @if (!_showApplyComponent && !_showDestroyComponent)
+    {
+        <MudStack Row Spacing="2">
+            <MudButton Variant="Variant.Filled"
+                       Color="Color.Secondary"
+                       Size="Size.Small"
+                       OnClick="ShowApplyComponent">
+                Apply All
+            </MudButton>
+
+            <MudButton Variant="Variant.Filled"
+                       Color="Color.Secondary"
+                       Size="Size.Small"
+                       OnClick="ShowDestroyComponent">
+                Destroy All
+            </MudButton>
+        </MudStack>
+    }
+
+    @if (_showApplyComponent)
+    {
+        <MudText Typo="Typo.h6" Class="mb-3">Apply All</MudText>
+
+        @if (_modulesToApply.Any())
+        {
+            <MudText Typo="Typo.body1" Class="mb-2">
+                These modules will be applied:
+            </MudText>
+            <div class="d-flex flex-column gap-1 mb-3">
+                @foreach (var module in _modulesToApply)
+                {
+                    <div class="d-flex align-center gap-2">
+                        <MudLink Href="@HierarchyRoute.ForDisplayName(module.DisplayName)" Underline="Underline.Hover">
+                            @($"{module.NamespaceName}/{module.ModuleName}")
+                        </MudLink>
+                        @if (!_modulePermissions.GetValueOrDefault(module.ModuleId, false))
+                        {
+                            <MudTooltip Text="You do not have permission to apply this module">
+                                <MudIcon Icon="SnapCdIcons.Warning" Color="Color.Warning"
+                                         Size="Size.Small"/>
+                            </MudTooltip>
+                        }
+                    </div>
+                }
+            </div>
+        }
+
+        @if (_alreadyAppliedModules.Any())
+        {
+            <MudText Typo="Typo.body1" Class="mb-2">
+                These modules are already applied:
+            </MudText>
+            <div class="d-flex flex-column gap-1 mb-3">
+                @foreach (var module in _alreadyAppliedModules)
+                {
+                    <div class="d-flex align-center gap-2">
+                        <MudLink Href="@HierarchyRoute.ForDisplayName(module.DisplayName)" Underline="Underline.Hover">
+                            @($"{module.NamespaceName}/{module.ModuleName}")
+                        </MudLink>
+                        @if (!_modulePermissions.GetValueOrDefault(module.ModuleId, false))
+                        {
+                            <MudTooltip Text="You do not have permission to apply this module">
+                                <MudIcon Icon="SnapCdIcons.Warning" Color="Color.Warning"
+                                         Size="Size.Small"/>
+                            </MudTooltip>
+                        }
+                    </div>
+                }
+            </div>
+        }
+
+        <MudDivider Class="my-4"/>
+
+        <MudStack Row>
+            <MudTooltip Text="@(_runnableApplyCount > 0 ? null : "You do not have permission to run jobs on any of these modules.")" Disabled="@(_runnableApplyCount > 0)">
+                <MudButton Variant="Variant.Filled"
+                           Color="Color.Secondary"
+                           Size="Size.Small"
+                           OnClick="ExecuteApply"
+                           Disabled="@(_isApplying || _runnableApplyCount == 0)">
+                    @if (_isApplying)
+                    {
+                        @:Applying...
+                    }
+                    else
+                    {
+                        @:Apply All (@_runnableApplyCount modules)
+                    }
+                </MudButton>
+            </MudTooltip>
+
+            <MudTooltip Text="The apply is already under way and cannot be called off here." Disabled="@(!_isApplying)">
+                <MudButton Variant="Variant.Filled"
+                           Color="Color.Secondary"
+                           Size="Size.Small"
+                           OnClick="CancelApply"
+                           Disabled="@_isApplying">
+                    Cancel
+                </MudButton>
+            </MudTooltip>
+        </MudStack>
+    }
+
+    @if (_showDestroyComponent)
+    {
+        <MudText Typo="Typo.h6" Class="mb-3">Destroy All</MudText>
+
+        @if (_alreadyDestroyedModules.Any())
+        {
+            <MudText Typo="Typo.body1" Class="mb-2">
+                <strong>These modules are already destroyed:</strong>
+            </MudText>
+            <div class="d-flex flex-column gap-1 mb-3">
+                @foreach (var module in _alreadyDestroyedModules)
+                {
+                    <div class="d-flex align-center gap-2">
+                        <MudLink Href="@HierarchyRoute.ForDisplayName(module.DisplayName)" Underline="Underline.Hover">
+                            @($"{module.NamespaceName}/{module.ModuleName}")
+                        </MudLink>
+                        @if (!_modulePermissions.GetValueOrDefault(module.ModuleId, false))
+                        {
+                            <MudTooltip Text="You do not have permission to destroy this module">
+                                <MudIcon Icon="SnapCdIcons.Warning" Color="Color.Warning"
+                                         Size="Size.Small"/>
+                            </MudTooltip>
+                        }
+                    </div>
+                }
+            </div>
+        }
+
+        @if (_modulesToDestroy.Any())
+        {
+            <MudText Typo="Typo.body1" Class="mb-2">
+                These modules will be destroyed:
+            </MudText>
+            <div class="d-flex flex-column gap-1 mb-3">
+                @foreach (var module in _modulesToDestroy)
+                {
+                    <div class="d-flex align-center gap-2">
+                        <MudLink Href="@HierarchyRoute.ForDisplayName(module.DisplayName)" Underline="Underline.Hover">
+                            @($"{module.NamespaceName}/{module.ModuleName}")
+                        </MudLink>
+                        @if (!_modulePermissions.GetValueOrDefault(module.ModuleId, false))
+                        {
+                            <MudTooltip Text="You do not have permission to destroy this module">
+                                <MudIcon Icon="SnapCdIcons.Warning" Color="Color.Warning"
+                                         Size="Size.Small"/>
+                            </MudTooltip>
+                        }
+                    </div>
+                }
+            </div>
+        }
+
+        <MudDivider Class="my-4"/>
+
+        <MudText Typo="Typo.body1" Class="mb-3">
+            Enter <strong>DESTROY</strong> in the box below to confirm:
+        </MudText>
+
+        <MudTextField T="string"
+                      Value="_destroyConfirmationText"
+                      ValueChanged="@((string value) =>
+                                    {
+                                        _destroyConfirmationText = value;
+                                        _destroyValidationError = null;
+                                        StateHasChanged();
+                                    })"
+                      Label="Confirmation"
+                      Placeholder="Type DESTROY to confirm"
+                      Variant="Variant.Outlined"
+                      Class="mb-3"
+                      Disabled="@_isDestroying"/>
+
+        @if (!string.IsNullOrEmpty(_destroyValidationError))
+        {
+            <MudAlert Severity="Severity.Error" Class="mb-3">
+                @_destroyValidationError
+            </MudAlert>
+        }
+
+        <MudStack Row>
+            <MudTooltip Text="@(_runnableDestroyCount > 0 ? null : "You do not have permission to run jobs on any of these modules.")" Disabled="@(_runnableDestroyCount > 0)">
+                <MudButton Variant="Variant.Filled"
+                           Color="Color.Secondary"
+                           Size="Size.Small"
+                           OnClick="ExecuteDestroy"
+                           Disabled="@(_isDestroying || _runnableDestroyCount == 0)">
+                    @if (_isDestroying)
+                    {
+                        @:Destroying...
+                    }
+                    else
+                    {
+                        @:Destroy All (@_runnableDestroyCount modules)
+                    }
+                </MudButton>
+            </MudTooltip>
+
+            <MudTooltip Text="The destroy is already under way and cannot be called off here." Disabled="@(!_isDestroying)">
+                <MudButton Variant="Variant.Filled"
+                           Color="Color.Secondary"
+                           Size="Size.Small"
+                           OnClick="CancelDestroy"
+                           Disabled="@_isDestroying">
+                    Cancel
+                </MudButton>
+            </MudTooltip>
+        </MudStack>
+    }
+</div>
+
+<StackDependencyGraph StackId="StackId"
+                      StackName="@StackName"
+                      Direction="@GraphDirection"
+                      DisableDirectionToggle="@(_showApplyComponent || _showDestroyComponent)"/>
+
+@code {
+    [Parameter] public Guid StackId { get; set; }
+    [Parameter] public string StackName { get; set; } = null!;
+    [CascadingParameter] public Guid OrganizationId { get; set; }
+
+    private bool _showApplyComponent = false;
+    private bool _showDestroyComponent = false;
+    private bool _isApplying = false;
+    private bool _isDestroying = false;
+    private string _destroyConfirmationText = "";
+    private string? _destroyValidationError = null;
+    private List<DependencyGraphNodeStateDto> _modulesToApply = new();
+    private List<DependencyGraphNodeStateDto> _alreadyAppliedModules = new();
+    private List<DependencyGraphNodeStateDto> _modulesToDestroy = new();
+    private List<DependencyGraphNodeStateDto> _alreadyDestroyedModules = new();
+    private Dictionary<Guid, bool> _modulePermissions = new();
+
+    private int _runnableApplyCount => _modulesToApply.Count(m => _modulePermissions.GetValueOrDefault(m.ModuleId, false));
+    private int _runnableDestroyCount => _modulesToDestroy.Count(m => _modulePermissions.GetValueOrDefault(m.ModuleId, false));
+
+    private string GraphDirection => _showDestroyComponent ? "Destroy" : "Apply";
+
+    private async Task ShowApplyComponent()
+    {
+        _showDestroyComponent = false;
+        _showApplyComponent = true;
+        _destroyConfirmationText = "";
+        _destroyValidationError = null;
+
+        await LoadApplyModules();
+        StateHasChanged();
+    }
+
+    private async Task ShowDestroyComponent()
+    {
+        _showApplyComponent = false;
+        _showDestroyComponent = true;
+        _destroyConfirmationText = "";
+        _destroyValidationError = null;
+
+        await LoadDestroyModules();
+        StateHasChanged();
+    }
+
+    private void CancelApply()
+    {
+        _showApplyComponent = false;
+        _isApplying = false;
+        StateHasChanged();
+    }
+
+    private void CancelDestroy()
+    {
+        _showDestroyComponent = false;
+        _isDestroying = false;
+        _destroyConfirmationText = "";
+        _destroyValidationError = null;
+        StateHasChanged();
+    }
+
+    private async Task LoadApplyModules()
+    {
+        try
+        {
+            using var applyService = ApplyServiceFactory.Create();
+            var dependencyGraph = await applyService.BuildStackApplyGraphAsync(StackId, StackName);
+
+            _modulesToApply = dependencyGraph.NodeStates
+                .Where(n => n.LatestActualState != ActualStateHeadline.Applied &&
+                            (n.DesiredState == null || n.DesiredState != DesiredStateHeadline.Applied ||
+                             !(n.IsRunning || n.IsQueued)))
+                .ToList();
+
+            _alreadyAppliedModules = dependencyGraph.NodeStates
+                .Where(n => n.LatestActualState == ActualStateHeadline.Applied)
+                .ToList();
+
+            await LoadModulePermissions(dependencyGraph.NodeStates);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Failed to load modules: {ex.Message}", Severity.Error);
+        }
+    }
+
+    private async Task LoadDestroyModules()
+    {
+        try
+        {
+            using var destroyService = DestroyServiceFactory.Create();
+            var dependencyGraph = await destroyService.BuildStackDestroyGraphAsync(StackId, StackName);
+
+            _modulesToDestroy = dependencyGraph.NodeStates
+                .Where(n => n.LatestActualState != ActualStateHeadline.Destroyed &&
+                            (n.DesiredState == null || n.DesiredState != DesiredStateHeadline.Destroyed ||
+                             !(n.IsRunning || n.IsQueued)))
+                .ToList();
+
+            _alreadyDestroyedModules = dependencyGraph.NodeStates
+                .Where(n => n.LatestActualState == ActualStateHeadline.Destroyed)
+                .ToList();
+
+            await LoadModulePermissions(dependencyGraph.NodeStates);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Failed to load modules: {ex.Message}", Severity.Error);
+        }
+    }
+
+    private async Task LoadModulePermissions(List<DependencyGraphNodeStateDto> nodeStates)
+    {
+        var modulesToCheck = nodeStates
+            .Select(n => new ModuleNamespaceIdTuple
+            {
+                ModuleId = n.ModuleId,
+                NamespaceId = n.NamespaceId
+            })
+            .ToList();
+
+        if (!modulesToCheck.Any()) return;
+
+        using var jobSecuredRepository = ModuleJobSecuredRepositoryFactory.Create();
+        var permissions = await jobSecuredRepository.ListHasRunJobPermission(modulesToCheck, OrganizationId);
+
+        _modulePermissions = permissions.ToDictionary(p => p.ModuleId, p => p.HasPermission);
+    }
+
+    private async Task ExecuteApply()
+    {
+        if (_isApplying) return;
+
+        _isApplying = true;
+        StateHasChanged();
+
+        try
+        {
+            var modulesToActuallyApply = _modulesToApply
+                .Where(m => _modulePermissions.GetValueOrDefault(m.ModuleId, false))
+                .ToList();
+
+            if (!modulesToActuallyApply.Any())
+            {
+                if (_modulesToApply.Any())
+                    Snackbar.Add("No modules to apply - you do not have permission on any of them", Severity.Warning);
+                else
+                    Snackbar.Add("No modules to apply", Severity.Info);
+                _isApplying = false;
+                StateHasChanged();
+                return;
+            }
+
+            var modulesWithoutPermission = _modulesToApply
+                .Where(m => !_modulePermissions.GetValueOrDefault(m.ModuleId, false))
+                .ToList();
+
+            if (modulesWithoutPermission.Any())
+            {
+                Snackbar.Add($"Skipping {modulesWithoutPermission.Count} module(s) you do not have permission to run jobs on", Severity.Warning);
+            }
+
+            var failed = new List<string>();
+
+            foreach (var nodeState in modulesToActuallyApply)
+            {
+                try
+                {
+                    using var securedJobService = SecuredJobServiceFactory.Create();
+                    await securedJobService.Apply(nodeState.ModuleId, OrganizationId, Guid.NewGuid());
+                }
+                catch (Exception ex)
+                {
+                    failed.Add(nodeState.DisplayName);
+                    Logger.LogError(ex, "Failed to initiate apply for module {ModuleId} ({ModuleName})", nodeState.ModuleId, nodeState.DisplayName);
+                }
+            }
+
+            var succeeded = modulesToActuallyApply.Count - failed.Count;
+
+            if (failed.Count == 0)
+            {
+                Snackbar.Add($"Apply initiated for {succeeded} modules", Severity.Success);
+                _showApplyComponent = false;
+            }
+            else if (succeeded == 0)
+            {
+                Snackbar.Add($"Apply failed for all {failed.Count} module(s): {string.Join(", ", failed)}", Severity.Error);
+            }
+            else
+            {
+                Snackbar.Add($"Apply initiated for {succeeded} module(s); failed for {failed.Count}: {string.Join(", ", failed)}", Severity.Warning);
+                _showApplyComponent = false;
+            }
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Failed to initiate application: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            _isApplying = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task ExecuteDestroy()
+    {
+        if (_isDestroying) return;
+
+        if (_destroyConfirmationText != "DESTROY")
+        {
+            _destroyValidationError = "You must type 'DESTROY' exactly to confirm destruction.";
+            StateHasChanged();
+            return;
+        }
+
+        _isDestroying = true;
+        StateHasChanged();
+
+        try
+        {
+            var modulesToActuallyDestroy = _modulesToDestroy
+                .Where(m => _modulePermissions.GetValueOrDefault(m.ModuleId, false))
+                .ToList();
+
+            if (!modulesToActuallyDestroy.Any())
+            {
+                if (_modulesToDestroy.Any())
+                    Snackbar.Add("No modules to destroy - you do not have permission on any of them", Severity.Warning);
+                else
+                    Snackbar.Add("No modules to destroy", Severity.Info);
+                _isDestroying = false;
+                StateHasChanged();
+                return;
+            }
+
+            var modulesWithoutPermission = _modulesToDestroy
+                .Where(m => !_modulePermissions.GetValueOrDefault(m.ModuleId, false))
+                .ToList();
+
+            if (modulesWithoutPermission.Any())
+            {
+                Snackbar.Add($"Skipping {modulesWithoutPermission.Count} module(s) you do not have permission to run jobs on", Severity.Warning);
+            }
+
+            var failed = new List<string>();
+
+            foreach (var nodeState in modulesToActuallyDestroy)
+            {
+                try
+                {
+                    using var securedJobService = SecuredJobServiceFactory.Create();
+                    await securedJobService.Destroy(nodeState.ModuleId, OrganizationId, Guid.NewGuid());
+                }
+                catch (Exception ex)
+                {
+                    failed.Add(nodeState.DisplayName);
+                    Logger.LogError(ex, "Failed to initiate destroy for module {ModuleId} ({ModuleName})", nodeState.ModuleId, nodeState.DisplayName);
+                }
+            }
+
+            var succeeded = modulesToActuallyDestroy.Count - failed.Count;
+
+            if (failed.Count == 0)
+            {
+                Snackbar.Add($"Destruction initiated for {succeeded} modules", Severity.Success);
+                _showDestroyComponent = false;
+            }
+            else if (succeeded == 0)
+            {
+                Snackbar.Add($"Destroy failed for all {failed.Count} module(s): {string.Join(", ", failed)}", Severity.Error);
+            }
+            else
+            {
+                Snackbar.Add($"Destruction initiated for {succeeded} module(s); failed for {failed.Count}: {string.Join(", ", failed)}", Severity.Warning);
+                _showDestroyComponent = false;
+            }
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Failed to initiate destruction: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            _isDestroying = false;
+            StateHasChanged();
+        }
+    }
+}
