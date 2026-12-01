@@ -6,10 +6,7 @@
    Snap CD Source-Available License (including any Competing Product as defined therein). Contact info@snapcd.io
    for terms covering either use. *@
 
-@inject IDialogService DialogService
-@inject ISnackbar Snackbar
 @using SnapCd.Server.Core.Repositories.Organizations.Secured
-@using SnapCd.Server.Core.UI.Dashboard.Dialogs.Namespaces
 @using SnapCd.Server.Core.Views.Metadata
 
 @if (_namespaces == null)
@@ -48,69 +45,26 @@ else
                                OnClick="RequestCreate"/>
             </MudTooltip>
         }
-        <MudTooltip Text="Select multiple">
-            <MudIconButton Icon="@SnapCdIcons.Checklist"
-                           Color="@(_selecting ? Color.Secondary : Color.Primary)"
-                           Size="Size.Small"
-                           OnClick="ToggleSelecting"/>
-        </MudTooltip>
         @HeadingActions
     </div>
-
-    @if (_selecting)
-    {
-        <div class="selection-controls mb-2">
-            <MudCheckBox T="bool"
-                         Value="_selectAll"
-                         ValueChanged="OnSelectAllChanged"
-                         Label="Select all Namespaces"
-                         Color="Color.Secondary"
-                         Dense="true"/>
-
-            @if (_selectedNamespaces.Any())
-            {
-                <MudButton Variant="Variant.Filled"
-                           Color="Color.Secondary"
-                           StartIcon="@SnapCdIcons.Delete"
-                           OnClick="DeleteSelected"
-                           Size="Size.Small">
-                    Delete Selected (@_selectedNamespaces.Count)
-                </MudButton>
-            }
-        </div>
-    }
 
     <div class="@(IsTop ? "tree-list tree-scroll" : "namespace-list")">
         @foreach (var ns in _namespaces)
         {
             <MudExpansionPanel @key="ns.Id" Expanded="_expandedNamespaces.Contains(ns.Id)" ExpandedChanged="@(open => SetExpanded(ns.Id, open))" Class="@(IsSelected(ns) ? "mb-1 tree-node-selected" : "mb-1")">
                 <TitleContent>
-                    @if (ShowCheckboxes || _selecting)
-                    {
-                        <div style="display: flex; align-items: center; gap: 8px;">
-                            <MudCheckBox Color="Color.Secondary" T="bool"
-                                         Value="@_selectedNamespaces.Contains(ns.Id)"
-                                         ValueChanged="@(value => OnNamespaceSelectionChanged(ns.Id, value))"
-                                         Dense="true"
-                                         Style="margin: 0; padding: 0;"/>
-                            @NamespaceTitle(ns)
-                        </div>
-                    }
-                    else
-                    {
-                        <div class="tree-row">
-                            @if (OnPinRequested.HasDelegate)
-                            {
-                                <MudTooltip Text="@(IsPinned(ns) ? "Clear the pin" : "Pin to this namespace")">
-                                    <MudIconButton Icon="@Icons.Material.Filled.PushPin"
-                                                   Size="Size.Small"
-                                                   Class="@(IsPinned(ns) ? "tree-pin tree-pin-on" : "tree-pin")"
-                                                   OnClick="@(() => TogglePin(ns))"/>
-                                </MudTooltip>
-                            }
-                            @NamespaceTitle(ns)
-                        </div>
-                    }
+                    <div class="tree-row">
+                        @if (OnPinRequested.HasDelegate)
+                        {
+                            <MudTooltip Text="@(IsPinned(ns) ? "Clear the pin" : "Pin to this namespace")">
+                                <MudIconButton Icon="@Icons.Material.Filled.PushPin"
+                                               Size="Size.Small"
+                                               Class="@(IsPinned(ns) ? "tree-pin tree-pin-on" : "tree-pin")"
+                                               OnClick="@(() => TogglePin(ns))"/>
+                            </MudTooltip>
+                        }
+                        @NamespaceTitle(ns)
+                    </div>
                 </TitleContent>
                 <ChildContent>
                     @if (_expandedNamespaces.Contains(ns.Id))
@@ -128,7 +82,6 @@ else
                                 OnPinRequested="OnPinRequested"/>
                             <ListModules
                                 NamespaceId="@ns.Id"
-                                NamespaceName="@ns.Name"
                                 NamespaceNumber="@ns.Number"
                                 SearchTerms="@SearchTerms" SearchScope="@SearchScope"
                                 OnCreateRequested="OnCreateRequested"
@@ -169,7 +122,6 @@ else
     }
 }
 
-
 <style>
     .tree-list {
         margin-bottom: 0;
@@ -202,9 +154,6 @@ else
         ParentNamespaceId is { } parent ? HierarchyCreation.OfNamespace(parent) : HierarchyCreation.OfTopLevel());
     [Parameter] public List<string> SearchTerms { get; set; } = new();
     [Parameter] public SearchScope SearchScope { get; set; } = SearchScope.TopLevel;
-    [Parameter] public EventCallback<HashSet<Guid>> OnSelectionChanged { get; set; }
-    [Parameter] public bool SelectAll { get; set; }
-    [Parameter] public bool ShowCheckboxes { get; set; }
     /// <summary>
     /// Set where the tree sits beside a column that can show a create form. Unset, the level's
     /// heading carries no button.
@@ -258,9 +207,6 @@ else
     private bool _pagedByHand;
     private List<string> _previousSearchTerms = new();
     private HashSet<Guid> _expandedNamespaces = new();
-    private HashSet<Guid> _selectedNamespaces = new();
-    private bool _selecting;
-    private bool _selectAll;
 
     private void SetExpanded(Guid namespaceId, bool open)
     {
@@ -268,55 +214,21 @@ else
         else _expandedNamespaces.Remove(namespaceId);
     }
 
-    private void ToggleSelecting()
-    {
-        _selecting = !_selecting;
-
-        if (_selecting) return;
-
-        _selectAll = false;
-        _selectedNamespaces.Clear();
-    }
-
-    private void OnSelectAllChanged(bool value)
-    {
-        _selectAll = value;
-        _selectedNamespaces = value && _namespaces != null
-            ? new HashSet<Guid>(_namespaces.Select(n => n.Id))
-            : new HashSet<Guid>();
-    }
-
-    private async Task DeleteSelected()
-    {
-        var selected = GetSelectedNamespaces();
-
-        if (selected.Count == 0) return;
-
-        var parameters = new DialogParameters<DeleteSelectedNamespacesDialog>
-        {
-            { x => x.Namespaces, selected },
-            { x => x.OrganizationId, OrganizationId }
-        };
-
-        var options = new DialogOptions { CloseButton = true, MaxWidth = MaxWidth.Small, CloseOnEscapeKey = true };
-        var dialog = await DialogService.ShowAsync<DeleteSelectedNamespacesDialog>("Delete Selected Namespaces", parameters, options);
-        var result = await dialog.Result;
-
-        if (result is not { Canceled: false }) return;
-
-        var count = selected.Count;
-        _selectAll = false;
-        _selectedNamespaces.Clear();
-        await LoadNamespaces();
-        Snackbar.Add($"Successfully deleted {count} namespace(s)", Severity.Success);
-    }
-    private bool _previousSelectAll;
-
     private IReadOnlyList<int>? _expandedFor;
     private IReadOnlyList<int>? _pinnedFor;
+    private int _loadedRevision;
+
+    /// <summary>Raised by the page each time something the tree lists is created, renamed or deleted.</summary>
+    [CascadingParameter(Name = "TreeRevision")] public int Revision { get; set; }
 
     protected override async Task OnParametersSetAsync()
     {
+        if (Revision != _loadedRevision)
+        {
+            _loadedRevision = Revision;
+            await LoadNamespaces(resetPage: false, keepOpen: true);
+        }
+
         if (!ReferenceEquals(PinPath, _pinnedFor))
         {
             _pinnedFor = PinPath;
@@ -345,19 +257,6 @@ else
             _loadedPageSize = PageSize;
             await LoadNamespaces(resetPage: false, keepOpen: true);
         }
-
-        if (SelectAll != _previousSelectAll)
-        {
-            _previousSelectAll = SelectAll;
-            _selectedNamespaces = SelectAll && _namespaces != null
-                ? new HashSet<Guid>(_namespaces.Select(n => n.Id))
-                : new HashSet<Guid>();
-
-            if (OnSelectionChanged.HasDelegate)
-            {
-                await OnSelectionChanged.InvokeAsync(_selectedNamespaces);
-            }
-        }
     }
 
     protected override async Task OnInitializedAsync()
@@ -365,6 +264,7 @@ else
         _previousSearchTerms = new List<string>(SearchTerms);
         _loadedPageSize = PageSize;
         _pinnedFor = PinPath;
+        _loadedRevision = Revision;
         await LoadNamespaces();
     }
 
@@ -532,12 +432,10 @@ else
         await LoadNamespaces(resetPage: false, keepOpen: true);
     }
 
-
     public void TriggerStateHasChanged()
     {
         StateHasChanged();
     }
-
 
     private async Task HandlePageChanged(int newPage)
     {
@@ -566,25 +464,4 @@ else
         return new MarkupString(highlightedName);
     }
 
-    private async Task OnNamespaceSelectionChanged(Guid namespaceId, bool isSelected)
-    {
-        if (isSelected)
-        {
-            _selectedNamespaces.Add(namespaceId);
-        }
-        else
-        {
-            _selectedNamespaces.Remove(namespaceId);
-        }
-
-        if (OnSelectionChanged.HasDelegate)
-        {
-            await OnSelectionChanged.InvokeAsync(_selectedNamespaces);
-        }
-    }
-
-    public List<NamespaceMetadata> GetSelectedNamespaces()
-    {
-        return _namespaces?.Where(n => _selectedNamespaces.Contains(n.Id)).ToList() ?? new List<NamespaceMetadata>();
-    }
 }

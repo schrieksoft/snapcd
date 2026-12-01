@@ -37,6 +37,8 @@
 <PageTitle>Tree</PageTitle>
 
 <CascadingValue Value="OrganizationId">
+<CascadingValue Name="TreeRevision" Value="_treeRevision">
+<CascadingValue Name="TreeChanged" Value="_treeChanged" IsFixed="true">
     @* The tree is a quarter of the width, and what is selected in them fills the rest. *@
     @* Sits directly under the nav menu's own tab and lines up with it, because it does the same
        thing one level in. *@
@@ -133,8 +135,13 @@
         </div>
     </div>
 </CascadingValue>
+</CascadingValue>
+</CascadingValue>
 
 @code {
+    // Counts the changes to what the tree lists, so every open level reloads where it is.
+    private int _treeRevision;
+    private EventCallback _treeChanged;
 
     private Guid OrganizationId => OrganizationContext.CurrentOrganizationId ?? Guid.Empty;
     [SupplyParameterFromQuery] public string? Search { get; set; }
@@ -163,6 +170,7 @@
 
     protected override void OnInitialized()
     {
+        _treeChanged = EventCallback.Factory.Create(this, () => _treeRevision++);
         // Parse search terms from URL query parameter
         if (!string.IsNullOrEmpty(Search))
         {
@@ -453,14 +461,13 @@
     private async Task HandleSelectionChanged()
     {
         _selection = null;
-
-        if (_tree != null) await _tree.LoadNamespaces();
+        _treeRevision++;
     }
 
     private async Task HandleCreated()
     {
         _creation = null;
-        await ReloadTree();
+        _treeRevision++;
     }
 
     private void HandleCreateCanceled() => _creation = null;
@@ -704,16 +711,6 @@
 
     .search-field-inline {
         margin-bottom: 0;
-    }
-
-    .selection-controls {
-        display: flex;
-        align-items: center;
-        gap: 1rem;
-        margin-top: 0.5rem;
-        padding: 0.5rem;
-        background-color: var(--mud-palette-background-grey);
-        border-radius: 4px;
     }
 
 </style>
