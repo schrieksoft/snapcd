@@ -370,8 +370,6 @@ public class ModuleJobApprovalSecuredRepository : GenericSecuredRepository<
                   && namespaceRoles.Contains(assignment.RoleName)
             select approval;
 
-        // Role assignment on Stack (through ModuleJob -> Module -> Namespace)
-
         // Role assignment on Organization
         var approvalsFromOrganizationRoles =
             from approval in Repository.DbContext.Set<ModuleJobApproval>()

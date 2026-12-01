@@ -12,7 +12,7 @@ using Azure.Identity;
 namespace SnapCd.Server.Core.Settings;
 
 /// <summary>
-/// Backing-store options for Snap CD Secret resources (Stack / Namespace / Module Secrets and
+/// Backing-store options for Snap CD Secret resources (Namespace / Module Secrets and
 /// sensitive Output Sets). Selected by <see cref="SecretStoreSettings.Provider"/>.
 /// </summary>
 public enum SecretStoreProvider
@@ -26,7 +26,7 @@ public enum SecretStoreProvider
 
 /// <summary>
 /// Selects and configures the backing store for Snap CD Secret resources — the encrypted store
-/// where Stack, Namespace, and Module Secret values, plus sensitive Output Sets, live at rest.
+/// where Namespace and Module Secret values, plus sensitive Output Sets, live at rest.
 /// The block matching <see cref="Provider"/> is the only one read; the other is ignored. The
 /// Migrator utility moves secrets between stores in-place when an operator changes <see cref="Provider"/>.
 /// </summary>

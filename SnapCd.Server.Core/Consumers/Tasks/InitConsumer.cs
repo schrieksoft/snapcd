@@ -76,7 +76,6 @@ public abstract class InitConsumer<TRequested, TFaulted> : IConsumer<TRequested>
             {
                 ModuleName = msg.Declared.ModuleName,
                 NamespaceName = msg.Declared.NamespaceName,
-                StackName = msg.Declared.StackName,
                 NamespaceNumber = msg.Declared.NamespaceNumber,
                 ModuleId = msg.Declared.ModuleId,
                 SourceSubdirectory = msg.Declared.SourceSubdirectory
@@ -97,8 +96,8 @@ public abstract class InitConsumer<TRequested, TFaulted> : IConsumer<TRequested>
                 msg.Declared.NamespaceEnvVarFromDefinitions ?? [],
                 msg.Declared.SelectedModuleEnvVarsFromSecrets,
                 msg.Declared.SelectedNamespaceEnvVarsFromSecrets,
-                msg.Declared.StackId,
-                msg.Declared.StackName,
+                msg.Declared.RootNamespaceId,
+                msg.Declared.RootNamespaceName,
                 msg.Declared.NamespaceId,
                 msg.Declared.NamespaceName,
                 msg.Declared.ModuleId,

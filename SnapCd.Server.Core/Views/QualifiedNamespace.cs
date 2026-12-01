@@ -9,7 +9,7 @@
 namespace SnapCd.Server.Core.Views;
 
 /// <summary>
-/// A Namespace with the Stack above it, for a picker where the name alone does not say which
+/// A Namespace with its number, for a picker where the name alone does not say which
 /// one it is. Metadata carries the id of the top-level Namespace but not its name, and is kept join-free.
 /// </summary>
 public class QualifiedNamespace

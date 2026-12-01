@@ -14,7 +14,6 @@ public class QuotaLimits
     public int? DefaultQuota { get; set; }
 
     // Primary entities
-    public int? StackQuota { get; set; }
     public int? NamespaceQuota { get; set; }
     public int? ModuleQuota { get; set; }
     public int? RunnerQuota { get; set; }
@@ -71,12 +70,10 @@ public class QuotaLimits
     public int? SourceRefresherPreselectionQuota { get; set; }
 
     // Runner assignments
-    public int? RunnerStackSupplyQuota { get; set; }
     public int? RunnerNamespaceSupplyQuota { get; set; }
     public int? RunnerModuleSupplyQuota { get; set; }
 
     // Agent assignments
-    public int? AgentStackSupplyQuota { get; set; }
     public int? AgentNamespaceSupplyQuota { get; set; }
     public int? AgentModuleSupplyQuota { get; set; }
 
@@ -86,7 +83,6 @@ public class QuotaLimits
     public int? GroupGroupMemberQuota { get; set; }
 
     // Scoped secrets
-    public int? StackSecretQuota { get; set; }
     public int? NamespaceSecretQuota { get; set; }
     public int? ModuleSecretQuota { get; set; }
 
@@ -119,11 +115,6 @@ public class QuotaLimits
     public int? UserOrganizationRoleAssignmentQuota { get; set; }
     public int? ServicePrincipalOrganizationRoleAssignmentQuota { get; set; }
     public int? GroupOrganizationRoleAssignmentQuota { get; set; }
-
-    // Role assignments - Stack scope
-    public int? UserStackRoleAssignmentQuota { get; set; }
-    public int? ServicePrincipalStackRoleAssignmentQuota { get; set; }
-    public int? GroupStackRoleAssignmentQuota { get; set; }
 
     // Role assignments - Namespace scope
     public int? UserNamespaceRoleAssignmentQuota { get; set; }
@@ -164,7 +155,6 @@ public class QuotaLimits
     public int? AgentQuota { get; set; }
     public int? AgentConnectionQuota { get; set; }
     public int? OrganizationMissionQuota { get; set; }
-    public int? StackMissionQuota { get; set; }
     public int? NamespaceMissionQuota { get; set; }
     public int? ModuleMissionQuota { get; set; }
     public int? UserAgentRoleAssignmentQuota { get; set; }

@@ -28,7 +28,7 @@ public class ProductionDataSeederSettings
 public class PreseededSettings
 {
     /// <summary>
-    /// Shared default ID used for the preseeded Organization, User, Runner, Runner SP, Stack and
+    /// Shared default ID used for the preseeded Organization, User, Runner, Runner SP, Namespace and
     /// sample Secret. Fixed (not configurable) so external IaC can reference these IDs by literal.
     /// </summary>
     public static readonly Guid DefaultId = new("10000000-0000-0000-0000-000000000000");
@@ -58,8 +58,8 @@ public class PreseededSettings
     /// <summary>Default Runner identity and bound Service Principal credentials.</summary>
     public RunnerPreseed Runner { get; set; } = new();
 
-    /// <summary>Default Stack identity and sample Secret seeded under it.</summary>
-    public StackPreseed Stack { get; set; } = new();
+    /// <summary>Default top-level Namespace identity and sample Secret seeded under it.</summary>
+    public NamespacePreseed Namespace { get; set; } = new();
 
     /// <summary>
     /// Default Agent identity, bound Service Principal credentials, and the set of Mission types
@@ -214,25 +214,25 @@ public class AgentPreseed
 }
 
 /// <summary>
-/// Identity for the preseeded default Stack, plus a sample Secret seeded under it (handy for
+/// Identity for the preseeded default top-level Namespace, plus a sample Secret seeded under it (handy for
 /// first-time-user demos that show the Inputs-from-Secret flow without setting one up manually).
 /// </summary>
-public class StackPreseed
+public class NamespacePreseed
 {
-    /// <summary>Stack ID. Defaults to <see cref="PreseededSettings.DefaultId"/>.</summary>
+    /// <summary>Namespace ID. Defaults to <see cref="PreseededSettings.DefaultId"/>.</summary>
     public Guid? Id { get; set; } = PreseededSettings.DefaultId;
 
-    /// <summary>Stack display name. Defaults to "default".</summary>
+    /// <summary>Namespace name. Defaults to "default".</summary>
     public string Name { get; set; } = "default";
 
-    /// <summary>Sample Stack Secret ID. Defaults to <see cref="PreseededSettings.DefaultId"/>.</summary>
+    /// <summary>Sample Secret ID. Defaults to <see cref="PreseededSettings.DefaultId"/>.</summary>
     public Guid? SampleSecretId { get; set; } = PreseededSettings.DefaultId;
 
-    /// <summary>Sample Stack Secret name. Defaults to "sample".</summary>
+    /// <summary>Sample Secret name. Defaults to "sample".</summary>
     public string SampleSecretName { get; set; } = "sample";
 
     /// <summary>
-    /// Sample Stack Secret value. Defaults to the placeholder "sample" — replace for any
+    /// Sample Secret value. Defaults to the placeholder "sample" — replace for any
     /// deployment that will see real traffic. Sensitive — source via the External Settings
     /// provider in production.
     /// </summary>

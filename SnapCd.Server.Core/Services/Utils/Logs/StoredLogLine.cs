@@ -13,7 +13,7 @@ using SnapCd.Contracts;
 namespace SnapCd.Server.Core.Services.Utils.Logs;
 
 /// <summary>
-/// What a stored log line keeps: only what varies per line. The job, Module, Namespace, Stack and batch are
+/// What a stored log line keeps: only what varies per line. The job, Module, Namespace and batch are
 /// known from the chunk and its job.
 /// </summary>
 public class StoredLogLine

@@ -374,9 +374,9 @@ public class ModuleSecuredRepository : GenericNamespaceChildSecuredRepository<Mo
         return module;
     }
 
-    public async Task<Module> Get(string stackName, string namespaceName, string moduleName, Guid organizationId)
+    public async Task<Module> Get(string topLevelName, string namespaceName, string moduleName, Guid organizationId)
     {
-        var module = await Repository.Get(stackName, namespaceName, moduleName, organizationId);
+        var module = await Repository.Get(topLevelName, namespaceName, moduleName, organizationId);
 
         if (!CanRead(module.Id, organizationId))
             throw new PrincipalNotAuthorizedException(
@@ -392,12 +392,12 @@ public class ModuleSecuredRepository : GenericNamespaceChildSecuredRepository<Mo
             id => Repository.GetMetadata(id, organizationId),
             $"namespace {namespaceId} and name \"{name}\"");
 
-    public Task<ModuleMetadata> GetMetadata(string stackName, string namespaceName, string moduleName, Guid organizationId)
+    public Task<ModuleMetadata> GetMetadata(string topLevelName, string namespaceName, string moduleName, Guid organizationId)
         => GetMetadataByKey(
             organizationId,
-            async () => (await Repository.Get(stackName, namespaceName, moduleName, organizationId)).Id,
+            async () => (await Repository.Get(topLevelName, namespaceName, moduleName, organizationId)).Id,
             id => Repository.GetMetadata(id, organizationId),
-            $"stack \"{stackName}\", namespace \"{namespaceName}\" and name \"{moduleName}\"");
+            $"top-level namespace \"{topLevelName}\", namespace \"{namespaceName}\" and name \"{moduleName}\"");
 
     # endregion
 }

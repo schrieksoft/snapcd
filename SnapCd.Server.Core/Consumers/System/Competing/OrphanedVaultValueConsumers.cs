@@ -15,7 +15,7 @@ using SnapCd.Server.Core.Services.Utils.Vaults;
 namespace SnapCd.Server.Core.Consumers.System.Competing;
 
 /// <summary>
-/// Deleting a Stack, Namespace or Module is a SQL cascade that makes no vault call, so its
+/// Deleting a Namespace or Module is a SQL cascade that makes no vault call, so its
 /// Secrets' values outlive their rows. These consumers remove them once the delete has committed.
 ///
 /// They run after the rows are gone, which is the order that matters: a sweep that ran first and

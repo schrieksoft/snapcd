@@ -101,15 +101,14 @@ public class RunnerTaskContext
         // Terminal — drop JobId/ModuleId GUIDs from the rendered line (they're noise in the
         // console; the shipper envelope below still carries them for the server).
         _logger.Log(level,
-            "[{TaskName}] [{StackName}.{NamespaceName}.{ModuleName}] {Message}",
-            taskName, _metadata.StackName, _metadata.NamespaceName, _metadata.ModuleName, message);
+            "[{TaskName}] [{NamespaceName} #{NamespaceNumber} / {ModuleName}] {Message}",
+            taskName, _metadata.NamespaceName, _metadata.NamespaceNumber, _metadata.ModuleName, message);
 
         // Ship: HubJobLogStream enqueues and returns a completed task.
         var envelope = new JobLogEnvelope(
             JobId: _jobId,
             ModuleId: _metadata.ModuleId,
             TaskName: taskName,
-            StackName: _metadata.StackName,
             NamespaceName: _metadata.NamespaceName,
             ModuleName: _metadata.ModuleName,
             Level: level,

@@ -291,7 +291,7 @@ public class RootNamespaceTests(Fixture fixture) : IAsyncLifetime
 
         Assert.Equal(grandchild.Number, resolved.NamespaceNumber);
         Assert.Equal(grandchild.Name, resolved.NamespaceName);
-        Assert.Equal(root.Name, resolved.StackName);
+        Assert.Equal(root.Name, resolved.RootNamespaceName);
     }
 
     private Task<Namespace> CreateRoot() => Create(New());

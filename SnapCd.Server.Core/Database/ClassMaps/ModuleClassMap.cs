@@ -59,7 +59,7 @@ public class ModuleClassMap : IEntityTypeConfiguration<Module>
             .HasIndex(m => m.TriggerOnUpstreamOutputChanged);
 
         // Navigation optimization index for reverse inherited permissions
-        // Critical for Module -> Namespace -> Stack traversal performance
+        // Critical for Module -> Namespace traversal performance
         entity
             .HasIndex(m => new { m.NamespaceId, m.Id });
 

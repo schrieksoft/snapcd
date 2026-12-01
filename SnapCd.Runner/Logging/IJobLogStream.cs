@@ -33,7 +33,6 @@ public sealed record JobLogEnvelope(
     Guid JobId,
     Guid ModuleId,
     string TaskName,
-    string StackName,
     string NamespaceName,
     string ModuleName,
     LogLevel Level,

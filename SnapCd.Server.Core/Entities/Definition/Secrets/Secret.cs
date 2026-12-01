@@ -24,7 +24,7 @@ public class Secret : AuditBase, IEntity
 
     /// <summary>
     /// Whether this Secret's value is stored under a name carrying its owner's id as well as its
-    /// own. A scoped name is what lets a deleted Stack, Namespace or Module have its values found
+    /// own. A scoped name is what lets a deleted Namespace or Module have its values found
     /// by prefix. False until the sweep has moved it; new Secrets are written scoped.
     /// </summary>
     public bool NameContainsScope { get; set; } = true;

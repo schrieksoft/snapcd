@@ -46,7 +46,6 @@ public class SplitPlanEmptyVerifyConsumer : IConsumer<SplitPlanEmptyVerifyReques
             {
                 ModuleName = msg.Declared.ModuleName,
                 NamespaceName = msg.Declared.NamespaceName,
-                StackName = msg.Declared.StackName,
                 NamespaceNumber = msg.Declared.NamespaceNumber,
                 ModuleId = msg.Declared.ModuleId,
                 SourceSubdirectory = msg.Declared.SourceSubdirectory

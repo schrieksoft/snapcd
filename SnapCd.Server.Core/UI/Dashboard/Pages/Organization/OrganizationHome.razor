@@ -1072,9 +1072,8 @@ else
         }
 
         // Namespace favorites need name resolution through the secured repos; module favorites
-        // resolve against the already-loaded (secured) module list. A favorite stored against a
-        // Stack, as older rows are, names the Namespace that carries that id.
-        var namespaceIds = favorites.Where(f => f.TargetType != FavoriteTargetType.Module).Select(f => f.TargetId).Distinct().ToList();
+        // resolve against the already-loaded (secured) module list.
+        var namespaceIds = favorites.Where(f => f.TargetType == FavoriteTargetType.Namespace).Select(f => f.TargetId).Distinct().ToList();
 
         var namespaceLookup = new Dictionary<Guid, NamespaceNameRow>();
         if (namespaceIds.Any())
@@ -1103,7 +1102,7 @@ else
                         ModuleFleetState = Classify(module)
                     });
                     break;
-                case FavoriteTargetType.Namespace or FavoriteTargetType.Stack when namespaceLookup.TryGetValue(favorite.TargetId, out var ns):
+                case FavoriteTargetType.Namespace when namespaceLookup.TryGetValue(favorite.TargetId, out var ns):
                     rows.Add(new FavoriteRow
                     {
                         Id = favorite.Id,

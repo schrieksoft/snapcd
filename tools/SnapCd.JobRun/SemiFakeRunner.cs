@@ -216,8 +216,7 @@ public class SemiFakeRunner(
         var settings = services.GetRequiredService<IOptions<WorkingDirectorySettings>>().Value;
         var destination = Path.Combine(
             settings.WorkingDirectory,
-            request.Metadata.StackName,
-            request.Metadata.NamespaceName,
+            request.Metadata.NamespaceNumber.ToString(),
             request.Metadata.ModuleName,
             request.Metadata.SourceSubdirectory ?? string.Empty);
 

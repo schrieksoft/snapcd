@@ -188,7 +188,7 @@ public class ResolvedConfigurationService : IDisposable
         {
             ModuleId = module.Id,
             NamespaceId = module.Namespace.Id,
-            StackId = root.Id,
+            RootNamespaceId = root.Id,
             OrganizationId = module.OrganizationId,
             RunnerId = module.RunnerId,
 
@@ -196,7 +196,7 @@ public class ResolvedConfigurationService : IDisposable
 
             ModuleName = module.Name,
             NamespaceName = module.Namespace.Name,
-            StackName = root.Name,
+            RootNamespaceName = root.Name,
             NamespaceNumber = module.Namespace.Number,
             RunnerName = module.Runner.Name,
             RunnerInstanceName = module.RunnerInstanceName,

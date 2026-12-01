@@ -64,8 +64,8 @@ public class RippleProbeConsumerLookup : IDisposable
     }
 
     /// <summary>
-    /// An edge naming one output. The same-stack predicate is a filter rather than a refusal: this
-    /// answers which Modules are affected, and one in another stack is not.
+    /// An edge naming one output. Readability is a filter here and not a refusal: this answers
+    /// which Modules are affected, and one the producer withholds from is not.
     /// </summary>
     private async Task<List<(Guid ModuleId, string OutputName, string VariableName)>> PerOutputEdges<TEntity>(
         Guid outputModuleId,

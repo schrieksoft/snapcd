@@ -81,9 +81,9 @@ public class ModuleService : GenericCrudService<Module, ModuleMetadata, ModuleCr
         return module;
     }
 
-    public async Task<ModuleReadDto> GetByName(string stackName, string namespaceName, string moduleName, Guid organizationId)
+    public async Task<ModuleReadDto> GetByName(string topLevelName, string namespaceName, string moduleName, Guid organizationId)
     {
-        var module = await GetByCriteria(repo => repo.Get(stackName, namespaceName, moduleName, organizationId));
+        var module = await GetByCriteria(repo => repo.Get(topLevelName, namespaceName, moduleName, organizationId));
         return module;
     }
 
@@ -232,9 +232,9 @@ public class ModuleService : GenericCrudService<Module, ModuleMetadata, ModuleCr
         return ModuleMapper.ToMetadataDto(view);
     }
 
-    public async Task<ModuleMetadataReadDto> GetMetadata(string stackName, string namespaceName, string moduleName, Guid organizationId)
+    public async Task<ModuleMetadataReadDto> GetMetadata(string topLevelName, string namespaceName, string moduleName, Guid organizationId)
     {
-        var view = await SecuredRepository.GetMetadata(stackName, namespaceName, moduleName, organizationId);
+        var view = await SecuredRepository.GetMetadata(topLevelName, namespaceName, moduleName, organizationId);
         return ModuleMapper.ToMetadataDto(view);
     }
 

@@ -58,7 +58,7 @@ public class NamespaceSecuredRepository : GenericSecuredRepository<Namespace, Na
 
     /// <summary>
     /// What allows placing a Namespace under a parent, read on the parent. A Module below it
-    /// inherits every input the parent declares, so a role on the Stack alone is not enough
+    /// inherits every input the parent declares, so a role higher up alone is not enough
     /// unless that role already reads the parent.
     /// </summary>
     private PermissionMap NestPermissionMap => new()
@@ -301,7 +301,7 @@ public class NamespaceSecuredRepository : GenericSecuredRepository<Namespace, Na
 
     public override string GetParentEntityName()
     {
-        return "Stack";
+        return "Namespace";
     }
 
     #endregion
@@ -544,9 +544,9 @@ public class NamespaceSecuredRepository : GenericSecuredRepository<Namespace, Na
 
     #region public methods
 
-    public async Task<Namespace> Get(Guid stackId, string name, Guid organizationId)
+    public async Task<Namespace> Get(Guid parentNamespaceId, string name, Guid organizationId)
     {
-        var @namespace = await Repository.Get(stackId, name, organizationId);
+        var @namespace = await Repository.Get(parentNamespaceId, name, organizationId);
 
         if (!CanRead(@namespace.Id, organizationId))
             throw new PrincipalNotAuthorizedException(
@@ -555,9 +555,9 @@ public class NamespaceSecuredRepository : GenericSecuredRepository<Namespace, Na
         return @namespace;
     }
 
-    public async Task<Namespace> Get(string stackName, string name, Guid organizationId)
+    public async Task<Namespace> Get(string topLevelName, string name, Guid organizationId)
     {
-        var @namespace = await Repository.Get(stackName, name, organizationId);
+        var @namespace = await Repository.Get(topLevelName, name, organizationId);
 
         if (!CanRead(@namespace.Id, organizationId))
             throw new PrincipalNotAuthorizedException(
@@ -622,19 +622,19 @@ public class NamespaceSecuredRepository : GenericSecuredRepository<Namespace, Na
             id => Repository.GetMetadata(id, organizationId),
             $"name \"{name}\" and nothing above it");
 
-    public Task<NamespaceMetadata> GetMetadata(Guid stackId, string name, Guid organizationId)
+    public Task<NamespaceMetadata> GetMetadata(Guid parentNamespaceId, string name, Guid organizationId)
         => GetMetadataByKey(
             organizationId,
-            async () => (await Repository.Get(stackId, name, organizationId)).Id,
+            async () => (await Repository.Get(parentNamespaceId, name, organizationId)).Id,
             id => Repository.GetMetadata(id, organizationId),
-            $"stack {stackId} and name \"{name}\"");
+            $"parent {parentNamespaceId} and name \"{name}\"");
 
-    public Task<NamespaceMetadata> GetMetadata(string stackName, string name, Guid organizationId)
+    public Task<NamespaceMetadata> GetMetadata(string topLevelName, string name, Guid organizationId)
         => GetMetadataByKey(
             organizationId,
-            async () => (await Repository.Get(stackName, name, organizationId)).Id,
+            async () => (await Repository.Get(topLevelName, name, organizationId)).Id,
             id => Repository.GetMetadata(id, organizationId),
-            $"stack \"{stackName}\" and name \"{name}\"");
+            $"top-level namespace \"{topLevelName}\" and name \"{name}\"");
 
     #endregion
 }

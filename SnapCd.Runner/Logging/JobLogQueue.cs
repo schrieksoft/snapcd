@@ -209,7 +209,6 @@ public sealed class JobLogQueue<TLogEntry>
     {
         JobId = last.JobId,
         ModuleId = last.ModuleId,
-        StackName = last.StackName,
         NamespaceName = last.NamespaceName,
         ModuleName = last.ModuleName,
         TaskName = last.TaskName,

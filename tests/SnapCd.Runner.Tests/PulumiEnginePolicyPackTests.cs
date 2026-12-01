@@ -28,7 +28,7 @@ public class PulumiEnginePolicyPackTests : IDisposable
         {
             ModuleName = "m",
             NamespaceName = "n",
-            StackName = "s",
+            NamespaceNumber = 7,
             ModuleId = Guid.NewGuid(),
             SourceSubdirectory = ""
         };

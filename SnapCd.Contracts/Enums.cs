@@ -621,7 +621,6 @@ public enum LogSource
 
 public enum FavoriteTargetType
 {
-    Stack,
     Namespace,
     Module
 }
@@ -632,7 +631,6 @@ public enum FavoriteTargetType
 // starring one is a different question).
 public enum ColorTargetType
 {
-    Stack,
     Namespace,
     Module
 }

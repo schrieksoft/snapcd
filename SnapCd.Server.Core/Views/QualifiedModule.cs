@@ -9,7 +9,7 @@
 namespace SnapCd.Server.Core.Views;
 
 /// <summary>
-/// A Module with the Namespace and Stack above it, for a picker where the name alone does not
+/// A Module with its Namespace, for a picker where the name alone does not
 /// say which one it is. Metadata carries the NamespaceId but not the names, and is kept
 /// join-free.
 /// </summary>

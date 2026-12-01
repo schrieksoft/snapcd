@@ -70,7 +70,6 @@ public class PlanConsumer : IConsumer<ApplyPlanRequested>
             {
                 ModuleName = msg.Declared.ModuleName,
                 NamespaceName = msg.Declared.NamespaceName,
-                StackName = msg.Declared.StackName,
                 NamespaceNumber = msg.Declared.NamespaceNumber,
                 ModuleId = msg.Declared.ModuleId,
                 SourceSubdirectory = msg.Declared.SourceSubdirectory
@@ -91,8 +90,8 @@ public class PlanConsumer : IConsumer<ApplyPlanRequested>
                 msg.Declared.NamespaceParamFromDefinitions ?? [],
                 msg.Declared.SelectedModuleParamsFromSecrets,
                 msg.Declared.SelectedNamespaceParamsFromSecrets,
-                msg.Declared.StackId,
-                msg.Declared.StackName,
+                msg.Declared.RootNamespaceId,
+                msg.Declared.RootNamespaceName,
                 msg.Declared.NamespaceId,
                 msg.Declared.NamespaceName,
                 msg.Declared.ModuleId,

@@ -23,7 +23,7 @@ public class PolicyApplicabilityTests
     {
         return new ResolvedModule
         {
-            ModuleName = "m", NamespaceName = "n", StackName = "s", RunnerName = "r",
+            ModuleName = "m", NamespaceName = "n", RootNamespaceName = "s", NamespaceNumber = 1, RunnerName = "r",
             SourceRevision = "main", SourceUrl = "u", SourceSubdirectory = "", Engine = "tofu",
             Policies = policies.ToList()
         };

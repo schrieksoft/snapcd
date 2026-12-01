@@ -41374,7 +41374,6 @@ components:
       - ImmediateKill
     ColorTargetType:
       enum:
-      - Stack
       - Namespace
       - Module
       description: What a UserColor is attached to.
@@ -41475,7 +41474,6 @@ components:
         one; 'Unknown' is the fallback when nothing else fits.
     FavoriteTargetType:
       enum:
-      - Stack
       - Namespace
       - Module
     GroupCreateDto:

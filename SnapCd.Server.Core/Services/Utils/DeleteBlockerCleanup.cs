@@ -14,16 +14,15 @@ using SnapCd.Server.Core.Entities.Definition;
 namespace SnapCd.Server.Core.Services.Utils;
 
 /// <summary>
-/// Clears the rows that would otherwise refuse the delete of a Stack, a Namespace, a Module or a
-/// Module job.
+/// Clears the restricted rows that refuse the delete of a Namespace, a Module or a Module job.
 ///
 /// SQL Server allows one cascade path into a table, so wherever something reaches a table twice
 /// over the second path has to restrict, and a restricted row then refuses the delete it should
 /// have gone with. Two kinds end up here: the rows that restrict on the thing being deleted, and
 /// the rows that restrict on one of those.
 ///
-/// An owner further up deletes the ones below it by cascade, so a Stack, a Namespace and a Module
-/// all need the same Module-scoped rows gone and differ only in which Modules they mean. The
+/// An owner further up deletes the ones below it by cascade, so a Namespace and a Module
+/// both need the same Module-scoped rows gone and differ only in which Modules they mean. The
 /// predicate is the only difference.
 ///
 /// Order within each method matters: a referencing row goes before the row it points at.
@@ -33,11 +32,10 @@ public static class DeleteBlockerCleanup
     /// <summary>
     /// Clears what would refuse the delete of these Namespaces.
     ///
-    /// A Stack and a Namespace both delete Namespaces, the first by cascade, so both need these
-    /// rows gone and differ only in which Namespaces they mean.
+    /// A Namespace deletes the Namespaces below it by cascade, so they need these rows gone too.
     /// </summary>
     /// <param name="dbContext">The context the deletes run on.</param>
-    /// <param name="namespaces">Which Namespaces are being deleted: by id, or by stack.</param>
+    /// <param name="namespaces">Which Namespaces are being deleted: by id, or by an ancestor.</param>
     /// <param name="organizationId">The organization the rows belong to.</param>
     public static async Task ClearRowsBlockingNamespaceDelete(
         this SnapCdDbContext dbContext,
@@ -111,7 +109,7 @@ public static class DeleteBlockerCleanup
     /// because they restrict on the secret rather than on the Module.
     /// </summary>
     /// <param name="dbContext">The context the deletes run on.</param>
-    /// <param name="modules">Which Modules are being deleted: by id, by namespace, or by stack.</param>
+    /// <param name="modules">Which Modules are being deleted: by id, or by namespace.</param>
     /// <param name="organizationId">The organization the rows belong to.</param>
     public static async Task ClearRowsBlockingModuleDelete(
         this SnapCdDbContext dbContext,
@@ -203,8 +201,8 @@ public static class DeleteBlockerCleanup
             .ExecuteDeleteAsync();
 
         // A probe's two sets belong to the wave that asked for them and restrict on the Module and
-        // on the job that wrote them, so a Module cascading away cannot take them. A wave spans the
-        // namespaces of one stack, so a set here can belong to a wave that survives this delete.
+        // on the job that wrote them, so a Module cascading away cannot take them. A wave spans
+        // several namespaces, so a set here can belong to a wave that survives this delete.
         await dbContext.SignalOutputSets
             .Where(x => x.OrganizationId == organizationId && moduleIds.Contains(x.ModuleId))
             .ExecuteDeleteAsync();

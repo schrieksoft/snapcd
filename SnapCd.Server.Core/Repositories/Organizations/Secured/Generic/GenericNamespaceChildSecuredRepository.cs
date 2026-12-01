@@ -147,7 +147,7 @@ public abstract class
         return "Namespace";
     }
 
-    /// <summary>The rows a map's organization, stack and namespace roles reach.</summary>
+    /// <summary>The rows a map's organization and namespace roles reach.</summary>
     private IQueryable<TEntity> ScopeQuery(Guid organizationId, PermissionMap map)
     {
         return RoleQueryDispatch(organizationId, map.OrganizationRoles, map.NamespaceRoles, []);
@@ -337,7 +337,7 @@ public abstract class
 
     /// <summary>
     /// Returns a query for namespaces where the principal can create entities.
-    /// This checks if the principal has create permissions via org/stack/namespace roles.
+    /// This checks if the principal has create permissions via org/namespace roles.
     /// </summary>
     protected IQueryable<Namespace> NamespaceRoleQuery<TOrganizationRoleAssignment, TNamespaceRoleAssignment, TGroupMember>(
         Guid organizationId,
@@ -371,10 +371,6 @@ public abstract class
                 equals new { assignment.OrganizationId, assignment.PrincipalId }
             where assignment.RoleName == OrganizationRole.Owner || assignment.RoleName == OrganizationRole.Contributor
             select ns;
-
-        // Direct stack role assignment
-
-        // Group-based stack role assignment
 
         // Direct namespace role assignment
         var namespacesFromNamespacePermission =

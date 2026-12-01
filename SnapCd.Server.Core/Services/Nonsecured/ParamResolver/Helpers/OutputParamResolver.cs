@@ -97,7 +97,7 @@ public class OutputParamResolver<TModuleInputFromOutput>
             // Get all outputs from this output set via repository
             var outputSetOutputs = await _repository.ListByOutputSetIds(new List<Guid> { latestOutputSet.Id }, organizationId);
 
-            // Apply stack-aware secret store validation and mapping
+            // Apply secret store validation and mapping
             var mappedOutputs = await _outputMapper.MapOutputs(outputSetOutputs, organizationId);
 
             // Create a lookup for outputs by name

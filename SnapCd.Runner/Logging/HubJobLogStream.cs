@@ -50,7 +50,6 @@ public sealed class HubJobLogStream<TLogEntry> : IJobLogStream, IAsyncDisposable
             Timestamp = DateTimeOffset.UtcNow,
             JobId = envelope.JobId,
             ModuleId = envelope.ModuleId,
-            StackName = envelope.StackName,
             NamespaceName = envelope.NamespaceName,
             ModuleName = envelope.ModuleName,
             TaskName = envelope.TaskName,

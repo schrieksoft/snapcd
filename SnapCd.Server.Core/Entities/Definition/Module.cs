@@ -164,32 +164,4 @@ public class Module : AuditBase, IEntity, ICreationTrackable, INamespaceChild
     {
         return NamespaceId;
     }
-
-
-    // public IQueryable<ParentToResourceView> GetParentResourceQuery()
-    // {
-    //     // Return namespace ID as parent
-    //     var namespaceView = new List<ParentToResourceView>
-    //     {
-    //         new ParentToResourceView
-    //         {
-    //             ParentResourceId = NamespaceId,
-    //             ResourceId = Id
-    //         }
-    //     };
-    //
-    //     // Return stack ID as parent (if namespace is loaded)
-    //     var stackView = Namespace != null
-    //         ? new List<ParentToResourceView>
-    //         {
-    //             new ParentToResourceView
-    //             {
-    //                 ParentResourceId = Namespace.StackId,
-    //                 ResourceId = Id
-    //             }
-    //         }
-    //         : new List<ParentToResourceView>();
-    //
-    //     return namespaceView.Concat(stackView).AsQueryable();
-    // }
 }

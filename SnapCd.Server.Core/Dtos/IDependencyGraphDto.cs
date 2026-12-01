@@ -11,7 +11,7 @@ using SnapCd.Contracts;
 namespace SnapCd.Server.Core.Dtos;
 
 /// <summary>
-/// A dependency graph scoped to one parent, which is a Stack or a Namespace. The view that draws it
+/// A dependency graph scoped to one parent, which is a Namespace. The view that draws it
 /// needs the parent's identity, the direction, and the nodes; which kind of parent it is only
 /// decides how the graph was built.
 /// </summary>

@@ -32,7 +32,7 @@ public class GitTests : IDisposable
         {
             ModuleName = "test-module",
             NamespaceName = "test-namespace",
-            StackName = "test-stack",
+            NamespaceNumber = 7,
             ModuleId = Guid.NewGuid(),
             SourceSubdirectory = null
         };

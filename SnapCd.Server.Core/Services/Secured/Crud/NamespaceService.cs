@@ -89,20 +89,20 @@ public class
         return dtos;
     }
 
-    public async Task<NamespaceReadDto> Get(Guid stackId, string name, Guid organizationId)
+    public async Task<NamespaceReadDto> Get(Guid parentNamespaceId, string name, Guid organizationId)
     {
-        return await GetByCriteria(repo => repo.Get(stackId, name, organizationId));
+        return await GetByCriteria(repo => repo.Get(parentNamespaceId, name, organizationId));
     }
 
-    public async Task<NamespaceMetadataReadDto> GetMetadata(Guid stackId, string name, Guid organizationId)
+    public async Task<NamespaceMetadataReadDto> GetMetadata(Guid parentNamespaceId, string name, Guid organizationId)
     {
-        var view = await SecuredRepository.GetMetadata(stackId, name, organizationId);
+        var view = await SecuredRepository.GetMetadata(parentNamespaceId, name, organizationId);
         return NamespaceMapper.ToMetadataDto(view);
     }
 
-    public async Task<NamespaceMetadataReadDto> GetMetadata(string stackName, string name, Guid organizationId)
+    public async Task<NamespaceMetadataReadDto> GetMetadata(string topLevelName, string name, Guid organizationId)
     {
-        var view = await SecuredRepository.GetMetadata(stackName, name, organizationId);
+        var view = await SecuredRepository.GetMetadata(topLevelName, name, organizationId);
         return NamespaceMapper.ToMetadataDto(view);
     }
 

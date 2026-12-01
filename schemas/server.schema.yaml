@@ -273,7 +273,7 @@ properties:
                 description: Federated Credentials seeded against the Runner's Service Principal. Each one lets a workload
                   presenting a matching token from that issuer authenticate as the Runner, with no client secret.
             description: Default Runner identity and bound Service Principal credentials.
-          Stack:
+          Namespace:
             type: object
             properties:
               Id:
@@ -281,27 +281,27 @@ properties:
                 - string
                 - 'null'
                 format: uuid
-                description: Stack ID. Defaults to DefaultId.
+                description: Namespace ID. Defaults to DefaultId.
               Name:
                 type: string
-                description: Stack display name. Defaults to "default".
+                description: Namespace name. Defaults to "default".
                 default: default
               SampleSecretId:
                 type:
                 - string
                 - 'null'
                 format: uuid
-                description: Sample Stack Secret ID. Defaults to DefaultId.
+                description: Sample Secret ID. Defaults to DefaultId.
               SampleSecretName:
                 type: string
-                description: Sample Stack Secret name. Defaults to "sample".
+                description: Sample Secret name. Defaults to "sample".
                 default: sample
               SampleSecretValue:
                 type: string
-                description: Sample Stack Secret value. Defaults to the placeholder "sample" — replace for any deployment
-                  that will see real traffic. Sensitive — source via the External Settings provider in production.
+                description: Sample Secret value. Defaults to the placeholder "sample" — replace for any deployment that will
+                  see real traffic. Sensitive — source via the External Settings provider in production.
                 default: sample
-            description: Default Stack identity and sample Secret seeded under it.
+            description: Default top-level Namespace identity and sample Secret seeded under it.
           Agent:
             type: object
             properties:
@@ -640,10 +640,9 @@ properties:
               default throttle is ~2000 ops / 10 s per vault — 8–16 is comfortable, 32 is an aggressive upper bound.
             default: 8
         description: Tuning knobs for the Secret Migrator utility.
-    description: Selects and configures the backing store for Snap CD Secret resources — the encrypted store where Stack,
-      Namespace, and Module Secret values, plus sensitive Output Sets, live at rest. The block matching Provider is the only
-      one read; the other is ignored. The Migrator utility moves secrets between stores in-place when an operator changes
-      Provider.
+    description: Selects and configures the backing store for Snap CD Secret resources — the encrypted store where Namespace
+      and Module Secret values, plus sensitive Output Sets, live at rest. The block matching Provider is the only one read;
+      the other is ignored. The Migrator utility moves secrets between stores in-place when an operator changes Provider.
   BackgroundJobs:
     type: object
     properties:

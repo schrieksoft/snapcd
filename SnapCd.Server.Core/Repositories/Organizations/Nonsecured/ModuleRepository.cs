@@ -211,16 +211,16 @@ public class ModuleRepository : GenericNamespaceChildRepository<Module, ModuleRe
         return module;
     }
 
-    public async Task<Module> Get(string stackName, string namespaceName, string moduleName, Guid organizationId)
+    public async Task<Module> Get(string topLevelName, string namespaceName, string moduleName, Guid organizationId)
     {
         var module = await DbContext.Modules
             .Include(x => x.Namespace)
             .Where(m => m.OrganizationId == organizationId)
             .SingleOrDefaultAsync(x => x.Name == moduleName && x.Namespace.Name == namespaceName
-                && x.Namespace.ParentNamespace!.Name == stackName && x.Namespace.ParentNamespace.ParentNamespaceId == null);
+                && x.Namespace.ParentNamespace!.Name == topLevelName && x.Namespace.ParentNamespace.ParentNamespaceId == null);
 
         if (module == null)
-            throw new EntityNotFoundException($"Module could not be found following search parameters: moduleName: {moduleName}, namespaceName: {namespaceName}, stackName: {stackName}.");
+            throw new EntityNotFoundException($"Module could not be found following search parameters: moduleName: {moduleName}, namespaceName: {namespaceName}, topLevelNamespaceName: {topLevelName}.");
 
         return module;
     }

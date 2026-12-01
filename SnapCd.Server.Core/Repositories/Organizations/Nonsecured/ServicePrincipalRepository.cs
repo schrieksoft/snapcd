@@ -169,11 +169,11 @@ public class ServicePrincipalRepository : GenericOrganizationChildRepository<Ser
 
     /// <summary>
     /// Checks if a ServicePrincipal can run a specific module via its assigned Runner.
-    /// Checks runner assignments at module, namespace, and stack levels, as well as IsSuppliedToAllModules flag.
+    /// Checks runner assignments on the module and on every namespace above it, as well as IsSuppliedToAllModules flag.
     /// </summary>
     public async Task<bool> CanRunModule(Guid servicePrincipalId, Guid moduleId, Guid organizationId)
     {
-        // Get the module with namespace and stack information
+        // Get the module with its namespace
         var moduleInfo = await DbContext.Modules
             .Where(m => m.Id == moduleId && m.OrganizationId == organizationId)
             .Select(m => new

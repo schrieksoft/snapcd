@@ -26,7 +26,7 @@ public class ModuleDirectoryServiceTests
         {
             ModuleName = "test-module",
             NamespaceName = "test-namespace",
-            StackName = "test-stack",
+            NamespaceNumber = 7,
             ModuleId = Guid.NewGuid(),
             SourceSubdirectory = null
         };
@@ -58,19 +58,12 @@ public class ModuleDirectoryServiceTests
         Assert.Equal(DirectoryFor(1063, "network"), DirectoryFor(1063, "networking"));
     }
 
-    [Fact]
-    public void Without_a_namespace_number_the_directory_is_built_from_the_names()
-    {
-        Assert.Equal(Path.Combine(_workingDirectory, "platform", "network", "vpc"), DirectoryFor(null, "network"));
-    }
-
-    private string DirectoryFor(int? namespaceNumber, string namespaceName)
+    private string DirectoryFor(int namespaceNumber, string namespaceName)
     {
         var metadata = new JobMetadata
         {
             ModuleName = "vpc",
             NamespaceName = namespaceName,
-            StackName = "platform",
             NamespaceNumber = namespaceNumber,
             ModuleId = Guid.NewGuid(),
             SourceSubdirectory = null
@@ -112,7 +105,7 @@ public class ModuleDirectoryServiceTests
         var result = _service.GetModuleRootDir();
 
         // Assert
-        var expected = Path.Combine(_workingDirectory, "test-stack", "test-namespace", "test-module");
+        var expected = Path.Combine(_workingDirectory, "7", "test-module");
         Assert.Equal(expected, result);
     }
 
@@ -123,7 +116,7 @@ public class ModuleDirectoryServiceTests
         var result = _service.GetInitDir();
 
         // Assert
-        var expected = Path.Combine(_workingDirectory, "test-stack", "test-namespace", "test-module");
+        var expected = Path.Combine(_workingDirectory, "7", "test-module");
         Assert.Equal(expected, result);
     }
 
@@ -135,7 +128,7 @@ public class ModuleDirectoryServiceTests
         {
             ModuleName = "test-module",
             NamespaceName = "test-namespace",
-            StackName = "test-stack",
+            NamespaceNumber = 7,
             ModuleId = Guid.NewGuid(),
             SourceSubdirectory = "terraform/modules/vpc"
         };
@@ -152,7 +145,7 @@ public class ModuleDirectoryServiceTests
         var result = service.GetInitDir();
 
         // Assert
-        var expected = Path.Combine(_workingDirectory, "test-stack", "test-namespace", "test-module", "terraform/modules/vpc");
+        var expected = Path.Combine(_workingDirectory, "7", "test-module", "terraform/modules/vpc");
         Assert.Equal(expected, result);
     }
 
@@ -163,7 +156,7 @@ public class ModuleDirectoryServiceTests
         var result = _service.GetSnapCdDir();
 
         // Assert
-        var expected = Path.Combine(_workingDirectory, "test-stack", "test-namespace", "test-module", ".snapcd");
+        var expected = Path.Combine(_workingDirectory, "7", "test-module", ".snapcd");
         Assert.Equal(expected, result);
     }
 
@@ -175,7 +168,7 @@ public class ModuleDirectoryServiceTests
         {
             ModuleName = "my-module",
             NamespaceName = "my-namespace",
-            StackName = "my-stack",
+            NamespaceNumber = 8,
             ModuleId = Guid.NewGuid(),
             SourceSubdirectory = "modules/networking"
         };
@@ -192,7 +185,7 @@ public class ModuleDirectoryServiceTests
         var result = service.GetSnapCdDir();
 
         // Assert
-        var expected = Path.Combine(_workingDirectory, "my-stack", "my-namespace", "my-module", "modules/networking", ".snapcd");
+        var expected = Path.Combine(_workingDirectory, "8", "my-module", "modules/networking", ".snapcd");
         Assert.Equal(expected, result);
     }
 
@@ -204,7 +197,7 @@ public class ModuleDirectoryServiceTests
         {
             ModuleName = "test-module",
             NamespaceName = "test-namespace",
-            StackName = "test-stack",
+            NamespaceNumber = 7,
             ModuleId = Guid.NewGuid(),
             SourceSubdirectory = ""
         };
@@ -232,8 +225,7 @@ public class ModuleDirectoryServiceTests
         var moduleRoot = _service.GetModuleRootDir();
 
         // Assert - if metadata was stored correctly, the path should contain the values from metadata
-        Assert.Contains("test-stack", moduleRoot);
-        Assert.Contains("test-namespace", moduleRoot);
+        Assert.Contains("7", moduleRoot);
         Assert.Contains("test-module", moduleRoot);
     }
 
@@ -245,7 +237,7 @@ public class ModuleDirectoryServiceTests
         {
             ModuleName = "module1",
             NamespaceName = "namespace1",
-            StackName = "stack1",
+            NamespaceNumber = 1,
             ModuleId = Guid.NewGuid(),
             SourceSubdirectory = null
         };
@@ -254,7 +246,7 @@ public class ModuleDirectoryServiceTests
         {
             ModuleName = "module2",
             NamespaceName = "namespace2",
-            StackName = "stack2",
+            NamespaceNumber = 2,
             ModuleId = Guid.NewGuid(),
             SourceSubdirectory = null
         };

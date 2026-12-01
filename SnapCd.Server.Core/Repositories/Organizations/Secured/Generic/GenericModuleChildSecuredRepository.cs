@@ -348,8 +348,6 @@ public abstract class GenericModuleChildSecuredRepository<TEntity, TDto, TMetada
                   && namespaceRoles.Contains(assignment.RoleName)
             select module;
 
-        // Direct stack role assignment
-
         // Direct organization role assignment
         var modulesFromOrganizationRoles =
             from module in Repository.DbContext.Modules
@@ -393,8 +391,6 @@ public abstract class GenericModuleChildSecuredRepository<TEntity, TDto, TMetada
                 equals new { assignment.NamespaceId, assignment.OrganizationId, assignment.PrincipalId }
             where namespaceRoles.Contains(assignment.RoleName)
             select module;
-
-        // Group-based stack role assignment
 
         // Group-based organization role assignment
         var modulesFromGroupOrganizationRoles =

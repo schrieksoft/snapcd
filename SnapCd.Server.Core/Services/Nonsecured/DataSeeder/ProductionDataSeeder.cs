@@ -379,12 +379,12 @@ public class ProductionDataSeeder : IDataSeeder
         var runnerId = preseeded.Runner.Id ?? Guid.NewGuid();
         await CreatePreseededRunner(runnerId, preseeded.Runner.Name, organizationId, spId);
 
-        var stackId = preseeded.Stack.Id ?? Guid.NewGuid();
-        await CreatePreseededStack(stackId, preseeded.Stack.Name, organizationId);
-        await AssignRunnerToStack(runnerId, stackId, organizationId);
-        var secretId = preseeded.Stack.SampleSecretId ?? Guid.NewGuid();
-        await CreatePreseededStackSecret(
-            asyncServiceScope, secretId, preseeded.Stack.SampleSecretName, preseeded.Stack.SampleSecretValue, stackId, organizationId);
+        var topLevelId = preseeded.Namespace.Id ?? Guid.NewGuid();
+        await CreatePreseededTopLevelNamespace(topLevelId, preseeded.Namespace.Name, organizationId);
+        await AssignRunnerToTopLevelNamespace(runnerId, topLevelId, organizationId);
+        var secretId = preseeded.Namespace.SampleSecretId ?? Guid.NewGuid();
+        await CreatePreseededTopLevelSecret(
+            asyncServiceScope, secretId, preseeded.Namespace.SampleSecretName, preseeded.Namespace.SampleSecretValue, topLevelId, organizationId);
     }
 
     protected virtual async Task SeedPreseededAgentAsync(AsyncServiceScope asyncServiceScope, PreseededSettings preseeded, Guid organizationId)
@@ -546,11 +546,11 @@ public class ProductionDataSeeder : IDataSeeder
     }
 
     /// <summary>
-    /// The preseeded Stack is a top-level Namespace of that id.
+    /// The preseeded top-level Namespace, of the id the settings give\.
     /// </summary>
-    protected async Task CreatePreseededStack(Guid stackId, string name, Guid organizationId)
+    protected async Task CreatePreseededTopLevelNamespace(Guid topLevelId, string name, Guid organizationId)
     {
-        var root = await _dbContext.Namespaces.FirstOrDefaultAsync(n => n.Id == stackId);
+        var root = await _dbContext.Namespaces.FirstOrDefaultAsync(n => n.Id == topLevelId);
         if (root != null)
         {
             root.Name = name;
@@ -560,7 +560,7 @@ public class ProductionDataSeeder : IDataSeeder
         {
             _dbContext.Namespaces.Add(new Namespace
             {
-                Id = stackId,
+                Id = topLevelId,
                 OrganizationId = organizationId,
                 Name = name,
                 DefaultOutputSetDownstreamRestriction = OutputSetDownstreamRestriction.All,
@@ -572,10 +572,10 @@ public class ProductionDataSeeder : IDataSeeder
         await _dbContext.SaveChangesAsync();
     }
 
-    protected async Task AssignRunnerToStack(Guid runnerId, Guid stackId, Guid organizationId)
+    protected async Task AssignRunnerToTopLevelNamespace(Guid runnerId, Guid topLevelId, Guid organizationId)
     {
         var existing = await _dbContext.Set<RunnerNamespaceSupply>()
-            .FirstOrDefaultAsync(a => a.RunnerId == runnerId && a.NamespaceId == stackId && a.OrganizationId == organizationId);
+            .FirstOrDefaultAsync(a => a.RunnerId == runnerId && a.NamespaceId == topLevelId && a.OrganizationId == organizationId);
         if (existing != null) return;
 
         _dbContext.Set<RunnerNamespaceSupply>().Add(new RunnerNamespaceSupply
@@ -583,15 +583,15 @@ public class ProductionDataSeeder : IDataSeeder
             Id = Guid.NewGuid(),
             OrganizationId = organizationId,
             RunnerId = runnerId,
-            NamespaceId = stackId,
+            NamespaceId = topLevelId,
             InheritedByDescendants = true
         });
         await _dbContext.SaveChangesAsync();
     }
 
-    protected async Task CreatePreseededStackSecret(
+    protected async Task CreatePreseededTopLevelSecret(
         AsyncServiceScope asyncServiceScope,
-        Guid secretId, string name, string value, Guid stackId, Guid organizationId)
+        Guid secretId, string name, string value, Guid topLevelId, Guid organizationId)
     {
         // 1. Entity row in DB, as a Secret of the root Namespace.
         var existing = await _dbContext.Secrets.OfType<NamespaceSecret>().FirstOrDefaultAsync(s => s.Id == secretId);
@@ -605,7 +605,7 @@ public class ProductionDataSeeder : IDataSeeder
             {
                 Id = secretId,
                 OrganizationId = organizationId,
-                NamespaceId = stackId,
+                NamespaceId = topLevelId,
                 Name = name
             };
             _dbContext.Secrets.Add(existing);

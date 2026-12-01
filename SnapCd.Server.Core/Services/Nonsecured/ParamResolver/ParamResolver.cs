@@ -55,8 +55,8 @@ public class ParamResolver<TModuleInputFromOutput>
         List<SelectedModuleSecret> selectedModuleSecrets,
         List<SelectedNamespaceSecret> selectedNamespaceSecrets,
         // Properties previously from Declared
-        Guid stackId,
-        string stackName,
+        Guid rootNamespaceId,
+        string rootNamespaceName,
         Guid namespaceId,
         string namespaceName,
         Guid moduleId,
@@ -83,8 +83,8 @@ public class ParamResolver<TModuleInputFromOutput>
 
         _definitionParams = new Dictionary<DefinitionInputType, string>
         {
-            { DefinitionInputType.StackId, stackId.ToString() },
-            { DefinitionInputType.StackName, stackName },
+            { DefinitionInputType.StackId, rootNamespaceId.ToString() },
+            { DefinitionInputType.StackName, rootNamespaceName },
 
             { DefinitionInputType.NamespaceId, namespaceId.ToString() },
             { DefinitionInputType.NamespaceName, namespaceName },

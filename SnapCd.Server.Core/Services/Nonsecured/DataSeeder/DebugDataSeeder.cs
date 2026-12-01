@@ -28,7 +28,7 @@ namespace SnapCd.Server.Core.Services.Nonsecured.DataSeeder;
 
 public class DebugDataSeeder : ProductionDataSeeder
 {
-    // All "debug" entities — stack/namespace/module/runner share this id; secrets/SPs use suffix variants.
+    // All "debug" entities — namespace/module/runner share this id; secrets/SPs use suffix variants.
     protected static readonly Guid DebugEntityId = new("99999999-9999-9999-9999-999999999999");
 
     // A second module in the debug namespace, backed by the real snapcd-samples/mock-module-vpc repo
@@ -59,8 +59,8 @@ public class DebugDataSeeder : ProductionDataSeeder
     private static readonly Guid DiamondGModuleId = new("99999999-9999-9999-9999-999999999946");
 
     private static readonly Guid DebugUserId = new("99999999-9999-9999-9999-999999999990");
-    private static readonly Guid DebugStackReaderUserId = new("99999999-9999-9999-9999-999999999996");
-    private static readonly Guid DebugStackMetadataReaderUserId = new("99999999-9999-9999-9999-999999999997");
+    private static readonly Guid DebugTopLevelReaderUserId = new("99999999-9999-9999-9999-999999999996");
+    private static readonly Guid DebugTopLevelMetadataReaderUserId = new("99999999-9999-9999-9999-999999999997");
     private static readonly Guid DebugInfraOwnerUserId = new("99999999-9999-9999-9999-999999999998");
     private static readonly Guid DebugInfraOwnerNoMetadataUserId = new("99999999-9999-9999-9999-999999999989");
     private static readonly Guid DebugInfraReaderUserId = new("99999999-9999-9999-9999-999999999987");
@@ -78,7 +78,7 @@ public class DebugDataSeeder : ProductionDataSeeder
     private static readonly Guid DebugSpTestTarget1Id = new("99999999-9999-9999-9999-999999999994");
     private static readonly Guid DebugSpTestTarget2Id = new("99999999-9999-9999-9999-999999999995");
 
-    private static readonly Guid DebugStackSecretId = new("99999999-9999-9999-9999-999999999901");
+    private static readonly Guid DebugTopLevelSecretId = new("99999999-9999-9999-9999-999999999901");
     private static readonly Guid DebugNamespaceSecretId = new("99999999-9999-9999-9999-999999999902");
     private static readonly Guid DebugModuleSecretId = new("99999999-9999-9999-9999-999999999903");
 
@@ -92,7 +92,7 @@ public class DebugDataSeeder : ProductionDataSeeder
     private readonly DebugDataSeederSettings _debugSettings;
     protected readonly Guid PreseededOrganizationId;
     private readonly Guid _preseededAgentId;
-    private readonly Guid _preseededStackId;
+    private readonly Guid _preseededTopLevelId;
     private readonly Guid _preseededRunnerId;
     private readonly IServiceProvider _serviceProvider;
 
@@ -108,7 +108,7 @@ public class DebugDataSeeder : ProductionDataSeeder
         _debugServerSettings = serverOptions.Value;
         PreseededOrganizationId = productionOptions.Value.Preseeded.Organization.Id ?? PreseededSettings.DefaultId;
         _preseededAgentId = productionOptions.Value.Preseeded.Agent.Id ?? PreseededSettings.DefaultAgentId;
-        _preseededStackId = productionOptions.Value.Preseeded.Stack.Id ?? PreseededSettings.DefaultId;
+        _preseededTopLevelId = productionOptions.Value.Preseeded.Namespace.Id ?? PreseededSettings.DefaultId;
         _preseededRunnerId = productionOptions.Value.Preseeded.Runner.Id ?? PreseededSettings.DefaultId;
         _serviceProvider = serviceProvider;
     }
@@ -123,13 +123,13 @@ public class DebugDataSeeder : ProductionDataSeeder
 
         await SeedDebugUser(asyncServiceScope);
         await SeedDebugServicePrincipals();
-        await SeedDebugStackNamespaceModuleRunner(asyncServiceScope);
+        await SeedDebugNamespaceModuleRunner(asyncServiceScope);
         await SeedDebugFederatedRunner(asyncServiceScope);
         await SeedDebugSecrets(asyncServiceScope);
         await SeedDebugIntegration(asyncServiceScope);
         await SeedConfiguredUsers(asyncServiceScope);
 
-        // Last: the grants point at the Runner, Agent, Stack and Integration seeded above.
+        // Last: the grants point at the Runner, Agent, Namespace and Integration seeded above.
         await SeedPermissionTestUsers(asyncServiceScope);
     }
 
@@ -164,8 +164,8 @@ public class DebugDataSeeder : ProductionDataSeeder
 
         var users = new (Guid Id, string Name)[]
         {
-            (DebugStackReaderUserId, "stackreader@preseeded.io"),
-            (DebugStackMetadataReaderUserId, "stackmetadatareader@preseeded.io"),
+            (DebugTopLevelReaderUserId, "stackreader@preseeded.io"),
+            (DebugTopLevelMetadataReaderUserId, "stackmetadatareader@preseeded.io"),
             (DebugInfraOwnerUserId, "infraowner@preseeded.io"),
             (DebugInfraOwnerNoMetadataUserId, "infraowner-no-metadata@preseeded.io"),
             (DebugInfraReaderUserId, "infrareader@preseeded.io"),
@@ -182,18 +182,18 @@ public class DebugDataSeeder : ProductionDataSeeder
                 OrganizationId = PreseededOrganizationId
             });
 
-        // Reader on the default Stack: reads it and everything under it, and nothing else.
-        var stackReader = await userManager.FindByNameAsync("stackreader@preseeded.io");
-        if (stackReader != null)
-            AddStackRole(dbContext, stackReader.Id, _preseededStackId, NamespaceRole.Reader);
+        // Reader on the default top-level Namespace: reads it and everything under it, and nothing else.
+        var topLevelReader = await userManager.FindByNameAsync("stackreader@preseeded.io");
+        if (topLevelReader != null)
+            AddTopLevelRole(dbContext, topLevelReader.Id, _preseededTopLevelId, NamespaceRole.Reader);
 
-        // MetadataReader on the same Stack: names and ids only, so no Configuration tab.
+        // MetadataReader on the same Namespace: names and ids only, so no Configuration tab.
         var metadataReader = await userManager.FindByNameAsync("stackmetadatareader@preseeded.io");
         if (metadataReader != null)
-            AddStackRole(dbContext, metadataReader.Id, _preseededStackId, NamespaceRole.MetadataReader);
+            AddTopLevelRole(dbContext, metadataReader.Id, _preseededTopLevelId, NamespaceRole.MetadataReader);
 
-        // Owns the infrastructure, plus metadata read on the Stack. This is what the role is for:
-        // they can find the Stack to supply the Runner to without reading its configuration.
+        // Owns the infrastructure, plus metadata read on the top-level Namespace. This is what the role is for:
+        // they can find the Namespace to supply the Runner to without reading its configuration.
         var infraOwner = await userManager.FindByNameAsync("infraowner@preseeded.io");
         if (infraOwner != null)
         {
@@ -201,11 +201,11 @@ public class DebugDataSeeder : ProductionDataSeeder
             AddAgentRole(dbContext, infraOwner.Id, _preseededAgentId, AgentRole.Owner);
             AddIntegrationRole(dbContext, infraOwner.Id, DebugIntegrationId, IntegrationRole.Owner);
             AddStateStoreRole(dbContext, infraOwner.Id, PreseededSettings.DefaultId, StateStoreRole.Owner);
-            AddStackRole(dbContext, infraOwner.Id, _preseededStackId, NamespaceRole.MetadataReader);
+            AddTopLevelRole(dbContext, infraOwner.Id, _preseededTopLevelId, NamespaceRole.MetadataReader);
         }
 
         // The same, without the metadata role, so the two can be compared: this one owns the
-        // Runner and cannot find any Stack to supply it to.
+        // Runner and cannot find any Namespace to supply it to.
         var infraOwnerNoMetadata = await userManager.FindByNameAsync("infraowner-no-metadata@preseeded.io");
         if (infraOwnerNoMetadata != null)
         {
@@ -224,24 +224,24 @@ public class DebugDataSeeder : ProductionDataSeeder
             AddAgentRole(dbContext, infraReader.Id, _preseededAgentId, AgentRole.Reader);
             AddIntegrationRole(dbContext, infraReader.Id, DebugIntegrationId, IntegrationRole.Reader);
             AddStateStoreRole(dbContext, infraReader.Id, PreseededSettings.DefaultId, StateStoreRole.Reader);
-            AddStackRole(dbContext, infraReader.Id, _preseededStackId, NamespaceRole.MetadataReader);
+            AddTopLevelRole(dbContext, infraReader.Id, _preseededTopLevelId, NamespaceRole.MetadataReader);
         }
 
         await dbContext.SaveChangesAsync();
     }
 
-    /// <summary>A role on the preseeded Stack, held on the root Namespace of its id.</summary>
-    private void AddStackRole(SnapCdDbContext dbContext, Guid userId, Guid stackId, NamespaceRole role)
+    /// <summary>A role on the preseeded top-level Namespace.</summary>
+    private void AddTopLevelRole(SnapCdDbContext dbContext, Guid userId, Guid topLevelId, NamespaceRole role)
     {
         if (dbContext.Set<UserNamespaceRoleAssignment>().Any(ra =>
-                ra.UserId == userId && ra.NamespaceId == stackId && ra.RoleName == role))
+                ra.UserId == userId && ra.NamespaceId == topLevelId && ra.RoleName == role))
             return;
 
         dbContext.Set<UserNamespaceRoleAssignment>().Add(new UserNamespaceRoleAssignment
         {
             Id = Guid.NewGuid(),
             UserId = userId,
-            NamespaceId = stackId,
+            NamespaceId = topLevelId,
             OrganizationId = PreseededOrganizationId,
             RoleName = role
         });
@@ -419,7 +419,7 @@ public class DebugDataSeeder : ProductionDataSeeder
         await dbContext.SaveChangesAsync();
     }
 
-    private async Task SeedDebugStackNamespaceModuleRunner(AsyncServiceScope asyncServiceScope)
+    private async Task SeedDebugNamespaceModuleRunner(AsyncServiceScope asyncServiceScope)
     {
         var dbContext = asyncServiceScope.ServiceProvider.GetRequiredService<SnapCdDbContext>();
 
@@ -810,7 +810,7 @@ public class DebugDataSeeder : ProductionDataSeeder
     {
         var dbContext = asyncServiceScope.ServiceProvider.GetRequiredService<SnapCdDbContext>();
 
-        await CreatePreseededStackSecret(asyncServiceScope, DebugStackSecretId, "debug-stack", "debug-secret-value", DebugEntityId, PreseededOrganizationId);
+        await CreatePreseededTopLevelSecret(asyncServiceScope, DebugTopLevelSecretId, "debug-stack", "debug-secret-value", DebugEntityId, PreseededOrganizationId);
 
         var existingNamespaceSecret = await dbContext.Secrets
             .OfType<NamespaceSecret>()

@@ -376,8 +376,7 @@
         if (favorites.Count > 0)
         {
             var moduleIds = favorites.Where(f => f.TargetType == FavoriteTargetType.Module).Select(f => f.TargetId).ToList();
-            // A favorite stored against a Stack names the Namespace that carries the Stack's id.
-            var namespaceIds = favorites.Where(f => f.TargetType != FavoriteTargetType.Module).Select(f => f.TargetId).Distinct().ToList();
+            var namespaceIds = favorites.Where(f => f.TargetType == FavoriteTargetType.Namespace).Select(f => f.TargetId).Distinct().ToList();
 
             var moduleLookup = new Dictionary<Guid, FavoriteLink>();
             if (moduleIds.Any())

@@ -113,7 +113,7 @@ public class OutputSetParamResolver
         // An Output Set input names no Output, so a withheld one is dropped and the rest resolve.
         outputs = await _restrictionChecker.FilterReadable(outputs, moduleId, organizationId);
 
-        // Apply stack-aware secret store validation and mapping
+        // Apply secret store validation and mapping
         var mappedOutputs = await _outputMapper.MapOutputs(outputs, organizationId);
 
         // Create a lookup for outputs by OutputSetId

@@ -53,13 +53,13 @@ public class ServerTaskContext
         string subContext = ""
     )
     {
-        var logMessage = "[{JobId}] [{TaskName}] [{StackName}.{NamespaceName}.{ModuleName}] | {ModuleId} | {Message}";
+        var logMessage = "[{JobId}] [{TaskName}] [{NamespaceName} #{NamespaceNumber} / {ModuleName}] | {ModuleId} | {Message}";
         var args = new object[]
         {
             _jobId,
             string.Join(".", _taskName, subContext).Trim('.'),
-            _metadata.StackName,
             _metadata.NamespaceName,
+            _metadata.NamespaceNumber,
             _metadata.ModuleName,
             _metadata.ModuleId,
             message

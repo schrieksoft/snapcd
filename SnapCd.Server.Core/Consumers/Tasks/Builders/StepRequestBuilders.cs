@@ -26,7 +26,7 @@ public static class StepRequestBuilders
     {
         ModuleName = declared.ModuleName,
         NamespaceName = declared.NamespaceName,
-        StackName = declared.StackName,
+        NamespaceNumber = declared.NamespaceNumber,
         ModuleId = declared.ModuleId,
         SourceSubdirectory = declared.SourceSubdirectory
     };
@@ -99,8 +99,8 @@ public static class StepRequestBuilders
             declared.NamespaceEnvVarFromDefinitions ?? [],
             declared.SelectedModuleEnvVarsFromSecrets,
             declared.SelectedNamespaceEnvVarsFromSecrets,
-            declared.StackId,
-            declared.StackName,
+            declared.RootNamespaceId,
+            declared.RootNamespaceName,
             declared.NamespaceId,
             declared.NamespaceName,
             declared.ModuleId,
@@ -136,8 +136,8 @@ public static class StepRequestBuilders
             declared.NamespaceParamFromDefinitions ?? [],
             declared.SelectedModuleParamsFromSecrets,
             declared.SelectedNamespaceParamsFromSecrets,
-            declared.StackId,
-            declared.StackName,
+            declared.RootNamespaceId,
+            declared.RootNamespaceName,
             declared.NamespaceId,
             declared.NamespaceName,
             declared.ModuleId,
