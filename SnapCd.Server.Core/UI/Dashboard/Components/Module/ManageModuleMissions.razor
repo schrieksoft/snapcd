@@ -126,13 +126,14 @@
         @if (_topLevelRows.Count > 0)
         {
             <MudTabPanel Text="Inherited from the namespaces above" Style="text-transform: none">
-                <div style="opacity: 0.6;">
-                    <MudText Typo="Typo.caption" Class="mb-2">
-                        Manage these from <MudLink Typo="Typo.caption" Style="font-weight: bold; color: var(--snap-accent, #E85D1A); text-decoration: underline;" Href="@($"{HierarchyRoute.ForNamespace(RootNamespaceNumber)}&action=configure&section=missions")">here</MudLink>.
-                    </MudText>
-                    <MudDivider Class="mb-3"/>
+                <InheritedFromAbove TRow="NamespaceMission"
+                                    Rows="_topLevelRows"
+                                    NamespaceIdSelector="@(r => r.NamespaceId)"
+                                    NamespaceNumber="NamespaceNumber"
+                                    Section="missions"
+                                    Context="above">
                     <AgentGroupedMissions TRow="NamespaceMission"
-                                          Rows="_topLevelRows"
+                                          Rows="above.Rows"
                                           AgentIdSelector="@(r => r.AgentId)"
                                           MissionTypeSelector="@(r => r.MissionType.ToString())"
                                           IsDisabledSelector="@(r => r.IsDisabled)"
@@ -140,8 +141,8 @@
                                           AgentNameLookup="@LookupAgentName"
                                           OrganizationId="OrganizationId"
                                           Scope="AgentSupplyBadge.SupplyScope.Namespace"
-                                          ScopeId="_rootNamespaceId"/>
-                </div>
+                                          ScopeId="above.NamespaceId"/>
+                </InheritedFromAbove>
             </MudTabPanel>
         }
 
@@ -171,13 +172,11 @@
     [Parameter] public required Guid ModuleId { get; set; }
     [Parameter] public required Guid NamespaceId { get; set; }
     [Parameter] public required int NamespaceNumber { get; set; }
-    [Parameter] public required int RootNamespaceNumber { get; set; }
     [CascadingParameter] public Guid OrganizationId { get; set; }
 
     [Inject] private ModuleMissionSecuredRepositoryFactory ModuleMissionRepoFactory { get; set; } = null!;
     [Inject] private NamespaceMissionSecuredRepositoryFactory NsMissionRepoFactory { get; set; } = null!;
     [Inject] private OrganizationMissionSecuredRepositoryFactory OrgMissionRepoFactory { get; set; } = null!;
-    [Inject] private NamespaceSecuredRepositoryFactory NamespaceRepoFactory { get; set; } = null!;
     [Inject] private AgentSecuredRepositoryFactory AgentRepoFactory { get; set; } = null!;
 
     private bool _canAdd = true;
@@ -204,7 +203,6 @@
     private List<NamespaceMission> _topLevelRows = new();
     private List<OrganizationMission> _orgRows = new();
     private List<AgentMetadata> _agents = new();
-    private Guid? _rootNamespaceId;
 
     protected override async Task OnInitializedAsync()
     {
@@ -216,11 +214,6 @@
     {
         using (var agentRepo = AgentRepoFactory.Create())
             _agents = await agentRepo.ListMetadata(OrganizationId);
-
-        using (var nsRepo = NamespaceRepoFactory.Create())
-        {
-            _rootNamespaceId = (await nsRepo.RootIdsOf([NamespaceId], OrganizationId))[NamespaceId];
-        }
     }
 
     private async Task ReloadRows()

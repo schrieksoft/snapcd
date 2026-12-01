@@ -198,7 +198,6 @@
                         <ConfigureModule Module="_module"
                                          RootNamespaceId="_rootNamespaceId"
                                          NamespaceNumber="_namespaceNumber"
-                                         RootNamespaceNumber="_rootNamespaceNumber"
                                          PrincipalProvider="_literalPrincipalProvider"
                                          InitialSection="@_configureSection"
                                          OnSectionChanged="HandleConfigureSectionChanged"
@@ -360,7 +359,6 @@
 
 
     private int _namespaceNumber;
-    private int _rootNamespaceNumber;
 
     private string NamespaceUrl => HierarchyRoute.ForNamespace(_namespaceNumber);
 
@@ -1203,7 +1201,6 @@
             var owner = await namespaceRepo.GetMetadata(_meta.NamespaceId, OrganizationId);
             _rootNamespaceId = owner.RootId;
             _namespaceNumber = owner.Number;
-            _rootNamespaceNumber = owner.RootNumber;
 
             if (!_canRead)
                 return;

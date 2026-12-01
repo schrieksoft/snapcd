@@ -73,6 +73,17 @@ public class NamespaceRepository : GenericRepository<Namespace, NamespaceReadDto
          select n.Number)
         .ToListAsync();
 
+    /// <summary>The id and number of each Namespace from the top of the tree down to this one.</summary>
+    public async Task<List<(Guid Id, int Number)>> ListPath(Guid namespaceId, Guid organizationId) =>
+        (await (from a in DbContext.NamespaceAncestors
+                join n in DbContext.Namespaces on a.AncestorNamespaceId equals n.Id
+                where a.NamespaceId == namespaceId && a.OrganizationId == organizationId
+                orderby a.Depth descending
+                select new { n.Id, n.Number })
+            .ToListAsync())
+        .Select(x => (x.Id, x.Number))
+        .ToList();
+
     /// <summary>The top-level Namespace above each of these Namespaces, by Namespace id.</summary>
     public Task<Dictionary<Guid, Guid>> RootIdsOf(IReadOnlyCollection<Guid> namespaceIds, Guid organizationId) =>
         (from a in DbContext.NamespaceAncestors

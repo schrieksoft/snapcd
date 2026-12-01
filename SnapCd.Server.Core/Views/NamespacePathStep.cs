@@ -10,7 +10,7 @@ namespace SnapCd.Server.Core.Views;
 
 /// <summary>One Namespace on the way from the top of a tree down to another.</summary>
 /// <param name="Name">Null where the reader may not name this Namespace.</param>
-public record NamespacePathStep(int Number, string? Name)
+public record NamespacePathStep(Guid Id, int Number, string? Name)
 {
     public string Label => Name is null ? $"#{Number}" : ModuleAddress.Label(Name, Number);
 }

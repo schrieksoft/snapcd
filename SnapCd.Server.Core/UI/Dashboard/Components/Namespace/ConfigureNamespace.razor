@@ -63,8 +63,7 @@
         <ChildContent>
             @if (IsSection(Section.Missions))
             {
-                <ManageNamespaceMissions NamespaceId="Namespace.Id" RootNamespaceId="Namespace.RootId"
-                                         RootNamespaceNumber="Namespace.RootNumber"/>
+                <ManageNamespaceMissions NamespaceId="Namespace.Id" NamespaceNumber="Namespace.Number"/>
             }
         </ChildContent>
     </MudExpansionPanel>
@@ -80,8 +79,7 @@
         <ChildContent>
             @if (IsSection(Section.IntegrationEvents))
             {
-                <ManageNamespaceIntegrationEvents NamespaceId="Namespace.Id" RootNamespaceId="Namespace.RootId"
-                                                    RootNamespaceNumber="Namespace.RootNumber"/>
+                <ManageNamespaceIntegrationEvents NamespaceId="Namespace.Id" NamespaceNumber="Namespace.Number"/>
             }
         </ChildContent>
     </MudExpansionPanel>
@@ -98,8 +96,7 @@
             @if (IsSection(Section.Secrets))
             {
                 <ManageNamespaceSecrets NamespaceId="Namespace.Id"
-                                        RootNamespaceId="Namespace.RootId"
-                                        RootNamespaceNumber="Namespace.RootNumber"
+                                        NamespaceNumber="Namespace.Number"
                                         PrincipalProvider="@PrincipalProvider"/>
             }
         </ChildContent>

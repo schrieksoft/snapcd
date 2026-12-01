@@ -1,0 +1,85 @@
+@* SPDX-License-Identifier: LicenseRef-Snap-CD-Source-Available-1.1
+   Copyright (c) 2026 Karl Schriek / Schrieksoft.
+   No license is granted to use this file, in whole or in part, (a) as training, fine-tuning, retrieval, or
+   embedding data for any machine-learning model, or (b) as input to any machine-learning model, agent, or automated
+   system for the purpose of producing a derivative work or reimplementation that is not otherwise permitted by the
+   Snap CD Source-Available License (including any Competing Product as defined therein). Contact info@snapcd.io
+   for terms covering either use. *@
+
+@typeparam TRow
+@using SnapCd.Server.Core.Misc.Exceptions
+@using SnapCd.Server.Core.Repositories.Organizations.Secured
+
+@* What the Namespaces above set, one group for each Namespace, the nearest first. *@
+<div style="opacity: 0.6;">
+    @foreach (var group in _groups)
+    {
+        <MudText Typo="Typo.caption" Class="mb-2">
+            @if (group.Step is { } step)
+            {
+                <text>Set on </text>
+                <MudLink Typo="Typo.caption"
+                         Style="font-weight: bold; color: var(--snap-accent, #E85D1A); text-decoration: underline;"
+                         Href="@($"{HierarchyRoute.ForNamespace(step.Number)}&action=configure&section={Section}")">@step.Label</MudLink>
+                <text>. Manage these there.</text>
+            }
+            else
+            {
+                <text>Set on a namespace above.</text>
+            }
+        </MudText>
+        <MudDivider Class="mb-3"/>
+        <div class="mb-4">
+            @ChildContent(new InheritedGroup<TRow>(group.NamespaceId, group.Rows))
+        </div>
+    }
+</div>
+
+@code {
+    /// <summary>What is set on the Namespaces above, in any order.</summary>
+    [Parameter] public required IReadOnlyList<TRow> Rows { get; set; }
+
+    [Parameter] public required Func<TRow, Guid> NamespaceIdSelector { get; set; }
+
+    /// <summary>The Namespace the rows are above.</summary>
+    [Parameter] public required int NamespaceNumber { get; set; }
+
+    /// <summary>The section of a Namespace's settings these rows are managed in, as the address names it.</summary>
+    [Parameter] public required string Section { get; set; }
+
+    [Parameter] public required RenderFragment<InheritedGroup<TRow>> ChildContent { get; set; }
+
+    [CascadingParameter] public Guid OrganizationId { get; set; }
+
+    [Inject] private NamespaceSecuredRepositoryFactory NamespaceRepoFactory { get; set; } = null!;
+
+    private List<(Guid NamespaceId, NamespacePathStep? Step, List<TRow> Rows)> _groups = [];
+    private List<NamespacePathStep> _path = [];
+    private int? _pathFor;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_pathFor != NamespaceNumber)
+        {
+            _pathFor = NamespaceNumber;
+
+            try
+            {
+                using var repo = NamespaceRepoFactory.Create();
+                _path = await repo.ListPath(NamespaceNumber, OrganizationId);
+            }
+            catch (Exception e) when (e is EntityNotFoundException or PrincipalNotAuthorizedException)
+            {
+                _path = [];
+            }
+        }
+
+        var nearestFirst = _path.AsEnumerable().Reverse().Select(x => x.Id).ToList();
+
+        _groups = Rows
+            .GroupBy(NamespaceIdSelector)
+            .Select(g => (NamespaceId: g.Key, Step: _path.FirstOrDefault(x => x.Id == g.Key), Rows: g.ToList()))
+            .OrderBy(g => nearestFirst.IndexOf(g.NamespaceId) is var at && at < 0 ? int.MaxValue : at)
+            .ToList();
+    }
+}

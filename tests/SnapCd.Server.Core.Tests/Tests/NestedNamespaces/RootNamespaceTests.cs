@@ -191,7 +191,7 @@ public class RootNamespaceTests(Fixture fixture) : IAsyncLifetime
         var trail = await _asOwner.ListPath(grandchild.Number, _scenario.OrganizationId);
 
         Assert.Equal(
-            [new NamespacePathStep(root.Number, root.Name), new NamespacePathStep(child.Number, child.Name), new NamespacePathStep(grandchild.Number, grandchild.Name)],
+            [new NamespacePathStep(root.Id, root.Number, root.Name), new NamespacePathStep(child.Id, child.Number, child.Name), new NamespacePathStep(grandchild.Id, grandchild.Number, grandchild.Name)],
             trail);
         Assert.Equal($"{child.Name} #{child.Number}", trail[1].Label);
     }

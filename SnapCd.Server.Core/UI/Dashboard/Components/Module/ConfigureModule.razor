@@ -65,7 +65,7 @@
             @if (IsSection(Section.Missions))
             {
                 <ManageModuleMissions ModuleId="Module.Id" NamespaceId="Module.NamespaceId"
-                                      NamespaceNumber="NamespaceNumber" RootNamespaceNumber="RootNamespaceNumber"/>
+                                      NamespaceNumber="NamespaceNumber"/>
             }
         </ChildContent>
     </MudExpansionPanel>
@@ -82,7 +82,7 @@
             @if (IsSection(Section.IntegrationEvents))
             {
                 <ManageModuleIntegrationEvents ModuleId="Module.Id" NamespaceId="Module.NamespaceId"
-                                                NamespaceNumber="NamespaceNumber" RootNamespaceNumber="RootNamespaceNumber"/>
+                                                NamespaceNumber="NamespaceNumber"/>
             }
         </ChildContent>
     </MudExpansionPanel>
@@ -100,9 +100,7 @@
             {
                 <ManageModuleSecrets ModuleId="Module.Id"
                                      NamespaceId="Module.NamespaceId"
-                                     RootNamespaceId="RootNamespaceId"
                                      NamespaceNumber="NamespaceNumber"
-                                     RootNamespaceNumber="RootNamespaceNumber"
                                      PrincipalProvider="@PrincipalProvider"/>
             }
         </ChildContent>
@@ -227,7 +225,6 @@
     [Parameter] public required Module Module { get; set; }
     [Parameter] public required Guid RootNamespaceId { get; set; }
     [Parameter] public required int NamespaceNumber { get; set; }
-    [Parameter] public required int RootNamespaceNumber { get; set; }
     [Parameter] public IPrincipalProvider? PrincipalProvider { get; set; }
     [Parameter] public string? InitialSection { get; set; }
     [Parameter] public EventCallback<string?> OnSectionChanged { get; set; }

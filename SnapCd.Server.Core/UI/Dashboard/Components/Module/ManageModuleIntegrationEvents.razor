@@ -130,20 +130,21 @@
         @if (_topLevelRows.Count > 0)
         {
             <MudTabPanel Text="Inherited from the namespaces above" Style="text-transform: none">
-                <div style="opacity: 0.6;">
-                    <MudText Typo="Typo.caption" Class="mb-2">
-                        Manage these from <MudLink Typo="Typo.caption" Style="font-weight: bold; color: var(--snap-accent, #E85D1A); text-decoration: underline;" Href="@($"{HierarchyRoute.ForNamespace(RootNamespaceNumber)}&action=configure&section=integrationevents")">here</MudLink>.
-                    </MudText>
-                    <MudDivider Class="mb-3"/>
+                <InheritedFromAbove TRow="NamespaceIntegrationEvent"
+                                    Rows="_topLevelRows"
+                                    NamespaceIdSelector="@(r => r.NamespaceId)"
+                                    NamespaceNumber="NamespaceNumber"
+                                    Section="integrationevents"
+                                    Context="above">
                     <IntegrationGroupedEvents TRow="NamespaceIntegrationEvent"
-                                              Rows="_topLevelRows"
+                                              Rows="above.Rows"
                                               IntegrationIdSelector="@(r => r.IntegrationId)"
                                               TriggerSelector="@(r => r.Trigger.ToString())"
                                               IsDisabledSelector="@(r => r.IsDisabled)"
                                               TemplateSelector="@(r => r.Template)"
                                               FilterSelector="@(r => r.Filter)"
                                               IntegrationNameLookup="@LookupIntegrationName"/>
-                </div>
+                </InheritedFromAbove>
             </MudTabPanel>
         }
 
@@ -172,13 +173,11 @@
     [Parameter] public required Guid ModuleId { get; set; }
     [Parameter] public required Guid NamespaceId { get; set; }
     [Parameter] public required int NamespaceNumber { get; set; }
-    [Parameter] public required int RootNamespaceNumber { get; set; }
     [CascadingParameter] public Guid OrganizationId { get; set; }
 
     [Inject] private ModuleIntegrationEventSecuredRepositoryFactory ModuleEventRepoFactory { get; set; } = null!;
     [Inject] private NamespaceIntegrationEventSecuredRepositoryFactory NsEventRepoFactory { get; set; } = null!;
     [Inject] private OrganizationIntegrationEventSecuredRepositoryFactory OrgEventRepoFactory { get; set; } = null!;
-    [Inject] private NamespaceSecuredRepositoryFactory NamespaceRepoFactory { get; set; } = null!;
     [Inject] private IntegrationSecuredRepositoryFactory IntegrationRepoFactory { get; set; } = null!;
 
     private bool _canAdd = true;
@@ -206,7 +205,6 @@
     private List<NamespaceIntegrationEvent> _topLevelRows = new();
     private List<OrganizationIntegrationEvent> _orgRows = new();
     private List<IntegrationMetadata> _integrations = new();
-    private Guid _rootNamespaceId;
 
     protected override async Task OnInitializedAsync()
     {
@@ -218,9 +216,6 @@
     {
         using var integrationRepo = IntegrationRepoFactory.Create();
         _integrations = await integrationRepo.ListMetadata(OrganizationId);
-
-        using var nsRepo = NamespaceRepoFactory.Create();
-        _rootNamespaceId = (await nsRepo.RootIdsOf([NamespaceId], OrganizationId))[NamespaceId];
     }
 
     private async Task ReloadRows()
