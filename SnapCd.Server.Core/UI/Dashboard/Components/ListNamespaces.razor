@@ -6,17 +6,19 @@
    Snap CD Source-Available License (including any Competing Product as defined therein). Contact info@snapcd.io
    for terms covering either use. *@
 
-@inject PersistentComponentState ApplicationState
 @inject IDialogService DialogService
 @inject ISnackbar Snackbar
 @using SnapCd.Server.Core.Repositories.Organizations.Secured
 @using SnapCd.Server.Core.UI.Dashboard.Dialogs.Namespaces
 @using SnapCd.Server.Core.Views.Metadata
-@implements IDisposable
 
 @if (_namespaces == null)
 {
     <MudProgressCircular Indeterminate="true" Color="Color.Primary"/>
+}
+else if (_namespaces.Count == 0 && IsTop)
+{
+    <MudText Typo="Typo.body2" Class="mt-2">No namespaces yet, or you do not have permission to see any.</MudText>
 }
 else if (_namespaces.Count == 0)
 {
@@ -28,7 +30,7 @@ else if (_namespaces.Count == 0)
                 <MudIconButton Icon="@SnapCdIcons.Add"
                                Color="Color.Secondary"
                                Size="Size.Small"
-                               OnClick="@(() => OnCreateRequested.InvokeAsync(HierarchyCreation.OfNamespace(ParentNamespaceId)))"/>
+                               OnClick="RequestCreate"/>
             </MudTooltip>
         </div>
     }
@@ -43,7 +45,7 @@ else
                 <MudIconButton Icon="@SnapCdIcons.Add"
                                Color="Color.Secondary"
                                Size="Size.Small"
-                               OnClick="@(() => OnCreateRequested.InvokeAsync(HierarchyCreation.OfNamespace(ParentNamespaceId)))"/>
+                               OnClick="RequestCreate"/>
             </MudTooltip>
         }
         <MudTooltip Text="Select multiple">
@@ -52,6 +54,7 @@ else
                            Size="Size.Small"
                            OnClick="ToggleSelecting"/>
         </MudTooltip>
+        @HeadingActions
     </div>
 
     @if (_selecting)
@@ -77,7 +80,7 @@ else
         </div>
     }
 
-    <div class="namespace-list">
+    <div class="@(IsTop ? "stack-list tree-scroll" : "namespace-list")">
         @foreach (var ns in _namespaces)
         {
             <MudExpansionPanel @key="ns.Id" Expanded="_expandedNamespaces.Contains(ns.Id)" ExpandedChanged="@(open => SetExpanded(ns.Id, open))" Class="@(IsSelected(ns) ? "mb-1 tree-node-selected" : "mb-1")">
@@ -115,17 +118,20 @@ else
                         <div class="mt-2">
                             <ListNamespaces
                                 ParentNamespaceId="@ns.Id"
-                                StackName="@StackName"
+                                ParentNumber="@ns.Number"
+                                StackName="@(IsTop ? ns.Name : StackName)"
                                 SearchTerms="@SearchTerms" SearchScope="@SearchScope"
                                 OnCreateRequested="OnCreateRequested"
                                 OnSelected="OnSelected"
                                 Selected="Selected"
-                                SelectedPath="SelectedPath"/>
+                                SelectedPath="SelectedPath"
+                                Pin="@(IsTop ? Pin : null)"
+                                OnPinRequested="@(IsTop ? OnPinRequested : default)"/>
                             <ListModules
                                 NamespaceId="@ns.Id"
                                 NamespaceName="@ns.Name"
                                 NamespaceNumber="@ns.Number"
-                                StackName="@StackName"
+                                StackName="@(IsTop ? ns.Name : StackName)"
                                 SearchTerms="@SearchTerms" SearchScope="@SearchScope"
                                 OnCreateRequested="OnCreateRequested"
                                 OnSelected="OnSelected"
@@ -137,16 +143,40 @@ else
         }
     </div>
 
-    @if (_totalPages > 1)
+    @if (IsTop && _matchCount > 0)
     {
-        <Pagination CurrentPage="_currentPage"
-                    TotalPages="_totalPages"
-                    PageChanged="HandlePageChanged"/>
+        <MudText Typo="Typo.body2" Class="mud-text-secondary mt-2">
+            @_matchCount matching @(SearchScope == SearchScope.Namespace ? "namespaces" : "modules"), in the namespaces below.
+        </MudText>
+    }
+
+    @if (IsTop && _totalPages > 1)
+    {
+        <div class="tree-pager">
+            <Pagination CurrentPage="_currentPage"
+                        TotalPages="_totalPages"
+                        PageChanged="HandlePageChanged"/>
+        </div>
+    }
+
+    @if (!IsTop && _namespaces.Count < _total)
+    {
+        <MudButton Variant="Variant.Filled"
+                   Color="Color.Secondary"
+                   Size="Size.Small"
+                   OnClick="ShowMore"
+                   Class="mt-1 mb-2">
+            Show more (@(_total - _namespaces.Count) remaining)
+        </MudButton>
     }
 }
 
 
 <style>
+    .stack-list {
+        margin-bottom: 0;
+    }
+
     .search-highlight {
         background-color: var(--snap-accent);
         color: var(--snap-on-accent);
@@ -156,9 +186,25 @@ else
 </style>
 
 @code {
-    /// <summary>The Namespace whose children this lists.</summary>
-    [Parameter] public Guid ParentNamespaceId { get; set; }
-    [Parameter] public string StackName { get; set; } = null!;
+    /// <summary>The Namespace whose children this lists, or null for the top of the tree.</summary>
+    [Parameter] public Guid? ParentNamespaceId { get; set; }
+
+    /// <summary>The number of that Namespace, which places this level on the path to a selection.</summary>
+    [Parameter] public int? ParentNumber { get; set; }
+
+    /// <summary>The name of the top-level Namespace this level sits under. Unset at the top.</summary>
+    [Parameter] public string? StackName { get; set; }
+
+    /// <summary>How many rows the caller's column has space for. Read at the top of the tree only.</summary>
+    [Parameter] public int PageSize { get; set; } = 10;
+
+    /// <summary>Controls the caller puts beside the create button, such as search.</summary>
+    [Parameter] public RenderFragment? HeadingActions { get; set; }
+
+    private bool IsTop => ParentNamespaceId is null;
+
+    private Task RequestCreate() => OnCreateRequested.InvokeAsync(
+        ParentNamespaceId is { } parent ? HierarchyCreation.OfNamespace(parent) : HierarchyCreation.OfStack());
     [Parameter] public List<string> SearchTerms { get; set; } = new();
     [Parameter] public SearchScope SearchScope { get; set; } = SearchScope.Stack;
     [Parameter] public EventCallback<HashSet<Guid>> OnSelectionChanged { get; set; }
@@ -180,15 +226,14 @@ else
 
     [Parameter] public EventCallback<HierarchyPin?> OnPinRequested { get; set; }
 
-    private bool IsPinned(string namespaceName) =>
-        Pin is { NamespaceName: not null } pin
-        && pin.StackName == StackName
-        && pin.NamespaceName == namespaceName;
+    private bool IsPinned(string name) => IsTop
+        ? Pin is { NamespaceName: null } top && top.StackName == name
+        : Pin is { NamespaceName: not null } pin && pin.StackName == StackName && pin.NamespaceName == name;
 
-    private Task TogglePin(string namespaceName) =>
-        OnPinRequested.InvokeAsync(IsPinned(namespaceName)
+    private Task TogglePin(string name) =>
+        OnPinRequested.InvokeAsync(IsPinned(name)
             ? null
-            : HierarchyPin.OfNamespace(StackName, namespaceName));
+            : IsTop ? HierarchyPin.OfStack(name) : HierarchyPin.OfNamespace(StackName!, name));
 
     private bool IsSelected(NamespaceMetadata ns) =>
         Selected is { ModuleName: null } sel && sel.NamespaceNumber == ns.Number;
@@ -215,7 +260,11 @@ else
     private int _matchCount;
     private int _currentPage = 1;
     private int _totalPages = 1;
-    private const int PageSize = 20;
+    private const int BatchSize = 20;
+    private int _shown = BatchSize;
+    private int _total;
+    private int _loadedPageSize;
+    private bool _pagedByHand;
     private List<string> _previousSearchTerms = new();
     private HashSet<Guid> _expandedNamespaces = new();
     private HashSet<Guid> _selectedNamespaces = new();
@@ -255,7 +304,7 @@ else
         var parameters = new DialogParameters<DeleteSelectedNamespacesDialog>
         {
             { x => x.Namespaces, selected },
-            { x => x.StackName, StackName },
+            { x => x.StackName, StackName ?? string.Empty },
             { x => x.OrganizationId, OrganizationId }
         };
 
@@ -273,8 +322,6 @@ else
     }
     private bool _previousSelectAll;
 
-    // private PersistingComponentStateSubscription _persistenceSubscription;
-
     private IReadOnlyList<int>? _expandedFor;
 
     protected override async Task OnParametersSetAsync()
@@ -282,30 +329,32 @@ else
         if (!ReferenceEquals(SelectedPath, _expandedFor))
         {
             _expandedFor = SelectedPath;
-            ExpandToSelection();
+            _pagedByHand = false;
+
+            if (_namespaces != null && OnPath() is { } number && _namespaces.All(x => x.Number != number))
+                await LoadNamespaces(resetPage: false, keepOpen: true);
+            else
+                ExpandToSelection();
         }
 
-        // Check if search terms have changed
         if (!SearchTerms.SequenceEqual(_previousSearchTerms))
         {
             _previousSearchTerms = new List<string>(SearchTerms);
+            _loadedPageSize = PageSize;
             await LoadNamespaces();
         }
+        else if (IsTop && PageSize != _loadedPageSize)
+        {
+            _loadedPageSize = PageSize;
+            await LoadNamespaces(resetPage: false, keepOpen: true);
+        }
 
-        // Handle select all parameter change
         if (SelectAll != _previousSelectAll)
         {
             _previousSelectAll = SelectAll;
-            if (SelectAll && _namespaces != null)
-            {
-                // Select all current namespaces
-                _selectedNamespaces = new HashSet<Guid>(_namespaces.Select(n => n.Id));
-            }
-            else
-            {
-                // Clear selection
-                _selectedNamespaces.Clear();
-            }
+            _selectedNamespaces = SelectAll && _namespaces != null
+                ? new HashSet<Guid>(_namespaces.Select(n => n.Id))
+                : new HashSet<Guid>();
 
             if (OnSelectionChanged.HasDelegate)
             {
@@ -316,52 +365,36 @@ else
 
     protected override async Task OnInitializedAsync()
     {
+        _previousSearchTerms = new List<string>(SearchTerms);
+        _loadedPageSize = PageSize;
         await LoadNamespaces();
-
-        // Pre-rendering persistence - commented out since pre-rendering is disabled
-        // var cacheKey = $"cachedNamespaces_{ParentNamespaceId}";
-        // _persistenceSubscription = ApplicationState.RegisterOnPersisting(() =>
-        // {
-        //     ApplicationState.PersistAsJson(cacheKey, new CachedNamespacesData
-        //     {
-        //         Namespaces = _namespaces,
-        //         CurrentPage = _currentPage,
-        //         TotalPages = _totalPages,
-        //         ParentNamespaceId = ParentNamespaceId
-        //     });
-        //     return Task.CompletedTask;
-        // });
-        //
-        // if (ApplicationState.TryTakeFromJson<CachedNamespacesData>(cacheKey, out var cachedData))
-        // {
-        //     _namespaces = cachedData.Namespaces;
-        //     _currentPage = cachedData.CurrentPage;
-        //     _totalPages = cachedData.TotalPages;
-        // }
     }
 
-    public async Task LoadNamespaces(bool resetPage = true)
+    public async Task LoadNamespaces(bool resetPage = true, bool keepOpen = false)
     {
         using var namespaceRepository = NamespaceRepoFactory.Create();
         using var moduleRepository = ModuleRepoFactory.Create();
 
         if (resetPage)
         {
-            _currentPage = 1; // Reset to first page when searching
+            _currentPage = 1;
+            _shown = BatchSize;
+            _pagedByHand = false;
         }
 
-        _expandedNamespaces.Clear(); // Clear expanded state
+        if (!keepOpen) _expandedNamespaces.Clear();
 
-        if (Pin is { NamespaceName: not null } pinned && pinned.StackName == StackName)
+        _matchCount = 0;
+
+        if (PinnedName() is { } pinnedName)
         {
-            using var pinnedRepo = NamespaceRepoFactory.Create();
-            var found = await pinnedRepo.ListMetadata(
+            var parentOfPinned = ParentNamespaceId;
+            var found = await namespaceRepository.ListMetadata(
                 OrganizationId,
-                q => q.Where(x => x.ParentNamespaceId == ParentNamespaceId && x.Name == pinned.NamespaceName),
+                q => q.Where(x => x.ParentNamespaceId == parentOfPinned && x.Name == pinnedName),
                 orderBy: q => q.OrderBy(x => x.Name));
 
-            // The namespace a pin names can be deleted or renamed, so the pin goes rather than
-            // leaving the tree empty with nothing to explain it.
+            // A pin outlives what it names: the Namespace may be deleted, renamed or no longer readable.
             if (found.Count == 0)
             {
                 await OnPinRequested.InvokeAsync(null);
@@ -369,84 +402,146 @@ else
             }
 
             _namespaces = found;
+            _total = found.Count;
             _totalPages = 1;
-            _matchCount = 0;
 
             foreach (var ns in _namespaces) _expandedNamespaces.Add(ns.Id);
 
             return;
         }
 
-        if (SearchTerms.Any() && SearchScope != SearchScope.Stack)
+        var parentId = ParentNamespaceId;
+        Func<IQueryable<SnapCd.Server.Core.Entities.Definition.Namespace>, IQueryable<SnapCd.Server.Core.Entities.Definition.Namespace>> rows = q => q.Where(x => x.ParentNamespaceId == parentId);
+        var searchingBelow = SearchTerms.Any() && SearchScope != SearchScope.Stack;
+
+        if (SearchTerms.Any() && SearchScope == SearchScope.Stack && IsTop)
         {
-            // A match may sit any number of levels down, so a child is listed where it holds one.
-            var holdingMatch = SearchScope == SearchScope.Namespace
-                ? (await namespaceRepository.ListMetadata(
-                    OrganizationId,
-                    q => q.Where(x => SearchTerms.All(term => x.Name.Contains(term)))))
-                .Select(x => x.Id).ToList()
-                : (await moduleRepository.ListMetadata(
-                    OrganizationId,
-                    q => q.Where(x => SearchTerms.All(term => x.Name.Contains(term)))))
-                .Select(x => x.NamespaceId).Distinct().ToList();
+            rows = q => q.Where(x => x.ParentNamespaceId == parentId && SearchTerms.All(term => x.Name.Contains(term)));
+        }
+        else if (searchingBelow)
+        {
+            List<Guid> holdingMatch;
 
+            if (SearchScope == SearchScope.Namespace)
+            {
+                holdingMatch = (await namespaceRepository.ListMetadata(
+                        OrganizationId,
+                        q => q.Where(x => SearchTerms.All(term => x.Name.Contains(term)))))
+                    .Select(x => x.Id).ToList();
+                _matchCount = holdingMatch.Count;
+            }
+            else
+            {
+                var modules = await moduleRepository.ListMetadata(
+                    OrganizationId,
+                    q => q.Where(x => SearchTerms.All(term => x.Name.Contains(term))));
+                holdingMatch = modules.Select(x => x.NamespaceId).Distinct().ToList();
+                _matchCount = modules.Count;
+            }
+
+            if (holdingMatch.Count == 0)
+            {
+                _namespaces = new List<NamespaceMetadata>();
+                _total = 0;
+                _totalPages = 0;
+                return;
+            }
+
+            // A match may sit any number of levels down, so a row is listed where it holds one.
             var ancestors = namespaceRepository.NamespaceAncestors();
+            rows = q => q
+                .Where(x => x.ParentNamespaceId == parentId)
+                .Where(x => ancestors.Any(a => a.AncestorNamespaceId == x.Id && holdingMatch.Contains(a.NamespaceId)));
+        }
 
-            _matchCount = holdingMatch.Count == 0
-                ? 0
-                : await namespaceRepository.CountMetadata(
-                    OrganizationId,
-                    q => q
-                        .Where(x => x.ParentNamespaceId == ParentNamespaceId)
-                        .Where(x => ancestors.Any(a => a.AncestorNamespaceId == x.Id && holdingMatch.Contains(a.NamespaceId))));
+        _total = await namespaceRepository.CountMetadata(OrganizationId, rows);
 
-            _namespaces = holdingMatch.Count == 0
-                ? new List<NamespaceMetadata>()
-                : await namespaceRepository.ListMetadata(
-                    OrganizationId,
-                    q => q
-                        .Where(x => x.ParentNamespaceId == ParentNamespaceId)
-                        .Where(x => ancestors.Any(a => a.AncestorNamespaceId == x.Id && holdingMatch.Contains(a.NamespaceId))),
-                    orderBy: q => q.OrderBy(x => x.Name),
-                    pageNumber: _currentPage,
-                    pageSize: PageSize);
+        var before = await RowsBeforeSelection(namespaceRepository, rows);
 
+        if (IsTop)
+        {
+            _totalPages = (int)Math.Ceiling(_total / (double)PageSize);
+
+            if (before is { } skipped && !_pagedByHand) _currentPage = skipped / PageSize + 1;
+
+            _currentPage = Math.Clamp(_currentPage, 1, Math.Max(_totalPages, 1));
+        }
+        else
+        {
+            _totalPages = 1;
+
+            if (before is { } skipped && skipped >= _shown) _shown = (skipped / BatchSize + 1) * BatchSize;
+        }
+
+        _namespaces = await namespaceRepository.ListMetadata(
+            OrganizationId,
+            rows,
+            orderBy: q => q.OrderBy(x => x.Name),
+            pageNumber: IsTop ? _currentPage : 1,
+            pageSize: IsTop ? PageSize : _shown);
+
+        if (searchingBelow)
+        {
             // A Namespace that is itself the only match stays closed; one that holds a match opens to it.
             foreach (var ns in _namespaces)
                 if (SearchScope == SearchScope.Module || !SearchTerms.All(term => ns.Name.Contains(term, StringComparison.OrdinalIgnoreCase)))
                     _expandedNamespaces.Add(ns.Id);
-
-            _totalPages = (int)Math.Ceiling(_matchCount / (double)PageSize);
-        }
-        else
-        {
-            // No search terms, use normal pagination
-            var totalCount = await namespaceRepository.Count(OrganizationId, q => q.Where(x => x.ParentNamespaceId == ParentNamespaceId));
-            _totalPages = (int)Math.Ceiling(totalCount / (double)PageSize);
-
-            var namespaces = await namespaceRepository.ListMetadata(
-                OrganizationId,
-                q => q.Where(ns => ns.ParentNamespaceId == ParentNamespaceId),
-                orderBy: q => q.OrderBy(ns => ns.Name),
-                pageNumber: _currentPage,
-                pageSize: PageSize
-            );
-            _namespaces = namespaces.OrderBy(ns => ns.Name).ToList();
         }
 
         ExpandToSelection();
     }
 
-    /// <summary>
-    /// Opens the Namespace holding a selected Module, so arriving on a link to one reveals it.
-    /// </summary>
+    /// <summary>The name this level is narrowed to by the pin, or null where the pin does not reach it.</summary>
+    private string? PinnedName() => Pin switch
+    {
+        null => null,
+        _ when IsTop => Pin.StackName,
+        { NamespaceName: not null } pin when pin.StackName == StackName => pin.NamespaceName,
+        _ => null
+    };
+
+    /// <summary>The number on the path to the selection that belongs at this level, or null where the path does not pass through it.</summary>
+    private int? OnPath()
+    {
+        if (SelectedPath is not { Count: > 0 } path) return null;
+
+        if (IsTop) return path[0];
+
+        for (var i = 0; i < path.Count - 1; i++)
+            if (path[i] == ParentNumber)
+                return path[i + 1];
+
+        return null;
+    }
+
+    /// <summary>How many rows sort before the one on the path to the selection, so the list reaches far enough to show it.</summary>
+    private async Task<int?> RowsBeforeSelection(
+        NamespaceSecuredRepository repository, Func<IQueryable<SnapCd.Server.Core.Entities.Definition.Namespace>, IQueryable<SnapCd.Server.Core.Entities.Definition.Namespace>> rows)
+    {
+        if (OnPath() is not { } number) return null;
+
+        var row = (await repository.ListMetadata(OrganizationId, q => rows(q).Where(x => x.Number == number))).FirstOrDefault();
+
+        if (row is null) return null;
+
+        var name = row.Name;
+
+        return await repository.CountMetadata(OrganizationId, q => rows(q).Where(x => string.Compare(x.Name, name) < 0));
+    }
+
     private void ExpandToSelection()
     {
-        if (SelectedPath is null || _namespaces is null) return;
+        if (OnPath() is not { } number || _namespaces is null) return;
 
-        var ns = _namespaces.FirstOrDefault(x => SelectedPath.Contains(x.Number));
+        var ns = _namespaces.FirstOrDefault(x => x.Number == number);
 
         if (ns != null) _expandedNamespaces.Add(ns.Id);
+    }
+
+    private async Task ShowMore()
+    {
+        _shown = (_namespaces?.Count ?? 0) + BatchSize;
+        await LoadNamespaces(resetPage: false, keepOpen: true);
     }
 
 
@@ -456,14 +551,10 @@ else
     }
 
 
-    public void Dispose()
-    {
-        // _persistenceSubscription.Dispose();
-    }
-
     private async Task HandlePageChanged(int newPage)
     {
         _currentPage = newPage;
+        _pagedByHand = true;
         await LoadNamespaces(false);
     }
 
@@ -508,13 +599,4 @@ else
     {
         return _namespaces?.Where(n => _selectedNamespaces.Contains(n.Id)).ToList() ?? new List<NamespaceMetadata>();
     }
-
-    private class CachedNamespacesData
-    {
-        public Guid ParentNamespaceId { get; set; }
-        public List<NamespaceMetadata>? Namespaces { get; set; }
-        public int CurrentPage { get; set; }
-        public int TotalPages { get; set; }
-    }
-
 }

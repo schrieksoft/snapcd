@@ -146,6 +146,29 @@ public class RootNamespaceTests(Fixture fixture) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task The_children_sorting_before_a_name_are_counted_so_a_list_can_reach_it()
+    {
+        var root = await CreateRoot();
+        var first = await Create(Named("a", root.Id));
+        var second = await Create(Named("b", root.Id));
+        var third = await Create(Named("c", root.Id));
+        var name = third.Name;
+
+        var before = await _asOwner.CountMetadata(
+            _scenario.OrganizationId,
+            q => q.Where(x => x.ParentNamespaceId == root.Id).Where(x => string.Compare(x.Name, name) < 0));
+        var shown = await _asOwner.ListMetadata(
+            _scenario.OrganizationId,
+            q => q.Where(x => x.ParentNamespaceId == root.Id),
+            orderBy: q => q.OrderBy(x => x.Name),
+            pageNumber: 1,
+            pageSize: 2);
+
+        Assert.Equal(2, before);
+        Assert.Equal([first.Id, second.Id], shown.Select(x => x.Id));
+    }
+
+    [Fact]
     public async Task The_path_to_a_namespace_lists_the_numbers_from_the_top_down_to_it()
     {
         var root = await CreateRoot();
@@ -272,6 +295,13 @@ public class RootNamespaceTests(Fixture fixture) : IAsyncLifetime
         OrganizationId = _scenario.OrganizationId,
         ParentNamespaceId = parentId
     };
+
+    private Namespace Named(string prefix, Guid parentId)
+    {
+        var ns = New(parentId);
+        ns.Name = $"{prefix}_{Guid.NewGuid():N}";
+        return ns;
+    }
 
     private async Task<Guid> TopOf(Guid namespaceId)
     {

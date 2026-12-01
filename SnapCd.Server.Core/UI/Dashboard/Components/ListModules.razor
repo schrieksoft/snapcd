@@ -89,11 +89,15 @@
     }
 </div>
 
-@if (_totalPages > 1)
+@if (_paginatedModules.Count < _total)
 {
-    <Pagination CurrentPage="_currentPage"
-                TotalPages="_totalPages"
-                PageChanged="HandlePageChanged"/>
+    <MudButton Variant="Variant.Filled"
+               Color="Color.Secondary"
+               Size="Size.Small"
+               OnClick="ShowMore"
+               Class="mt-1 mb-2">
+        Show more (@(_total - _paginatedModules.Count) remaining)
+    </MudButton>
 }
 
 <style>
@@ -147,9 +151,10 @@
     [Inject] private ModuleSecuredRepositoryFactory RepoFactory { get; set; } = null!;
 
     private List<ModuleMetadata> _paginatedModules = new();
-    private int _currentPage = 1;
-    private int _totalPages = 1;
-    private const int PageSize = 20;
+    private const int BatchSize = 20;
+    private int _shown = BatchSize;
+    private int _total;
+    private string? _revealed;
     // private PersistingComponentStateSubscription _persistenceSubscription;
     private List<string> _previousSearchTerms = new();
     private HashSet<Guid> _selectedModules = new();
@@ -203,11 +208,14 @@
 
     protected override async Task OnParametersSetAsync()
     {
-        // Check if search terms have changed
         if (!SearchTerms.SequenceEqual(_previousSearchTerms))
         {
             _previousSearchTerms = new List<string>(SearchTerms);
             await LoadModules();
+        }
+        else if (SelectedHere() is { } name && name != _revealed && _paginatedModules.All(m => m.Name != name))
+        {
+            await LoadModules(resetPage: false);
         }
 
         // Handle select all parameter change
@@ -261,46 +269,41 @@
     public async Task LoadModules(bool resetPage = true)
     {
         using var repo = RepoFactory.Create();
-        if (resetPage)
+
+        if (resetPage) _shown = BatchSize;
+
+        var namespaceId = NamespaceId;
+        Func<IQueryable<SnapCd.Server.Core.Entities.Definition.Module>, IQueryable<SnapCd.Server.Core.Entities.Definition.Module>> rows = SearchTerms.Any() && SearchScope == SearchScope.Module
+            ? q => q.Where(m => m.NamespaceId == namespaceId).Where(m => SearchTerms.All(term => m.Name.Contains(term)))
+            : q => q.Where(m => m.NamespaceId == namespaceId);
+
+        _total = await repo.CountMetadata(OrganizationId, rows);
+
+        // The list reaches far enough to show the selected Module.
+        _revealed = SelectedHere();
+
+        if (_revealed is { } name)
         {
-            _currentPage = 1; // Reset to first page when searching
+            var before = await repo.CountMetadata(OrganizationId, q => rows(q).Where(m => string.Compare(m.Name, name) < 0));
+
+            if (before >= _shown) _shown = (before / BatchSize + 1) * BatchSize;
         }
 
-        // Build query with search terms
-        if (SearchTerms.Any() && SearchScope == SearchScope.Module)
-        {
-            // Get all modules and filter client-side for now since we need to count them
-            var allModules = await repo.ListMetadata(OrganizationId,
-                q => q
-                    .Where(m => m.NamespaceId == NamespaceId)
-                    .Where(m => SearchTerms.All(term => m.Name.Contains(term))),
-                orderBy: q => q.OrderBy(m => m.Name)
-            );
+        _paginatedModules = await repo.ListMetadata(
+            OrganizationId,
+            rows,
+            orderBy: q => q.OrderBy(m => m.Name),
+            pageNumber: 1,
+            pageSize: _shown);
+    }
 
-            var sortedModules = allModules.OrderBy(m => m.Name).ToList();
-            var totalCount = sortedModules.Count;
-            _totalPages = (int)Math.Ceiling(totalCount / (double)PageSize);
+    private string? SelectedHere() =>
+        Selected is { ModuleName: { } name } sel && sel.NamespaceNumber == NamespaceNumber ? name : null;
 
-            // Apply pagination
-            _paginatedModules = sortedModules
-                .Skip((_currentPage - 1) * PageSize)
-                .Take(PageSize)
-                .ToList();
-        }
-        else
-        {
-            // No search terms, use normal pagination
-            var totalCount = await repo.Count(OrganizationId, q => q.Where(x => x.NamespaceId == NamespaceId));
-            _totalPages = (int)Math.Ceiling(totalCount / (double)PageSize);
-
-            var modules = await repo.ListMetadata(OrganizationId,
-                q => q.Where(m => m.NamespaceId == NamespaceId),
-                orderBy: q => q.OrderBy(m => m.Name),
-                pageNumber: _currentPage,
-                pageSize: PageSize
-            );
-            _paginatedModules = modules.OrderBy(m => m.Name).ToList();
-        }
+    private async Task ShowMore()
+    {
+        _shown = _paginatedModules.Count + BatchSize;
+        await LoadModules(resetPage: false);
     }
 
     public void Dispose()
@@ -311,12 +314,6 @@
     public List<ModuleMetadata> GetSelectedModules()
     {
         return _paginatedModules.Where(m => _selectedModules.Contains(m.Id)).ToList();
-    }
-
-    private async Task HandlePageChanged(int newPage)
-    {
-        _currentPage = newPage;
-        await LoadModules(false);
     }
 
     private async Task OnModuleSelectionChanged(Guid moduleId, bool isSelected)

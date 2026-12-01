@@ -101,7 +101,7 @@
                     </div>
                 }
 
-                <ListStacks @ref="_listStacksComponent"
+                <ListNamespaces @ref="_listStacksComponent"
                             SearchTerms="@_searchTerms"
                             Pin="@_pin"
                             OnPinRequested="@HandlePinRequested"
@@ -119,7 +119,7 @@
                                            OnClick="@(() => _showStackSearch = !_showStackSearch)"/>
                         </MudTooltip>
                     </HeadingActions>
-                </ListStacks>
+                </ListNamespaces>
             </div>
         </div>
         <div class="split-handle" data-splitter-handle title="Drag to resize. Double-click to reset."></div>
@@ -148,7 +148,7 @@
     /// <summary>Given alongside namespace, selects that Module within it.</summary>
     [SupplyParameterFromQuery(Name = "module")] public string? SelectedModule { get; set; }
 
-    private ListStacks? _listStacksComponent;
+    private ListNamespaces? _listStacksComponent;
 
     /// <summary>What the tree has selected, which the panels beside it follow.</summary>
     private HierarchySelection? _selection;
@@ -424,7 +424,7 @@
     {
         _selection = null;
 
-        if (_listStacksComponent != null) await _listStacksComponent.LoadStacks();
+        if (_listStacksComponent != null) await _listStacksComponent.LoadNamespaces();
     }
 
     private async Task HandleCreated()
@@ -439,7 +439,7 @@
     {
         if (_listStacksComponent != null)
         {
-            await _listStacksComponent.LoadStacks();
+            await _listStacksComponent.LoadNamespaces();
             _listStacksComponent.TriggerStateHasChanged();
         }
     }

@@ -399,7 +399,8 @@ public abstract class GenericRepository<TEntity, TDto, TMetadata, TCreateEvent, 
 
         if (queryModifier != null) query = queryModifier(query);
 
-        return query.Count();
+        // A secured read query holds a row once for each grant that reaches it.
+        return query.Select(x => x.Id).Distinct().Count();
     }
 
 
