@@ -101,11 +101,11 @@ else
                         <div class="tree-row">
                             @if (OnPinRequested.HasDelegate)
                             {
-                                <MudTooltip Text="@(IsPinned(ns.Name) ? "Clear the pin" : "Pin to this namespace")">
+                                <MudTooltip Text="@(IsPinned(ns) ? "Clear the pin" : "Pin to this namespace")">
                                     <MudIconButton Icon="@Icons.Material.Filled.PushPin"
                                                    Size="Size.Small"
-                                                   Class="@(IsPinned(ns.Name) ? "tree-pin tree-pin-on" : "tree-pin")"
-                                                   OnClick="@(() => TogglePin(ns.Name))"/>
+                                                   Class="@(IsPinned(ns) ? "tree-pin tree-pin-on" : "tree-pin")"
+                                                   OnClick="@(() => TogglePin(ns))"/>
                                 </MudTooltip>
                             }
                             @NamespaceTitle(ns)
@@ -125,8 +125,8 @@ else
                                 OnSelected="OnSelected"
                                 Selected="Selected"
                                 SelectedPath="SelectedPath"
-                                Pin="@(IsTop ? Pin : null)"
-                                OnPinRequested="@(IsTop ? OnPinRequested : default)"/>
+                                PinPath="PinPath"
+                                OnPinRequested="OnPinRequested"/>
                             <ListModules
                                 NamespaceId="@ns.Id"
                                 NamespaceName="@ns.Name"
@@ -221,19 +221,15 @@ else
     /// <summary>The numbers from the top of the tree down to the selected Namespace, where the selection came by address.</summary>
     [Parameter] public IReadOnlyList<int>? SelectedPath { get; set; }
 
-    /// <summary>The pin the tree is narrowed to, so this level can mark and offer its own.</summary>
-    [Parameter] public HierarchyPin? Pin { get; set; }
+    /// <summary>The numbers from the top of the tree down to the pinned Namespace, or null where nothing is pinned.</summary>
+    [Parameter] public IReadOnlyList<int>? PinPath { get; set; }
 
     [Parameter] public EventCallback<HierarchyPin?> OnPinRequested { get; set; }
 
-    private bool IsPinned(string name) => IsTop
-        ? Pin is { NamespaceName: null } top && top.StackName == name
-        : Pin is { NamespaceName: not null } pin && pin.StackName == StackName && pin.NamespaceName == name;
+    private bool IsPinned(NamespaceMetadata ns) => PinPath is { Count: > 0 } path && path[^1] == ns.Number;
 
-    private Task TogglePin(string name) =>
-        OnPinRequested.InvokeAsync(IsPinned(name)
-            ? null
-            : IsTop ? HierarchyPin.OfStack(name) : HierarchyPin.OfNamespace(StackName!, name));
+    private Task TogglePin(NamespaceMetadata ns) =>
+        OnPinRequested.InvokeAsync(IsPinned(ns) ? null : new HierarchyPin(ns.Number));
 
     private bool IsSelected(NamespaceMetadata ns) =>
         Selected is { ModuleName: null } sel && sel.NamespaceNumber == ns.Number;
@@ -323,15 +319,22 @@ else
     private bool _previousSelectAll;
 
     private IReadOnlyList<int>? _expandedFor;
+    private IReadOnlyList<int>? _pinnedFor;
 
     protected override async Task OnParametersSetAsync()
     {
+        if (!ReferenceEquals(PinPath, _pinnedFor))
+        {
+            _pinnedFor = PinPath;
+            await LoadNamespaces();
+        }
+
         if (!ReferenceEquals(SelectedPath, _expandedFor))
         {
             _expandedFor = SelectedPath;
             _pagedByHand = false;
 
-            if (_namespaces != null && OnPath() is { } number && _namespaces.All(x => x.Number != number))
+            if (_namespaces != null && OnPath(SelectedPath) is { } number && _namespaces.All(x => x.Number != number))
                 await LoadNamespaces(resetPage: false, keepOpen: true);
             else
                 ExpandToSelection();
@@ -367,6 +370,7 @@ else
     {
         _previousSearchTerms = new List<string>(SearchTerms);
         _loadedPageSize = PageSize;
+        _pinnedFor = PinPath;
         await LoadNamespaces();
     }
 
@@ -386,15 +390,14 @@ else
 
         _matchCount = 0;
 
-        if (PinnedName() is { } pinnedName)
+        if (OnPath(PinPath) is { } pinned)
         {
             var parentOfPinned = ParentNamespaceId;
             var found = await namespaceRepository.ListMetadata(
                 OrganizationId,
-                q => q.Where(x => x.ParentNamespaceId == parentOfPinned && x.Name == pinnedName),
-                orderBy: q => q.OrderBy(x => x.Name));
+                q => q.Where(x => x.ParentNamespaceId == parentOfPinned && x.Number == pinned));
 
-            // A pin outlives what it names: the Namespace may be deleted, renamed or no longer readable.
+            // A pin outlives what it names: the Namespace may be deleted, moved or no longer readable.
             if (found.Count == 0)
             {
                 await OnPinRequested.InvokeAsync(null);
@@ -491,19 +494,10 @@ else
         ExpandToSelection();
     }
 
-    /// <summary>The name this level is narrowed to by the pin, or null where the pin does not reach it.</summary>
-    private string? PinnedName() => Pin switch
+    /// <summary>The number on a path down the tree that belongs    /// <summary>The number on the path to the selection that belongs at this level, or null where the path does not pass through it.</summary>
+    private int? OnPath(IReadOnlyList<int>? numbers)
     {
-        null => null,
-        _ when IsTop => Pin.StackName,
-        { NamespaceName: not null } pin when pin.StackName == StackName => pin.NamespaceName,
-        _ => null
-    };
-
-    /// <summary>The number on the path to the selection that belongs at this level, or null where the path does not pass through it.</summary>
-    private int? OnPath()
-    {
-        if (SelectedPath is not { Count: > 0 } path) return null;
+        if (numbers is not { Count: > 0 } path) return null;
 
         if (IsTop) return path[0];
 
@@ -518,7 +512,7 @@ else
     private async Task<int?> RowsBeforeSelection(
         NamespaceSecuredRepository repository, Func<IQueryable<SnapCd.Server.Core.Entities.Definition.Namespace>, IQueryable<SnapCd.Server.Core.Entities.Definition.Namespace>> rows)
     {
-        if (OnPath() is not { } number) return null;
+        if (OnPath(SelectedPath) is not { } number) return null;
 
         var row = (await repository.ListMetadata(OrganizationId, q => rows(q).Where(x => x.Number == number))).FirstOrDefault();
 
@@ -531,7 +525,7 @@ else
 
     private void ExpandToSelection()
     {
-        if (OnPath() is not { } number || _namespaces is null) return;
+        if (OnPath(SelectedPath) is not { } number || _namespaces is null) return;
 
         var ns = _namespaces.FirstOrDefault(x => x.Number == number);
 

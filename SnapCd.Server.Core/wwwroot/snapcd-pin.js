@@ -1,9 +1,9 @@
 const STORAGE_KEY = 'snapcd.tree.pin';
 
-const PATTERN = /^(stack:[^/]+|namespace:[^/]+\/[^/]+)$/;
+const PATTERN = /^namespace:\d{1,10}$/;
 
 /**
- * The pinned stack or namespace, or null. A value that is not in the shape this module writes is
+ * The pinned namespace, or null. A value that is not in the shape this module writes is
  * discarded rather than handed on, so a stale or hand-edited entry cannot reach the server.
  * Storage can also be blocked outright, which only costs the pin.
  */

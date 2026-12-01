@@ -54,7 +54,7 @@
                 {
                     <div class="pin-bar">
                         <MudIcon Icon="@Icons.Material.Filled.PushPin" Size="Size.Small"/>
-                        <span class="pin-bar-label">@_pin.Label</span>
+                        <span class="pin-bar-label">@_pinLabel</span>
                         <MudTooltip Text="Clear the pin">
                             <MudIconButton Icon="@SnapCdIcons.Close"
                                            Size="Size.Small"
@@ -103,7 +103,7 @@
 
                 <ListNamespaces @ref="_listStacksComponent"
                             SearchTerms="@_searchTerms"
-                            Pin="@_pin"
+                            PinPath="@_pinPath"
                             OnPinRequested="@HandlePinRequested"
                             SearchScope="@_searchScope"
                             PageSize="@_stackPageSize"
@@ -274,12 +274,36 @@
     private HierarchyPin? _pin;
     private IJSObjectReference? _pinModule;
 
-    /// <summary>Narrows the tree to one stack or namespace, remembered in this browser.</summary>
+    private IReadOnlyList<int>? _pinPath;
+    private string? _pinLabel;
+
+    /// <summary>Narrows the tree to one Namespace, remembered in this browser.</summary>
     private async Task HandlePinRequested(HierarchyPin? pin)
     {
         _pin = pin;
+        await ResolvePin();
         await SavePin();
-        await ReloadStacks();
+    }
+
+    /// <summary>Looks up where the pinned Namespace sits, and drops a pin on one that is gone or may not be named.</summary>
+    private async Task ResolvePin()
+    {
+        _pinPath = null;
+        _pinLabel = null;
+
+        if (_pin is null) return;
+
+        try
+        {
+            using var repo = NamespaceRepoFactory.Create();
+            var pinned = await repo.GetMetadataByNumber(_pin.NamespaceNumber, OrganizationId);
+            _pinPath = await repo.ListPathNumbers(_pin.NamespaceNumber, OrganizationId);
+            _pinLabel = ModuleAddress.Label(pinned.Name, pinned.Number);
+        }
+        catch (Exception e) when (e is EntityNotFoundException or PrincipalNotAuthorizedException)
+        {
+            _pin = null;
+        }
     }
 
     private Task ClearPin() => HandlePinRequested(null);
@@ -296,6 +320,12 @@
         {
             // Without storage the tree simply opens unpinned.
         }
+
+        if (_pin is null) return;
+
+        await ResolvePin();
+
+        if (_pin is null) await SavePin();
     }
 
     private async Task SavePin()
