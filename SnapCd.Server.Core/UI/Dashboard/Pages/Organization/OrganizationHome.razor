@@ -1073,7 +1073,7 @@ else
 
         // Namespace favorites need name resolution through the secured repos; module favorites
         // resolve against the already-loaded (secured) module list. A favorite stored against a
-        // Stack names the Namespace that carries the Stack's id.
+        // Stack, as older rows are, names the Namespace that carries that id.
         var namespaceIds = favorites.Where(f => f.TargetType != FavoriteTargetType.Module).Select(f => f.TargetId).Distinct().ToList();
 
         var namespaceLookup = new Dictionary<Guid, NamespaceNameRow>();

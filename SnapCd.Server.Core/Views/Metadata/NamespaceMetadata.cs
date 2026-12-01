@@ -15,7 +15,7 @@ public class NamespaceMetadata : EntityMetadataBase
 
     public int Number { get; set; }
 
-    public Guid StackId { get; set; }
+    public Guid RootId { get; set; }
 
     /// <summary>The number of the top-level Namespace this one is under, or its own.</summary>
     public int RootNumber { get; set; }

@@ -18,14 +18,14 @@ public static class HierarchyRoute
 {
     public const string Page = "/Tree";
 
-    public static string ForStack(string stackName) =>
-        $"{Page}?stack={Uri.EscapeDataString(stackName)}";
+    public static string ForTopLevelName(string topLevelName) =>
+        $"{Page}?stack={Uri.EscapeDataString(topLevelName)}";
 
-    public static string ForNamespace(string stackName, string namespaceName) =>
-        $"{ForStack(stackName)}&namespace={Uri.EscapeDataString(namespaceName)}";
+    public static string ForNamespace(string topLevelName, string namespaceName) =>
+        $"{ForTopLevelName(topLevelName)}&namespace={Uri.EscapeDataString(namespaceName)}";
 
-    public static string ForModule(string stackName, string namespaceName, string moduleName) =>
-        $"{ForNamespace(stackName, namespaceName)}&module={Uri.EscapeDataString(moduleName)}";
+    public static string ForModule(string topLevelName, string namespaceName, string moduleName) =>
+        $"{ForNamespace(topLevelName, namespaceName)}&module={Uri.EscapeDataString(moduleName)}";
 
     public static string ForNamespace(int namespaceNumber) =>
         $"{Page}?namespace={namespaceNumber}";
@@ -35,7 +35,7 @@ public static class HierarchyRoute
 
     /// <summary>
     /// The link for a Module address, "namespaceNumber/moduleName", with an optional query of its
-    /// own to carry onto it. A "stack/namespace/module" name of names links to the deepest level it
+    /// own to carry onto it. An address of three names, as stored before Namespaces had numbers, links to the deepest level it
     /// names.
     /// </summary>
     public static string ForDisplayName(string displayName, string? extraQuery = null)
@@ -48,7 +48,7 @@ public static class HierarchyRoute
             {
                 >= 3 => ForModule(parts[0], parts[1], parts[2]),
                 2 => ForNamespace(parts[0], parts[1]),
-                _ => ForStack(displayName)
+                _ => ForTopLevelName(displayName)
             };
 
         return string.IsNullOrEmpty(extraQuery) ? link : $"{link}&{extraQuery}";

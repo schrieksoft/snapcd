@@ -63,7 +63,7 @@
         <ChildContent>
             @if (IsSection(Section.Missions))
             {
-                <ManageNamespaceMissions NamespaceId="Namespace.Id" StackId="Namespace.StackId"
+                <ManageNamespaceMissions NamespaceId="Namespace.Id" RootNamespaceId="Namespace.RootId"
                                          RootNamespaceNumber="Namespace.RootNumber"/>
             }
         </ChildContent>
@@ -80,7 +80,7 @@
         <ChildContent>
             @if (IsSection(Section.IntegrationEvents))
             {
-                <ManageNamespaceIntegrationEvents NamespaceId="Namespace.Id" StackId="Namespace.StackId"
+                <ManageNamespaceIntegrationEvents NamespaceId="Namespace.Id" RootNamespaceId="Namespace.RootId"
                                                     RootNamespaceNumber="Namespace.RootNumber"/>
             }
         </ChildContent>
@@ -98,7 +98,7 @@
             @if (IsSection(Section.Secrets))
             {
                 <ManageNamespaceSecrets NamespaceId="Namespace.Id"
-                                        StackId="Namespace.StackId"
+                                        RootNamespaceId="Namespace.RootId"
                                         RootNamespaceNumber="Namespace.RootNumber"
                                         PrincipalProvider="@PrincipalProvider"/>
             }

@@ -151,13 +151,13 @@ h1:focus {
 
 /* Stack/namespace/module lists: expanded panel content shows the page background;
    only the panel header keeps the surface color */
-.stack-list .mud-expand-panel,
+.tree-list .mud-expand-panel,
 .namespace-list .mud-expand-panel,
 .module-list .mud-expand-panel {
   background-color: transparent !important;
 }
 
-.stack-list .mud-expand-panel > .mud-expand-panel-header,
+.tree-list .mud-expand-panel > .mud-expand-panel-header,
 .namespace-list .mud-expand-panel > .mud-expand-panel-header,
 .module-list .mud-expand-panel > .mud-expand-panel-header {
   background-color: var(--mud-palette-surface) !important;
@@ -166,7 +166,7 @@ h1:focus {
 /* Compact rows: MudBlazor defaults these headers to min-height 48px / padding
    16px 24px, which is too airy for a dense stack > namespace > module tree.
    Halve the vertical padding and let the row size to its content. */
-.stack-list .mud-expand-panel > .mud-expand-panel-header,
+.tree-list .mud-expand-panel > .mud-expand-panel-header,
 .namespace-list .mud-expand-panel > .mud-expand-panel-header,
 .module-list .mud-expand-panel > .mud-expand-panel-header {
   min-height: 0 !important;
@@ -180,13 +180,13 @@ h1:focus {
    reached the edge, the namespace row stopped 24px short, the module row 48px.
    Keep the left gutter — that is the indent that shows depth — and drop the
    right one, at both the content and the header, so every row runs flush. */
-.stack-list .mud-expand-panel-content,
+.tree-list .mud-expand-panel-content,
 .namespace-list .mud-expand-panel-content,
 .module-list .mud-expand-panel-content {
   padding-right: 0 !important;
 }
 
-.stack-list .mud-expand-panel-header,
+.tree-list .mud-expand-panel-header,
 .namespace-list .mud-expand-panel-header,
 .module-list .mud-expand-panel-header {
   padding-right: 12px !important;
@@ -358,7 +358,7 @@ body.dark-mode .scalar-card {
 }
 
 /* The chevron is 24px against the name's 14px, so it alone decides a tree row's height. */
-.stack-list .mud-expand-panel-icon,
+.tree-list .mud-expand-panel-icon,
 .namespace-list .mud-expand-panel-icon {
   height: 14px;
   width: 14px;

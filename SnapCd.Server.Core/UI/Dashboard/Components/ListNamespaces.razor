@@ -80,7 +80,7 @@ else
         </div>
     }
 
-    <div class="@(IsTop ? "stack-list tree-scroll" : "namespace-list")">
+    <div class="@(IsTop ? "tree-list tree-scroll" : "namespace-list")">
         @foreach (var ns in _namespaces)
         {
             <MudExpansionPanel @key="ns.Id" Expanded="_expandedNamespaces.Contains(ns.Id)" ExpandedChanged="@(open => SetExpanded(ns.Id, open))" Class="@(IsSelected(ns) ? "mb-1 tree-node-selected" : "mb-1")">
@@ -119,7 +119,6 @@ else
                             <ListNamespaces
                                 ParentNamespaceId="@ns.Id"
                                 ParentNumber="@ns.Number"
-                                StackName="@(IsTop ? ns.Name : StackName)"
                                 SearchTerms="@SearchTerms" SearchScope="@SearchScope"
                                 OnCreateRequested="OnCreateRequested"
                                 OnSelected="OnSelected"
@@ -131,7 +130,6 @@ else
                                 NamespaceId="@ns.Id"
                                 NamespaceName="@ns.Name"
                                 NamespaceNumber="@ns.Number"
-                                StackName="@(IsTop ? ns.Name : StackName)"
                                 SearchTerms="@SearchTerms" SearchScope="@SearchScope"
                                 OnCreateRequested="OnCreateRequested"
                                 OnSelected="OnSelected"
@@ -173,7 +171,7 @@ else
 
 
 <style>
-    .stack-list {
+    .tree-list {
         margin-bottom: 0;
     }
 
@@ -192,9 +190,6 @@ else
     /// <summary>The number of that Namespace, which places this level on the path to a selection.</summary>
     [Parameter] public int? ParentNumber { get; set; }
 
-    /// <summary>The name of the top-level Namespace this level sits under. Unset at the top.</summary>
-    [Parameter] public string? StackName { get; set; }
-
     /// <summary>How many rows the caller's column has space for. Read at the top of the tree only.</summary>
     [Parameter] public int PageSize { get; set; } = 10;
 
@@ -204,9 +199,9 @@ else
     private bool IsTop => ParentNamespaceId is null;
 
     private Task RequestCreate() => OnCreateRequested.InvokeAsync(
-        ParentNamespaceId is { } parent ? HierarchyCreation.OfNamespace(parent) : HierarchyCreation.OfStack());
+        ParentNamespaceId is { } parent ? HierarchyCreation.OfNamespace(parent) : HierarchyCreation.OfTopLevel());
     [Parameter] public List<string> SearchTerms { get; set; } = new();
-    [Parameter] public SearchScope SearchScope { get; set; } = SearchScope.Stack;
+    [Parameter] public SearchScope SearchScope { get; set; } = SearchScope.TopLevel;
     [Parameter] public EventCallback<HashSet<Guid>> OnSelectionChanged { get; set; }
     [Parameter] public bool SelectAll { get; set; }
     [Parameter] public bool ShowCheckboxes { get; set; }
@@ -300,7 +295,6 @@ else
         var parameters = new DialogParameters<DeleteSelectedNamespacesDialog>
         {
             { x => x.Namespaces, selected },
-            { x => x.StackName, StackName ?? string.Empty },
             { x => x.OrganizationId, OrganizationId }
         };
 
@@ -415,9 +409,9 @@ else
 
         var parentId = ParentNamespaceId;
         Func<IQueryable<SnapCd.Server.Core.Entities.Definition.Namespace>, IQueryable<SnapCd.Server.Core.Entities.Definition.Namespace>> rows = q => q.Where(x => x.ParentNamespaceId == parentId);
-        var searchingBelow = SearchTerms.Any() && SearchScope != SearchScope.Stack;
+        var searchingBelow = SearchTerms.Any() && SearchScope != SearchScope.TopLevel;
 
-        if (SearchTerms.Any() && SearchScope == SearchScope.Stack && IsTop)
+        if (SearchTerms.Any() && SearchScope == SearchScope.TopLevel && IsTop)
         {
             rows = q => q.Where(x => x.ParentNamespaceId == parentId && SearchTerms.All(term => x.Name.Contains(term)));
         }

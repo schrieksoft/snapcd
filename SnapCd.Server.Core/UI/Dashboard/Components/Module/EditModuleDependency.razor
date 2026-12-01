@@ -122,7 +122,7 @@
     [Parameter] public EventCallback OnUpdate { get; set; }
     [Parameter] public EventCallback OnCancel { get; set; }
     [Parameter] public IPrincipalProvider? PrincipalProvider { get; set; }
-    [Parameter] public Guid StackId { get; set; }
+    [Parameter] public Guid RootNamespaceId { get; set; }
     [CascadingParameter] public Guid OrganizationId { get; set; }
 
     [Inject] private DependsOnModuleSecuredRepositoryFactory DependsOnModuleSecuredRepositoryFactory { get; set; } = null!;
@@ -208,7 +208,7 @@
             return await repo.List<ModuleDisplay>(OrganizationId,
                 q => q.Where(m =>
                         m.Id != Context.ModuleId && // Don't allow self-dependency
-                        roots.Any(r => r.NamespaceId == m.NamespaceId && r.Id == StackId) && // Only show modules from same stack
+                        roots.Any(r => r.NamespaceId == m.NamespaceId && r.Id == RootNamespaceId) && // Only Modules under the same top-level Namespace.
                         (m.Name.Contains(searchText) ||
                          m.Namespace.Name.Contains(searchText) ||
                          m.Id.ToString().Contains(searchText))

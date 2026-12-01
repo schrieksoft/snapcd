@@ -21,6 +21,13 @@ namespace SnapCd.Server.Core.Services.Nonsecured.DependencyGraph;
 /// </summary>
 public static class DependencyGraphQueries
 {
+    /// <summary>A Namespace and every Namespace below it.</summary>
+    public static Task<List<Guid>> NamespacesUnder(SnapCdDbContext db, Guid namespaceId) =>
+        db.NamespaceAncestors
+            .Where(a => a.AncestorNamespaceId == namespaceId)
+            .Select(a => a.NamespaceId)
+            .ToListAsync();
+
     /// <summary>
     /// Every dependency edge with both ends named, plus one row per Module that is on neither
     /// side of any edge. Replaces vw_Dependencies.

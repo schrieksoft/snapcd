@@ -6,19 +6,11 @@
 // Snap CD Source-Available License (including any Competing Product as defined therein). Contact info@snapcd.io
 // for terms covering either use.
 
-using SnapCd.Contracts;
+namespace SnapCd.Server.Core.Views;
 
-namespace SnapCd.Server.Core.Dtos;
-
-public class StackDependencyGraphDto : IDependencyGraphDto
+/// <summary>One Namespace on the way from the top of a tree down to another.</summary>
+/// <param name="Name">Null where the reader may not name this Namespace.</param>
+public record NamespacePathStep(int Number, string? Name)
 {
-    public Guid NamespaceId { get; set; }
-    public string NamespaceName { get; set; } = null!;
-    public string Direction { get; set; } = "Apply"; // "Apply" or "Destroy"
-    public DesiredStateHeadline TargetState { get; set; }
-    public List<DependencyGraphNodeStateDto> NodeStates { get; set; } = new();
-
-    Guid IDependencyGraphDto.ScopeId => NamespaceId;
-
-    string IDependencyGraphDto.ScopeName => NamespaceName;
+    public string Label => Name is null ? $"#{Number}" : ModuleAddress.Label(Name, Number);
 }

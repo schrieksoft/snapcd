@@ -14,6 +14,9 @@ public class NamespaceDependencyGraphDto : IDependencyGraphDto
 {
     public Guid NamespaceId { get; set; }
     public string NamespaceName { get; set; } = null!;
+
+    /// <summary>The Namespaces the graph was built for: this one, and those below it where they were asked for.</summary>
+    public HashSet<Guid> ScopeNamespaceIds { get; set; } = new();
     public string Direction { get; set; } = "Apply"; // "Apply" or "Destroy"
     public DesiredStateHeadline TargetState { get; set; }
     public List<DependencyGraphNodeStateDto> NodeStates { get; set; } = new();

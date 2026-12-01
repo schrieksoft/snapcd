@@ -174,7 +174,7 @@
     [Parameter] public TSecuredRepositoryFactory RepositoryFactory { get; set; } = default!;
     [Parameter] public IPrincipalProvider? PrincipalProvider { get; set; }
     [Parameter] public Guid NamespaceId { get; set; }
-    [Parameter] public Guid StackId { get; set; }
+    [Parameter] public Guid RootNamespaceId { get; set; }
 
     [Parameter] public EventCallback OnDelete { get; set; }
     [Parameter] public EventCallback OnCreate { get; set; }

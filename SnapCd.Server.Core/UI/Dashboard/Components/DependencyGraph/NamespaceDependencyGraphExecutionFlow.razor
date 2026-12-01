@@ -336,7 +336,8 @@ else if (DependencyGraphWithStates.NodeStates.All(n => !n.IncomingEdges.Any() &&
 @code {
     [Parameter] public NamespaceDependencyGraphDto DependencyGraphWithStates { get; set; } = null!;
     [Parameter] public HashSet<Guid>? UninvolvedModuleIds { get; set; }
-    [Parameter] public Guid? PrimaryNamespaceId { get; set; }
+    /// <summary>The Namespaces the graph is about. Any other is drawn as outside.</summary>
+    [Parameter] public HashSet<Guid>? PrimaryNamespaceIds { get; set; }
     [Parameter] public HashSet<Guid>? UninvolvedNamespaceIds { get; set; }
     [CascadingParameter] public Guid OrganizationId { get; set; }
 
@@ -348,7 +349,7 @@ else if (DependencyGraphWithStates.NodeStates.All(n => !n.IncomingEdges.Any() &&
 
         if (namespaceId == null) return "";
 
-        return ModuleGraphServiceBase.GetNamespaceCardClass(namespaceId.Value, PrimaryNamespaceId, UninvolvedNamespaceIds);
+        return ModuleGraphServiceBase.GetNamespaceCardClass(namespaceId.Value, PrimaryNamespaceIds, UninvolvedNamespaceIds);
     }
 
     private bool IsExternalNamespace(string namespaceDisplayName)
@@ -357,9 +358,9 @@ else if (DependencyGraphWithStates.NodeStates.All(n => !n.IncomingEdges.Any() &&
         var namespaceId = DependencyGraphWithStates.NodeStates
             .FirstOrDefault(n => n.NamespaceDisplayName == namespaceDisplayName)?.NamespaceId;
 
-        if (namespaceId == null || PrimaryNamespaceId == null) return false;
+        if (namespaceId == null || PrimaryNamespaceIds == null) return false;
 
-        return namespaceId.Value != PrimaryNamespaceId.Value;
+        return !PrimaryNamespaceIds.Contains(namespaceId.Value);
     }
 
     private string GetModuleCardStyle(DependencyGraphNodeStateDto nodeState, bool isUninvolved)

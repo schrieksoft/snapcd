@@ -101,7 +101,7 @@
             }
         </MudTabPanel>
 
-        @if (_stackRows.Count > 0)
+        @if (_topLevelRows.Count > 0)
         {
             <MudTabPanel Text="Inherited from the namespaces above" Style="text-transform: none">
                 <div style="opacity: 0.6;">
@@ -110,7 +110,7 @@
                     </MudText>
                     <MudDivider Class="mb-3"/>
                     <AgentGroupedMissions TRow="NamespaceMission"
-                                          Rows="_stackRows"
+                                          Rows="_topLevelRows"
                                           AgentIdSelector="@(r => r.AgentId)"
                                           MissionTypeSelector="@(r => r.MissionType.ToString())"
                                           IsDisabledSelector="@(r => r.IsDisabled)"
@@ -147,7 +147,7 @@
 
 @code {
     [Parameter] public required Guid NamespaceId { get; set; }
-    [Parameter] public required Guid StackId { get; set; }
+    [Parameter] public required Guid RootNamespaceId { get; set; }
     [Parameter] public required int RootNamespaceNumber { get; set; }
     [CascadingParameter] public Guid OrganizationId { get; set; }
 
@@ -175,7 +175,7 @@
     private NamespaceMission? _editing;
     private bool _showCreateForm;
     private List<NamespaceMission> _namespaceRows = new();
-    private List<NamespaceMission> _stackRows = new();
+    private List<NamespaceMission> _topLevelRows = new();
     private List<OrganizationMission> _orgRows = new();
     private List<AgentMetadata> _agents = new();
 
@@ -198,7 +198,7 @@
                 .OrderBy(m => m.AgentId).ThenBy(m => m.MissionType).ToList();
 
         using (var repo = NsMissionRepoFactory.Create())
-            _stackRows = (await repo.ListAbove(NamespaceId, OrganizationId))
+            _topLevelRows = (await repo.ListAbove(NamespaceId, OrganizationId))
                 .OrderBy(m => m.AgentId).ThenBy(m => m.MissionType).ToList();
 
         using (var repo = OrgMissionRepoFactory.Create())

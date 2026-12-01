@@ -183,9 +183,9 @@ public abstract class ModuleGraphServiceBase
     /// <param name="primaryNamespaceId">The primary namespace ID (the one being operated on)</param>
     /// <param name="uninvolvedNamespaceIds">Set of namespace IDs that are uninvolved in the operation</param>
     /// <returns>CSS class for the namespace card, or empty for the primary namespace</returns>
-    public static string GetNamespaceCardClass(Guid namespaceId, Guid? primaryNamespaceId, HashSet<Guid>? uninvolvedNamespaceIds = null)
+    public static string GetNamespaceCardClass(Guid namespaceId, HashSet<Guid>? primaryNamespaceIds, HashSet<Guid>? uninvolvedNamespaceIds = null)
     {
-        var isExternalNamespace = primaryNamespaceId.HasValue && namespaceId != primaryNamespaceId.Value;
+        var isExternalNamespace = primaryNamespaceIds != null && !primaryNamespaceIds.Contains(namespaceId);
 
         // Applies regardless of involvement.
         return isExternalNamespace ? "dag-namespace-card-external" : "";

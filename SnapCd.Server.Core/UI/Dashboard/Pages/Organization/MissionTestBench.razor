@@ -114,7 +114,7 @@ else
                     <MudAlert Severity="Severity.Normal" Variant="Variant.Outlined" Dense="true" Class="mb-3">
                         <MudText Typo="Typo.body2">
                             Target: <code>debug</code> / <code>debug</code> / <code>@SelectedModuleName</code> —
-                            the stack / namespace / module seeded by <code>DebugDataSeeder</code>.
+                            the namespaces and module seeded by <code>DebugDataSeeder</code>.
                             Triggering creates a synthetic <code>ModuleJob</code> against this module so
                             results are reproducible across runs.
                         </MudText>
@@ -324,7 +324,7 @@ else
     private const int LogTailChars = 4000;
     private static readonly TimeSpan PollInterval = TimeSpan.FromSeconds(2);
 
-    // The harness runs exclusively against the debug stack/namespace/module seeded by DebugDataSeeder.
+    // The harness runs exclusively against the debug namespaces and module seeded by DebugDataSeeder.
     // The id is the well-known DebugEntityId (DebugDataSeeder.cs:28); the names are all "debug".
     private static readonly Guid DebugModuleId = new("99999999-9999-9999-9999-999999999999");
     private const string DebugModuleName = "debug";

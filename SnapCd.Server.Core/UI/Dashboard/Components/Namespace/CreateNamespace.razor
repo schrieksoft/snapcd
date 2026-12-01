@@ -186,7 +186,7 @@
 @code {
     [Parameter] public required EventCallback<Namespace> OnCreated { get; set; }
     [Parameter] public required EventCallback OnCancel { get; set; }
-    [Parameter] public Guid StackId { get; set; }
+    [Parameter] public Guid? ParentNamespaceId { get; set; }
     [Parameter] public IPrincipalProvider? PrincipalProvider { get; set; }
     [CascadingParameter] public Guid OrganizationId { get; set; }
 
@@ -199,9 +199,9 @@
     protected override void OnParametersSet()
     {
         using var permissionRepo = NamespaceSecuredRepositoryFactory.Create(PrincipalProvider);
-        _canCreate = StackId == Guid.Empty
+        _canCreate = ParentNamespaceId is null
             ? permissionRepo.CanCreateRoot(OrganizationId)
-            : permissionRepo.CanNestUnder(StackId, OrganizationId);
+            : permissionRepo.CanNestUnder(ParentNamespaceId.Value, OrganizationId);
     }
 
     [Inject] private ISnackbar Snackbar { get; set; } = null!;
@@ -212,7 +212,7 @@
     protected override async Task OnInitializedAsync()
     {
         NewNamespace.Id = Guid.NewGuid();
-        NewNamespace.ParentNamespaceId = StackId == Guid.Empty ? null : StackId;
+        NewNamespace.ParentNamespaceId = ParentNamespaceId;
         NewNamespace.OrganizationId = OrganizationId;
 
     }
@@ -239,7 +239,7 @@
             await OnCreated.InvokeAsync(createdNamespace);
 
             // Reset form
-            NewNamespace = new Namespace { Id = Guid.NewGuid(), ParentNamespaceId = StackId == Guid.Empty ? null : StackId, OrganizationId = OrganizationId };
+            NewNamespace = new Namespace { Id = Guid.NewGuid(), ParentNamespaceId = ParentNamespaceId, OrganizationId = OrganizationId };
         }
         catch (Exception ex)
         {

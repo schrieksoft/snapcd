@@ -27,7 +27,7 @@
             @if (IsSection(Section.Edit))
             {
                 <EditModule Module="Module"
-                            StackId="StackId"
+                            RootNamespaceId="RootNamespaceId"
                             PrincipalProvider="PrincipalProvider"
                             OnSaved="HandleModuleSaved"
                             OnCancel="@(() => CollapseSection())"/>
@@ -100,7 +100,7 @@
             {
                 <ManageModuleSecrets ModuleId="Module.Id"
                                      NamespaceId="Module.NamespaceId"
-                                     StackId="StackId"
+                                     RootNamespaceId="RootNamespaceId"
                                      NamespaceNumber="NamespaceNumber"
                                      RootNamespaceNumber="RootNamespaceNumber"
                                      PrincipalProvider="@PrincipalProvider"/>
@@ -225,7 +225,7 @@
 
 @code {
     [Parameter] public required Module Module { get; set; }
-    [Parameter] public required Guid StackId { get; set; }
+    [Parameter] public required Guid RootNamespaceId { get; set; }
     [Parameter] public required int NamespaceNumber { get; set; }
     [Parameter] public required int RootNamespaceNumber { get; set; }
     [Parameter] public IPrincipalProvider? PrincipalProvider { get; set; }

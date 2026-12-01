@@ -42,29 +42,38 @@
                 Are you sure you want to apply these modules?
             </MudText>
 
+            <MudSwitch T="bool"
+                       Value="_includeBelow"
+                       ValueChanged="OnIncludeBelowChanged"
+                       Color="Color.Secondary"
+                       Disabled="@_isApplying"
+                       Class="mb-2">
+                Include the namespaces below this one
+            </MudSwitch>
+
             var modulesInNamespace = _dependencyGraph.NodeStates
-                .Where(n => n.NamespaceId == NamespaceId)
+                .Where(n => InScope(n.NamespaceId))
                 .Select(n => n.DisplayName)
                 .ToList();
 
             // External modules that namespace modules depend on (must be applied first)
             var externalReferencedModules = _dependencyGraph.NodeStates
-                .Where(n => n.NamespaceId != NamespaceId &&
+                .Where(n => !InScope(n.NamespaceId) &&
                             n.OutgoingEdges.Any(e =>
-                                _dependencyGraph.NodeStates.Any(ns => ns.ModuleId == e.ModuleId && ns.NamespaceId == NamespaceId)))
+                                _dependencyGraph.NodeStates.Any(ns => ns.ModuleId == e.ModuleId && InScope(ns.NamespaceId))))
                 .ToList();
 
             // External modules that depend on namespace modules (will be applied after)
             var externalDependentModules = _dependencyGraph.NodeStates
-                .Where(n => n.NamespaceId != NamespaceId &&
+                .Where(n => !InScope(n.NamespaceId) &&
                             n.IncomingEdges.Any(e =>
-                                _dependencyGraph.NodeStates.Any(ns => ns.ModuleId == e.ModuleId && ns.NamespaceId == NamespaceId)))
+                                _dependencyGraph.NodeStates.Any(ns => ns.ModuleId == e.ModuleId && InScope(ns.NamespaceId))))
                 .ToList();
 
             @if (modulesInNamespace.Any())
             {
                 <div class="d-flex flex-column gap-1 mb-3">
-                    @foreach (var moduleNode in _dependencyGraph.NodeStates.Where(n => n.NamespaceId == NamespaceId))
+                    @foreach (var moduleNode in _dependencyGraph.NodeStates.Where(n => InScope(n.NamespaceId)))
                     {
                         <div class="d-flex align-center gap-2">
                             <MudChip T="string" Color="Color.Secondary" Variant="Variant.Filled"
@@ -141,7 +150,7 @@
             <div style="max-height: 400px; overflow-y: auto;">
                 <NamespaceDependencyGraphExecutionFlow DependencyGraphWithStates="filteredGraph"
                                                        UninvolvedModuleIds="uninvolvedModuleIds"
-                                                       PrimaryNamespaceId="NamespaceId"
+                                                       PrimaryNamespaceIds="_dependencyGraph.ScopeNamespaceIds"
                                                        UninvolvedNamespaceIds="uninvolvedNamespaceIds"/>
             </div>
         }
@@ -241,6 +250,16 @@
         // }
     }
 
+    private bool _includeBelow;
+
+    private bool InScope(Guid namespaceId) => _dependencyGraph!.ScopeNamespaceIds.Contains(namespaceId);
+
+    private async Task OnIncludeBelowChanged(bool value)
+    {
+        _includeBelow = value;
+        await LoadDependencyGraph();
+    }
+
     private async Task LoadDependencyGraph()
     {
         _isLoading = true;
@@ -248,7 +267,7 @@
 
         try
         {
-            _dependencyGraph = await _applyService!.BuildNamespaceApplyGraphAsync(NamespaceId, NamespaceName);
+            _dependencyGraph = await _applyService!.BuildNamespaceApplyGraphAsync(NamespaceId, NamespaceName, _includeBelow);
 
             // Check permissions for all modules in the graph
             await LoadModulePermissions();
@@ -285,7 +304,7 @@
 
         // Find all external modules (not in this namespace)
         var externalModules = _dependencyGraph.NodeStates
-            .Where(n => n.NamespaceId != NamespaceId)
+            .Where(n => !InScope(n.NamespaceId))
             .ToList();
 
         foreach (var externalModule in externalModules)
@@ -294,12 +313,12 @@
             // This means namespace modules depend on this external module (it's a prerequisite)
             var namespaceModulesDependOnThis = externalModule.OutgoingEdges
                 .Any(e => _dependencyGraph.NodeStates.Any(ns =>
-                    ns.ModuleId == e.ModuleId && ns.NamespaceId == NamespaceId));
+                    ns.ModuleId == e.ModuleId && InScope(ns.NamespaceId)));
 
             // Check if any namespace module has this external module in its outgoing edges (namespace → external)
             // This means this external module depends on namespace modules
             var thisDependsOnNamespaceModules = _dependencyGraph.NodeStates
-                .Any(ns => ns.NamespaceId == NamespaceId &&
+                .Any(ns => InScope(ns.NamespaceId) &&
                            ns.OutgoingEdges.Any(e => e.ModuleId == externalModule.ModuleId));
 
             if (namespaceModulesDependOnThis)

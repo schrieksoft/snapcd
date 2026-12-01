@@ -1,0 +1,72 @@
+@* SPDX-License-Identifier: LicenseRef-Snap-CD-Source-Available-1.1
+   Copyright (c) 2026 Karl Schriek / Schrieksoft.
+   No license is granted to use this file, in whole or in part, (a) as training, fine-tuning, retrieval, or
+   embedding data for any machine-learning model, or (b) as input to any machine-learning model, agent, or automated
+   system for the purpose of producing a derivative work or reimplementation that is not otherwise permitted by the
+   Snap CD Source-Available License (including any Competing Product as defined therein). Contact info@snapcd.io
+   for terms covering either use. *@
+
+@using SnapCd.Server.Core.Misc.Exceptions
+@using SnapCd.Server.Core.Repositories.Organizations.Secured
+
+@if (_steps.Count > 0)
+{
+    <span class="hierarchy-breadcrumb">
+        <text>In: </text>
+        @for (var i = 0; i < _steps.Count; i++)
+        {
+            var step = _steps[i];
+            @if (i > 0)
+            {
+                <text> / </text>
+            }
+            <MudLink Href="@($"{HierarchyRoute.ForNamespace(step.Number)}{Query}")">@step.Label</MudLink>
+        }
+    </span>
+}
+
+<style>
+    .hierarchy-breadcrumb .mud-link {
+        color: var(--mud-palette-text-secondary);
+    }
+
+    .hierarchy-breadcrumb .mud-link:hover {
+        color: var(--snap-accent);
+    }
+</style>
+
+@code {
+    /// <summary>The Namespace the trail leads down to.</summary>
+    [Parameter] public required int NamespaceNumber { get; set; }
+
+    /// <summary>Whether the trail ends on that Namespace, as it does above a Module, or on the one above it.</summary>
+    [Parameter] public bool IncludeSelf { get; set; }
+
+    /// <summary>Query values carried onto each link, starting with an ampersand.</summary>
+    [Parameter] public string Query { get; set; } = string.Empty;
+
+    [CascadingParameter] public Guid OrganizationId { get; set; }
+
+    [Inject] private NamespaceSecuredRepositoryFactory NamespaceRepoFactory { get; set; } = null!;
+
+    private List<NamespacePathStep> _steps = [];
+    private int? _loadedFor;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_loadedFor == NamespaceNumber) return;
+
+        _loadedFor = NamespaceNumber;
+
+        try
+        {
+            using var repo = NamespaceRepoFactory.Create();
+            var path = await repo.ListPath(NamespaceNumber, OrganizationId);
+            _steps = IncludeSelf ? path : path.Take(path.Count - 1).ToList();
+        }
+        catch (Exception e) when (e is EntityNotFoundException or PrincipalNotAuthorizedException)
+        {
+            _steps = [];
+        }
+    }
+}

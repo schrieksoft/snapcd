@@ -95,7 +95,7 @@
 
     [Parameter] public bool IsCreateMode { get; set; } = true;
     [Parameter] public OutputNamespaceSupply Context { get; set; } = default!;
-    [Parameter] public Guid StackId { get; set; }
+    [Parameter] public Guid RootNamespaceId { get; set; }
     [Parameter] public EventCallback OnDelete { get; set; }
     [Parameter] public EventCallback OnCreate { get; set; }
     [Parameter] public EventCallback OnUpdate { get; set; }
@@ -137,7 +137,7 @@
             using var repo = TargetRepositoryFactory.Create(PrincipalProvider);
             var roots = repo.NamespaceRoots();
             return await repo.List<NamespaceDisplay>(OrganizationId,
-                q => q.Where(n => roots.Any(r => r.NamespaceId == n.Id && r.Id == StackId) && n.Name.Contains(searchText))
+                q => q.Where(n => roots.Any(r => r.NamespaceId == n.Id && r.Id == RootNamespaceId) && n.Name.Contains(searchText))
                     .OrderBy(n => n.Name)
                     .Select(x => new NamespaceDisplay
                     {

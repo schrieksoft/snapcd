@@ -318,7 +318,7 @@
                                                 TSecuredRepositoryFactory="ModuleInputFromDefinitionSecuredRepositoryFactory<ModuleParamFromDefinition>"
                                                 ModuleId="Module.Id"
                                                 NamespaceId="Module.NamespaceId"
-                                                StackId="StackId"
+                                                RootNamespaceId="RootNamespaceId"
                                                 Title="From Definition"
                                                 SecuredRepositoryFactory="@ModuleParamFromDefinitionSecuredRepositoryFactory"
                                                 PrincipalProvider="@PrincipalProvider"
@@ -329,7 +329,7 @@
                                                 TSecuredRepositoryFactory="ModuleInputFromLiteralSecuredRepositoryFactory<ModuleParamFromLiteral>"
                                                 ModuleId="Module.Id"
                                                 NamespaceId="Module.NamespaceId"
-                                                StackId="StackId"
+                                                RootNamespaceId="RootNamespaceId"
                                                 Title="From Literal"
                                                 SecuredRepositoryFactory="@ModuleParamFromLiteralSecuredRepositoryFactory"
                                                 PrincipalProvider="@PrincipalProvider"
@@ -340,7 +340,7 @@
                                                 TSecuredRepositoryFactory="ModuleInputUnsetSecuredRepositoryFactory<ModuleParamUnset>"
                                                 ModuleId="Module.Id"
                                                 NamespaceId="Module.NamespaceId"
-                                                StackId="StackId"
+                                                RootNamespaceId="RootNamespaceId"
                                                 Title="Unset"
                                                 SecuredRepositoryFactory="@ModuleParamUnsetSecuredRepositoryFactory"
                                                 PrincipalProvider="@PrincipalProvider"
@@ -352,7 +352,7 @@
                                                 TSecuredRepositoryFactory="ModuleInputFromOutputSetSecuredRepositoryFactory<ModuleParamFromOutputSet>"
                                                 ModuleId="Module.Id"
                                                 NamespaceId="Module.NamespaceId"
-                                                StackId="StackId"
+                                                RootNamespaceId="RootNamespaceId"
                                                 Title="From OutputSet"
                                                 SecuredRepositoryFactory="@ModuleParamFromOutputSetSecuredRepositoryFactory"
                                                 PrincipalProvider="@PrincipalProvider"
@@ -363,7 +363,7 @@
                                                 TSecuredRepositoryFactory="ModuleInputFromOutputSecuredRepositoryFactory<ModuleParamFromOutput>"
                                                 ModuleId="Module.Id"
                                                 NamespaceId="Module.NamespaceId"
-                                                StackId="StackId"
+                                                RootNamespaceId="RootNamespaceId"
                                                 Title="From Output"
                                                 SecuredRepositoryFactory="@ModuleParamFromOutputSecuredRepositoryFactory"
                                                 PrincipalProvider="@PrincipalProvider"
@@ -374,7 +374,7 @@
                                                 TSecuredRepositoryFactory="ModuleInputFromSecretSecuredRepositoryFactory<ModuleParamFromSecret>"
                                                 ModuleId="Module.Id"
                                                 NamespaceId="Module.NamespaceId"
-                                                StackId="StackId"
+                                                RootNamespaceId="RootNamespaceId"
                                                 Title="From Secret"
                                                 SecuredRepositoryFactory="@ModuleParamFromSecretSecuredRepositoryFactory"
                                                 PrincipalProvider="@PrincipalProvider"
@@ -391,7 +391,7 @@
                                                 TSecuredRepositoryFactory="ModuleInputFromDefinitionSecuredRepositoryFactory<ModuleEnvVarFromDefinition>"
                                                 ModuleId="Module.Id"
                                                 NamespaceId="Module.NamespaceId"
-                                                StackId="StackId"
+                                                RootNamespaceId="RootNamespaceId"
                                                 Title="From Definition"
                                                 SecuredRepositoryFactory="@ModuleEnvVarFromDefinitionSecuredRepositoryFactory"
                                                 PrincipalProvider="@PrincipalProvider"
@@ -402,7 +402,7 @@
                                                 TSecuredRepositoryFactory="ModuleInputFromLiteralSecuredRepositoryFactory<ModuleEnvVarFromLiteral>"
                                                 ModuleId="Module.Id"
                                                 NamespaceId="Module.NamespaceId"
-                                                StackId="StackId"
+                                                RootNamespaceId="RootNamespaceId"
                                                 Title="From Literal"
                                                 SecuredRepositoryFactory="@ModuleEnvVarFromLiteralSecuredRepositoryFactory"
                                                 PrincipalProvider="@PrincipalProvider"
@@ -413,7 +413,7 @@
                                                 TSecuredRepositoryFactory="ModuleInputUnsetSecuredRepositoryFactory<ModuleEnvVarUnset>"
                                                 ModuleId="Module.Id"
                                                 NamespaceId="Module.NamespaceId"
-                                                StackId="StackId"
+                                                RootNamespaceId="RootNamespaceId"
                                                 Title="Unset"
                                                 SecuredRepositoryFactory="@ModuleEnvVarUnsetSecuredRepositoryFactory"
                                                 PrincipalProvider="@PrincipalProvider"
@@ -425,7 +425,7 @@
                                                 TSecuredRepositoryFactory="ModuleInputFromOutputSecuredRepositoryFactory<ModuleEnvVarFromOutput>"
                                                 ModuleId="Module.Id"
                                                 NamespaceId="Module.NamespaceId"
-                                                StackId="StackId"
+                                                RootNamespaceId="RootNamespaceId"
                                                 Title="From Output"
                                                 SecuredRepositoryFactory="@ModuleEnvVarFromOutputSecuredRepositoryFactory"
                                                 PrincipalProvider="@PrincipalProvider"
@@ -436,7 +436,7 @@
                                                 TSecuredRepositoryFactory="ModuleInputFromSecretSecuredRepositoryFactory<ModuleEnvVarFromSecret>"
                                                 ModuleId="Module.Id"
                                                 NamespaceId="Module.NamespaceId"
-                                                StackId="StackId"
+                                                RootNamespaceId="RootNamespaceId"
                                                 Title="From Secret"
                                                 SecuredRepositoryFactory="@ModuleEnvVarFromSecretSecuredRepositoryFactory"
                                                 PrincipalProvider="@PrincipalProvider"
@@ -465,14 +465,14 @@
                                        ExpandedChanged="async (opened) => { if (opened) await _outputSetNsSupplyRef!.InitializeItems(); }">
                         <MudTabs Elevation="2" Rounded="true" ApplyEffectsToContainer="true" PanelClass="pa-6">
                             <EditModuleOutputSetNamespaceSuppliesList ModuleId="Module.Id"
-                                                                      StackId="StackId"
+                                                                      RootNamespaceId="RootNamespaceId"
                                                                       Title="Namespaces"
                                                                       PrincipalProvider="@PrincipalProvider"
                                                                       @ref="_outputSetNsSupplyRef"
                                                                       OnTabClick="async () => await _outputSetNsSupplyRef!.InitializeItems()"/>
 
                             <EditModuleOutputSetModuleSuppliesList ModuleId="Module.Id"
-                                                                   StackId="StackId"
+                                                                   RootNamespaceId="RootNamespaceId"
                                                                    Title="Modules"
                                                                    PrincipalProvider="@PrincipalProvider"
                                                                    @ref="_outputSetModSupplyRef"
@@ -484,14 +484,14 @@
                                        ExpandedChanged="async (opened) => { if (opened) await _outputNsSupplyRef!.InitializeItems(); }">
                         <MudTabs Elevation="2" Rounded="true" ApplyEffectsToContainer="true" PanelClass="pa-6">
                             <EditModuleOutputNamespaceSuppliesList ModuleId="Module.Id"
-                                                                   StackId="StackId"
+                                                                   RootNamespaceId="RootNamespaceId"
                                                                    Title="Namespaces"
                                                                    PrincipalProvider="@PrincipalProvider"
                                                                    @ref="_outputNsSupplyRef"
                                                                    OnTabClick="async () => await _outputNsSupplyRef!.InitializeItems()"/>
 
                             <EditModuleOutputModuleSuppliesList ModuleId="Module.Id"
-                                                                StackId="StackId"
+                                                                RootNamespaceId="RootNamespaceId"
                                                                 Title="Modules"
                                                                 PrincipalProvider="@PrincipalProvider"
                                                                 @ref="_outputModSupplyRef"
@@ -577,7 +577,7 @@
                                        ExpandedChanged="async (expanded) => { if (expanded) await _dependenciesRef.InitializeItems(); }">
                         <EditModuleDependenciesList Title="Depends on Modules"
                                                     ModuleId="Module.Id"
-                                                    StackId="@StackId"
+                                                    RootNamespaceId="@RootNamespaceId"
                                                     PrincipalProvider="@PrincipalProvider"
                                                     @ref="_dependenciesRef"/>
                     </MudExpansionPanel>
@@ -600,7 +600,7 @@
     private string? SaveDisabledReason => _canUpdate ? null : "You do not have permission to change this.";
 
     [Parameter] public required Module Module { get; set; }
-    [Parameter] public required Guid StackId { get; set; }
+    [Parameter] public required Guid RootNamespaceId { get; set; }
     [Parameter] public required EventCallback OnSaved { get; set; }
     [Parameter] public required EventCallback OnCancel { get; set; }
     [Parameter] public IPrincipalProvider? PrincipalProvider { get; set; }

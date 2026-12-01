@@ -976,7 +976,7 @@ else
         var roots = NamespaceRoot.Of(db);
         var rootId = await roots.Where(r => r.NamespaceId == Module.NamespaceId).Select(r => r.Id).FirstAsync();
 
-        // Any Module in the same Stack, not just the same Namespace: a transfer moves resources
+        // Any Module under the same top-level Namespace, not just in the same Namespace: a transfer moves resources
         // between two roots of one deployment, and those need not share a Namespace.
         _transferCandidates = await db.Modules.AsNoTracking()
             .Where(m => m.OrganizationId == OrganizationId

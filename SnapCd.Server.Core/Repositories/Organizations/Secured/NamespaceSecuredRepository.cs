@@ -597,6 +597,16 @@ public class NamespaceSecuredRepository : GenericSecuredRepository<Namespace, Na
     public async Task<List<int>> ListPathNumbers(int number, Guid organizationId) =>
         await Repository.ListPathNumbers((await GetMetadataByNumber(number, organizationId)).Id, organizationId);
 
+    /// <summary>The Namespaces from the top of the tree down to this one, named where this principal may name them.</summary>
+    public async Task<List<NamespacePathStep>> ListPath(int number, Guid organizationId)
+    {
+        var numbers = await ListPathNumbers(number, organizationId);
+        var names = (await ListMetadata(organizationId, q => q.Where(x => numbers.Contains(x.Number))))
+            .ToDictionary(x => x.Number, x => x.Name);
+
+        return numbers.Select(n => new NamespacePathStep(n, names.GetValueOrDefault(n))).ToList();
+    }
+
     public Task<NamespaceMetadata> GetMetadataByNumber(int number, Guid organizationId)
         => GetMetadataByKey(
             organizationId,

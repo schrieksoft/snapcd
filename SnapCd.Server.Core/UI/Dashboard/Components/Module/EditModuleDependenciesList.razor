@@ -22,7 +22,7 @@ else
             <MudExpansionPanel Text="@GetDependencyDisplayName(item)">
                 <EditModuleDependency Context="@item"
                                       PrincipalProvider="@PrincipalProvider"
-                                      StackId="@StackId"
+                                      RootNamespaceId="@RootNamespaceId"
                                       OnDelete="() => ResetAll()"
                                       OnUpdate="() => ResetAll()"
                                       OnCreate="() => ResetAll()"
@@ -36,7 +36,7 @@ else
             <MudExpansionPanel Expanded="_newItemExpanded" ExpandedChanged="OnNewItemExpandedChanged">
                 <EditModuleDependency Context="_newItem"
                                       PrincipalProvider="@PrincipalProvider"
-                                      StackId="@StackId"
+                                      RootNamespaceId="@RootNamespaceId"
                                       OnDelete="() => ResetAll()"
                                       OnUpdate="() => ResetAll()"
                                       OnCreate="() => ResetAll()"
@@ -60,7 +60,7 @@ else
 
     [Parameter] public string Title { get; set; } = null!;
     [Parameter] public Guid ModuleId { get; set; }
-    [Parameter] public Guid StackId { get; set; }
+    [Parameter] public Guid RootNamespaceId { get; set; }
     [Parameter] public EventCallback OnTabClick { get; set; }
     [Parameter] public IPrincipalProvider? PrincipalProvider { get; set; }
     [CascadingParameter] public Guid OrganizationId { get; set; }

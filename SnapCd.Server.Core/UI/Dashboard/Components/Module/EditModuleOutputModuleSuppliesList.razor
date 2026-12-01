@@ -24,7 +24,7 @@
             {
                 <MudExpansionPanel Text="@Describe(item)">
                     <EditModuleOutputModuleSupply Context="@item"
-                            StackId="StackId"
+                            RootNamespaceId="RootNamespaceId"
                             PrincipalProvider="@PrincipalProvider"
                             OnDelete="() => ResetAll()"
                             OnUpdate="() => ResetAll()"
@@ -38,7 +38,7 @@
             {
                 <MudExpansionPanel Expanded="_newItemExpanded" ExpandedChanged="OnNewItemExpandedChanged">
                     <EditModuleOutputModuleSupply Context="_newItem"
-                            StackId="StackId"
+                            RootNamespaceId="RootNamespaceId"
                             PrincipalProvider="@PrincipalProvider"
                             OnDelete="() => ResetAll()"
                             OnUpdate="() => ResetAll()"
@@ -65,7 +65,7 @@
 @code {
     [Parameter] public string Title { get; set; } = null!;
     [Parameter] public Guid ModuleId { get; set; }
-    [Parameter] public Guid StackId { get; set; }
+    [Parameter] public Guid RootNamespaceId { get; set; }
     [Parameter] public EventCallback OnTabClick { get; set; }
     [Parameter] public IPrincipalProvider? PrincipalProvider { get; set; }
     [CascadingParameter] public Guid OrganizationId { get; set; }

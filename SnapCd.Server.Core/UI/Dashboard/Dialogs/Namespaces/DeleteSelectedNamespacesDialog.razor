@@ -29,7 +29,7 @@
         else
         {
             <MudText Typo="Typo.body1" Class="mb-2">
-                Are you sure you want to delete @Namespaces.Count namespace(s) from stack "@StackName"?
+                Are you sure you want to delete @Namespaces.Count namespace(s)?
             </MudText>
 
             @if (!_hasDeletePermissionForAll)
@@ -199,7 +199,6 @@
     [Parameter] public Guid OrganizationId { get; set; }
 
     [Parameter] public required List<NamespaceMetadata> Namespaces { get; set; }
-    [Parameter] public required string StackName { get; set; }
 
     private bool _isDeleting;
     private bool _dependencyCheckCompleted;

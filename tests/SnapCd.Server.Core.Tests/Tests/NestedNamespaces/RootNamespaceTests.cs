@@ -182,6 +182,21 @@ public class RootNamespaceTests(Fixture fixture) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task The_trail_to_a_namespace_names_each_namespace_from_the_top_down_to_it()
+    {
+        var root = await CreateRoot();
+        var child = await Create(New(parentId: root.Id));
+        var grandchild = await Create(New(parentId: child.Id));
+
+        var trail = await _asOwner.ListPath(grandchild.Number, _scenario.OrganizationId);
+
+        Assert.Equal(
+            [new NamespacePathStep(root.Number, root.Name), new NamespacePathStep(child.Number, child.Name), new NamespacePathStep(grandchild.Number, grandchild.Name)],
+            trail);
+        Assert.Equal($"{child.Name} #{child.Number}", trail[1].Label);
+    }
+
+    [Fact]
     public async Task The_metadata_of_a_namespace_carries_its_number_and_the_number_of_its_top()
     {
         var root = await CreateRoot();

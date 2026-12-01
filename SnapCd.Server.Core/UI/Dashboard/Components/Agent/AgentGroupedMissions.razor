@@ -70,7 +70,7 @@
     [Parameter, EditorRequired] public Func<Guid, string> AgentNameLookup { get; set; } = null!;
     [Parameter, EditorRequired] public Guid OrganizationId { get; set; }
     [Parameter, EditorRequired] public AgentSupplyBadge.SupplyScope Scope { get; set; }
-    /// <summary>Required for Stack/Namespace/Module scopes; ignored for Organization scope.</summary>
+    /// <summary>Required for Namespace and Module scopes; ignored for Organization scope.</summary>
     [Parameter] public Guid? ScopeId { get; set; }
     [Parameter] public EventCallback<TRow> OnEdit { get; set; }
     [Parameter] public EventCallback<TRow> OnDelete { get; set; }

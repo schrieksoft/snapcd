@@ -16,9 +16,15 @@
 else if (Graph != null)
 {
     <MudStack Row="true" Class="graph-toggles">
-        <MudSwitch @bind-Value="_showModulesOutsideNamespace" Color="Color.Secondary">
-            Show Modules outside Namespace
+        <MudSwitch @bind-Value="_onlyThisNamespace" Color="Color.Secondary">
+            Only this namespace
         </MudSwitch>
+        @if (_onlyThisNamespace)
+        {
+            <MudSwitch @bind-Value="_includeNested" Color="Color.Secondary">
+                Include nested namespaces
+            </MudSwitch>
+        }
         <MudTooltip Text="@GetToggleTooltipText()">
             <MudSwitch Color="Color.Secondary" Value="ShowDestroyGraph"
                        ValueChanged="@(async (bool val) => await OnShowDestroyGraphChanged(val))"
@@ -31,7 +37,7 @@ else if (Graph != null)
     <div @ref="ScrollContainer" data-dag-scroll class="dag-scroll">
         <NamespaceDependencyGraphExecutionFlow DependencyGraphWithStates="GetFilteredGraph()"
                                                UninvolvedModuleIds="UninvolvedModuleIds"
-                                               PrimaryNamespaceId="NamespaceId"/>
+                                               PrimaryNamespaceIds="Graph.ScopeNamespaceIds"/>
     </div>
 }
 else if (Error != null)
@@ -51,28 +57,32 @@ else if (Error != null)
     /// </summary>
     [Parameter] public HashSet<Guid>? UninvolvedModuleIds { get; set; }
 
-    private bool _showModulesOutsideNamespace;
+    private bool _onlyThisNamespace;
+    private bool _includeNested = true;
 
     protected override Guid ScopeId => NamespaceId;
 
     protected override Task<NamespaceDependencyGraphDto> BuildApplyGraph() =>
-        ApplyServiceFactory.Create().BuildNamespaceApplyGraphAsync(NamespaceId, NamespaceName);
+        ApplyServiceFactory.Create().BuildNamespaceApplyGraphAsync(NamespaceId, NamespaceName, includeBelow: true);
 
     protected override Task<NamespaceDependencyGraphDto> BuildDestroyGraph() =>
-        DestroyServiceFactory.Create().BuildNamespaceDestroyGraphAsync(NamespaceId, NamespaceName);
+        DestroyServiceFactory.Create().BuildNamespaceDestroyGraphAsync(NamespaceId, NamespaceName, includeBelow: true);
 
-    /// <summary>Shows the modules outside this Namespace that its own modules depend on.</summary>
+    /// <summary>Leaves out the Modules elsewhere that the ones here depend on or are depended on by.</summary>
     private NamespaceDependencyGraphDto GetFilteredGraph()
     {
-        if (Graph == null || _showModulesOutsideNamespace) return Graph!;
+        if (Graph == null || !_onlyThisNamespace) return Graph!;
 
         return new NamespaceDependencyGraphDto
         {
             NamespaceId = Graph.NamespaceId,
             NamespaceName = Graph.NamespaceName,
+            ScopeNamespaceIds = Graph.ScopeNamespaceIds,
             Direction = Graph.Direction,
             TargetState = Graph.TargetState,
-            NodeStates = Graph.NodeStates.Where(n => n.NamespaceId == NamespaceId).ToList()
+            NodeStates = Graph.NodeStates
+                .Where(n => _includeNested ? Graph.ScopeNamespaceIds.Contains(n.NamespaceId) : n.NamespaceId == NamespaceId)
+                .ToList()
         };
     }
 }

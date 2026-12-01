@@ -30,7 +30,7 @@
                                      PrincipalProvider="@PrincipalProvider"
                                      ModuleId="ModuleId"
                                      NamespaceId="NamespaceId"
-                                     StackId="StackId"
+                                     RootNamespaceId="RootNamespaceId"
                                      OnDelete="() => ResetAll()"
                                      OnUpdate="() => ResetAll()"
                                      OnCreate="() => ResetAll()"
@@ -49,7 +49,7 @@
                                      PrincipalProvider="@PrincipalProvider"
                                      ModuleId="ModuleId"
                                      NamespaceId="NamespaceId"
-                                     StackId="StackId"
+                                     RootNamespaceId="RootNamespaceId"
                                      IsCreateMode="true"
                                      OnDelete="() => ResetAll()"
                                      OnUpdate="() => ResetAll()"
@@ -76,7 +76,7 @@
     [Parameter] public required string Title { get; set; } = null!;
     [Parameter] public required Guid ModuleId { get; set; }
     [Parameter] public required Guid NamespaceId { get; set; }
-    [Parameter] public required Guid StackId { get; set; }
+    [Parameter] public required Guid RootNamespaceId { get; set; }
     [Parameter] public required TSecuredRepositoryFactory SecuredRepositoryFactory { get; set; }
     [Parameter] public required EventCallback OnTabClick { get; set; }
     [Parameter] public IPrincipalProvider? PrincipalProvider { get; set; }

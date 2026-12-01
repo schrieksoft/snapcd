@@ -107,7 +107,7 @@
             }
         </MudTabPanel>
 
-        @if (_stackRows.Count > 0)
+        @if (_topLevelRows.Count > 0)
         {
             <MudTabPanel Text="Inherited from the namespaces above" Style="text-transform: none">
                 <div style="opacity: 0.6;">
@@ -116,7 +116,7 @@
                     </MudText>
                     <MudDivider Class="mb-3"/>
                     <IntegrationGroupedEvents TRow="NamespaceIntegrationEvent"
-                                              Rows="_stackRows"
+                                              Rows="_topLevelRows"
                                               IntegrationIdSelector="@(r => r.IntegrationId)"
                                               TriggerSelector="@(r => r.Trigger.ToString())"
                                               IsDisabledSelector="@(r => r.IsDisabled)"
@@ -150,7 +150,7 @@
 
 @code {
     [Parameter] public required Guid NamespaceId { get; set; }
-    [Parameter] public required Guid StackId { get; set; }
+    [Parameter] public required Guid RootNamespaceId { get; set; }
     [Parameter] public required int RootNamespaceNumber { get; set; }
     [CascadingParameter] public Guid OrganizationId { get; set; }
 
@@ -179,7 +179,7 @@
     private NamespaceIntegrationEvent? _editing;
     private bool _showCreateForm;
     private List<NamespaceIntegrationEvent> _namespaceRows = new();
-    private List<NamespaceIntegrationEvent> _stackRows = new();
+    private List<NamespaceIntegrationEvent> _topLevelRows = new();
     private List<OrganizationIntegrationEvent> _orgRows = new();
     private List<IntegrationMetadata> _integrations = new();
 
@@ -202,7 +202,7 @@
                 .OrderBy(e => e.IntegrationId).ThenBy(e => e.Trigger).ToList();
 
         using (var repo = NsEventRepoFactory.Create())
-            _stackRows = (await repo.ListAbove(NamespaceId, OrganizationId))
+            _topLevelRows = (await repo.ListAbove(NamespaceId, OrganizationId))
                 .OrderBy(e => e.IntegrationId).ThenBy(e => e.Trigger).ToList();
 
         using (var repo = OrgEventRepoFactory.Create())

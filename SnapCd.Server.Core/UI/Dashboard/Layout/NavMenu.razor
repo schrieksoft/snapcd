@@ -351,11 +351,11 @@
         return SelectionOf(current.Query) == SelectionOf(target.Query);
     }
 
-    /// <summary>The stack, namespace and module a query names, so unrelated parameters are ignored.</summary>
-    private static (string?, string?, string?) SelectionOf(string query)
+    /// <summary>The namespace and module a query names, so unrelated parameters are ignored.</summary>
+    private static (string?, string?) SelectionOf(string query)
     {
         var parsed = System.Web.HttpUtility.ParseQueryString(query);
-        return (parsed["stack"], parsed["namespace"], parsed["module"]);
+        return (parsed["namespace"], parsed["module"]);
     }
 
     private static string GetStarredGroupLabel(FavoriteTargetType targetType) => targetType switch
@@ -474,7 +474,7 @@
     private List<NavLinkItem> _generalNavLinks = new()
     {
         new NavLinkItem("Dashboard", NavLinkMatch.All, SnapCdIcons.SpaceDashboard, "Dashboard", typeof(OrganizationHome)),
-        new NavLinkItem("Tree", NavLinkMatch.Prefix, SnapCdIcons.Layers, "Tree", typeof(Stacks))
+        new NavLinkItem("Tree", NavLinkMatch.Prefix, SnapCdIcons.Layers, "Tree", typeof(Tree))
     };
 
     // System Section - collapsible group

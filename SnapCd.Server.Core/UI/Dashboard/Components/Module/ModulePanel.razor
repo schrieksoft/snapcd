@@ -79,9 +79,7 @@
                     <FavoriteToggle TargetType="FavoriteTargetType.Module" TargetId="_meta.Id"/>
                 </div>
                 <MudText Typo="Typo.body2" Class="module-page-subtitle">
-                    <span class="module-page-parents">
-                        <text>In: </text><MudLink Href="@($"{NamespaceUrl}{_parentQuery.Replace("?", "&")}")">@ModuleAddress.Label(_namespaceName, _namespaceNumber)</MudLink>
-                    </span>
+                    <HierarchyBreadcrumb NamespaceNumber="_namespaceNumber" IncludeSelf="true" Query="@ParentQuery"/>
                     @if (_moduleSaga?.ActualResourceCount.HasValue == true
                          || _revisionSummary != null
                          || _runnerAvailabilitySummary != null)
@@ -198,7 +196,7 @@
                     @if (_showing == ShowingType.Configure)
                     {
                         <ConfigureModule Module="_module"
-                                         StackId="_stackId"
+                                         RootNamespaceId="_rootNamespaceId"
                                          NamespaceNumber="_namespaceNumber"
                                          RootNamespaceNumber="_rootNamespaceNumber"
                                          PrincipalProvider="_literalPrincipalProvider"
@@ -255,16 +253,6 @@
     .module-page-mono {
         font-family: 'Geist Mono', ui-monospace, monospace;
         font-size: 0.85em;
-    }
-
-    /* Parent links in the subtitle line, replacing the old
-       breadcrumb trail. */
-    .module-page-parents .mud-link {
-        color: var(--mud-palette-text-secondary);
-    }
-
-    .module-page-parents .mud-link:hover {
-        color: var(--snap-accent);
     }
 
     .module-status-badge {
@@ -370,12 +358,13 @@
 
     [Parameter] public required int NamespaceNumber { get; set; }
 
-    private string _namespaceName = "";
 
     private int _namespaceNumber;
     private int _rootNamespaceNumber;
 
     private string NamespaceUrl => HierarchyRoute.ForNamespace(_namespaceNumber);
+
+    private string ParentQuery => _parentQuery.Replace("?", "&");
 
     private string ModuleUrl(string moduleName) => HierarchyRoute.ForModule(_namespaceNumber, moduleName);
 
@@ -430,7 +419,7 @@
     private bool _canReadForConfiguration;
 
     // private PersistingComponentStateSubscription _persistenceSubscription;
-    private Guid _stackId;
+    private Guid _rootNamespaceId;
 
     private Guid _principalId;
     private PrincipalDiscriminator _principalDiscriminator;
@@ -1212,8 +1201,7 @@
             // The Module's own navigation would need read on the Namespace; its metadata is enough.
             using var namespaceRepo = NamespaceRepoFactory.Create(_literalPrincipalProvider);
             var owner = await namespaceRepo.GetMetadata(_meta.NamespaceId, OrganizationId);
-            _stackId = owner.StackId;
-            _namespaceName = owner.Name;
+            _rootNamespaceId = owner.RootId;
             _namespaceNumber = owner.Number;
             _rootNamespaceNumber = owner.RootNumber;
 
@@ -1261,7 +1249,7 @@
         //         Module = _module,
         //         ModuleSaga = _moduleSaga,
         //         ShowingState = _showing,
-        //         StackId = _stackId,
+        //         RootNamespaceId = _rootNamespaceId,
         //         ActiveRunners = _activeRunners,
         //         Runner = _runner,
         //         RevisionSummary = _revisionSummary,
@@ -1276,7 +1264,7 @@
         // if (ApplicationState.TryTakeFromJson<CachedModuleData>(cacheKey, out var cachedData))
         // {
         //     _module = cachedData.Module;
-        //     _stackId = cachedData.StackId;
+        //     _rootNamespaceId = cachedData.RootNamespaceId;
         //     _showing = cachedData.ShowingState;
         //     _moduleSaga = cachedData.ModuleSaga;
         //     _activeRunners = cachedData.ActiveRunners;
@@ -1491,7 +1479,7 @@
         public List<RunnerConnection> ActiveRunners { get; set; } = new();
         public Runner? Runner { get; set; }
         public ShowingType ShowingState { get; set; }
-        public Guid StackId { get; set; }
+        public Guid RootNamespaceId { get; set; }
 
         public JobSummary? JobSummary { get; set; }
         public QueuedSummary? QueuedSummary { get; set; }

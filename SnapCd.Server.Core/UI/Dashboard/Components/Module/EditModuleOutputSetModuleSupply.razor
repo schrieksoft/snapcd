@@ -87,7 +87,7 @@
 
     [Parameter] public bool IsCreateMode { get; set; } = true;
     [Parameter] public OutputSetModuleSupply Context { get; set; } = default!;
-    [Parameter] public Guid StackId { get; set; }
+    [Parameter] public Guid RootNamespaceId { get; set; }
     [Parameter] public EventCallback OnDelete { get; set; }
     [Parameter] public EventCallback OnCreate { get; set; }
     [Parameter] public EventCallback OnUpdate { get; set; }
@@ -129,7 +129,7 @@
             using var repo = TargetRepositoryFactory.Create(PrincipalProvider);
             var roots = repo.NamespaceRoots();
             return await repo.List<ModuleDisplay>(OrganizationId,
-                q => q.Where(m => roots.Any(r => r.NamespaceId == m.NamespaceId && r.Id == StackId) && m.Id != Context.ModuleId && (m.Name.Contains(searchText) || m.Namespace.Name.Contains(searchText)))
+                q => q.Where(m => roots.Any(r => r.NamespaceId == m.NamespaceId && r.Id == RootNamespaceId) && m.Id != Context.ModuleId && (m.Name.Contains(searchText) || m.Namespace.Name.Contains(searchText)))
                     .OrderBy(m => m.Namespace.Name)
                     .Select(x => new ModuleDisplay
                     {

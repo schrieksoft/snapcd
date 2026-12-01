@@ -11,7 +11,7 @@ namespace SnapCd.Server.Core.UI.Dashboard.Components;
 /// <summary>Which name a browse-list search matches against. One level at a time.</summary>
 public enum SearchScope
 {
-    Stack,
+    TopLevel,
     Namespace,
     Module
 }

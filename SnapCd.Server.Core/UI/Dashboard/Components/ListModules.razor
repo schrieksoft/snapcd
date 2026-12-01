@@ -114,9 +114,8 @@
     [Parameter] public required Guid NamespaceId { get; set; }
     [Parameter] public required string NamespaceName { get; set; }
     [Parameter] public required int NamespaceNumber { get; set; }
-    [Parameter] public required string StackName { get; set; }
     [Parameter] public List<string> SearchTerms { get; set; } = new();
-    [Parameter] public SearchScope SearchScope { get; set; } = SearchScope.Stack;
+    [Parameter] public SearchScope SearchScope { get; set; } = SearchScope.TopLevel;
     [Parameter] public EventCallback<HashSet<Guid>> OnSelectionChanged { get; set; }
     [Parameter] public bool SelectAll { get; set; }
     [Parameter] public bool ShowCheckboxes { get; set; }

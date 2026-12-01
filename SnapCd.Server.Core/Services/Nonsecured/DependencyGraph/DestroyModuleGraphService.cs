@@ -209,11 +209,12 @@ public class DestroyModuleGraphService : ModuleGraphServiceBase, IDisposable
     /// Also includes dependencies where modules within the namespace depend on modules in other namespaces
     /// Returns distinct dependency edges for namespace-level dependency analysis
     /// </summary>
-    public async Task<List<Dependency>> ListRecursiveDestroyDependenciesForNamespace(Guid namespaceId)
+    public async Task<List<Dependency>> ListRecursiveDestroyDependenciesForNamespaces(IReadOnlyCollection<Guid> namespaceIds)
     {
         // Get all dependencies where the namespace is involved (either as defined or referenced namespace)
         var recursiveDependencies = await DependencyGraphQueries.RecursiveDestroy(_dbContext)
-            .Where(rd => rd.ReferencedNamespaceId == namespaceId || rd.DefinedNamespaceId == namespaceId)
+            .Where(rd => namespaceIds.Contains(rd.DefinedNamespaceId)
+                         || (rd.ReferencedNamespaceId != null && namespaceIds.Contains(rd.ReferencedNamespaceId.Value)))
             .ToListAsync();
 
         if (!recursiveDependencies.Any())
@@ -349,9 +350,12 @@ public class DestroyModuleGraphService : ModuleGraphServiceBase, IDisposable
     /// <summary>
     /// Builds a destroy dependency graph for all modules within a namespace
     /// </summary>
-    public async Task<NamespaceDependencyGraphDto> BuildNamespaceDestroyGraphAsync(Guid namespaceId, string namespaceName)
+    public async Task<NamespaceDependencyGraphDto> BuildNamespaceDestroyGraphAsync(Guid namespaceId, string namespaceName, bool includeBelow = false)
     {
-        var dependencies = await ListRecursiveDestroyDependenciesForNamespace(namespaceId);
+        var scope = includeBelow
+            ? await DependencyGraphQueries.NamespacesUnder(_dbContext, namespaceId)
+            : [namespaceId];
+        var dependencies = await ListRecursiveDestroyDependenciesForNamespaces(scope);
 
         // Get all unique modules involved
         var moduleIds = dependencies
@@ -409,6 +413,7 @@ public class DestroyModuleGraphService : ModuleGraphServiceBase, IDisposable
         {
             NamespaceId = namespaceId,
             NamespaceName = namespaceName,
+            ScopeNamespaceIds = scope.ToHashSet(),
             Direction = "Destroy",
             TargetState = DesiredStateHeadline.Destroyed,
             NodeStates = nodeStates
@@ -472,77 +477,6 @@ public class DestroyModuleGraphService : ModuleGraphServiceBase, IDisposable
         computed.Add(moduleId);
         return stages[moduleId];
     }
-
-    /// <summary>
-    /// Builds a destroy dependency graph for all modules within a stack
-    /// </summary>
-    public async Task<StackDependencyGraphDto> BuildStackDestroyGraphAsync(Guid stackId, string stackName)
-    {
-        var directDependencyService = new DependencyGraphService(_dbContext);
-        var dependencies = await directDependencyService.ListForDefinedUnder(stackId);
-
-        // Get all unique modules involved
-        var moduleIds = dependencies
-            .SelectMany(d => d.ReferencedModuleId.HasValue ? new[] { d.DefinedModuleId, d.ReferencedModuleId.Value } : new[] { d.DefinedModuleId })
-            .Distinct()
-            .ToList();
-
-        var nodeStates = new List<DependencyGraphNodeStateDto>();
-
-        // Create a lookup for module information from the dependencies
-        var moduleInfoLookup = BuildModuleInfoLookup(dependencies);
-
-        foreach (var moduleId in moduleIds)
-        {
-            if (!moduleInfoLookup.TryGetValue(moduleId, out var moduleInfo))
-                continue;
-
-            var nodeState = CreateNodeState(moduleId, moduleInfo, DesiredStateHeadline.Destroyed);
-
-            // For Destroy logic: IncomingEdges = what depends on this module (must be destroyed first)
-            var incomingEdges = dependencies.Where(e => e.ReferencedModuleId == moduleId).ToList();
-            nodeState.IncomingEdges = incomingEdges
-                .GroupBy(e => e.DefinedModuleId)
-                .Select(g => g.First())
-                .Select(e => new DependencyGraphEdgeDto
-                {
-                    DisplayName = e.DefinedDisplayName,
-                    Label = e.DefinedLabel,
-                    ModuleId = e.DefinedModuleId,
-                    NamespaceId = e.DefinedNamespaceId
-                })
-                .ToList();
-
-            // For Destroy logic: OutgoingEdges = what this module depends on (destroyed after dependents)
-            var outgoingEdges = dependencies.Where(e => e.DefinedModuleId == moduleId && e.ReferencedModuleId.HasValue).ToList();
-            nodeState.OutgoingEdges = outgoingEdges
-                .GroupBy(e => e.ReferencedModuleId!.Value)
-                .Select(g => g.First())
-                .Select(e => new DependencyGraphEdgeDto
-                {
-                    DisplayName = e.ReferencedDisplayName!,
-                    Label = e.ReferencedLabel!,
-                    ModuleId = e.ReferencedModuleId!.Value,
-                    NamespaceId = e.ReferencedNamespaceId!.Value
-                })
-                .ToList();
-
-            nodeStates.Add(nodeState);
-        }
-
-        // Calculate stages using proper Destroy logic (dependents destroyed before dependencies)
-        CalculateDestroyStagesForNodes(nodeStates, dependencies);
-
-        return new StackDependencyGraphDto
-        {
-            NamespaceId = stackId,
-            NamespaceName = stackName,
-            Direction = "Destroy",
-            TargetState = DesiredStateHeadline.Destroyed,
-            NodeStates = nodeStates
-        };
-    }
-
 
     public void Dispose()
     {

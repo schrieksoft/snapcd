@@ -92,4 +92,38 @@ public class ModuleAddressTests(Fixture fixture) : IAsyncLifetime
         Assert.Equal(ModuleAddress.Of(bottom.Number, consumer.Name), state!.DisplayName);
         Assert.Equal(bottom.Number, state.NamespaceNumber);
     }
+
+    [Fact]
+    public async Task The_graph_of_a_namespace_reaches_the_namespaces_below_it_where_asked_and_the_modules_they_depend_on_anywhere()
+    {
+        var top = await _scenario.AddNamespace();
+        var middle = await _scenario.AddNamespace(top.Id);
+        var bottom = await _scenario.AddNamespace(middle.Id);
+        var elsewhere = await _scenario.AddNamespace();
+        var producer = await _scenario.AddModule(elsewhere.Id);
+        var consumer = await _scenario.AddModule(bottom.Id);
+
+        await using (var db = fixture.CreateDbContext())
+        {
+            db.Add(new DependsOnModule
+            {
+                Id = Guid.NewGuid(), OrganizationId = _scenario.OrganizationId, ModuleId = consumer.Id, DependsOnModuleId = producer.Id
+            });
+            await db.SaveChangesAsync();
+        }
+
+        using var apply = new ApplyModuleGraphService(fixture.CreateDbContext());
+        using var destroy = new DestroyModuleGraphService(fixture.CreateDbContext());
+
+        var withBelow = await apply.BuildNamespaceApplyGraphAsync(top.Id, top.Name, includeBelow: true);
+        Assert.Equal(new[] { top.Id, middle.Id, bottom.Id }.Order(), withBelow.ScopeNamespaceIds.Order());
+        Assert.Equal(new[] { producer.Id, consumer.Id }.Order(), withBelow.NodeStates.Select(n => n.ModuleId).Order());
+
+        var alone = await apply.BuildNamespaceApplyGraphAsync(top.Id, top.Name);
+        Assert.Equal([top.Id], alone.ScopeNamespaceIds);
+        Assert.Empty(alone.NodeStates);
+
+        var destroyed = await destroy.BuildNamespaceDestroyGraphAsync(top.Id, top.Name, includeBelow: true);
+        Assert.Equal(new[] { producer.Id, consumer.Id }.Order(), destroyed.NodeStates.Select(n => n.ModuleId).Order());
+    }
 }

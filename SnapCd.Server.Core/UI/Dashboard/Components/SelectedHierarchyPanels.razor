@@ -24,16 +24,16 @@
    caller, so changing selection rebuilds this rather than reusing a panel holding the last one. *@
 @if (Creation != null)
 {
-    @if (Creation.Scope == SearchScope.Stack)
+    @if (Creation.Scope == SearchScope.TopLevel)
     {
-        <CreateNamespace StackId="Guid.Empty"
+        <CreateNamespace ParentNamespaceId="null"
                          PrincipalProvider="_principalProvider"
                          OnCreated="OnCreated"
                          OnCancel="OnCreateCancelled"/>
     }
     else if (Creation.Scope == SearchScope.Namespace)
     {
-        <CreateNamespace StackId="Creation.ParentId"
+        <CreateNamespace ParentNamespaceId="Creation.ParentId"
                          PrincipalProvider="_principalProvider"
                          OnCreated="OnCreated"
                          OnCancel="OnCreateCancelled"/>
@@ -75,6 +75,12 @@ else
                 <FavoriteToggle TargetType="FavoriteTargetType.Namespace" TargetId="_namespace.Id"/>
             }
         </div>
+        @if (_namespace != null)
+        {
+            <MudText Typo="Typo.body2" Class="mud-text-secondary">
+                <HierarchyBreadcrumb NamespaceNumber="_namespace.Number"/>
+            </MudText>
+        }
     </div>
 
     <TabBar Tabs="_tabs" ActiveKey="@_showing.ToString()" OnTabChanged="HandleTabChanged"/>
@@ -82,11 +88,7 @@ else
     @if (_showing == PanelType.Dependencies)
     {
         <MudPaper Elevation="0" Class="pa-4 mb-4 dependencies-surface">
-            @if (_namespace != null && _namespace.Id == _namespace.StackId)
-            {
-                <StackDependencyGraph StackId="_namespace.Id" StackName="@_namespace.Name"/>
-            }
-            else if (_namespace != null)
+            @if (_namespace != null)
             {
                 <NamespaceDependencyGraph NamespaceId="_namespace.Id" NamespaceName="@_namespace.Name"/>
             }

@@ -37,7 +37,7 @@
 <PageTitle>Tree</PageTitle>
 
 <CascadingValue Value="OrganizationId">
-    @* The stacks are a quarter of the width, and what is selected in them fills the rest. *@
+    @* The tree is a quarter of the width, and what is selected in them fills the rest. *@
     @* Sits directly under the nav menu's own tab and lines up with it, because it does the same
        thing one level in. *@
     <div class="drawer-toggle-button drawer-toggle-second"
@@ -77,7 +77,7 @@
                     </div>
                 }
 
-                @if (_showStackSearch)
+                @if (_showSearch)
                 {
                     <div class="search-input-container mb-2">
                         <MudSelect @bind-Value="_searchScope"
@@ -85,7 +85,7 @@
                                    Variant="Variant.Outlined"
                                    Dense="true"
                                    Class="search-scope-select">
-                            <MudSelectItem Value="@SearchScope.Stack">Top-level namespaces</MudSelectItem>
+                            <MudSelectItem Value="@SearchScope.TopLevel">Top-level namespaces</MudSelectItem>
                             <MudSelectItem Value="@SearchScope.Namespace">Namespaces</MudSelectItem>
                             <MudSelectItem Value="@SearchScope.Module">Modules</MudSelectItem>
                         </MudSelect>
@@ -101,12 +101,12 @@
                     </div>
                 }
 
-                <ListNamespaces @ref="_listStacksComponent"
+                <ListNamespaces @ref="_tree"
                             SearchTerms="@_searchTerms"
                             PinPath="@_pinPath"
                             OnPinRequested="@HandlePinRequested"
                             SearchScope="@_searchScope"
-                            PageSize="@_stackPageSize"
+                            PageSize="@_pageSize"
                             OnSelected="@HandleSelected"
                             OnCreateRequested="@HandleCreateRequested"
                             Selected="@_selection"
@@ -114,9 +114,9 @@
                     <HeadingActions>
                         <MudTooltip Text="Search">
                             <MudIconButton Icon="@SnapCdIcons.Search"
-                                           Color="@(_showStackSearch ? Color.Secondary : Color.Primary)"
+                                           Color="@(_showSearch ? Color.Secondary : Color.Primary)"
                                            Size="Size.Small"
-                                           OnClick="@(() => _showStackSearch = !_showStackSearch)"/>
+                                           OnClick="@(() => _showSearch = !_showSearch)"/>
                         </MudTooltip>
                     </HeadingActions>
                 </ListNamespaces>
@@ -140,15 +140,15 @@
     [SupplyParameterFromQuery] public string? Search { get; set; }
 
     /// <summary>A top-level Namespace by name. An address that carries it is sent on to the number form.</summary>
-    [SupplyParameterFromQuery(Name = "stack")] public string? SelectedStack { get; set; }
+    [SupplyParameterFromQuery(Name = "stack")] public string? LegacyTopLevelName { get; set; }
 
-    /// <summary>The Namespace number to select. Beside stack, a Namespace name under that top-level Namespace.</summary>
+    /// <summary>The Namespace number to select. In an address written in names, a Namespace name under the top-level Namespace.</summary>
     [SupplyParameterFromQuery(Name = "namespace")] public string? SelectedNamespace { get; set; }
 
     /// <summary>Given alongside namespace, selects that Module within it.</summary>
     [SupplyParameterFromQuery(Name = "module")] public string? SelectedModule { get; set; }
 
-    private ListNamespaces? _listStacksComponent;
+    private ListNamespaces? _tree;
 
     /// <summary>What the tree has selected, which the panels beside it follow.</summary>
     private HierarchySelection? _selection;
@@ -156,10 +156,10 @@
     /// <summary>A level the tree asked to create at, which takes the column until it is done.</summary>
     private HierarchyCreation? _creation;
 
-    private bool _showStackSearch;
+    private bool _showSearch;
     private string _searchInput = string.Empty;
     private List<string> _searchTerms = new();
-    private SearchScope _searchScope = SearchScope.Stack;
+    private SearchScope _searchScope = SearchScope.TopLevel;
 
     protected override void OnInitialized()
     {
@@ -178,9 +178,9 @@
     /// </summary>
     protected override async Task OnParametersSetAsync()
     {
-        if (!string.IsNullOrEmpty(SelectedStack))
+        if (!string.IsNullOrEmpty(LegacyTopLevelName))
         {
-            await RedirectFromNames(SelectedStack, SelectedNamespace, SelectedModule);
+            await RedirectFromNames(LegacyTopLevelName, SelectedNamespace, SelectedModule);
             return;
         }
 
@@ -216,14 +216,14 @@
     }
 
     /// <summary>Sends an address written in names on to the same place by Namespace number.</summary>
-    private async Task RedirectFromNames(string stack, string? namespaceName, string? moduleName)
+    private async Task RedirectFromNames(string topLevelName, string? namespaceName, string? moduleName)
     {
         try
         {
             using var repo = NamespaceRepoFactory.Create();
             var target = string.IsNullOrEmpty(namespaceName)
-                ? await repo.GetRootMetadata(stack, OrganizationId)
-                : await repo.GetMetadata(stack, namespaceName, OrganizationId);
+                ? await repo.GetRootMetadata(topLevelName, OrganizationId)
+                : await repo.GetMetadata(topLevelName, namespaceName, OrganizationId);
 
             var uri = new Uri(NavigationManager.Uri);
             var kept = System.Web.HttpUtility.ParseQueryString(uri.Query);
@@ -264,7 +264,7 @@
     // subscriber set while it is enumerating them, so the URL is written after the render.
     private bool _urlPending;
 
-    private int _stackPageSize = 10;
+    private int _pageSize = 10;
 
     private bool _treeCollapsed;
 
@@ -345,11 +345,11 @@
     private ElementReference _splitLayout;
     private IJSObjectReference? _splitterModule;
 
-    // A stack row is 30px and the heading above the list takes its own space, so how many rows
+    // A row is 30px and the heading above the list takes its own space, so how many rows
     // fit is a property of the column's height rather than a number worth fixing in advance.
     // A collapsed row and the 4px gap below it, which is what one row costs when nothing is open.
     // An expanded branch is taller, and the column scrolls for it, which is what the scroll is for.
-    private const int StackRowHeight = 34;
+    private const int RowHeight = 34;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -382,7 +382,7 @@
 
         // Not only on the first render: arriving with a selection applies that selection on a
         // later pass, and the rows are only worth measuring against once they are in place.
-        await MeasureStackPageSize();
+        await MeasurePageSize();
     }
 
     public async ValueTask DisposeAsync()
@@ -414,10 +414,10 @@
     }
 
     /// <summary>
-    /// How many stack rows the column has room for. Measured once: a resize changes the answer,
+    /// How many rows the column has room for. Measured once: a resize changes the answer,
     /// but the scroll area absorbs that without a reload.
     /// </summary>
-    private async Task MeasureStackPageSize()
+    private async Task MeasurePageSize()
     {
         double available;
 
@@ -437,12 +437,12 @@
 
         if (available <= 0) return;
 
-        var fits = (int)(available / StackRowHeight);
+        var fits = (int)(available / RowHeight);
         var wanted = Math.Clamp(fits, 5, 100);
 
-        if (wanted == _stackPageSize) return;
+        if (wanted == _pageSize) return;
 
-        _stackPageSize = wanted;
+        _pageSize = wanted;
         StateHasChanged();
     }
 
@@ -454,23 +454,23 @@
     {
         _selection = null;
 
-        if (_listStacksComponent != null) await _listStacksComponent.LoadNamespaces();
+        if (_tree != null) await _tree.LoadNamespaces();
     }
 
     private async Task HandleCreated()
     {
         _creation = null;
-        await ReloadStacks();
+        await ReloadTree();
     }
 
     private void HandleCreateCanceled() => _creation = null;
 
-    private async Task ReloadStacks()
+    private async Task ReloadTree()
     {
-        if (_listStacksComponent != null)
+        if (_tree != null)
         {
-            await _listStacksComponent.LoadNamespaces();
-            _listStacksComponent.TriggerStateHasChanged();
+            await _tree.LoadNamespaces();
+            _tree.TriggerStateHasChanged();
         }
     }
 
@@ -482,12 +482,12 @@
         {
             _searchTerms.Add(_searchInput);
             _searchInput = string.Empty;
-            _showStackSearch = false; // Hide search box after adding term
+            _showSearch = false; // Hide search box after adding term
             UpdateUrlWithSearchTerms();
 
             // _searchTerms is mutated in place, so the parameter reference does not
             // change and OnParametersSetAsync will not fire. Reload explicitly.
-            await ReloadStacks();
+            await ReloadTree();
         }
     }
 
@@ -495,7 +495,7 @@
     {
         _searchTerms.Remove(term);
         UpdateUrlWithSearchTerms();
-        await ReloadStacks();
+        await ReloadTree();
     }
 
     private void UpdateUrlWithSearchTerms() => UpdateUrl();
@@ -689,13 +689,6 @@
         padding: 4px;
     }
 
-
-    .stack-header {
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-        flex-wrap: wrap;
-    }
 
     .search-chips-header {
         display: inline-flex;

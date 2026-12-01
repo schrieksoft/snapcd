@@ -68,11 +68,12 @@ public class ApplyModuleGraphService : ModuleGraphServiceBase, IDisposable
     /// Also includes dependencies where modules within the namespace depend on modules in other namespaces
     /// Returns distinct dependency edges for namespace-level apply dependency analysis
     /// </summary>
-    public async Task<List<Dependency>> ListRecursiveApplyDependenciesForNamespace(Guid namespaceId)
+    public async Task<List<Dependency>> ListRecursiveApplyDependenciesForNamespaces(IReadOnlyCollection<Guid> namespaceIds)
     {
         // Get all dependencies where the namespace is involved (either as defined or referenced namespace)
         var recursiveDependencies = await DependencyGraphQueries.RecursiveApply(_dbContext)
-            .Where(rd => rd.ReferencedNamespaceId == namespaceId || rd.DefinedNamespaceId == namespaceId)
+            .Where(rd => namespaceIds.Contains(rd.DefinedNamespaceId)
+                         || (rd.ReferencedNamespaceId != null && namespaceIds.Contains(rd.ReferencedNamespaceId.Value)))
             .ToListAsync();
 
         if (!recursiveDependencies.Any())
@@ -223,9 +224,12 @@ public class ApplyModuleGraphService : ModuleGraphServiceBase, IDisposable
     /// <summary>
     /// Builds an apply dependency graph for all modules within a namespace
     /// </summary>
-    public async Task<NamespaceDependencyGraphDto> BuildNamespaceApplyGraphAsync(Guid namespaceId, string namespaceName)
+    public async Task<NamespaceDependencyGraphDto> BuildNamespaceApplyGraphAsync(Guid namespaceId, string namespaceName, bool includeBelow = false)
     {
-        var dependencies = await ListRecursiveApplyDependenciesForNamespace(namespaceId);
+        var scope = includeBelow
+            ? await DependencyGraphQueries.NamespacesUnder(_dbContext, namespaceId)
+            : [namespaceId];
+        var dependencies = await ListRecursiveApplyDependenciesForNamespaces(scope);
 
         // Get all unique modules involved
         var moduleIds = dependencies
@@ -285,6 +289,7 @@ public class ApplyModuleGraphService : ModuleGraphServiceBase, IDisposable
         {
             NamespaceId = namespaceId,
             NamespaceName = namespaceName,
+            ScopeNamespaceIds = scope.ToHashSet(),
             Direction = "Apply",
             TargetState = DesiredStateHeadline.Applied,
             NodeStates = nodeStates
@@ -465,140 +470,6 @@ public class ApplyModuleGraphService : ModuleGraphServiceBase, IDisposable
             NodeStates = nodeStates
         };
     }
-
-    /// <summary>
-    /// Builds an apply dependency graph for all modules within a stack
-    /// </summary>
-    public async Task<StackDependencyGraphDto> BuildStackApplyGraphAsync(Guid stackId, string stackName)
-    {
-        // Get direct dependencies for the stack using DependencyGraphService
-        var directDependencyService = new DependencyGraphService(_dbContext);
-        var dependencies = await directDependencyService.ListForDefinedUnder(stackId);
-
-        // Get all unique modules involved
-        var moduleIds = dependencies
-            .SelectMany(d => d.ReferencedModuleId.HasValue
-                ? new[] { d.DefinedModuleId, d.ReferencedModuleId.Value }
-                : new[] { d.DefinedModuleId })
-            .Distinct()
-            .ToList();
-
-        var nodeStates = new List<DependencyGraphNodeStateDto>();
-
-        // Create a lookup for module information from the dependencies
-        var moduleInfoLookup = BuildModuleInfoLookup(dependencies);
-
-        foreach (var moduleId in moduleIds)
-        {
-            if (!moduleInfoLookup.TryGetValue(moduleId, out var moduleInfo))
-                continue;
-
-            var nodeState = CreateNodeState(moduleId, moduleInfo, DesiredStateHeadline.Applied);
-
-            // Get incoming edges (dependencies) - what this module depends on (DefinedModuleId = this module)
-            var incomingEdges = dependencies.Where(e => e.DefinedModuleId == moduleId && e.ReferencedModuleId.HasValue).ToList();
-            nodeState.IncomingEdges = incomingEdges
-                .GroupBy(e => e.ReferencedModuleId!.Value)
-                .Select(g => g.First())
-                .Select(e => new DependencyGraphEdgeDto
-                {
-                    DisplayName = e.ReferencedDisplayName!,
-                    Label = e.ReferencedLabel!,
-                    ModuleId = e.ReferencedModuleId!.Value,
-                    NamespaceId = e.ReferencedNamespaceId!.Value
-                })
-                .ToList();
-
-            // Get outgoing edges (dependents) - what depends on this module (ReferencedModuleId = this module)
-            var outgoingEdges = dependencies.Where(e => e.ReferencedModuleId == moduleId).ToList();
-            nodeState.OutgoingEdges = outgoingEdges
-                .GroupBy(e => e.DefinedModuleId)
-                .Select(g => g.First())
-                .Select(e => new DependencyGraphEdgeDto
-                {
-                    DisplayName = e.DefinedDisplayName,
-                    Label = e.DefinedLabel,
-                    ModuleId = e.DefinedModuleId,
-                    NamespaceId = e.DefinedNamespaceId
-                })
-                .ToList();
-
-            nodeStates.Add(nodeState);
-        }
-
-        // Calculate stages using proper Apply logic
-        CalculateStackApplyStages(nodeStates, dependencies);
-
-        return new StackDependencyGraphDto
-        {
-            NamespaceId = stackId,
-            NamespaceName = stackName,
-            Direction = "Apply",
-            TargetState = DesiredStateHeadline.Applied,
-            NodeStates = nodeStates
-        };
-    }
-
-    private void CalculateStackApplyStages(List<DependencyGraphNodeStateDto> nodeStates, List<Dependency> dependencies)
-    {
-        var stages = new Dictionary<Guid, int>();
-        var computed = new HashSet<Guid>();
-
-        foreach (var nodeState in nodeStates)
-            if (!computed.Contains(nodeState.ModuleId))
-                CalculateStackApplyStageRecursive(nodeState.ModuleId, dependencies, stages, computed, new HashSet<Guid>());
-
-        // Assign calculated stages (1-indexed for UI display)
-        foreach (var nodeState in nodeStates)
-        {
-            nodeState.Stage = stages.GetValueOrDefault(nodeState.ModuleId, 0) + 1;
-            nodeState.StageOrdinal = GetOrdinalSuffix(nodeState.Stage);
-        }
-    }
-
-    private int CalculateStackApplyStageRecursive(Guid moduleId, List<Dependency> dependencies, Dictionary<Guid, int> stages, HashSet<Guid> computed, HashSet<Guid> currentPath)
-    {
-        // If already computed, return the stage
-        if (stages.ContainsKey(moduleId))
-            return stages[moduleId];
-
-        // Check for cycles
-        if (currentPath.Contains(moduleId))
-        {
-            stages[moduleId] = 0;
-            computed.Add(moduleId);
-            return 0;
-        }
-
-        currentPath.Add(moduleId);
-
-        // For Apply: find what this module depends on (where this module is DefinedModule)
-        // These dependencies must be applied BEFORE this module
-        var dependencyEdges = dependencies.Where(d => d.DefinedModuleId == moduleId && d.ReferencedModuleId.HasValue).ToList();
-
-        if (!dependencyEdges.Any())
-        {
-            // No dependencies, can be applied first (stage 0)
-            stages[moduleId] = 0;
-            computed.Add(moduleId);
-            currentPath.Remove(moduleId);
-            return 0;
-        }
-
-        // Calculate stage as max dependency stage + 1
-        var maxDependencyStage = -1;
-        foreach (var edge in dependencyEdges)
-        {
-            var dependencyStage = CalculateStackApplyStageRecursive(edge.ReferencedModuleId!.Value, dependencies, stages, computed, currentPath);
-            maxDependencyStage = Math.Max(maxDependencyStage, dependencyStage);
-        }
-
-        stages[moduleId] = Math.Max(0, maxDependencyStage + 1);
-        computed.Add(moduleId);
-        currentPath.Remove(moduleId);
-        return stages[moduleId];
-    }
-
 
     public void Dispose()
     {

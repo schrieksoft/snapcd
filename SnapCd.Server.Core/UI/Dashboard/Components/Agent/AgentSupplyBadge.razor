@@ -52,12 +52,12 @@
 }
 
 @code {
-    public enum SupplyScope { Stack, Namespace, Module, Organization }
+    public enum SupplyScope { Namespace, Module, Organization }
 
     [Parameter, EditorRequired] public Guid AgentId { get; set; }
     [Parameter, EditorRequired] public Guid OrganizationId { get; set; }
     [Parameter, EditorRequired] public SupplyScope Scope { get; set; }
-    /// <summary>Required for Stack/Namespace/Module scopes; ignored for Organization scope.</summary>
+    /// <summary>Required for Namespace and Module scopes; ignored for Organization scope.</summary>
     [Parameter] public Guid? ScopeId { get; set; }
 
     private bool _loaded;

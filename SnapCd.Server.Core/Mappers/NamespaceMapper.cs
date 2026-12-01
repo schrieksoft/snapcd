@@ -103,7 +103,7 @@ public static class NamespaceMapper
         {
             Id = view.Id,
             Name = view.Name,
-            StackId = view.StackId,
+            StackId = view.RootId,
         };
     }
 
