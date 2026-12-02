@@ -401,6 +401,10 @@ public abstract class
         where TNamespaceRoleAssignment : class, INamespaceRoleAssignment
         where TGroupMember : class, IGroupMember
     {
+        var organizationRoles = CreatePermissionMap.OrganizationRoles;
+        var stackRoles = CreatePermissionMap.StackRoles;
+        var namespaceRoles = CreatePermissionMap.NamespaceRoles;
+
         // Direct organization role assignment
         var namespacesFromOrgPermission =
             from ns in Repository.DbContext.Namespaces
@@ -408,7 +412,7 @@ public abstract class
             join assignment in Repository.DbContext.Set<TOrganizationRoleAssignment>()
                 on ns.OrganizationId equals assignment.OrganizationId
             where assignment.PrincipalId == principalId
-                  && (assignment.RoleName == OrganizationRole.Owner || assignment.RoleName == OrganizationRole.Contributor)
+                  && organizationRoles.Contains(assignment.RoleName)
             select ns;
 
         // Group-based organization role assignment
@@ -424,7 +428,7 @@ public abstract class
             join assignment in Repository.DbContext.GroupOrganizationRoleAssignments
                 on new { OrganizationId = rgm.OrganizationId, PrincipalId = rgm.GroupId }
                 equals new { assignment.OrganizationId, assignment.PrincipalId }
-            where assignment.RoleName == OrganizationRole.Owner || assignment.RoleName == OrganizationRole.Contributor
+            where organizationRoles.Contains(assignment.RoleName)
             select ns;
 
         // Direct stack role assignment
@@ -434,7 +438,7 @@ public abstract class
             join assignment in Repository.DbContext.Set<TStackRoleAssignment>()
                 on new { StackId = ns.StackId, ns.OrganizationId } equals new { assignment.StackId, assignment.OrganizationId }
             where assignment.PrincipalId == principalId
-                  && (assignment.RoleName == StackRole.Owner || assignment.RoleName == StackRole.Contributor)
+                  && stackRoles.Contains(assignment.RoleName)
             select ns;
 
         // Group-based stack role assignment
@@ -450,7 +454,7 @@ public abstract class
             join assignment in Repository.DbContext.GroupStackRoleAssignments
                 on new { StackId = ns.StackId, OrganizationId = rgm.OrganizationId, PrincipalId = rgm.GroupId }
                 equals new { assignment.StackId, assignment.OrganizationId, assignment.PrincipalId }
-            where assignment.RoleName == StackRole.Owner || assignment.RoleName == StackRole.Contributor
+            where stackRoles.Contains(assignment.RoleName)
             select ns;
 
         // Direct namespace role assignment
@@ -460,7 +464,7 @@ public abstract class
             join assignment in Repository.DbContext.Set<TNamespaceRoleAssignment>()
                 on new { NamespaceId = ns.Id, ns.OrganizationId } equals new { assignment.NamespaceId, assignment.OrganizationId }
             where assignment.PrincipalId == principalId
-                  && (assignment.RoleName == NamespaceRole.Owner || assignment.RoleName == NamespaceRole.Contributor)
+                  && namespaceRoles.Contains(assignment.RoleName)
             select ns;
 
         // Group-based namespace role assignment
@@ -476,7 +480,7 @@ public abstract class
             join assignment in Repository.DbContext.GroupNamespaceRoleAssignments
                 on new { NamespaceId = ns.Id, OrganizationId = rgm.OrganizationId, PrincipalId = rgm.GroupId }
                 equals new { assignment.NamespaceId, assignment.OrganizationId, assignment.PrincipalId }
-            where assignment.RoleName == NamespaceRole.Owner || assignment.RoleName == NamespaceRole.Contributor
+            where namespaceRoles.Contains(assignment.RoleName)
             select ns;
 
 

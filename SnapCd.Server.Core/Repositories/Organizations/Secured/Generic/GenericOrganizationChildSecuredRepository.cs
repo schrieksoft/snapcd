@@ -189,11 +189,13 @@ public abstract class GenericOrganizationChildSecuredRepository<TEntity, TDto, T
         Guid principalId)
         where TOrganizationRoleAssignment : class, IOrganizationRoleAssignment
     {
+        var allowedRoles = CreatePermissionMap.OrganizationRoles;
+
         // Check direct role assignment
         var hasDirectPermission = Repository.DbContext.Set<TOrganizationRoleAssignment>()
             .Any(ra => ra.OrganizationId == organizationId
                        && ra.PrincipalId == principalId
-                       && (ra.RoleName == OrganizationRole.Owner || ra.RoleName == OrganizationRole.Contributor));
+                       && allowedRoles.Contains(ra.RoleName));
 
         if (hasDirectPermission)
             return true;
@@ -210,7 +212,7 @@ public abstract class GenericOrganizationChildSecuredRepository<TEntity, TDto, T
                 join assignment in Repository.DbContext.GroupOrganizationRoleAssignments
                     on new { OrganizationId = rgm.OrganizationId, GroupId = rgm.GroupId }
                     equals new { assignment.OrganizationId, GroupId = assignment.PrincipalId }
-                where assignment.RoleName == OrganizationRole.Owner || assignment.RoleName == OrganizationRole.Contributor
+                where allowedRoles.Contains(assignment.RoleName)
                 select assignment
             ).Any(),
             PrincipalDiscriminator.ServicePrincipal => (
@@ -222,7 +224,7 @@ public abstract class GenericOrganizationChildSecuredRepository<TEntity, TDto, T
                 join assignment in Repository.DbContext.GroupOrganizationRoleAssignments
                     on new { OrganizationId = rgm.OrganizationId, GroupId = rgm.GroupId }
                     equals new { assignment.OrganizationId, GroupId = assignment.PrincipalId }
-                where assignment.RoleName == OrganizationRole.Owner || assignment.RoleName == OrganizationRole.Contributor
+                where allowedRoles.Contains(assignment.RoleName)
                 select assignment
             ).Any(),
             _ => false
