@@ -375,11 +375,14 @@ public abstract class GenericStackChildSecuredRepository<TEntity, TDto, TMetadat
         where TOrganizationRoleAssignment : class, IOrganizationRoleAssignment
         where TStackRoleAssignment : class, IStackRoleAssignment
     {
+        var organizationRoles = CreatePermissionMap.OrganizationRoles;
+        var stackRoles = CreatePermissionMap.StackRoles;
+
         // Check direct organization role assignment
         var hasOrgPermission = Repository.DbContext.Set<TOrganizationRoleAssignment>()
             .Any(ra => ra.OrganizationId == organizationId
                        && ra.PrincipalId == principalId
-                       && (ra.RoleName == OrganizationRole.Owner || ra.RoleName == OrganizationRole.Contributor));
+                       && organizationRoles.Contains(ra.RoleName));
 
         if (hasOrgPermission)
             return true;
@@ -396,7 +399,7 @@ public abstract class GenericStackChildSecuredRepository<TEntity, TDto, TMetadat
                 join assignment in Repository.DbContext.GroupOrganizationRoleAssignments
                     on new { OrganizationId = rgm.OrganizationId, GroupId = rgm.GroupId }
                     equals new { assignment.OrganizationId, GroupId = assignment.PrincipalId }
-                where assignment.RoleName == OrganizationRole.Owner || assignment.RoleName == OrganizationRole.Contributor
+                where organizationRoles.Contains(assignment.RoleName)
                 select assignment
             ).Any(),
             PrincipalDiscriminator.ServicePrincipal => (
@@ -408,7 +411,7 @@ public abstract class GenericStackChildSecuredRepository<TEntity, TDto, TMetadat
                 join assignment in Repository.DbContext.GroupOrganizationRoleAssignments
                     on new { OrganizationId = rgm.OrganizationId, GroupId = rgm.GroupId }
                     equals new { assignment.OrganizationId, GroupId = assignment.PrincipalId }
-                where assignment.RoleName == OrganizationRole.Owner || assignment.RoleName == OrganizationRole.Contributor
+                where organizationRoles.Contains(assignment.RoleName)
                 select assignment
             ).Any(),
             _ => false
@@ -422,7 +425,7 @@ public abstract class GenericStackChildSecuredRepository<TEntity, TDto, TMetadat
             .Any(ra => ra.StackId == stackId
                        && ra.OrganizationId == organizationId
                        && ra.PrincipalId == principalId
-                       && (ra.RoleName == StackRole.Owner || ra.RoleName == StackRole.Contributor));
+                       && stackRoles.Contains(ra.RoleName));
 
         if (hasStackPermission)
             return true;
@@ -439,7 +442,7 @@ public abstract class GenericStackChildSecuredRepository<TEntity, TDto, TMetadat
                 join assignment in Repository.DbContext.GroupStackRoleAssignments
                     on new { StackId = stackId, OrganizationId = rgm.OrganizationId, GroupId = rgm.GroupId }
                     equals new { assignment.StackId, assignment.OrganizationId, GroupId = assignment.PrincipalId }
-                where assignment.RoleName == StackRole.Owner || assignment.RoleName == StackRole.Contributor
+                where stackRoles.Contains(assignment.RoleName)
                 select assignment
             ).Any(),
             PrincipalDiscriminator.ServicePrincipal => (
@@ -451,7 +454,7 @@ public abstract class GenericStackChildSecuredRepository<TEntity, TDto, TMetadat
                 join assignment in Repository.DbContext.GroupStackRoleAssignments
                     on new { StackId = stackId, OrganizationId = rgm.OrganizationId, GroupId = rgm.GroupId }
                     equals new { assignment.StackId, assignment.OrganizationId, GroupId = assignment.PrincipalId }
-                where assignment.RoleName == StackRole.Owner || assignment.RoleName == StackRole.Contributor
+                where stackRoles.Contains(assignment.RoleName)
                 select assignment
             ).Any(),
             _ => false
