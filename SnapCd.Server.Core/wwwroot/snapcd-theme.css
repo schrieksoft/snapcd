@@ -491,6 +491,14 @@ body.dark-mode .scalar-card {
 
 
 
+/* Apply All and Destroy All sit above the graph and scroll on their own. */
+.apply-destroy-all {
+  flex: 0 0 auto;
+  max-height: 50%;
+  overflow-y: auto;
+  margin-bottom: 8px;
+}
+
 /* The graph is as wide and as tall as it needs to be, and scrolls both ways inside the panel. */
 .dag-scroll {
   flex: 1 1 0;
