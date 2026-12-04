@@ -13,6 +13,7 @@
 @using SnapCd.Server.Core.Repositories.Organizations.Secured
 @using SnapCd.Server.Core.Services.Interfaces.PrincipalProvider
 @using SnapCd.Server.Core.UI.Dashboard.Components.Licensing
+@using SnapCd.Server.Core.Views
 @using NameValidator = SnapCd.Server.Core.Services.Utils.NameValidator
 @inject IJSRuntime JsRuntime
 @implements IDisposable
@@ -87,6 +88,7 @@
                     <MudSelectItem T="StateManagementEngine?" Value="@((StateManagementEngine?)StateManagementEngine.Terraform)">Terraform</MudSelectItem>
                     <MudSelectItem T="StateManagementEngine?" Value="@((StateManagementEngine?)StateManagementEngine.Pulumi)">Pulumi</MudSelectItem>
                 </MudSelect>
+                <InheritedOrSet Own="@Show(_savedOwn?.Engine)" Applied="@Show(_applied?.Engine)"/>
             </MudItem>
 
             <MudItem md="12">
@@ -97,6 +99,7 @@
                     <MudSelectItem T="OutputSetDownstreamRestriction?" Value="@((OutputSetDownstreamRestriction?)OutputSetDownstreamRestriction.SensitiveOnly)">Sensitive Outputs</MudSelectItem>
                     <MudSelectItem T="OutputSetDownstreamRestriction?" Value="@((OutputSetDownstreamRestriction?)OutputSetDownstreamRestriction.All)">Every Output</MudSelectItem>
                 </MudSelect>
+                <InheritedOrSet Own="@Show(_savedOwn?.OutputSetDownstreamRestriction)" Applied="@Show(_applied?.OutputSetDownstreamRestriction)"/>
             </MudItem>
 
             <MudItem md="12">
@@ -108,6 +111,7 @@
                     <MudSelectItem T="OutputRestrictionExemption?" Value="@((OutputRestrictionExemption?)OutputRestrictionExemption.OwnNamespace)">Modules in the same Namespace</MudSelectItem>
                     <MudSelectItem T="OutputRestrictionExemption?" Value="@((OutputRestrictionExemption?)OutputRestrictionExemption.Nobody)">Nobody</MudSelectItem>
                 </MudSelect>
+                <InheritedOrSet Own="@Show(_savedOwn?.OutputRestrictionExemption)" Applied="@Show(_applied?.OutputRestrictionExemption)"/>
             </MudItem>
 
             @* *@
@@ -164,7 +168,12 @@
                 StateMigrationApprovalThreshold="@Module.StateMigrationApprovalThreshold"
                 StateMigrationApprovalThresholdChanged="@(v => Module.StateMigrationApprovalThreshold = v)"
                 ApprovalTimeoutMinutes="@Module.ApprovalTimeoutMinutes"
-                ApprovalTimeoutMinutesChanged="@(v => Module.ApprovalTimeoutMinutes = v)"/>
+                ApprovalTimeoutMinutesChanged="@(v => Module.ApprovalTimeoutMinutes = v)">
+                <ApplyNote><InheritedOrSet Own="@Show(_savedOwn?.ApplyApprovalThreshold)" Applied="@Show(_applied?.ApplyApprovalThreshold)"/></ApplyNote>
+                <DestroyNote><InheritedOrSet Own="@Show(_savedOwn?.DestroyApprovalThreshold)" Applied="@Show(_applied?.DestroyApprovalThreshold)"/></DestroyNote>
+                <StateMigrationNote><InheritedOrSet Own="@Show(_savedOwn?.StateMigrationApprovalThreshold)" Applied="@Show(_applied?.StateMigrationApprovalThreshold)"/></StateMigrationNote>
+                <TimeoutNote><InheritedOrSet Own="@Show(_savedOwn?.ApprovalTimeoutMinutes)" Applied="@Show(_applied?.ApprovalTimeoutMinutes)"/></TimeoutNote>
+            </EeApprovalFieldsModule>
 
             <MudItem md="12">
                 <MudSelect Disabled="@(!_canUpdate)" T="WaitForApplyDependencies" Label="Wait For Apply Dependencies"
@@ -216,6 +225,7 @@
                     <MudRadio Value="@((bool?)true)" Color="Color.Secondary">true</MudRadio>
                     <MudRadio Value="@((bool?)false)" Color="Color.Secondary">false</MudRadio>
                 </MudRadioGroup>
+                <InheritedOrSet Own="@Show(_savedOwn?.TriggerPathFilterEnabled)" Applied="@Show(_applied?.TriggerPathFilterEnabled)"/>
             </MudItem>
 
             <MudItem md="12">
@@ -260,6 +270,7 @@
                     <MudRadio Value="@((bool?)true)" Color="Color.Secondary">true</MudRadio>
                     <MudRadio Value="@((bool?)false)" Color="Color.Secondary">false</MudRadio>
                 </MudRadioGroup>
+                <InheritedOrSet Own="@Show(_savedOwn?.CleanInitEnabled)" Applied="@Show(_applied?.CleanInitEnabled)"/>
             </MudItem>
 
             <MudItem md="12">
@@ -269,11 +280,13 @@
                     <MudRadio Value="@((bool?)true)" Color="Color.Secondary">true</MudRadio>
                     <MudRadio Value="@((bool?)false)" Color="Color.Secondary">false</MudRadio>
                 </MudRadioGroup>
+                <InheritedOrSet Own="@Show(_savedOwn?.DriftCheckEnabled)" Applied="@Show(_applied?.DriftCheckEnabled)"/>
             </MudItem>
 
             <MudItem md="12">
                 <MudTextField Disabled="@(!_canUpdate)" T="int?" Label="Drift Check Interval Minutes" @bind-Value="Module.DriftCheckIntervalMinutes"
                               Variant="Variant.Outlined"/>
+                <InheritedOrSet Own="@Show(_savedOwn?.DriftCheckIntervalMinutes)" Applied="@Show(_applied?.DriftCheckIntervalMinutes)"/>
             </MudItem>
 
             <!-- Hooks -->
@@ -709,7 +722,46 @@
         using var runnerRepo = RunnerSecuredRepositoryFactory.Create(PrincipalProvider);
         _availableRunners = await runnerRepo.ListAssignedToModule(Module.Id, OrganizationId);
 
+        await LoadApplied();
+
     }
+
+    private ModuleResolvedSetting? _applied;
+    private ModuleResolvedSetting? _savedOwn;
+
+    /// <summary>Reads what the Module runs with, and keeps what it has saved itself to compare against.</summary>
+    private async Task LoadApplied()
+    {
+        await using var db = await DbContextFactory.CreateDbContextAsync();
+        _applied = await db.ModuleResolvedSettings.AsNoTracking()
+            .SingleOrDefaultAsync(r => r.ModuleId == Module.Id && r.OrganizationId == OrganizationId);
+
+        _savedOwn = new ModuleResolvedSetting
+        {
+            CleanInitEnabled = Module.CleanInitEnabled,
+            TriggerPathFilterEnabled = Module.TriggerPathFilterEnabled,
+            ApplyApprovalThreshold = Module.ApplyApprovalThreshold,
+            DestroyApprovalThreshold = Module.DestroyApprovalThreshold,
+            StateMigrationApprovalThreshold = Module.StateMigrationApprovalThreshold,
+            ApprovalTimeoutMinutes = Module.ApprovalTimeoutMinutes,
+            Engine = Module.Engine,
+            DriftCheckEnabled = Module.DriftCheckEnabled,
+            DriftCheckIntervalMinutes = Module.DriftCheckIntervalMinutes,
+            OutputSetDownstreamRestriction = Module.OutputSetDownstreamRestriction,
+            OutputRestrictionExemption = Module.OutputRestrictionExemption
+        };
+    }
+
+    private static string? Show(object? value) => value switch
+    {
+        null => null,
+        bool b => b ? "true" : "false",
+        OutputSetDownstreamRestriction.SensitiveOnly => "Sensitive Outputs",
+        OutputSetDownstreamRestriction.All => "Every Output",
+        OutputRestrictionExemption.OwnNamespaceAndDescendants => "Modules in the same Namespace or below it",
+        OutputRestrictionExemption.OwnNamespace => "Modules in the same Namespace",
+        _ => value.ToString()
+    };
 
     private async Task SaveModule()
     {
@@ -727,6 +779,7 @@
         using var repo = ModuleSecuredRepositoryFactory.Create(PrincipalProvider);
 
         await repo.Update(Module);
+        await LoadApplied();
         Snackbar.Add("Module updated successfully", Severity.Success);
         await OnSaved.InvokeAsync();
     }

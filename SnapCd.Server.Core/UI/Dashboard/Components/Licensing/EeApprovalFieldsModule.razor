@@ -11,6 +11,7 @@
                   Value="@ApplyApprovalThreshold"
                   ValueChanged="@ApplyApprovalThresholdChanged"
                   Variant="Variant.Outlined"/>
+    @ApplyNote
 </MudItem>
 
 <MudItem md="12">
@@ -18,6 +19,7 @@
                   Value="@DestroyApprovalThreshold"
                   ValueChanged="@DestroyApprovalThresholdChanged"
                   Variant="Variant.Outlined"/>
+    @DestroyNote
 </MudItem>
 
 <MudItem md="12">
@@ -25,6 +27,7 @@
                   Value="@StateMigrationApprovalThreshold"
                   ValueChanged="@StateMigrationApprovalThresholdChanged"
                   Variant="Variant.Outlined"/>
+    @StateMigrationNote
 </MudItem>
 
 <MudItem md="12">
@@ -32,6 +35,7 @@
                   Value="@ApprovalTimeoutMinutes"
                   ValueChanged="@ApprovalTimeoutMinutesChanged"
                   Variant="Variant.Outlined"/>
+    @TimeoutNote
 </MudItem>
 
 @code {
@@ -46,4 +50,8 @@
 
     [Parameter] public int? ApprovalTimeoutMinutes { get; set; }
     [Parameter] public EventCallback<int?> ApprovalTimeoutMinutesChanged { get; set; }
+    [Parameter] public RenderFragment? ApplyNote { get; set; }
+    [Parameter] public RenderFragment? DestroyNote { get; set; }
+    [Parameter] public RenderFragment? StateMigrationNote { get; set; }
+    [Parameter] public RenderFragment? TimeoutNote { get; set; }
 }

@@ -1,0 +1,25 @@
+@* SPDX-License-Identifier: LicenseRef-Snap-CD-Source-Available-1.1
+   Copyright (c) 2026 Karl Schriek / Schrieksoft.
+   No license is granted to use this file, in whole or in part, (a) as training, fine-tuning, retrieval, or
+   embedding data for any machine-learning model, or (b) as input to any machine-learning model, agent, or automated
+   system for the purpose of producing a derivative work or reimplementation that is not otherwise permitted by the
+   Snap CD Source-Available License (including any Competing Product as defined therein). Contact info@snapcd.io
+   for terms covering either use. *@
+@* Says whether a Module's setting is its own or comes from a Namespace above. Own is the saved value, not the one being edited. *@
+@if (Text is not null)
+{
+    <MudText Typo="Typo.caption" Class="mud-text-secondary d-block mt-1">@Text</MudText>
+}
+
+@code {
+    [Parameter] public string? Own { get; set; }
+    [Parameter] public string? Applied { get; set; }
+
+    private string? Text => (Own, Applied) switch
+    {
+        (_, null) => null,
+        (null, _) => $"Inherited: {Applied}",
+        _ when Own == Applied => "Set here",
+        _ => $"Inherited: {Applied}. The value set here is not used."
+    };
+}
