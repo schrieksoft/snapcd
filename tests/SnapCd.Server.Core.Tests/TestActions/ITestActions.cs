@@ -49,7 +49,7 @@ public interface ITestActions
 
     /// <summary>
     /// Tests that a principal can create an entity in a specific parent context.
-    /// For Modules, parentId is a NamespaceId; for Namespaces, parentId is a StackId.
+    /// For Modules, parentId is a NamespaceId; for Namespaces, parentId is a TopLevelId.
     /// Should successfully create the entity and clean up afterwards.
     /// </summary>
     Task CanCreate(Guid principalId, PrincipalDiscriminator discriminator, Guid parentId, string namePrefix);

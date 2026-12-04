@@ -105,7 +105,7 @@ public class Fixture : IAsyncLifetime
 
     // Binary tree hierarchy - entities keyed by path (e.g., "0", "00", "000", "0000")
     public Dictionary<string, Organization> Organizations { get; } = new();
-    public Dictionary<string, Namespace> Stacks { get; } = new();
+    public Dictionary<string, Namespace> TopLevels { get; } = new();
     public Dictionary<string, Namespace> Namespaces { get; } = new();
     public Dictionary<string, Module> Modules { get; } = new();
     public Dictionary<string, ModuleInput> ModuleInputs { get; } = new();
@@ -117,7 +117,7 @@ public class Fixture : IAsyncLifetime
     public Dictionary<string, Runner> Runners { get; } = new();
     public Dictionary<string, ServicePrincipal> ServicePrincipals { get; } = new();
     public Dictionary<string, ServicePrincipal> NonServicePrincipalClients { get; } = new();
-    public Dictionary<string, NamespaceSecret> StackSecrets { get; } = new();
+    public Dictionary<string, NamespaceSecret> TopLevelSecrets { get; } = new();
     public Dictionary<string, NamespaceSecret> NamespaceSecrets { get; } = new();
     public Dictionary<string, ModuleSecret> ModuleSecrets { get; } = new();
     public Dictionary<string, ModuleParamFromSecret> ModuleInputFromSecrets { get; } = new();
@@ -128,7 +128,7 @@ public class Fixture : IAsyncLifetime
     // Tier A (Smoke) — dedicated per-test-class Update/Delete entities. Keyed by
     // "{TestClassName}_UpdateCan" or "{TestClassName}_DeleteCan". Each entity is mutated/deleted
     // by exactly one test, so they're cheap to allocate one-per-test-class up front.
-    public Dictionary<string, Namespace> SmokeStacks { get; } = new();
+    public Dictionary<string, Namespace> SmokeTopLevels { get; } = new();
     public Dictionary<string, Namespace> SmokeNamespaces { get; } = new();
     public Dictionary<string, Module> SmokeModules { get; } = new();
     public Dictionary<string, ModuleHook> SmokeModuleHooks { get; } = new();
@@ -146,13 +146,13 @@ public class Fixture : IAsyncLifetime
     public Dictionary<string, Integration> Integrations { get; } = new();
     public Dictionary<string, IntegrationModuleSupply> IntegrationModuleSupplies { get; } = new();
     public Dictionary<string, IntegrationNamespaceSupply> IntegrationNamespaceSupplies { get; } = new();
-    public Dictionary<string, IntegrationNamespaceSupply> IntegrationStackSupplies { get; } = new();
+    public Dictionary<string, IntegrationNamespaceSupply> IntegrationTopLevelSupplies { get; } = new();
     public Dictionary<string, Entities.Definition.Missions.OrganizationMission> OrganizationMissions { get; } = new();
-    public Dictionary<string, Entities.Definition.Missions.NamespaceMission> StackMissions { get; } = new();
+    public Dictionary<string, Entities.Definition.Missions.NamespaceMission> TopLevelMissions { get; } = new();
     public Dictionary<string, Entities.Definition.Missions.NamespaceMission> NamespaceMissions { get; } = new();
     public Dictionary<string, Entities.Definition.Missions.ModuleMission> ModuleMissions { get; } = new();
     public Dictionary<string, UserOrganizationRoleAssignment> UserOrganizationRoleAssignments { get; } = new();
-    public Dictionary<string, UserNamespaceRoleAssignment> UserStackRoleAssignments { get; } = new();
+    public Dictionary<string, UserNamespaceRoleAssignment> UserTopLevelRoleAssignments { get; } = new();
     public Dictionary<string, UserNamespaceRoleAssignment> UserNamespaceRoleAssignments { get; } = new();
     public Dictionary<string, UserModuleRoleAssignment> UserModuleRoleAssignments { get; } = new();
 
@@ -163,11 +163,11 @@ public class Fixture : IAsyncLifetime
     // Tier B (RoleResolution) — direct-User principals seeded per scope-role per scope row.
     // Only "Reader" of each scope-role is seeded; Tier B asserts visibility, which the minimal
     // sufficient role grants. Keyed by Tier B test naming convention:
-    //   "Stack00.Reader" / "Stack01.Reader" / "Namespace000.Reader" / "Module0000.Reader" / etc.
+    //   "TopLevel00.Reader" / "TopLevel01.Reader" / "Namespace000.Reader" / "Module0000.Reader" / etc.
     public Dictionary<string, User> ScopeReaderUsers { get; } = new();
 
     // Test-specific entities for Update/Delete operations (not shared, will be modified/deleted)
-    public Dictionary<string, Namespace> StackAdditionalTestEntities { get; } = new();
+    public Dictionary<string, Namespace> TopLevelAdditionalTestEntities { get; } = new();
     public Dictionary<string, Namespace> NamespaceAdditionalTestEntities { get; } = new();
     public Dictionary<string, Runner> RunnerAdditionalTestEntities { get; } = new();
     public Dictionary<string, Module> ModuleAdditionalTestEntities { get; } = new();
@@ -175,13 +175,13 @@ public class Fixture : IAsyncLifetime
     public Dictionary<string, NamespaceInput> NamespaceInputAdditionalTestEntities { get; } = new();
     public Dictionary<string, Output> OutputAdditionalTestEntities { get; } = new();
     public Dictionary<string, OutputSet> OutputSetAdditionalTestEntities { get; } = new();
-    public Dictionary<string, NamespaceSecret> StackSecretAdditionalTestEntities { get; } = new();
+    public Dictionary<string, NamespaceSecret> TopLevelSecretAdditionalTestEntities { get; } = new();
     public Dictionary<string, NamespaceSecret> NamespaceSecretAdditionalTestEntities { get; } = new();
     public Dictionary<string, ModuleSecret> ModuleSecretAdditionalTestEntities { get; } = new();
     public Dictionary<string, Variable> InputAdditionalTestEntities { get; } = new();
     public Dictionary<string, VariableSet> VariableSetAdditionalTestEntities { get; } = new();
     public Dictionary<string, UserOrganizationRoleAssignment> UserOrganizationRoleAssignmentAdditionalTestEntities { get; } = new();
-    public Dictionary<string, UserNamespaceRoleAssignment> UserStackRoleAssignmentAdditionalTestEntities { get; } = new();
+    public Dictionary<string, UserNamespaceRoleAssignment> UserTopLevelRoleAssignmentAdditionalTestEntities { get; } = new();
     public Dictionary<string, UserNamespaceRoleAssignment> UserNamespaceRoleAssignmentAdditionalTestEntities { get; } = new();
     public Dictionary<string, UserModuleRoleAssignment> UserModuleRoleAssignmentAdditionalTestEntities { get; } = new();
 
@@ -302,14 +302,14 @@ public class Fixture : IAsyncLifetime
         dbContext.Runners.AddRange(Runners.Values);
 
         // Create binary tree hierarchy for Org "0" (primary)
-        Stacks["00"] = CreateStack("Stack00", Organizations["0"].Id);
-        Stacks["01"] = CreateStack("Stack01", Organizations["0"].Id);
-        dbContext.Namespaces.AddRange(Stacks["00"], Stacks["01"]);
+        TopLevels["00"] = CreateTopLevel("TopLevel00", Organizations["0"].Id);
+        TopLevels["01"] = CreateTopLevel("TopLevel01", Organizations["0"].Id);
+        dbContext.Namespaces.AddRange(TopLevels["00"], TopLevels["01"]);
 
-        Namespaces["000"] = CreateNamespace("Namespace000", Stacks["00"].Id, Organizations["0"].Id);
-        Namespaces["001"] = CreateNamespace("Namespace001", Stacks["00"].Id, Organizations["0"].Id);
-        Namespaces["010"] = CreateNamespace("Namespace010", Stacks["01"].Id, Organizations["0"].Id);
-        Namespaces["011"] = CreateNamespace("Namespace011", Stacks["01"].Id, Organizations["0"].Id);
+        Namespaces["000"] = CreateNamespace("Namespace000", TopLevels["00"].Id, Organizations["0"].Id);
+        Namespaces["001"] = CreateNamespace("Namespace001", TopLevels["00"].Id, Organizations["0"].Id);
+        Namespaces["010"] = CreateNamespace("Namespace010", TopLevels["01"].Id, Organizations["0"].Id);
+        Namespaces["011"] = CreateNamespace("Namespace011", TopLevels["01"].Id, Organizations["0"].Id);
         dbContext.Namespaces.AddRange(Namespaces["000"], Namespaces["001"], Namespaces["010"], Namespaces["011"]);
 
         // Create modules in Org "0" tree (8 total - 2 per namespace)
@@ -323,10 +323,10 @@ public class Fixture : IAsyncLifetime
         Modules["0111"] = CreateModule("Module0111", Namespaces["011"].Id, Runners["0"].Id, Organizations["0"].Id);
 
         // Create minimal hierarchy for Org "1" (for cross-org isolation testing)
-        Stacks["10"] = CreateStack("Stack10", Organizations["1"].Id);
-        dbContext.Namespaces.Add(Stacks["10"]);
+        TopLevels["10"] = CreateTopLevel("TopLevel10", Organizations["1"].Id);
+        dbContext.Namespaces.Add(TopLevels["10"]);
 
-        Namespaces["100"] = CreateNamespace("Namespace100", Stacks["10"].Id, Organizations["1"].Id);
+        Namespaces["100"] = CreateNamespace("Namespace100", TopLevels["10"].Id, Organizations["1"].Id);
         dbContext.Namespaces.Add(Namespaces["100"]);
 
         Modules["1000"] = CreateModule("Module1000", Namespaces["100"].Id, Runners["1"].Id, Organizations["1"].Id);
@@ -367,11 +367,11 @@ public class Fixture : IAsyncLifetime
         Inputs["10000"] = CreateInput("Input10000", VariableSets["10000"].Id, Organizations["1"].Id);
         dbContext.Variables.AddRange(Inputs.Values);
 
-        // Create StackSecrets for testing
-        StackSecrets["000"] = CreateStackSecret("StackSecret000", Stacks["00"].Id, Organizations["0"].Id);
-        StackSecrets["001"] = CreateStackSecret("StackSecret001", Stacks["00"].Id, Organizations["0"].Id);
-        StackSecrets["100"] = CreateStackSecret("StackSecret100", Stacks["10"].Id, Organizations["1"].Id);
-        dbContext.NamespaceSecrets.AddRange(StackSecrets.Values);
+        // Create TopLevelSecrets for testing
+        TopLevelSecrets["000"] = CreateTopLevelSecret("TopLevelSecret000", TopLevels["00"].Id, Organizations["0"].Id);
+        TopLevelSecrets["001"] = CreateTopLevelSecret("TopLevelSecret001", TopLevels["00"].Id, Organizations["0"].Id);
+        TopLevelSecrets["100"] = CreateTopLevelSecret("TopLevelSecret100", TopLevels["10"].Id, Organizations["1"].Id);
+        dbContext.NamespaceSecrets.AddRange(TopLevelSecrets.Values);
 
         // Create NamespaceSecrets for testing
         NamespaceSecrets["000"] = CreateNamespaceSecret("NamespaceSecret000", Namespaces["000"].Id, Organizations["0"].Id);
@@ -468,32 +468,32 @@ public class Fixture : IAsyncLifetime
         };
         dbContext.UserOrganizationRoleAssignments.Add(UserOrganizationRoleAssignments["Org1Reader"]);
 
-        // Create UserStackRoleAssignments for testing (one in Org "0", one in Org "1" for cross-org isolation)
-        var stack00User = CreateUser("stack00-user@test.com", Organizations["0"].Id);
-        dbContext.Users.Add(stack00User);
-        dbContext.OrganizationUsers.Add(CreateOrganizationUser(stack00User.Id, Organizations["0"].Id));
-        UserStackRoleAssignments["Stack00Reader"] = new UserNamespaceRoleAssignment
+        // Create UserTopLevelRoleAssignments for testing (one in Org "0", one in Org "1" for cross-org isolation)
+        var topLevel00User = CreateUser("topLevel00-user@test.com", Organizations["0"].Id);
+        dbContext.Users.Add(topLevel00User);
+        dbContext.OrganizationUsers.Add(CreateOrganizationUser(topLevel00User.Id, Organizations["0"].Id));
+        UserTopLevelRoleAssignments["TopLevel00Reader"] = new UserNamespaceRoleAssignment
         {
             Id = Guid.NewGuid(),
             OrganizationId = Organizations["0"].Id,
-            NamespaceId = Stacks["00"].Id,
-            UserId = stack00User.Id,
+            NamespaceId = TopLevels["00"].Id,
+            UserId = topLevel00User.Id,
             RoleName = NamespaceRole.Reader
         };
-        dbContext.UserNamespaceRoleAssignments.Add(UserStackRoleAssignments["Stack00Reader"]);
+        dbContext.UserNamespaceRoleAssignments.Add(UserTopLevelRoleAssignments["TopLevel00Reader"]);
 
-        var stack10User = CreateUser("stack10-user@test.com", Organizations["1"].Id);
-        dbContext.Users.Add(stack10User);
-        dbContext.OrganizationUsers.Add(CreateOrganizationUser(stack10User.Id, Organizations["1"].Id));
-        UserStackRoleAssignments["Stack10Reader"] = new UserNamespaceRoleAssignment
+        var topLevel10User = CreateUser("topLevel10-user@test.com", Organizations["1"].Id);
+        dbContext.Users.Add(topLevel10User);
+        dbContext.OrganizationUsers.Add(CreateOrganizationUser(topLevel10User.Id, Organizations["1"].Id));
+        UserTopLevelRoleAssignments["TopLevel10Reader"] = new UserNamespaceRoleAssignment
         {
             Id = Guid.NewGuid(),
             OrganizationId = Organizations["1"].Id,
-            NamespaceId = Stacks["10"].Id,
-            UserId = stack10User.Id,
+            NamespaceId = TopLevels["10"].Id,
+            UserId = topLevel10User.Id,
             RoleName = NamespaceRole.Reader
         };
-        dbContext.UserNamespaceRoleAssignments.Add(UserStackRoleAssignments["Stack10Reader"]);
+        dbContext.UserNamespaceRoleAssignments.Add(UserTopLevelRoleAssignments["TopLevel10Reader"]);
 
         // Create UserNamespaceRoleAssignments for testing (one in Org "0", one in Org "1" for cross-org isolation)
         var namespace000User = CreateUser("namespace000-user@test.com", Organizations["0"].Id);
@@ -576,10 +576,10 @@ public class Fixture : IAsyncLifetime
         // Seed orphaned job cleanup test data
         SeedOrphanedJobTestData(dbContext);
 
-        // A stack of its own for each test class that attaches children to Modules. Sharing is
+        // A top-level Namespace of its own for each test class that attaches children to Modules. Sharing is
         // fine while nothing mutates; adding or removing children is a mutation, so those classes
         // cannot share a tree with each other or with the Modules the read-only tests assert on.
-        CreateProbeTestStacks(dbContext);
+        CreateProbeTestTopLevels(dbContext);
 
         await dbContext.SaveChangesAsync();
     }
@@ -949,17 +949,17 @@ public class Fixture : IAsyncLifetime
     /// Tier B (RoleResolution) seed — creates one direct-User per scope-role-Reader per scope row
     /// in Org "0". Only Reader is seeded; Tier B tests visibility, which the minimal sufficient
     /// role grants. The scope tree mirrors the binary-tree hierarchy:
-    ///   Stack00 / Stack01 (sibling) → Namespace000 / Namespace001 (sibling) → Module0000 / Module0001 (sibling).
+    ///   TopLevel00 / TopLevel01 (sibling) → Namespace000 / Namespace001 (sibling) → Module0000 / Module0001 (sibling).
     /// </summary>
     private void CreateScopeReaderPrincipals_Org0(SnapCdDbContext dbContext)
     {
         var org = Organizations["0"];
 
-        // StackReader on Stack00 + Stack01
-        SeedStackReader(dbContext, org.Id, Stacks["00"].Id, "Stack00.Reader");
-        SeedStackReader(dbContext, org.Id, Stacks["01"].Id, "Stack01.Reader");
+        // Reader on TopLevel00 + TopLevel01
+        SeedTopLevelReader(dbContext, org.Id, TopLevels["00"].Id, "TopLevel00.Reader");
+        SeedTopLevelReader(dbContext, org.Id, TopLevels["01"].Id, "TopLevel01.Reader");
 
-        // NamespaceReader on Namespace000 + Namespace001 (siblings under Stack00)
+        // NamespaceReader on Namespace000 + Namespace001 (siblings under TopLevel00)
         SeedNamespaceReader(dbContext, org.Id, Namespaces["000"].Id, "Namespace000.Reader");
         SeedNamespaceReader(dbContext, org.Id, Namespaces["001"].Id, "Namespace001.Reader");
 
@@ -967,21 +967,21 @@ public class Fixture : IAsyncLifetime
         SeedModuleReader(dbContext, org.Id, Modules["0000"].Id, "Module0000.Reader");
         SeedModuleReader(dbContext, org.Id, Modules["0001"].Id, "Module0001.Reader");
 
-        // MetadataReader at each scope level, for the metadata-read tests. Stack00 and its
-        // sibling Stack01 so a grant on one can be shown not to reach the other.
-        SeedStackMetadataReader(dbContext, org.Id, Stacks["00"].Id, "Stack00.MetadataReader");
+        // MetadataReader at each scope level, for the metadata-read tests. TopLevel00 and its
+        // sibling TopLevel01 so a grant on one can be shown not to reach the other.
+        SeedTopLevelMetadataReader(dbContext, org.Id, TopLevels["00"].Id, "TopLevel00.MetadataReader");
         SeedNamespaceMetadataReader(dbContext, org.Id, Namespaces["000"].Id, "Namespace000.MetadataReader");
         SeedModuleMetadataReader(dbContext, org.Id, Modules["0000"].Id, "Module0000.MetadataReader");
-        SeedOrganizationStackMetadataReader(dbContext, org.Id, "Org.StackMetadataReader");
+        SeedOrganizationTopLevelMetadataReader(dbContext, org.Id, "Org.StackMetadataReader");
         SeedOrganizationIdentityAccessMetadataReader(dbContext, org.Id, "Org.IdentityAccessMetadataReader");
-        SeedStackOwnerForDerivation(dbContext, org.Id, Stacks["00"].Id, "Stack00.OwnerForDerivation");
+        SeedTopLevelOwnerForDerivation(dbContext, org.Id, TopLevels["00"].Id, "TopLevel00.OwnerForDerivation");
     }
 
     /// <summary>
-    /// Holds Owner on a Stack and nothing at organization level, so the only way they can read
+    /// Holds Owner on a top-level Namespace and nothing at organization level, so the only way they can read
     /// principal metadata is the derivation.
     /// </summary>
-    private void SeedStackOwnerForDerivation(SnapCdDbContext dbContext, Guid orgId, Guid stackId, string key)
+    private void SeedTopLevelOwnerForDerivation(SnapCdDbContext dbContext, Guid orgId, Guid topLevelId, string key)
     {
         var user = CreateUser($"{key.ToLower()}@test.com", orgId);
         dbContext.Users.Add(user);
@@ -990,14 +990,14 @@ public class Fixture : IAsyncLifetime
         {
             Id = Guid.NewGuid(),
             OrganizationId = orgId,
-            NamespaceId = stackId,
+            NamespaceId = topLevelId,
             UserId = user.Id,
             RoleName = NamespaceRole.Owner
         });
         ScopeReaderUsers[key] = user;
     }
 
-    private void SeedStackMetadataReader(SnapCdDbContext dbContext, Guid orgId, Guid stackId, string key)
+    private void SeedTopLevelMetadataReader(SnapCdDbContext dbContext, Guid orgId, Guid topLevelId, string key)
     {
         var user = CreateUser($"{key.ToLower()}@test.com", orgId);
         dbContext.Users.Add(user);
@@ -1006,7 +1006,7 @@ public class Fixture : IAsyncLifetime
         {
             Id = Guid.NewGuid(),
             OrganizationId = orgId,
-            NamespaceId = stackId,
+            NamespaceId = topLevelId,
             UserId = user.Id,
             RoleName = NamespaceRole.MetadataReader
         });
@@ -1045,7 +1045,7 @@ public class Fixture : IAsyncLifetime
         ScopeReaderUsers[key] = user;
     }
 
-    private void SeedOrganizationStackMetadataReader(SnapCdDbContext dbContext, Guid orgId, string key)
+    private void SeedOrganizationTopLevelMetadataReader(SnapCdDbContext dbContext, Guid orgId, string key)
     {
         var user = CreateUser($"{key.ToLower()}@test.com", orgId);
         dbContext.Users.Add(user);
@@ -1075,7 +1075,7 @@ public class Fixture : IAsyncLifetime
         ScopeReaderUsers[key] = user;
     }
 
-    private void SeedStackReader(SnapCdDbContext dbContext, Guid orgId, Guid stackId, string key)
+    private void SeedTopLevelReader(SnapCdDbContext dbContext, Guid orgId, Guid topLevelId, string key)
     {
         var user = CreateUser($"{key.ToLower()}@test.com", orgId);
         dbContext.Users.Add(user);
@@ -1084,7 +1084,7 @@ public class Fixture : IAsyncLifetime
         {
             Id = Guid.NewGuid(),
             OrganizationId = orgId,
-            NamespaceId = stackId,
+            NamespaceId = topLevelId,
             UserId = user.Id,
             RoleName = NamespaceRole.Reader
         });
@@ -1126,7 +1126,7 @@ public class Fixture : IAsyncLifetime
     /// <summary>
     /// Tier B (RoleResolution) seed for Agent / Runner / Integration chains. Creates:
     ///   Org0 - Agent0 + Agent0Sibling + their AgentModuleSupplies + RunnerModuleSupply0Sibling,
-    ///         and one Integration supplied at each of module, namespace and stack level.
+    ///         and one Integration supplied at each of module, namespace and top-level Namespace level.
     ///   Org1 - Agent1 (for cross-org sweep tests).
     ///   AgentRole.Reader and Sibling Users on each Agent and Runner so the visibility-by-scope tests
     ///   have all the principals they need.
@@ -1136,7 +1136,7 @@ public class Fixture : IAsyncLifetime
     ///   RunnerModuleSupplies["0Sibling"] (Runner0Sibling -> Module0001); Runner0 -> Module0000 comes
     ///   from CreateRunnerRolePrincipals_Org0.
     ///   Integrations["Module"] -> Module0000, ["ModuleSibling"] -> Module0001, ["Namespace"] -> Namespace000,
-    ///   ["Stack"] -> Stack00, ["AllModules"] (IsSuppliedToAllModules), ["Unsupplied"] (supplied nowhere)
+    ///   ["TopLevel"] -> TopLevel00, ["AllModules"] (IsSuppliedToAllModules), ["Unsupplied"] (supplied nowhere)
     ///   ScopeReaderUsers["Agent0.Reader"], ["Agent0Sibling.Reader"], ["Runner0Sibling.Reader"]
     /// </summary>
     private void CreateAgentRunnerScopeEntities(SnapCdDbContext dbContext)
@@ -1236,7 +1236,7 @@ public class Fixture : IAsyncLifetime
         SeedAgentReader(dbContext, org0.Id, Agents["0Sibling"].Id, "Agent0Sibling.Reader");
 
         // ---- Integrations, one supplied at each scope level ----
-        // Module, Namespace and Stack each get their own integration, so a role at one level can be
+        // Module, Namespace and top-level Namespace each get their own integration, so a role at one level can be
         // shown to reach what is supplied there and not what is supplied at a sibling of that level.
         Integrations["Module"] = new Integration
         {
@@ -1265,11 +1265,11 @@ public class Fixture : IAsyncLifetime
             Enabled = true,
             IsSuppliedToAllModules = false
         };
-        Integrations["Stack"] = new Integration
+        Integrations["TopLevel"] = new Integration
         {
             Id = Guid.NewGuid(),
             OrganizationId = org0.Id,
-            Name = "IntegrationOnStack00",
+            Name = "IntegrationOnTopLevel00",
             IntegrationType = IntegrationType.Slack,
             Enabled = true,
             IsSuppliedToAllModules = false
@@ -1319,15 +1319,15 @@ public class Fixture : IAsyncLifetime
         };
         dbContext.IntegrationNamespaceSupplies.AddRange(IntegrationNamespaceSupplies.Values);
 
-        IntegrationStackSupplies["Stack"] = new IntegrationNamespaceSupply
+        IntegrationTopLevelSupplies["TopLevel"] = new IntegrationNamespaceSupply
         {
             Id = Guid.NewGuid(),
             OrganizationId = org0.Id,
-            IntegrationId = Integrations["Stack"].Id,
-            NamespaceId = Stacks["00"].Id,
+            IntegrationId = Integrations["TopLevel"].Id,
+            NamespaceId = TopLevels["00"].Id,
             InheritedByDescendants = true
         };
-        dbContext.IntegrationNamespaceSupplies.AddRange(IntegrationStackSupplies.Values);
+        dbContext.IntegrationNamespaceSupplies.AddRange(IntegrationTopLevelSupplies.Values);
 
         // ---- Missions at each scope, owned by Agent0 ----
         // Used by MissionCrossScope_RoleResolutionTests to verify both scope-side and agent-side
@@ -1342,16 +1342,16 @@ public class Fixture : IAsyncLifetime
         };
         dbContext.OrganizationMissions.Add(OrganizationMissions["0"]);
 
-        StackMissions["0"] = new Entities.Definition.Missions.NamespaceMission
+        TopLevelMissions["0"] = new Entities.Definition.Missions.NamespaceMission
         {
             Id = Guid.NewGuid(),
             OrganizationId = org0.Id,
             AgentId = Agents["0"].Id,
-            NamespaceId = Stacks["00"].Id,
+            NamespaceId = TopLevels["00"].Id,
             MissionType = MissionType.AutoDiagnose,
             IsDisabled = false
         };
-        dbContext.NamespaceMissions.Add(StackMissions["0"]);
+        dbContext.NamespaceMissions.Add(TopLevelMissions["0"]);
 
         NamespaceMissions["0"] = new Entities.Definition.Missions.NamespaceMission
         {
@@ -1424,11 +1424,11 @@ public class Fixture : IAsyncLifetime
     {
         var org0 = Organizations["0"];
 
-        // Stack_SmokeTests: dedicated Update + Delete Stack rows in Org0.
-        SmokeStacks["Stack_SmokeTests_UpdateCan"] = CreateTestStack("Stack_SmokeTests_UpdateCan", org0.Id, dbContext);
-        SmokeStacks["Stack_SmokeTests_DeleteCan"] = CreateTestStack("Stack_SmokeTests_DeleteCan", org0.Id, dbContext);
+        // TopLevel_SmokeTests: dedicated Update + Delete top-level Namespace rows in Org0.
+        SmokeTopLevels["TopLevel_SmokeTests_UpdateCan"] = CreateTestTopLevel("TopLevel_SmokeTests_UpdateCan", org0.Id, dbContext);
+        SmokeTopLevels["TopLevel_SmokeTests_DeleteCan"] = CreateTestTopLevel("TopLevel_SmokeTests_DeleteCan", org0.Id, dbContext);
 
-        // Namespace_SmokeTests: dedicated under Stack00.
+        // Namespace_SmokeTests: dedicated under TopLevel00.
         SmokeNamespaces["Namespace_SmokeTests_UpdateCan"] = CreateTestNamespace("Namespace_SmokeTests_UpdateCan", "00", dbContext);
         SmokeNamespaces["Namespace_SmokeTests_DeleteCan"] = CreateTestNamespace("Namespace_SmokeTests_DeleteCan", "00", dbContext);
 
@@ -1654,10 +1654,10 @@ public class Fixture : IAsyncLifetime
 
 
     /// <summary>
-    /// One stack, namespace and three modules per test class that attaches probe children.
+    /// One top-level Namespace, namespace and three modules per test class that attaches probe children.
     /// Keyed by class name so a reader can see which tree belongs to which test.
     /// </summary>
-    private void CreateProbeTestStacks(SnapCdDbContext dbContext)
+    private void CreateProbeTestTopLevels(SnapCdDbContext dbContext)
     {
         string[] owners =
         [
@@ -1666,11 +1666,11 @@ public class Fixture : IAsyncLifetime
 
         foreach (var owner in owners)
         {
-            var stack = CreateStack($"Stack{owner}", Organizations["0"].Id);
-            Stacks[owner] = stack;
-            dbContext.Namespaces.Add(stack);
+            var topLevel = CreateTopLevel($"TopLevel{owner}", Organizations["0"].Id);
+            TopLevels[owner] = topLevel;
+            dbContext.Namespaces.Add(topLevel);
 
-            var ns = CreateNamespace($"Namespace{owner}", stack.Id, Organizations["0"].Id);
+            var ns = CreateNamespace($"Namespace{owner}", topLevel.Id, Organizations["0"].Id);
             Namespaces[owner] = ns;
             dbContext.Namespaces.Add(ns);
 
@@ -1693,7 +1693,7 @@ public class Fixture : IAsyncLifetime
         }
     }
 
-    private Namespace CreateStack(string name, Guid organizationId)
+    private Namespace CreateTopLevel(string name, Guid organizationId)
     {
         return new Namespace
         {
@@ -1704,13 +1704,13 @@ public class Fixture : IAsyncLifetime
         };
     }
 
-    private Namespace CreateNamespace(string name, Guid stackId, Guid organizationId)
+    private Namespace CreateNamespace(string name, Guid topLevelId, Guid organizationId)
     {
         return new Namespace
         {
             Id = Guid.NewGuid(),
             Name = name,
-            ParentNamespaceId = stackId,
+            ParentNamespaceId = topLevelId,
             OrganizationId = organizationId,
             CreatedDateTime = DateTime.UtcNow
         };
@@ -1827,13 +1827,13 @@ public class Fixture : IAsyncLifetime
         };
     }
 
-    private NamespaceSecret CreateStackSecret(string name, Guid stackId, Guid organizationId)
+    private NamespaceSecret CreateTopLevelSecret(string name, Guid topLevelId, Guid organizationId)
     {
         return new NamespaceSecret
         {
             Id = Guid.NewGuid(),
             Name = name,
-            NamespaceId = stackId,
+            NamespaceId = topLevelId,
             OrganizationId = organizationId
         };
     }
@@ -1912,24 +1912,24 @@ public class Fixture : IAsyncLifetime
     }
 
     /// <summary>
-    /// Creates a test stack for use in Update/Delete tests.
-    /// The stack is added to the dbContext but NOT saved yet.
+    /// Creates a test top-level Namespace for use in Update/Delete tests.
+    /// The top-level Namespace is added to the dbContext but NOT saved yet.
     /// </summary>
-    public Namespace CreateTestStack(string name, Guid organizationId, SnapCdDbContext dbContext)
+    public Namespace CreateTestTopLevel(string name, Guid organizationId, SnapCdDbContext dbContext)
     {
-        var stack = CreateStack(name, organizationId);
-        dbContext.Namespaces.Add(stack);
-        return stack;
+        var topLevel = CreateTopLevel(name, organizationId);
+        dbContext.Namespaces.Add(topLevel);
+        return topLevel;
     }
 
     /// <summary>
     /// Creates a test namespace for use in Update/Delete tests.
     /// The namespace is added to the dbContext but NOT saved yet.
     /// </summary>
-    public Namespace CreateTestNamespace(string name, string stackPath, SnapCdDbContext dbContext)
+    public Namespace CreateTestNamespace(string name, string topLevelPath, SnapCdDbContext dbContext)
     {
-        var stack = Stacks[stackPath];
-        var ns = CreateNamespace(name, stack.Id, stack.OrganizationId);
+        var topLevel = TopLevels[topLevelPath];
+        var ns = CreateNamespace(name, topLevel.Id, topLevel.OrganizationId);
         dbContext.Namespaces.Add(ns);
         return ns;
     }
@@ -2014,12 +2014,12 @@ public class Fixture : IAsyncLifetime
     }
 
     /// <summary>
-    /// Creates a test secret scoped to stack for use in Update/Delete tests.
+    /// Creates a test secret scoped to top-level Namespace for use in Update/Delete tests.
     /// The secret is added to the dbContext but NOT saved yet.
     /// </summary>
-    public NamespaceSecret CreateTestStackSecret(string name, Guid stackId, Guid organizationId, SnapCdDbContext dbContext)
+    public NamespaceSecret CreateTestTopLevelSecret(string name, Guid topLevelId, Guid organizationId, SnapCdDbContext dbContext)
     {
-        var secret = CreateStackSecret(name, stackId, organizationId);
+        var secret = CreateTopLevelSecret(name, topLevelId, organizationId);
         dbContext.NamespaceSecrets.Add(secret);
         return secret;
     }
@@ -2080,25 +2080,25 @@ public class Fixture : IAsyncLifetime
         return assignment;
     }
 
-    private UserNamespaceRoleAssignment CreateUserStackRoleAssignment(Guid userId, Guid stackId, Guid organizationId)
+    private UserNamespaceRoleAssignment CreateUserTopLevelRoleAssignment(Guid userId, Guid topLevelId, Guid organizationId)
     {
         return new UserNamespaceRoleAssignment
         {
             Id = Guid.NewGuid(),
             OrganizationId = organizationId,
-            NamespaceId = stackId,
+            NamespaceId = topLevelId,
             UserId = userId,
             RoleName = NamespaceRole.Reader
         };
     }
 
     /// <summary>
-    /// Creates a test user stack role assignment for use in Update/Delete tests.
+    /// Creates a test user top-level Namespace role assignment for use in Update/Delete tests.
     /// The assignment is added to the dbContext but NOT saved yet.
     /// </summary>
-    public UserNamespaceRoleAssignment CreateTestUserStackRoleAssignment(Guid userId, Guid stackId, Guid organizationId, SnapCdDbContext dbContext)
+    public UserNamespaceRoleAssignment CreateTestUserTopLevelRoleAssignment(Guid userId, Guid topLevelId, Guid organizationId, SnapCdDbContext dbContext)
     {
-        var assignment = CreateUserStackRoleAssignment(userId, stackId, organizationId);
+        var assignment = CreateUserTopLevelRoleAssignment(userId, topLevelId, organizationId);
         dbContext.UserNamespaceRoleAssignments.Add(assignment);
         return assignment;
     }

@@ -28,14 +28,14 @@ namespace SnapCd.Server.Core.Tests.Tests.Deletes;
 /// the delete for good, and a Module outlives a wave by a long way.
 ///
 /// Each delete path needs its own test, because they do not share code: a namespace delete
-/// cascades its Modules rather than deleting them through ModuleRepository, and a stack delete
+/// cascades its Modules rather than deleting them through ModuleRepository, and a top-level Namespace delete
 /// cascades its namespaces.
 ///
 /// Every test puts the Module under test on both ends of an edge - consumer of one, upstream of
 /// another - because the two foreign keys are separate constraints and a sweep that cleared only
 /// one side would pass a test that used only one.
 ///
-/// These build their own stack, namespace and modules rather than using the fixture's, because the
+/// These build their own top-level Namespace, namespace and modules rather than using the fixture's, because the
 /// test deletes them and the fixture is shared across the collection.
 /// </summary>
 [Collection("NewRoleBasedSharedFixture")]
@@ -44,7 +44,7 @@ public class SignalEdgeBlocksDeleteTests : IAsyncLifetime
     private readonly Fixture _fixture;
     private Guid _organizationId;
     private Guid _runnerId;
-    private readonly List<Guid> _stacks = [];
+    private readonly List<Guid> _topLevels = [];
     private readonly List<Guid> _waves = [];
     private readonly List<Guid> _originJobs = [];
 
@@ -62,7 +62,7 @@ public class SignalEdgeBlocksDeleteTests : IAsyncLifetime
         await using var db = _fixture.CreateDbContext();
 
         var namespaceIds = await db.Namespaces
-            .Where(n => n.ParentNamespaceId != null && _stacks.Contains(n.ParentNamespaceId.Value)).Select(n => n.Id).ToListAsync();
+            .Where(n => n.ParentNamespaceId != null && _topLevels.Contains(n.ParentNamespaceId.Value)).Select(n => n.Id).ToListAsync();
         var moduleIds = await db.Modules
             .Where(m => namespaceIds.Contains(m.NamespaceId)).Select(m => m.Id).ToListAsync();
 
@@ -75,7 +75,7 @@ public class SignalEdgeBlocksDeleteTests : IAsyncLifetime
         await db.Set<ModuleSaga>().Where(s => moduleIds.Contains(s.CorrelationId)).ExecuteDeleteAsync();
 
         await db.Namespaces.Where(n => namespaceIds.Contains(n.Id)).ExecuteDeleteAsync();
-        await db.Namespaces.Where(s => _stacks.Contains(s.Id)).ExecuteDeleteAsync();
+        await db.Namespaces.Where(s => _topLevels.Contains(s.Id)).ExecuteDeleteAsync();
     }
 
     [Fact]
@@ -255,18 +255,18 @@ public class SignalEdgeBlocksDeleteTests : IAsyncLifetime
     }
 
     /// <summary>
-    /// The participant is in a second Namespace of the same Stack, so the wave it answered
+    /// The participant is in a second Namespace of the same top-level Namespace, so the wave it answered
     /// survives its delete. That is the case the restriction exists for: within one Namespace the
     /// wave's own origin cascades and takes the sets regardless.
     ///
-    /// A Stack has no equivalent case, because the consumer lookup only pairs Modules sharing a
-    /// Stack, so a wave never reaches outside one.
+    /// A top-level Namespace has no equivalent case, because the consumer lookup only pairs Modules sharing a
+    /// top-level Namespace, so a wave never reaches outside one.
     /// </summary>
     [Fact]
     public async Task A_Namespace_Holding_A_Module_That_Reported_In_Another_Namespaces_Wave_Deletes()
     {
         var h = await SeedHierarchy();
-        var participant = await AddModuleInNewNamespace(h.StackId);
+        var participant = await AddModuleInNewNamespace(h.TopLevelId);
 
         var waveId = await SeedWaveWithEdges(h);
         await SeedSets(waveId, participant.ModuleId);
@@ -294,14 +294,14 @@ public class SignalEdgeBlocksDeleteTests : IAsyncLifetime
         await AssertNoSetsFor(h.MiddleId);
     }
 
-    /// <summary>A second Namespace in the same Stack, holding one Module.</summary>
-    private async Task<(Guid NamespaceId, Guid ModuleId)> AddModuleInNewNamespace(Guid stackId)
+    /// <summary>A second Namespace in the same top-level Namespace, holding one Module.</summary>
+    private async Task<(Guid NamespaceId, Guid ModuleId)> AddModuleInNewNamespace(Guid topLevelId)
     {
         var suffix = Guid.NewGuid().ToString("N")[..8];
 
         var ns = new Namespace
         {
-            Id = Guid.NewGuid(), Name = $"edge-ns2-{suffix}", ParentNamespaceId = stackId,
+            Id = Guid.NewGuid(), Name = $"edge-ns2-{suffix}", ParentNamespaceId = topLevelId,
             OrganizationId = _organizationId, CreatedDateTime = DateTime.UtcNow
         };
 
@@ -383,22 +383,22 @@ public class SignalEdgeBlocksDeleteTests : IAsyncLifetime
         await db.SaveChangesAsync();
     }
 
-    private record Hierarchy(Guid StackId, Guid NamespaceId, Guid UpstreamId, Guid MiddleId, Guid DownstreamId);
+    private record Hierarchy(Guid TopLevelId, Guid NamespaceId, Guid UpstreamId, Guid MiddleId, Guid DownstreamId);
 
     private async Task<Hierarchy> SeedHierarchy()
     {
         var suffix = Guid.NewGuid().ToString("N")[..8];
 
-        var stack = new Namespace
+        var topLevel = new Namespace
         {
-            Id = Guid.NewGuid(), Name = $"edge-stack-{suffix}",
+            Id = Guid.NewGuid(), Name = $"edge-topLevel-{suffix}",
             OrganizationId = _organizationId, CreatedDateTime = DateTime.UtcNow
         };
-        _stacks.Add(stack.Id);
+        _topLevels.Add(topLevel.Id);
 
         var ns = new Namespace
         {
-            Id = Guid.NewGuid(), Name = $"edge-ns-{suffix}", ParentNamespaceId = stack.Id,
+            Id = Guid.NewGuid(), Name = $"edge-ns-{suffix}", ParentNamespaceId = topLevel.Id,
             OrganizationId = _organizationId, CreatedDateTime = DateTime.UtcNow
         };
 
@@ -407,12 +407,12 @@ public class SignalEdgeBlocksDeleteTests : IAsyncLifetime
         var downstream = NewModule($"edge-down-{suffix}", ns.Id);
 
         await using var db = _fixture.CreateDbContext();
-        db.Namespaces.Add(stack);
+        db.Namespaces.Add(topLevel);
         db.Namespaces.Add(ns);
         db.Modules.AddRange(upstream, middle, downstream);
         await db.SaveChangesAsync();
 
-        return new Hierarchy(stack.Id, ns.Id, upstream.Id, middle.Id, downstream.Id);
+        return new Hierarchy(topLevel.Id, ns.Id, upstream.Id, middle.Id, downstream.Id);
     }
 
     private Module NewModule(string name, Guid namespaceId)

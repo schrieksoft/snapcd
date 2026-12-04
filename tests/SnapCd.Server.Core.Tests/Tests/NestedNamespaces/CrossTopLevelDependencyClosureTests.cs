@@ -16,7 +16,7 @@ namespace SnapCd.Server.Core.Tests.Tests.NestedNamespaces;
 /// The gate orders jobs from the dependency closure, so a reference that resolves has to be in it.
 /// </summary>
 [Collection("NewRoleBasedSharedFixture")]
-public class CrossStackDependencyClosureTests(Fixture fixture) : IAsyncLifetime
+public class CrossTopLevelDependencyClosureTests(Fixture fixture) : IAsyncLifetime
 {
     private const byte ApplyOrder = 1;
     private const byte DestroyOrder = 2;
@@ -32,18 +32,18 @@ public class CrossStackDependencyClosureTests(Fixture fixture) : IAsyncLifetime
     public async Task DisposeAsync() => await _scenario.DisposeAsync();
 
     [Fact]
-    public async Task A_reference_within_one_stack_is_in_the_closure_in_both_orders()
+    public async Task A_reference_within_one_topLevel_is_in_the_closure_in_both_orders()
     {
-        var (consumer, producer) = await Reference(consumerStack: "00", producerStack: "00");
+        var (consumer, producer) = await Reference(consumerTopLevel: "00", producerTopLevel: "00");
 
         Assert.True(await InClosure(ApplyOrder, root: consumer, consumer, producer));
         Assert.True(await InClosure(DestroyOrder, root: producer, consumer, producer));
     }
 
     [Fact]
-    public async Task A_reference_across_two_stacks_is_a_direct_edge()
+    public async Task A_reference_across_two_topLevels_is_a_direct_edge()
     {
-        var (consumer, producer) = await Reference(consumerStack: "01", producerStack: "00");
+        var (consumer, producer) = await Reference(consumerTopLevel: "01", producerTopLevel: "00");
 
         await using var db = fixture.CreateDbContext();
         Assert.True(await db.DependencyEdges.AnyAsync(
@@ -51,25 +51,25 @@ public class CrossStackDependencyClosureTests(Fixture fixture) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task A_reference_across_two_stacks_is_in_the_closure_in_apply_order()
+    public async Task A_reference_across_two_topLevels_is_in_the_closure_in_apply_order()
     {
-        var (consumer, producer) = await Reference(consumerStack: "01", producerStack: "00");
+        var (consumer, producer) = await Reference(consumerTopLevel: "01", producerTopLevel: "00");
 
         Assert.True(await InClosure(ApplyOrder, root: consumer, consumer, producer));
     }
 
     [Fact]
-    public async Task A_reference_across_two_stacks_is_in_the_closure_in_destroy_order()
+    public async Task A_reference_across_two_topLevels_is_in_the_closure_in_destroy_order()
     {
-        var (consumer, producer) = await Reference(consumerStack: "01", producerStack: "00");
+        var (consumer, producer) = await Reference(consumerTopLevel: "01", producerTopLevel: "00");
 
         Assert.True(await InClosure(DestroyOrder, root: producer, consumer, producer));
     }
 
-    private async Task<(Guid Consumer, Guid Producer)> Reference(string consumerStack, string producerStack)
+    private async Task<(Guid Consumer, Guid Producer)> Reference(string consumerTopLevel, string producerTopLevel)
     {
-        var producerNamespace = await _scenario.AddNamespace(fixture.Stacks[producerStack].Id);
-        var consumerNamespace = await _scenario.AddNamespace(fixture.Stacks[consumerStack].Id);
+        var producerNamespace = await _scenario.AddNamespace(fixture.TopLevels[producerTopLevel].Id);
+        var consumerNamespace = await _scenario.AddNamespace(fixture.TopLevels[consumerTopLevel].Id);
         var producer = await _scenario.AddModule(producerNamespace.Id);
         var consumer = await _scenario.AddModule(consumerNamespace.Id);
 

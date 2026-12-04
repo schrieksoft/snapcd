@@ -65,7 +65,7 @@ public class PrincipalMetadataReadTests : IAsyncLifetime
     [Fact]
     public async Task UserMetadataIdIsTheUserIdARoleAssignmentReferences()
     {
-        var expected = _fixture.ScopeReaderUsers["Stack00.Reader"].Id;
+        var expected = _fixture.ScopeReaderUsers["TopLevel00.Reader"].Id;
 
         var listed = await UserRepo(_readerId).ListMetadata(_organizationId);
         var resolved = listed.Single(u => u.Id == expected);
@@ -78,7 +78,7 @@ public class PrincipalMetadataReadTests : IAsyncLifetime
     [Fact]
     public async Task UserMetadataResolvesByUsername()
     {
-        var expected = _fixture.ScopeReaderUsers["Stack00.Reader"];
+        var expected = _fixture.ScopeReaderUsers["TopLevel00.Reader"];
 
         var resolved = await UserRepo(_readerId).GetMetadataByUsername(expected.Email!, _organizationId);
 
@@ -98,7 +98,7 @@ public class PrincipalMetadataReadTests : IAsyncLifetime
 
         await Assert.ThrowsAsync<PrincipalNotAuthorizedException>(
             () => UserRepo(_noRoleId).GetMetadataByUsername(
-                _fixture.ScopeReaderUsers["Stack00.Reader"].Email!, _organizationId));
+                _fixture.ScopeReaderUsers["TopLevel00.Reader"].Email!, _organizationId));
     }
 
     [Fact]
@@ -148,29 +148,29 @@ public class PrincipalMetadataReadTests : IAsyncLifetime
     }
 
     /// <summary>
-    /// A stack owner holds nothing at organization level, so the only thing that can let them read
-    /// principal metadata is the role derived from the stack role they do hold.
+    /// A top-level Namespace owner holds nothing at organization level, so the only thing that can let them read
+    /// principal metadata is the role derived from the top-level Namespace role they do hold.
     /// </summary>
     [Fact]
-    public async Task AStackOwnerResolvesPrincipalsWithoutAnOrganizationRole()
+    public async Task ATopLevelOwnerResolvesPrincipalsWithoutAnOrganizationRole()
     {
-        var stackOwnerId = _fixture.ScopeReaderUsers["Stack00.OwnerForDerivation"].Id;
+        var topLevelOwnerId = _fixture.ScopeReaderUsers["TopLevel00.OwnerForDerivation"].Id;
 
         Assert.Empty(await _dbContext.UserOrganizationRoleAssignments
-            .Where(ra => ra.UserId == stackOwnerId && ra.OrganizationId == _organizationId)
+            .Where(ra => ra.UserId == topLevelOwnerId && ra.OrganizationId == _organizationId)
             .ToListAsync());
 
-        Assert.NotEmpty(await UserRepo(stackOwnerId).ListMetadata(_organizationId));
-        Assert.NotEmpty(await ServicePrincipalRepo(stackOwnerId).ListMetadata(_organizationId));
+        Assert.NotEmpty(await UserRepo(topLevelOwnerId).ListMetadata(_organizationId));
+        Assert.NotEmpty(await ServicePrincipalRepo(topLevelOwnerId).ListMetadata(_organizationId));
     }
 
     [Fact]
     public async Task TheDerivedRoleIsRecordedSeparatelyFromGrantedOnes()
     {
-        var stackOwnerId = _fixture.ScopeReaderUsers["Stack00.OwnerForDerivation"].Id;
+        var topLevelOwnerId = _fixture.ScopeReaderUsers["TopLevel00.OwnerForDerivation"].Id;
 
         var derived = await _dbContext.DerivedOrganizationRoleAssignments
-            .Where(d => d.PrincipalId == stackOwnerId && d.OrganizationId == _organizationId)
+            .Where(d => d.PrincipalId == topLevelOwnerId && d.OrganizationId == _organizationId)
             .ToListAsync();
 
         Assert.Single(derived);
@@ -183,7 +183,7 @@ public class PrincipalMetadataReadTests : IAsyncLifetime
     [Fact]
     public async Task AReaderResolvesNothing()
     {
-        var readerId = _fixture.ScopeReaderUsers["Stack00.MetadataReader"].Id;
+        var readerId = _fixture.ScopeReaderUsers["TopLevel00.MetadataReader"].Id;
 
         Assert.Empty(await _dbContext.DerivedOrganizationRoleAssignments
             .Where(d => d.PrincipalId == readerId && d.OrganizationId == _organizationId)

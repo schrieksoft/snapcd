@@ -43,7 +43,7 @@ public class NestingPermissionTests(Fixture fixture) : IAsyncLifetime
             {
                 Id = Guid.NewGuid(),
                 OrganizationId = _scenario.OrganizationId,
-                NamespaceId = fixture.Stacks["01"].Id,
+                NamespaceId = fixture.TopLevels["01"].Id,
                 UserId = user.Id,
                 RoleName = NamespaceRole.NestedNamespaceCreator
             });

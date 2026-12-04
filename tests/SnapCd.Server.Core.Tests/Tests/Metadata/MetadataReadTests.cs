@@ -47,31 +47,31 @@ public class MetadataReadTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task StackMetadataReader_Resolves_Its_Own_Stack()
+    public async Task TopLevelMetadataReader_Resolves_Its_Own_TopLevel()
     {
-        var ids = await StackMetadataIds("Stack00.MetadataReader");
-        Assert.Contains(_fixture.Stacks["00"].Id, ids);
+        var ids = await TopLevelMetadataIds("TopLevel00.MetadataReader");
+        Assert.Contains(_fixture.TopLevels["00"].Id, ids);
     }
 
     [Fact]
-    public async Task StackMetadataReader_Does_Not_Resolve_A_Sibling_Stack()
+    public async Task TopLevelMetadataReader_Does_Not_Resolve_A_Sibling_TopLevel()
     {
-        var ids = await StackMetadataIds("Stack00.MetadataReader");
-        Assert.DoesNotContain(_fixture.Stacks["01"].Id, ids);
+        var ids = await TopLevelMetadataIds("TopLevel00.MetadataReader");
+        Assert.DoesNotContain(_fixture.TopLevels["01"].Id, ids);
     }
 
     [Fact]
-    public async Task StackMetadataReader_Cannot_Read_The_Stack_Itself()
+    public async Task TopLevelMetadataReader_Cannot_Read_The_TopLevel_Itself()
     {
-        var user = _fixture.ScopeReaderUsers["Stack00.MetadataReader"];
-        Assert.False(StackRepo(user.Id).CanRead(_fixture.Stacks["00"].Id, _organizationId));
+        var user = _fixture.ScopeReaderUsers["TopLevel00.MetadataReader"];
+        Assert.False(TopLevelRepo(user.Id).CanRead(_fixture.TopLevels["00"].Id, _organizationId));
     }
 
     [Fact]
-    public async Task StackMetadataReader_Reaches_Namespaces_And_Modules_Below_It()
+    public async Task TopLevelMetadataReader_Reaches_Namespaces_And_Modules_Below_It()
     {
-        var namespaceIds = await NamespaceMetadataIds("Stack00.MetadataReader");
-        var moduleIds = await ModuleMetadataIds("Stack00.MetadataReader");
+        var namespaceIds = await NamespaceMetadataIds("TopLevel00.MetadataReader");
+        var moduleIds = await ModuleMetadataIds("TopLevel00.MetadataReader");
 
         Assert.Contains(_fixture.Namespaces["000"].Id, namespaceIds);
         Assert.Contains(_fixture.Modules["0000"].Id, moduleIds);
@@ -106,27 +106,27 @@ public class MetadataReadTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task OrganizationStackMetadataReader_Resolves_Every_Stack()
+    public async Task OrganizationTopLevelMetadataReader_Resolves_Every_TopLevel()
     {
-        var ids = await StackMetadataIds("Org.StackMetadataReader");
+        var ids = await TopLevelMetadataIds("Org.StackMetadataReader");
 
-        Assert.Contains(_fixture.Stacks["00"].Id, ids);
-        Assert.Contains(_fixture.Stacks["01"].Id, ids);
+        Assert.Contains(_fixture.TopLevels["00"].Id, ids);
+        Assert.Contains(_fixture.TopLevels["01"].Id, ids);
     }
 
     [Fact]
-    public async Task OrganizationStackMetadataReader_Cannot_Read_A_Stack()
+    public async Task OrganizationTopLevelMetadataReader_Cannot_Read_A_TopLevel()
     {
         var user = _fixture.ScopeReaderUsers["Org.StackMetadataReader"];
-        Assert.False(StackRepo(user.Id).CanRead(_fixture.Stacks["00"].Id, _organizationId));
+        Assert.False(TopLevelRepo(user.Id).CanRead(_fixture.TopLevels["00"].Id, _organizationId));
     }
 
     // Read implies metadata read, so an ordinary Reader must still resolve metadata.
     [Fact]
     public async Task A_Full_Reader_Also_Resolves_Metadata()
     {
-        var ids = await StackMetadataIds("Stack00.Reader");
-        Assert.Contains(_fixture.Stacks["00"].Id, ids);
+        var ids = await TopLevelMetadataIds("TopLevel00.Reader");
+        Assert.Contains(_fixture.TopLevels["00"].Id, ids);
     }
 
     [Fact]
@@ -144,20 +144,20 @@ public class MetadataReadTests : IAsyncLifetime
     [Fact]
     public async Task GetMetadata_Resolves_For_A_Metadata_Reader()
     {
-        var user = _fixture.ScopeReaderUsers["Stack00.MetadataReader"];
-        var result = await StackRepo(user.Id).GetRootMetadata(_fixture.Stacks["00"].Name, _organizationId);
+        var user = _fixture.ScopeReaderUsers["TopLevel00.MetadataReader"];
+        var result = await TopLevelRepo(user.Id).GetRootMetadata(_fixture.TopLevels["00"].Name, _organizationId);
 
-        Assert.Equal(_fixture.Stacks["00"].Id, result.Id);
-        Assert.Equal(_fixture.Stacks["00"].Name, result.Name);
+        Assert.Equal(_fixture.TopLevels["00"].Id, result.Id);
+        Assert.Equal(_fixture.TopLevels["00"].Name, result.Name);
     }
 
     [Fact]
-    public async Task GetMetadata_Refuses_A_Sibling_Stack()
+    public async Task GetMetadata_Refuses_A_Sibling_TopLevel()
     {
-        var user = _fixture.ScopeReaderUsers["Stack00.MetadataReader"];
+        var user = _fixture.ScopeReaderUsers["TopLevel00.MetadataReader"];
 
         await Assert.ThrowsAsync<PrincipalNotAuthorizedException>(
-            () => StackRepo(user.Id).GetRootMetadata(_fixture.Stacks["01"].Name, _organizationId));
+            () => TopLevelRepo(user.Id).GetRootMetadata(_fixture.TopLevels["01"].Name, _organizationId));
     }
 
     // The projection is the point: what leaves the API cannot carry the full record.
@@ -175,11 +175,11 @@ public class MetadataReadTests : IAsyncLifetime
     public async Task ListMetadata_Filters_By_Search_Term()
     {
         var user = _fixture.ScopeReaderUsers["Org.StackMetadataReader"];
-        var all = await StackRepo(user.Id).ListMetadata(_organizationId);
-        var filtered = await StackRepo(user.Id).ListMetadata(_organizationId,
-            q => q.Where(x => x.Name == _fixture.Stacks["00"].Name));
+        var all = await TopLevelRepo(user.Id).ListMetadata(_organizationId);
+        var filtered = await TopLevelRepo(user.Id).ListMetadata(_organizationId,
+            q => q.Where(x => x.Name == _fixture.TopLevels["00"].Name));
 
-        Assert.Contains(_fixture.Stacks["00"].Id, filtered.Select(x => x.Id));
+        Assert.Contains(_fixture.TopLevels["00"].Id, filtered.Select(x => x.Id));
         Assert.True(filtered.Count < all.Count);
     }
 
@@ -187,9 +187,9 @@ public class MetadataReadTests : IAsyncLifetime
     public async Task ListMetadata_Respects_Paging()
     {
         var user = _fixture.ScopeReaderUsers["Org.StackMetadataReader"];
-        var firstPage = await StackRepo(user.Id).ListMetadata(_organizationId,
+        var firstPage = await TopLevelRepo(user.Id).ListMetadata(_organizationId,
             orderBy: q => q.OrderBy(x => x.Name), pageNumber: 1, pageSize: 1);
-        var secondPage = await StackRepo(user.Id).ListMetadata(_organizationId,
+        var secondPage = await TopLevelRepo(user.Id).ListMetadata(_organizationId,
             orderBy: q => q.OrderBy(x => x.Name), pageNumber: 2, pageSize: 1);
 
         Assert.Single(firstPage);
@@ -198,28 +198,28 @@ public class MetadataReadTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task ListMetadata_Excludes_A_Stack_The_Principal_Cannot_Discover()
+    public async Task ListMetadata_Excludes_A_TopLevel_The_Principal_Cannot_Discover()
     {
-        var user = _fixture.ScopeReaderUsers["Stack00.MetadataReader"];
-        var ids = (await StackRepo(user.Id).ListMetadata(_organizationId)).Select(x => x.Id).ToList();
+        var user = _fixture.ScopeReaderUsers["TopLevel00.MetadataReader"];
+        var ids = (await TopLevelRepo(user.Id).ListMetadata(_organizationId)).Select(x => x.Id).ToList();
 
-        Assert.Contains(_fixture.Stacks["00"].Id, ids);
-        Assert.DoesNotContain(_fixture.Stacks["01"].Id, ids);
+        Assert.Contains(_fixture.TopLevels["00"].Id, ids);
+        Assert.DoesNotContain(_fixture.TopLevels["01"].Id, ids);
     }
 
     [Fact]
-    public async Task GetMetadata_By_Id_Refuses_A_Stack_The_Principal_Cannot_Discover()
+    public async Task GetMetadata_By_Id_Refuses_A_TopLevel_The_Principal_Cannot_Discover()
     {
-        var user = _fixture.ScopeReaderUsers["Stack00.MetadataReader"];
+        var user = _fixture.ScopeReaderUsers["TopLevel00.MetadataReader"];
 
         await Assert.ThrowsAsync<PrincipalNotAuthorizedException>(
-            () => StackRepo(user.Id).GetMetadata(_fixture.Stacks["01"].Id, _organizationId));
+            () => TopLevelRepo(user.Id).GetMetadata(_fixture.TopLevels["01"].Id, _organizationId));
     }
 
     // Metadata read must never imply full read. Without this, a metadata map that accidentally
     // carried the read roles would satisfy every other test in this file.
     [Theory]
-    [InlineData("Stack00.MetadataReader")]
+    [InlineData("TopLevel00.MetadataReader")]
     [InlineData("Namespace000.MetadataReader")]
     [InlineData("Module0000.MetadataReader")]
     [InlineData("Org.StackMetadataReader")]
@@ -228,14 +228,14 @@ public class MetadataReadTests : IAsyncLifetime
         var user = _fixture.ScopeReaderUsers[userKey];
         var pp = _fixture.CreatePrincipalProvider(user.Id, PrincipalDiscriminator.User, _organizationId);
 
-        using var stackRepo = new NamespaceSecuredRepository(
+        using var topLevelRepo = new NamespaceSecuredRepository(
             new NamespaceRepository(_dbContext, pp, _fixture.CreateMockBus(), Options.Create(new NamespaceRepositorySettings())), pp);
         using var namespaceRepo = new NamespaceSecuredRepository(
             new NamespaceRepository(_dbContext, pp, _fixture.CreateMockBus(), Options.Create(new NamespaceRepositorySettings())), pp);
         using var moduleRepo = new ModuleSecuredRepository(
             new ModuleRepository(_dbContext, pp, _fixture.CreateMockBus(), Options.Create(new ModuleRepositorySettings())), pp);
 
-        Assert.False(stackRepo.CanRead(_fixture.Stacks["00"].Id, _organizationId));
+        Assert.False(topLevelRepo.CanRead(_fixture.TopLevels["00"].Id, _organizationId));
         Assert.False(namespaceRepo.CanRead(_fixture.Namespaces["000"].Id, _organizationId));
         Assert.False(moduleRepo.CanRead(_fixture.Modules["0000"].Id, _organizationId));
     }
@@ -244,13 +244,13 @@ public class MetadataReadTests : IAsyncLifetime
     [Fact]
     public void A_Read_Role_Grants_Both_Read_And_Metadata_Read()
     {
-        var user = _fixture.ScopeReaderUsers["Stack00.Reader"];
+        var user = _fixture.ScopeReaderUsers["TopLevel00.Reader"];
 
-        Assert.True(StackRepo(user.Id).CanRead(_fixture.Stacks["00"].Id, _organizationId));
-        Assert.True(StackRepo(user.Id).CanReadMetadata(_fixture.Stacks["00"].Id, _organizationId));
+        Assert.True(TopLevelRepo(user.Id).CanRead(_fixture.TopLevels["00"].Id, _organizationId));
+        Assert.True(TopLevelRepo(user.Id).CanReadMetadata(_fixture.TopLevels["00"].Id, _organizationId));
     }
 
-    private NamespaceSecuredRepository StackRepo(Guid principalId)
+    private NamespaceSecuredRepository TopLevelRepo(Guid principalId)
     {
         var pp = _fixture.CreatePrincipalProvider(principalId, PrincipalDiscriminator.User, _organizationId);
         return new NamespaceSecuredRepository(
@@ -258,10 +258,10 @@ public class MetadataReadTests : IAsyncLifetime
             pp);
     }
 
-    private async Task<List<Guid>> StackMetadataIds(string userKey)
+    private async Task<List<Guid>> TopLevelMetadataIds(string userKey)
     {
         var user = _fixture.ScopeReaderUsers[userKey];
-        return await StackRepo(user.Id).ReadMetadataQuery(_organizationId).Select(x => x.Id).Distinct().ToListAsync();
+        return await TopLevelRepo(user.Id).ReadMetadataQuery(_organizationId).Select(x => x.Id).Distinct().ToListAsync();
     }
 
     private async Task<List<Guid>> NamespaceMetadataIds(string userKey)

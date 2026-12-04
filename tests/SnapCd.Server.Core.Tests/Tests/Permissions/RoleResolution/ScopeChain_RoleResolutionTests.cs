@@ -18,7 +18,7 @@ namespace SnapCd.Server.Core.Tests.Tests.Permissions.RoleResolution;
 
 /// <summary>
 /// Tier B — per-family wiring verification for the scope generic bases
-/// (GenericStackChildSecuredRepository, GenericNamespaceChildSecuredRepository,
+/// (GenericNamespaceChildSecuredRepository,
 /// GenericModuleChildSecuredRepository).
 ///
 /// Each test seeds a principal holding the minimum sufficient role from one declared role family
@@ -51,71 +51,71 @@ public class ScopeChain_RoleResolutionTests : IAsyncLifetime
         return Task.CompletedTask;
     }
 
-    // ---- StackSecuredRepository: StackRole + reverse inheritance ----
+    // ---- NamespaceSecuredRepository at the top level: NamespaceRole + reverse inheritance ----
 
     [Fact]
-    public async Task Stack_StackRoles_AreWired()
+    public async Task TopLevel_TopLevelRoles_AreWired()
     {
-        // StackSecuredRepository declares StackRoles. If the join is wired, a user with
-        // StackRole.Reader on Stack00 should see Stack00 in the list.
-        var principal = _fixture.ScopeReaderUsers["Stack00.Reader"];
-        var visible = await ListStacks(principal.Id);
-        Assert.Contains(visible, s => s.Id == _fixture.Stacks["00"].Id);
+        // NamespaceSecuredRepository declares NamespaceRoles. If the join is wired, a user with
+        // NamespaceRole.Reader on TopLevel00 should see TopLevel00 in the list.
+        var principal = _fixture.ScopeReaderUsers["TopLevel00.Reader"];
+        var visible = await ListTopLevels(principal.Id);
+        Assert.Contains(visible, s => s.Id == _fixture.TopLevels["00"].Id);
     }
 
     [Fact]
-    public async Task Stack_StackRoles_DoNotLeakAcrossStacks()
+    public async Task TopLevel_TopLevelRoles_DoNotLeakAcrossTopLevels()
     {
-        // StackRole.Reader on Stack00 should NOT see Stack01.
-        var principal = _fixture.ScopeReaderUsers["Stack00.Reader"];
-        var visible = await ListStacks(principal.Id);
-        Assert.DoesNotContain(visible, s => s.Id == _fixture.Stacks["01"].Id);
+        // NamespaceRole.Reader on TopLevel00 should NOT see TopLevel01.
+        var principal = _fixture.ScopeReaderUsers["TopLevel00.Reader"];
+        var visible = await ListTopLevels(principal.Id);
+        Assert.DoesNotContain(visible, s => s.Id == _fixture.TopLevels["01"].Id);
     }
 
     [Fact]
-    public async Task Stack_ReverseInheritance_NamespaceRoleGrantsStackRead()
+    public async Task TopLevel_ReverseInheritance_NamespaceRoleGrantsTopLevelRead()
     {
-        // NamespaceRole.Reader on Namespace000 lets the principal discover Stack00 (parent), so
-        // they can navigate to the Namespace. It does not grant read on the Stack itself.
+        // NamespaceRole.Reader on Namespace000 lets the principal discover TopLevel00 (parent), so
+        // they can navigate to the Namespace. It does not grant read on the top-level Namespace itself.
         var principal = _fixture.ScopeReaderUsers["Namespace000.Reader"];
 
-        var discoverable = await ListStackMetadata(principal.Id);
-        Assert.Contains(discoverable, s => s.Id == _fixture.Stacks["00"].Id);
+        var discoverable = await ListTopLevelMetadata(principal.Id);
+        Assert.Contains(discoverable, s => s.Id == _fixture.TopLevels["00"].Id);
 
-        var readable = await ListStacks(principal.Id);
-        Assert.DoesNotContain(readable, s => s.Id == _fixture.Stacks["00"].Id);
+        var readable = await ListTopLevels(principal.Id);
+        Assert.DoesNotContain(readable, s => s.Id == _fixture.TopLevels["00"].Id);
     }
 
     [Fact]
-    public async Task Stack_ReverseInheritance_NamespaceRoleDoesNotLeakAcrossStacks()
+    public async Task TopLevel_ReverseInheritance_NamespaceRoleDoesNotLeakAcrossTopLevels()
     {
-        // NamespaceRole.Reader on Namespace000 (in Stack00) should NOT see Stack01.
+        // NamespaceRole.Reader on Namespace000 (in TopLevel00) should NOT see TopLevel01.
         var principal = _fixture.ScopeReaderUsers["Namespace000.Reader"];
-        var visible = await ListStacks(principal.Id);
-        Assert.DoesNotContain(visible, s => s.Id == _fixture.Stacks["01"].Id);
+        var visible = await ListTopLevels(principal.Id);
+        Assert.DoesNotContain(visible, s => s.Id == _fixture.TopLevels["01"].Id);
     }
 
     [Fact]
-    public async Task Stack_ReverseInheritance_ModuleRoleGrantsStackRead()
+    public async Task TopLevel_ReverseInheritance_ModuleRoleGrantsTopLevelRead()
     {
-        // ModuleRole.Reader on Module0000 lets the principal discover Stack00 (grandparent), so
-        // they can navigate to the Module. It does not grant read on the Stack itself.
+        // ModuleRole.Reader on Module0000 lets the principal discover TopLevel00 (grandparent), so
+        // they can navigate to the Module. It does not grant read on the top-level Namespace itself.
         var principal = _fixture.ScopeReaderUsers["Module0000.Reader"];
 
-        var discoverable = await ListStackMetadata(principal.Id);
-        Assert.Contains(discoverable, s => s.Id == _fixture.Stacks["00"].Id);
+        var discoverable = await ListTopLevelMetadata(principal.Id);
+        Assert.Contains(discoverable, s => s.Id == _fixture.TopLevels["00"].Id);
 
-        var readable = await ListStacks(principal.Id);
-        Assert.DoesNotContain(readable, s => s.Id == _fixture.Stacks["00"].Id);
+        var readable = await ListTopLevels(principal.Id);
+        Assert.DoesNotContain(readable, s => s.Id == _fixture.TopLevels["00"].Id);
     }
 
     [Fact]
-    public async Task Stack_ReverseInheritance_ModuleRoleDoesNotLeakAcrossStacks()
+    public async Task TopLevel_ReverseInheritance_ModuleRoleDoesNotLeakAcrossTopLevels()
     {
-        // ModuleRole.Reader on Module0000 (in Stack00) must not discover Stack01.
+        // ModuleRole.Reader on Module0000 (in TopLevel00) must not discover TopLevel01.
         var principal = _fixture.ScopeReaderUsers["Module0000.Reader"];
-        var visible = await ListStackMetadata(principal.Id);
-        Assert.DoesNotContain(visible, s => s.Id == _fixture.Stacks["01"].Id);
+        var visible = await ListTopLevelMetadata(principal.Id);
+        Assert.DoesNotContain(visible, s => s.Id == _fixture.TopLevels["01"].Id);
     }
 
     // ---- Namespace: reverse inheritance ----
@@ -143,14 +143,14 @@ public class ScopeChain_RoleResolutionTests : IAsyncLifetime
         Assert.DoesNotContain(visible, n => n.Id == _fixture.Namespaces["001"].Id);
     }
 
-    // ---- GenericStackChildSecuredRepository (Namespace as rep) ----
+    // ---- A Namespace below a top-level one ----
 
     [Fact]
-    public async Task GenericStackChild_StackRoles_AreWired()
+    public async Task GenericTopLevelChild_TopLevelRoles_AreWired()
     {
-        // Namespace's PermissionMap declares StackRoles. If the join is wired, a user with
-        // StackRole.Reader on Stack00 should see Namespace000 (a child of Stack00).
-        var principal = _fixture.ScopeReaderUsers["Stack00.Reader"];
+        // Namespace's PermissionMap declares NamespaceRoles. If the join is wired, a user with
+        // NamespaceRole.Reader on TopLevel00 should see Namespace000 (a child of TopLevel00).
+        var principal = _fixture.ScopeReaderUsers["TopLevel00.Reader"];
         var visible = await ListNamespaces(principal.Id);
         Assert.NotEmpty(visible);
     }
@@ -158,11 +158,11 @@ public class ScopeChain_RoleResolutionTests : IAsyncLifetime
     // ---- GenericNamespaceChildSecuredRepository (Module as rep) ----
 
     [Fact]
-    public async Task GenericNamespaceChild_StackRoles_AreWired()
+    public async Task GenericNamespaceChild_TopLevelRoles_AreWired()
     {
-        // Module's PermissionMap declares StackRoles. If the join is wired, a user with
-        // StackRole.Reader on Stack00 should see Module0000 (a transitive child of Stack00).
-        var principal = _fixture.ScopeReaderUsers["Stack00.Reader"];
+        // Module's PermissionMap declares NamespaceRoles. If the join is wired, a user with
+        // NamespaceRole.Reader on TopLevel00 should see Module0000 (a transitive child of TopLevel00).
+        var principal = _fixture.ScopeReaderUsers["TopLevel00.Reader"];
         var visible = await ListModules(principal.Id);
         Assert.NotEmpty(visible);
     }
@@ -180,9 +180,9 @@ public class ScopeChain_RoleResolutionTests : IAsyncLifetime
     // ---- GenericModuleChildSecuredRepository (ModuleHook as rep) ----
 
     [Fact]
-    public async Task GenericModuleChild_StackRoles_AreWired()
+    public async Task GenericModuleChild_TopLevelRoles_AreWired()
     {
-        var principal = _fixture.ScopeReaderUsers["Stack00.Reader"];
+        var principal = _fixture.ScopeReaderUsers["TopLevel00.Reader"];
         var visible = await ListModuleHooks(principal.Id);
         Assert.NotEmpty(visible);
     }
@@ -203,8 +203,8 @@ public class ScopeChain_RoleResolutionTests : IAsyncLifetime
         Assert.NotEmpty(visible);
     }
 
-    /// <summary>The Namespaces with nothing above them, which is what a Stack is.</summary>
-    private async Task<List<Views.Metadata.NamespaceMetadata>> ListStackMetadata(Guid principalId)
+    /// <summary>The Namespaces with nothing above them, which is what a top-level Namespace is.</summary>
+    private async Task<List<Views.Metadata.NamespaceMetadata>> ListTopLevelMetadata(Guid principalId)
     {
         var orgId = _fixture.Organizations["0"].Id;
         var pp = _fixture.CreatePrincipalProvider(principalId, PrincipalDiscriminator.User, orgId);
@@ -225,8 +225,8 @@ public class ScopeChain_RoleResolutionTests : IAsyncLifetime
         return await repo.ListMetadata(orgId);
     }
 
-    /// <summary>The Namespaces with nothing above them, which is what a Stack is.</summary>
-    private async Task<List<Entities.Definition.Namespace>> ListStacks(Guid principalId)
+    /// <summary>The Namespaces with nothing above them, which is what a top-level Namespace is.</summary>
+    private async Task<List<Entities.Definition.Namespace>> ListTopLevels(Guid principalId)
     {
         var orgId = _fixture.Organizations["0"].Id;
         var pp = _fixture.CreatePrincipalProvider(principalId, PrincipalDiscriminator.User, orgId);

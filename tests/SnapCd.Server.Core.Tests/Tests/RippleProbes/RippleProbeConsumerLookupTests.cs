@@ -30,7 +30,7 @@ public class RippleProbeConsumerLookupTests : IAsyncLifetime
     private Guid _producerId;
     private Guid _consumerId;
     private Guid _consumerWithoutVariableSetId;
-    private Guid _otherStackConsumerId;
+    private Guid _otherTopLevelConsumerId;
     private Guid _organizationId;
     private readonly List<Guid> _inputs = [];
     private readonly List<Guid> _variableSets = [];
@@ -47,7 +47,7 @@ public class RippleProbeConsumerLookupTests : IAsyncLifetime
         // about the unfiltered path needs a Module it has left without one.
         _consumerWithoutVariableSetId = _fixture.Modules["0003"].Id;
 
-        _otherStackConsumerId = _fixture.Modules["0100"].Id;
+        _otherTopLevelConsumerId = _fixture.Modules["0100"].Id;
         _organizationId = _fixture.Organizations["0"].Id;
         return Task.CompletedTask;
     }
@@ -196,12 +196,12 @@ public class RippleProbeConsumerLookupTests : IAsyncLifetime
     [Fact]
     public async Task A_consumer_elsewhere_is_reached_when_nothing_is_withheld()
     {
-        await AddParamFromOutput(_otherStackConsumerId, outputName: "vpc_id", variableName: "network_id");
+        await AddParamFromOutput(_otherTopLevelConsumerId, outputName: "vpc_id", variableName: "network_id");
 
         var consumers = await Lookup(["vpc_id"]);
 
         var consumer = Assert.Single(consumers);
-        Assert.Equal(_otherStackConsumerId, consumer.ModuleId);
+        Assert.Equal(_otherTopLevelConsumerId, consumer.ModuleId);
     }
 
     /// <summary>
@@ -210,7 +210,7 @@ public class RippleProbeConsumerLookupTests : IAsyncLifetime
     [Fact]
     public async Task A_consumer_elsewhere_is_not_reached_when_the_producer_withholds()
     {
-        await AddParamFromOutput(_otherStackConsumerId, outputName: "vpc_id", variableName: "network_id");
+        await AddParamFromOutput(_otherTopLevelConsumerId, outputName: "vpc_id", variableName: "network_id");
         await SetProducerRestriction(OutputSetDownstreamRestriction.All);
 
         try

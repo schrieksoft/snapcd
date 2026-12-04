@@ -71,8 +71,8 @@ public class ModuleHoldServiceTests
     private ModuleHoldHeartbeatRequestDto NamespaceHeartbeat(params Guid[] namespaces) =>
         new() { NamespaceIds = [.. namespaces], HeartbeatIntervalSeconds = 10 };
 
-    private ModuleHoldHeartbeatRequestDto StackHeartbeat(params Guid[] stacks) =>
-        new() { StackIds = [.. stacks], HeartbeatIntervalSeconds = 10 };
+    private ModuleHoldHeartbeatRequestDto TopLevelHeartbeat(params Guid[] topLevels) =>
+        new() { StackIds = [.. topLevels], HeartbeatIntervalSeconds = 10 };
 
     private ModuleHoldHeartbeatRequestDto Heartbeat(int heartbeat = 10, int? buffer = null, params Guid[] modules) =>
         new() { ModuleIds = modules.Length == 0 ? [_moduleId] : [.. modules], HeartbeatIntervalSeconds = heartbeat, HeartbeatBufferSeconds = buffer };
@@ -219,9 +219,9 @@ public class ModuleHoldServiceTests
     }
 
     [Fact]
-    public async Task A_stack_hold_holds_every_module_in_its_namespaces_and_no_other()
+    public async Task A_topLevel_hold_holds_every_module_in_its_namespaces_and_no_other()
     {
-        await Service(OrganizationRole.Owner).Heartbeat(_organizationId, StackHeartbeat(_fixture.Stacks["00"].Id));
+        await Service(OrganizationRole.Owner).Heartbeat(_organizationId, TopLevelHeartbeat(_fixture.TopLevels["00"].Id));
 
         Assert.True(await Held(_fixture.Modules["0000"].Id));
         Assert.True(await Held(_fixture.Modules["0010"].Id));
@@ -229,10 +229,10 @@ public class ModuleHoldServiceTests
     }
 
     [Fact]
-    public async Task A_namespace_or_stack_hold_lapses_at_its_expiry()
+    public async Task A_namespace_or_topLevel_hold_lapses_at_its_expiry()
     {
         await Service(OrganizationRole.Owner).Heartbeat(_organizationId, NamespaceHeartbeat(_fixture.Namespaces["000"].Id));
-        await Service(OrganizationRole.Owner).Heartbeat(_organizationId, StackHeartbeat(_fixture.Stacks["01"].Id));
+        await Service(OrganizationRole.Owner).Heartbeat(_organizationId, TopLevelHeartbeat(_fixture.TopLevels["01"].Id));
 
         _clock.Advance(TimeSpan.FromSeconds(21));
 
@@ -241,7 +241,7 @@ public class ModuleHoldServiceTests
     }
 
     [Fact]
-    public async Task A_module_is_held_until_the_latest_of_its_own_namespace_and_stack_holds()
+    public async Task A_module_is_held_until_the_latest_of_its_own_namespace_and_topLevel_holds()
     {
         var service = Service(OrganizationRole.Owner);
         await service.Heartbeat(_organizationId, Heartbeat(10, 5));
@@ -254,16 +254,16 @@ public class ModuleHoldServiceTests
     }
 
     [Fact]
-    public async Task A_caller_who_cannot_update_the_namespace_or_stack_cannot_hold_it()
+    public async Task A_caller_who_cannot_update_the_namespace_or_topLevel_cannot_hold_it()
     {
         var response = await Service(OrganizationRole.Reader).Heartbeat(_organizationId, new ModuleHoldHeartbeatRequestDto
         {
             NamespaceIds = [_fixture.Namespaces["000"].Id],
-            StackIds = [_fixture.Stacks["00"].Id]
+            StackIds = [_fixture.TopLevels["00"].Id]
         });
 
         Assert.Equal([_fixture.Namespaces["000"].Id], response.NotHeldNamespaceIds);
-        Assert.Equal([_fixture.Stacks["00"].Id], response.NotHeldStackIds);
+        Assert.Equal([_fixture.TopLevels["00"].Id], response.NotHeldStackIds);
         Assert.False(await Held());
     }
 

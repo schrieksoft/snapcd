@@ -18,7 +18,7 @@ using SnapCd.Server.Core.Tests.Infrastructure;
 namespace SnapCd.Server.Core.Tests.Tests.Metadata;
 
 /// <summary>
-/// An Integration supplied to a stack, namespace or module can be named by anyone who can read
+/// An Integration supplied to a top-level Namespace, namespace or module can be named by anyone who can read
 /// that scope. A role above the supply point reaches it, a role below it reaches it where the
 /// supply reaches that scope, and a role at a sibling of the supply point does not.
 /// </summary>
@@ -82,29 +82,29 @@ public class IntegrationSupplyDerivedMetadataReadTests : IAsyncLifetime
         var listed = await Repo("Module0000.Reader").ListMetadata(_organizationId);
 
         Assert.Contains(listed, i => i.Id == _fixture.Integrations["Namespace"].Id);
-        Assert.Contains(listed, i => i.Id == _fixture.Integrations["Stack"].Id);
+        Assert.Contains(listed, i => i.Id == _fixture.Integrations["TopLevel"].Id);
     }
 
     [Fact]
-    public async Task AStackReaderResolvesIntegrationsSuppliedAnywhereBeneathIt()
+    public async Task ATopLevelReaderResolvesIntegrationsSuppliedAnywhereBeneathIt()
     {
-        var listed = await Repo("Stack00.Reader").ListMetadata(_organizationId);
+        var listed = await Repo("TopLevel00.Reader").ListMetadata(_organizationId);
 
-        Assert.Contains(listed, i => i.Id == _fixture.Integrations["Stack"].Id);
+        Assert.Contains(listed, i => i.Id == _fixture.Integrations["TopLevel"].Id);
         Assert.Contains(listed, i => i.Id == _fixture.Integrations["Namespace"].Id);
         Assert.Contains(listed, i => i.Id == _fixture.Integrations["Module"].Id);
     }
 
     /// <summary>
-    /// Stack01 is a sibling of the stack everything is supplied under, so its reader resolves none
+    /// TopLevel01 is a sibling of the top-level Namespace everything is supplied under, so its reader resolves none
     /// of it.
     /// </summary>
     [Fact]
-    public async Task ASiblingStackReaderResolvesNoneOfIt()
+    public async Task ASiblingTopLevelReaderResolvesNoneOfIt()
     {
-        var listed = await Repo("Stack01.Reader").ListMetadata(_organizationId);
+        var listed = await Repo("TopLevel01.Reader").ListMetadata(_organizationId);
 
-        Assert.DoesNotContain(listed, i => i.Id == _fixture.Integrations["Stack"].Id);
+        Assert.DoesNotContain(listed, i => i.Id == _fixture.Integrations["TopLevel"].Id);
         Assert.DoesNotContain(listed, i => i.Id == _fixture.Integrations["Namespace"].Id);
         Assert.DoesNotContain(listed, i => i.Id == _fixture.Integrations["Module"].Id);
     }
@@ -125,7 +125,7 @@ public class IntegrationSupplyDerivedMetadataReadTests : IAsyncLifetime
     {
         var unsuppliedId = _fixture.Integrations["Unsupplied"].Id;
 
-        foreach (var key in new[] { "Module0000.Reader", "Namespace000.Reader", "Stack00.Reader" })
+        foreach (var key in new[] { "Module0000.Reader", "Namespace000.Reader", "TopLevel00.Reader" })
         {
             var listed = await Repo(key).ListMetadata(_organizationId);
             Assert.DoesNotContain(listed, i => i.Id == unsuppliedId);

@@ -66,7 +66,7 @@ public class NameValidationTests : IAsyncLifetime
         "a",
         "prod-eu",
         "my_module.v1",
-        "Stack00X",
+        "TopLevel00X",
         "0numeric"
     };
 
@@ -99,7 +99,7 @@ public class NameValidationTests : IAsyncLifetime
         {
             Id = Guid.NewGuid(),
             OrganizationId = _fixture.Organizations["0"].Id,
-            ParentNamespaceId = _fixture.Stacks["00"].Id,
+            ParentNamespaceId = _fixture.TopLevels["00"].Id,
             Name = badName
         };
 

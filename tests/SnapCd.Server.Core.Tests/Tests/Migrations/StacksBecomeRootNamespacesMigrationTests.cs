@@ -170,7 +170,7 @@ public class StacksBecomeRootNamespacesMigrationTests : IAsyncLifetime
 
             Assert.Equal(stack, (await db.Namespaces.AsNoTracking().SingleAsync(n => n.Id == sameName)).ParentNamespaceId);
             Assert.Equal(stack, (await db.Namespaces.AsNoTracking().SingleAsync(n => n.Id == other)).ParentNamespaceId);
-            Assert.Equal(stack, (await db.NamespaceSecrets.AsNoTracking().SingleAsync(s => s.Id == secret)).NamespaceId);
+            Assert.Equal(stack, await db.NamespaceSecrets.Where(s => s.Id == secret).Select(s => s.NamespaceId).SingleAsync());
             Assert.Equal(1, await db.NamespaceAncestors.CountAsync(a => a.NamespaceId == other && a.AncestorNamespaceId == stack && a.Depth == 1));
 
             // Two Namespaces with one name under one parent are still refused.

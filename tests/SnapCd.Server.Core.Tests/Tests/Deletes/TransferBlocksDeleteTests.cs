@@ -27,10 +27,10 @@ namespace SnapCd.Server.Core.Tests.Tests.Deletes;
 /// closed transfer blocked the delete permanently.
 ///
 /// Each delete path needs its own test, because they do not share code: a namespace delete
-/// cascades its Modules rather than deleting them through ModuleRepository, and a stack delete
+/// cascades its Modules rather than deleting them through ModuleRepository, and a top-level Namespace delete
 /// cascades its namespaces. The same gap existed three times.
 ///
-/// These build their own stack, namespace and modules rather than using the fixture's, because the
+/// These build their own top-level Namespace, namespace and modules rather than using the fixture's, because the
 /// test deletes them and the fixture is shared across the collection.
 /// </summary>
 [Collection("NewRoleBasedSharedFixture")]
@@ -39,7 +39,7 @@ public class TransferBlocksDeleteTests : IAsyncLifetime
     private readonly Fixture _fixture;
     private Guid _organizationId;
     private Guid _runnerId;
-    private readonly List<Guid> _stacks = [];
+    private readonly List<Guid> _topLevels = [];
 
     public TransferBlocksDeleteTests(Fixture fixture) => _fixture = fixture;
 
@@ -55,7 +55,7 @@ public class TransferBlocksDeleteTests : IAsyncLifetime
         await using var db = _fixture.CreateDbContext();
 
         var namespaceIds = await db.Namespaces
-            .Where(n => n.ParentNamespaceId != null && _stacks.Contains(n.ParentNamespaceId.Value)).Select(n => n.Id).ToListAsync();
+            .Where(n => n.ParentNamespaceId != null && _topLevels.Contains(n.ParentNamespaceId.Value)).Select(n => n.Id).ToListAsync();
         var moduleIds = await db.Modules
             .Where(m => namespaceIds.Contains(m.NamespaceId)).Select(m => m.Id).ToListAsync();
 
@@ -68,7 +68,7 @@ public class TransferBlocksDeleteTests : IAsyncLifetime
         await db.Set<ModuleSaga>().Where(s => moduleIds.Contains(s.CorrelationId)).ExecuteDeleteAsync();
 
         await db.Namespaces.Where(n => namespaceIds.Contains(n.Id)).ExecuteDeleteAsync();
-        await db.Namespaces.Where(s => _stacks.Contains(s.Id)).ExecuteDeleteAsync();
+        await db.Namespaces.Where(s => _topLevels.Contains(s.Id)).ExecuteDeleteAsync();
     }
 
     [Fact]
@@ -185,19 +185,19 @@ public class TransferBlocksDeleteTests : IAsyncLifetime
     private NamespaceRepository NamespaceRepo() =>
         new(_fixture.CreateDbContext(), Principal(), _fixture.CreateMockBus(), _fixture.CreateNamespaceSettings());
 
-    private async Task<(Guid StackId, Guid NamespaceId, Guid ModuleId, Guid CounterpartyId)> SeedHierarchy()
+    private async Task<(Guid TopLevelId, Guid NamespaceId, Guid ModuleId, Guid CounterpartyId)> SeedHierarchy()
     {
         var suffix = Guid.NewGuid().ToString("N")[..8];
-        var stack = new Namespace
+        var topLevel = new Namespace
         {
-            Id = Guid.NewGuid(), Name = $"xfer-stack-{suffix}",
+            Id = Guid.NewGuid(), Name = $"xfer-topLevel-{suffix}",
             OrganizationId = _organizationId, CreatedDateTime = DateTime.UtcNow
         };
-        _stacks.Add(stack.Id);
+        _topLevels.Add(topLevel.Id);
 
         var ns = new Namespace
         {
-            Id = Guid.NewGuid(), Name = $"xfer-ns-{suffix}", ParentNamespaceId = stack.Id,
+            Id = Guid.NewGuid(), Name = $"xfer-ns-{suffix}", ParentNamespaceId = topLevel.Id,
             OrganizationId = _organizationId, CreatedDateTime = DateTime.UtcNow
         };
 
@@ -205,12 +205,12 @@ public class TransferBlocksDeleteTests : IAsyncLifetime
         var counterparty = NewModule($"xfer-b-{suffix}", ns.Id);
 
         await using var db = _fixture.CreateDbContext();
-        db.Namespaces.Add(stack);
+        db.Namespaces.Add(topLevel);
         db.Namespaces.Add(ns);
         db.Modules.AddRange(module, counterparty);
         await db.SaveChangesAsync();
 
-        return (stack.Id, ns.Id, module.Id, counterparty.Id);
+        return (topLevel.Id, ns.Id, module.Id, counterparty.Id);
     }
 
     private Module NewModule(string name, Guid namespaceId)

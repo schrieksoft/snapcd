@@ -277,10 +277,10 @@ public class ModuleHoldGateTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task A_Trigger_For_A_Module_In_A_Held_Stack_Is_Parked()
+    public async Task A_Trigger_For_A_Module_In_A_Held_TopLevel_Is_Parked()
     {
         await SetSaga();
-        await WithStore(async s => { await s.Hold(ModuleHoldKey.Stack(_organizationId, _fixture.Stacks["00"].Id), 20); return true; });
+        await WithStore(async s => { await s.Hold(ModuleHoldKey.Stack(_organizationId, _fixture.TopLevels["00"].Id), 20); return true; });
 
         await Trigger();
 

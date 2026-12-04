@@ -14,7 +14,7 @@ using SnapCd.Server.Core.Entities.Definition;
 namespace SnapCd.Server.Core.Tests.Tests.Architecture;
 
 /// <summary>
-/// A row that restricts on a Stack, Namespace, Module or Module job refuses the delete it should
+/// A row that restricts on a top-level Namespace, Namespace, Module or Module job refuses the delete it should
 /// have gone with, so something has to clear it by hand. Nothing in the schema says which rows
 /// those are, and a new one is a delete that fails at runtime with no sign of it at build time.
 ///

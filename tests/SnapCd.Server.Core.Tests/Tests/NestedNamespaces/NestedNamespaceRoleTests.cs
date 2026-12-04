@@ -79,17 +79,17 @@ public class NestedNamespaceRoleTests(Fixture fixture) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task What_was_namespace_creator_on_a_stack_creates_namespaces_anywhere_in_it_and_changes_none()
+    public async Task What_was_namespace_creator_on_a_topLevel_creates_namespaces_anywhere_in_it_and_changes_none()
     {
-        var root = fixture.Stacks["00"].Id;
-        var inStack = await _scenario.AddNamespace(root);
+        var root = fixture.TopLevels["00"].Id;
+        var inTopLevel = await _scenario.AddNamespace(root);
         await _scenario.Grant(_user.Id, root, NamespaceRole.NestedNamespaceCreator);
 
         Assert.Null(await Record.ExceptionAsync(() => CreateUnder(null)));
-        Assert.Null(await Record.ExceptionAsync(() => CreateUnder(inStack.Id)));
+        Assert.Null(await Record.ExceptionAsync(() => CreateUnder(inTopLevel.Id)));
 
         var asUser = _scenario.NamespaceRepositoryFor(_user.Id);
-        Assert.False(asUser.CanUpdate(inStack.Id, _scenario.OrganizationId));
+        Assert.False(asUser.CanUpdate(inTopLevel.Id, _scenario.OrganizationId));
         Assert.False(asUser.CanUpdate(root, _scenario.OrganizationId));
     }
 
@@ -193,7 +193,7 @@ public class NestedNamespaceRoleTests(Fixture fixture) : IAsyncLifetime
             Id = Guid.NewGuid(),
             Name = $"nested_{Guid.NewGuid():N}",
             OrganizationId = _scenario.OrganizationId,
-            ParentNamespaceId = parentId ?? fixture.Stacks["00"].Id
+            ParentNamespaceId = parentId ?? fixture.TopLevels["00"].Id
         };
 
         await _scenario.NamespaceRepositoryFor(_user.Id).Create(child);

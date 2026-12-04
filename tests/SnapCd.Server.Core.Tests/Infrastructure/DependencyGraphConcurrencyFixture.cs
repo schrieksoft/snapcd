@@ -35,7 +35,7 @@ public class DependencyGraphConcurrencyCollection : ICollectionFixture<Dependenc
 }
 
 /// <summary>
-/// Dedicated database and stack for the dependency-graph concurrency tests. These run many
+/// Dedicated database and top-level Namespace for the dependency-graph concurrency tests. These run many
 /// sessions against one module pair, so they need a scope no other test writes to.
 /// </summary>
 public class DependencyGraphConcurrencyFixture : IAsyncLifetime
@@ -133,11 +133,11 @@ public class DependencyGraphConcurrencyFixture : IAsyncLifetime
         };
         dbContext.Add(runner);
 
-        var stack = new Namespace { Id = Guid.NewGuid(), OrganizationId = org.Id, Name = "concurrency-tests" };
-        dbContext.Add(stack);
+        var topLevel = new Namespace { Id = Guid.NewGuid(), OrganizationId = org.Id, Name = "concurrency-tests" };
+        dbContext.Add(topLevel);
         await dbContext.SaveChangesAsync();
 
-        var ns = new Namespace { Id = Guid.NewGuid(), OrganizationId = org.Id, ParentNamespaceId = stack.Id, Name = "dependency-edges" };
+        var ns = new Namespace { Id = Guid.NewGuid(), OrganizationId = org.Id, ParentNamespaceId = topLevel.Id, Name = "dependency-edges" };
         dbContext.Add(ns);
         await dbContext.SaveChangesAsync();
 

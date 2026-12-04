@@ -36,9 +36,6 @@ public class NamespaceAncestryCoverageTests
 
         foreach (var file in Directory.EnumerateFiles(SecuredRepositories, "*.cs", SearchOption.AllDirectories))
         {
-            // Stack-scoped repositories keep their own shape until Stack is removed.
-            if (file.Contains("Stack")) continue;
-
             var source = File.ReadAllText(file);
 
             foreach (Match match in AssignmentJoin.Matches(source))

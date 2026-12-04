@@ -175,7 +175,7 @@ public class NamespaceTestActions : ITestActions
 
     public async Task CanCreate(Guid principalId, PrincipalDiscriminator discriminator, Guid parentId, string namePrefix)
     {
-        // Arrange - parentId is the stack ID for Namespace
+        // Arrange - parentId is the top-level Namespace ID for Namespace
         var principalProvider = _fixture.CreatePrincipalProvider(principalId, discriminator, _fixture.Organizations["0"].Id);
         var repo = new NamespaceSecuredRepository(
             new NamespaceRepository(_dbContext, principalProvider, _fixture.CreateMockBus(), _fixture.CreateNamespaceSettings()),
@@ -203,16 +203,16 @@ public class NamespaceTestActions : ITestActions
 
     public async Task CannotCreate(Guid principalId, PrincipalDiscriminator discriminator, Guid parentId)
     {
-        // Arrange - parentId is the stack ID for Namespace
+        // Arrange - parentId is the top-level Namespace ID for Namespace
         var principalProvider = _fixture.CreatePrincipalProvider(principalId, discriminator, _fixture.Organizations["0"].Id);
         var repo = new NamespaceSecuredRepository(
             new NamespaceRepository(_dbContext, principalProvider, _fixture.CreateMockBus(), _fixture.CreateNamespaceSettings()),
             principalProvider
         );
 
-        // Find the stack's organization
-        var stack = _dbContext.Namespaces.FirstOrDefault(s => s.Id == parentId);
-        Assert.NotNull(stack);
+        // Find the top-level Namespace's organization
+        var topLevel = _dbContext.Namespaces.FirstOrDefault(s => s.Id == parentId);
+        Assert.NotNull(topLevel);
 
         // Act
         var newNamespace = new Namespace
@@ -220,7 +220,7 @@ public class NamespaceTestActions : ITestActions
             Id = Guid.NewGuid(),
             Name = $"ShouldNotCreate_{Guid.NewGuid().ToString("N")[..8]}",
             ParentNamespaceId = parentId,
-            OrganizationId = stack.OrganizationId
+            OrganizationId = topLevel.OrganizationId
         };
 
         // Assert

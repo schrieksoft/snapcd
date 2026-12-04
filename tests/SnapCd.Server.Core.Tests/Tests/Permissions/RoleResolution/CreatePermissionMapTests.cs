@@ -69,7 +69,7 @@ public class CreatePermissionMapTests : IAsyncLifetime
     [InlineData(OrganizationRole.RunnerCreator, false)]
     public void NamespaceMission_Create_Follows_The_Permission_Map(OrganizationRole role, bool expected)
     {
-        var namespaceId = _fixture.Stacks["00"].Id;
+        var namespaceId = _fixture.TopLevels["00"].Id;
 
         foreach (var (principalId, discriminator) in Holders(role))
             Assert.Equal(expected, NamespaceMissionRepo(principalId, discriminator).CanCreate(namespaceId, OrganizationId));

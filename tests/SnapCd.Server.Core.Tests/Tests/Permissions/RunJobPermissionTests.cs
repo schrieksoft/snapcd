@@ -20,7 +20,7 @@ namespace SnapCd.Server.Core.Tests.Tests.Permissions;
 /// <summary>
 /// ListHasRunJobPermission answers "may this principal run a job on this module". The answer has
 /// to come from the module's role assignments, not from its job history: a module that has never
-/// run a job is exactly the case the stack-wide apply and destroy actions have to report on.
+/// run a job is exactly the case the top-level Namespace-wide apply and destroy actions have to report on.
 /// </summary>
 [Collection("NewRoleBasedSharedFixture")]
 public class RunJobPermissionTests : IAsyncLifetime

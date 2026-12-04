@@ -31,7 +31,7 @@ public class DeletedRowReadsAsNotFoundTests : IAsyncLifetime
 {
     private readonly Fixture _fixture;
     private Guid _organizationId;
-    private readonly List<Guid> _stacks = [];
+    private readonly List<Guid> _topLevels = [];
 
     public DeletedRowReadsAsNotFoundTests(Fixture fixture) => _fixture = fixture;
 
@@ -44,24 +44,24 @@ public class DeletedRowReadsAsNotFoundTests : IAsyncLifetime
     public async Task DisposeAsync()
     {
         await using var db = _fixture.CreateDbContext();
-        await db.Namespaces.Where(n => _stacks.Contains(n.Id)).ExecuteDeleteAsync();
-        await db.Namespaces.Where(s => _stacks.Contains(s.Id)).ExecuteDeleteAsync();
+        await db.Namespaces.Where(n => _topLevels.Contains(n.Id)).ExecuteDeleteAsync();
+        await db.Namespaces.Where(s => _topLevels.Contains(s.Id)).ExecuteDeleteAsync();
     }
 
     [Fact]
     public async Task A_Deleted_Namespace_Reads_As_Not_Found()
     {
-        var stackId = await SeedStack();
+        var topLevelId = await SeedTopLevel();
 
         await using (var db = _fixture.CreateDbContext())
         {
-            await db.Namespaces.Where(n => n.Id == stackId).ExecuteDeleteAsync();
+            await db.Namespaces.Where(n => n.Id == topLevelId).ExecuteDeleteAsync();
         }
 
         using var repository = Owned();
 
         await Assert.ThrowsAsync<EntityNotFoundException>(
-            () => repository.Get(stackId, _organizationId));
+            () => repository.Get(topLevelId, _organizationId));
     }
 
     /// <summary>
@@ -84,24 +84,24 @@ public class DeletedRowReadsAsNotFoundTests : IAsyncLifetime
     [Fact]
     public async Task A_Namespace_The_Principal_Cannot_Read_Still_Refuses_On_Permission()
     {
-        var stackId = await SeedStack();
+        var topLevelId = await SeedTopLevel();
 
         using var repository = Unprivileged();
 
         await Assert.ThrowsAsync<PrincipalNotAuthorizedException>(
-            () => repository.Get(stackId, _organizationId));
+            () => repository.Get(topLevelId, _organizationId));
     }
 
     [Fact]
     public async Task A_Namespace_That_Is_There_And_Readable_Is_Returned()
     {
-        var stackId = await SeedStack();
+        var topLevelId = await SeedTopLevel();
 
         using var repository = Owned();
 
-        var stack = await repository.Get(stackId, _organizationId);
+        var topLevel = await repository.Get(topLevelId, _organizationId);
 
-        Assert.Equal(stackId, stack.Id);
+        Assert.Equal(topLevelId, topLevel.Id);
     }
 
     private NamespaceSecuredRepository Owned() =>
@@ -124,9 +124,9 @@ public class DeletedRowReadsAsNotFoundTests : IAsyncLifetime
             principalProvider);
     }
 
-    private async Task<Guid> SeedStack()
+    private async Task<Guid> SeedTopLevel()
     {
-        var stack = new Namespace
+        var topLevel = new Namespace
         {
             Id = Guid.NewGuid(),
             Name = $"deleted-read-{Guid.NewGuid():N}"[..24],
@@ -134,12 +134,12 @@ public class DeletedRowReadsAsNotFoundTests : IAsyncLifetime
             CreatedDateTime = DateTime.UtcNow
         };
 
-        _stacks.Add(stack.Id);
+        _topLevels.Add(topLevel.Id);
 
         await using var db = _fixture.CreateDbContext();
-        db.Namespaces.Add(stack);
+        db.Namespaces.Add(topLevel);
         await db.SaveChangesAsync();
 
-        return stack.Id;
+        return topLevel.Id;
     }
 }

@@ -57,7 +57,7 @@ public class ModuleMoveTests(Fixture fixture) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task A_module_that_reads_another_module_s_output_can_move_to_another_stack()
+    public async Task A_module_that_reads_another_module_s_output_can_move_to_another_topLevel()
     {
         var producerNamespace = await _scenario.AddNamespace();
         var consumerNamespace = await _scenario.AddNamespace();
@@ -72,7 +72,7 @@ public class ModuleMoveTests(Fixture fixture) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task A_namespace_whose_modules_are_read_from_its_stack_can_move_to_another_stack()
+    public async Task A_namespace_whose_modules_are_read_from_its_topLevel_can_move_to_another_topLevel()
     {
         var moved = await _scenario.AddNamespace();
         var stays = await _scenario.AddNamespace();
@@ -81,11 +81,11 @@ public class ModuleMoveTests(Fixture fixture) : IAsyncLifetime
         await Reference(consumer, producer);
 
         var stored = await _scenario.Load(moved.Id);
-        stored.ParentNamespaceId = fixture.Stacks["01"].Id;
+        stored.ParentNamespaceId = fixture.TopLevels["01"].Id;
         var owner = fixture.OrganizationPrincipals["0"][OrganizationRole.Owner].DirectUser.Id;
         await _scenario.NamespaceRepositoryFor(owner).Update(stored);
 
-        Assert.Equal(fixture.Stacks["01"].Id, (await _scenario.Load(moved.Id)).ParentNamespaceId);
+        Assert.Equal(fixture.TopLevels["01"].Id, (await _scenario.Load(moved.Id)).ParentNamespaceId);
     }
 
     private async Task Move(Guid moduleId, Guid namespaceId)

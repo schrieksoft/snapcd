@@ -73,7 +73,7 @@ public class SourceRevisionOverrideTests
         RunnerId = Guid.NewGuid(),
         ModuleName = "vpc",
         NamespaceName = "ns",
-        RootNamespaceName = "stack",
+        RootNamespaceName = "topLevel",
         NamespaceNumber = 1,
         RunnerName = "runner",
         SourceRevision = revision,

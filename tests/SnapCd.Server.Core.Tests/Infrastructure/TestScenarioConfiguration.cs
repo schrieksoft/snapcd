@@ -88,7 +88,7 @@ public class TestScenarioConfiguration
 
     /// <summary>
     /// Parent IDs where the principal SHOULD be able to create entities.
-    /// For Modules, these are Namespace IDs; for Namespaces, these are Stack IDs.
+    /// For Modules, these are Namespace IDs; for Namespaces, these are top-level Namespace IDs.
     /// Example: new[] { fixture.TestNamespace.Id, fixture.OtherNamespace.Id }
     /// Use Array.Empty&lt;Guid&gt;() if no positive cases to test.
     /// </summary>

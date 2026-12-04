@@ -203,7 +203,7 @@ public class SqlVaultTests : IAsyncLifetime
     }
 
     /// <summary>
-    /// Listing by prefix is how a deleted Stack, Namespace or Module has its values found, so it
+    /// Listing by prefix is how a deleted top-level Namespace, Namespace or Module has its values found, so it
     /// must match exactly what belongs to that owner and nothing adjacent.
     /// </summary>
     [Fact]

@@ -24,7 +24,7 @@ The redesign collapses three orthogonal axes that the original test layout multi
 
 | Axis | Distinct values | Tested in |
 |---|---|---|
-| Role family | OrganizationRole / StackRole / NamespaceRole / ModuleRole / AgentRole / RunnerRole | Tier B (per-family wiring) |
+| Role family | OrganizationRole / NamespaceRole / ModuleRole / AgentRole / RunnerRole | Tier B (per-family wiring) |
 | Principal source | User / ServicePrincipal / GroupMember / NestedGroupMember | Tier C (principal dispatch) |
 | Entity family | concrete repos derived from `Generic*ChildSecuredRepository` | Tier A (per-entity smoke) |
 
@@ -55,7 +55,7 @@ needed — the row didn't exist before the test).
 **Which entities get a file.** One representative entity per `Generic*ChildSecuredRepository`
 base, plus one per bespoke override on a `*Query` / `Can*` / scope-spanning `PermissionMap`:
 
-- Generic-base reps: `Stack`, `Namespace`, `Module`, `ModuleHook`, `AgentModuleAssignment`,
+- Generic-base reps: `Namespace`, `Module`, `ModuleHook`, `AgentModuleAssignment`,
   `RunnerModuleAssignment`.
 - Bespoke override files get added when an entity overrides Query/Can methods *beyond just
   declaring its PermissionMap*. (See the existing `Smoke/` files — at time of writing, the
@@ -69,7 +69,6 @@ base, plus one per bespoke override on a `*Query` / `Can*` / scope-spanning `Per
 new PermissionMap
 {
     OrganizationRoles = [...],
-    StackRoles        = [...],
     NamespaceRoles    = [...],
     ModuleRoles       = [...],
     AgentRoles        = [...],
@@ -92,14 +91,14 @@ beyond `OrganizationRoles`:
 
 | File | Generic base | Tests |
 |---|---|---|
-| `ScopeChain_RoleResolutionTests.cs` | `GenericStackChild`, `GenericNamespaceChild`, `GenericModuleChild` | StackRoles wiring at each level; NamespaceRoles at `GenericNamespaceChild`+`GenericModuleChild`; ModuleRoles at `GenericModuleChild`. 6 tests total. |
+| `ScopeChain_RoleResolutionTests.cs` | `GenericNamespaceChild`, `GenericModuleChild` | NamespaceRoles at `GenericNamespaceChild`+`GenericModuleChild`; ModuleRoles at `GenericModuleChild`. 6 tests total. |
 | `AgentChain_RoleResolutionTests.cs` | `GenericAgentChild` | AgentRoles wiring. 1 test. |
 | `RunnerChain_RoleResolutionTests.cs` | `GenericRunnerChild` | RunnerRoles wiring. 1 test. |
 | `MissionCrossScope_RoleResolutionTests.cs` | bespoke `*MissionSecuredRepository` ReadQuery overrides (Phase 16.7.1) | Agent-side wiring per mission scope. 4 tests. |
 
 **Tier B does NOT test:**
 - The specific row set that a role sees (Tier A's job, via Smoke's positive case).
-- Scope-exclusion ("StackRole.Reader on Stack0 doesn't see Stack1's rows") — Tier A's negative
+- Scope-exclusion ("NamespaceRole.Reader on TopLevel00 doesn't see TopLevel01's rows") — Tier A's negative
   test covers "wrong principal sees nothing"; sibling-scope exclusion follows by construction.
 - Cross-role substitutability — by definition, if each declared family is independently wired,
   Tier A's choice of "test only OrganizationRoles for this entity" suffices.
@@ -114,18 +113,18 @@ shape.
 
 **Purpose.** Prove that the principal-resolution machinery treats all four sources identically
 when they hold the same role on the same scope. Run once on the simplest representative entity
-(`Stack`).
+(a top-level `Namespace`).
 
-**Shape.** Five tests, all asserting `CanGet` on Stack00:
-- `User_DirectRoleAssignment_CanReadStack0`
-- `ServicePrincipal_DirectRoleAssignment_CanReadStack0`
-- `User_ViaGroupMembership_CanReadStack0`
-- `User_ViaNestedGroupMembership_CanReadStack0`
-- `User_NoRoleAnywhere_CannotReadStack0` (control case)
+**Shape.** Five tests, all asserting `CanGet` on TopLevel00:
+- `User_DirectRoleAssignment_CanReadTopLevel0`
+- `ServicePrincipal_DirectRoleAssignment_CanReadTopLevel0`
+- `User_ViaGroupMembership_CanReadTopLevel0`
+- `User_ViaNestedGroupMembership_CanReadTopLevel0`
+- `User_NoRoleAnywhere_CannotReadTopLevel0` (control case)
 
 All four positive principals hold `OrganizationRole.Owner` on Org0 via different mechanisms.
 All must succeed. If they share a code path (the `RoleQuery` joins all four assignment tables),
-passing once on Stack is enough — the dispatch is shared infrastructure across every secured
+passing once on a top-level Namespace is enough — the dispatch is shared infrastructure across every secured
 repo.
 
 ## How the fixture supports the tests
@@ -137,20 +136,20 @@ What it seeds:
 
 - **Two organizations**: `Organizations["0"]` (full hierarchy) and `Organizations["1"]`
   (cross-org isolation slice).
-- **Hierarchy in Org0**: binary-tree of Stacks / Namespaces / Modules keyed by path (`00`, `000`,
+- **Hierarchy in Org0**: binary-tree of top-level Namespaces / Namespaces / Modules keyed by path (`00`, `000`,
   `0000`, etc). Plus per-scope `Secrets`, `Inputs`, `Outputs`, `OutputSets`, `Variables`,
   `VariableSets`, `ModuleHooks`, `ModuleJobs`.
 - **Principals per OrganizationRole** (every enum value): direct User, direct ServicePrincipal,
   GroupMember, NestedGroupMember. Lookup via `OrganizationPrincipals["0"][OrganizationRole.X]`.
 - **Principals per RunnerRole**: same shape, `RunnerPrincipals["0"][RunnerRole.X]`.
-- **Tier B scope-role Reader Users**: keyed by `ScopeReaderUsers["Stack00.Reader"]`,
+- **Tier B scope-role Reader Users**: keyed by `ScopeReaderUsers["TopLevel00.Reader"]`,
   `["Namespace000.Reader"]`, `["Module0000.Reader"]`, `["Agent0.Reader"]`, etc.
 - **Agents + Agent assignments + Runner sibling**: `Agents["0"]`, `Agents["0Sibling"]`,
   `Agents["1"]`, `AgentModuleAssignments["0"]` + `["0Sibling"]`, `Runners["0Sibling"]`.
 - **Missions** (one per scope, owned by `Agents["0"]`): `OrganizationMissions["0"]`,
-  `StackMissions["0"]`, `NamespaceMissions["0"]`, `ModuleMissions["0"]`, plus
+  `TopLevelMissions["0"]`, `NamespaceMissions["0"]`, `ModuleMissions["0"]`, plus
   `ModuleMissions["0Sibling"]` (owned by `Agents["0Sibling"]`).
-- **Tier A dedicated entities for Update/Delete**: `SmokeStacks` / `SmokeNamespaces` /
+- **Tier A dedicated entities for Update/Delete**: `SmokeTopLevels` / `SmokeNamespaces` /
   `SmokeModules` / `SmokeModuleHooks` / `SmokeAgentAssignments` / `SmokeRunnerAssignments`,
   each keyed by `"{TestClassName}_UpdateCan"` and `"{TestClassName}_DeleteCan"`.
 - **`NoPermissionUser`** and **`NoPermissionServicePrincipal`** for negative cases.
@@ -239,7 +238,7 @@ dotnet test --filter "FullyQualifiedName~Tests.Permissions.RoleResolution"
 dotnet test --filter "FullyQualifiedName~Tests.Permissions.PrincipalSource"
 
 # Single file
-dotnet test --filter "FullyQualifiedName~Stack_SmokeTests"
+dotnet test --filter "FullyQualifiedName~Namespace_SmokeTests"
 ```
 
 The first run starts a SQL Server container via Testcontainers (~10s warm-up). Subsequent runs

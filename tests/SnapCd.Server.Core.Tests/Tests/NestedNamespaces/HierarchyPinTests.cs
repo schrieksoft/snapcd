@@ -21,7 +21,7 @@ public class HierarchyPinTests
     [Theory]
     [InlineData(null)]
     [InlineData("")]
-    [InlineData("stack:default")]
+    [InlineData("topLevel:default")]
     [InlineData("namespace:default/prod")]
     [InlineData("namespace:-4")]
     [InlineData("namespace: 12")]

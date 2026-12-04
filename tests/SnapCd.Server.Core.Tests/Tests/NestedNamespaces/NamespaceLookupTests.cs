@@ -76,7 +76,7 @@ public class NamespaceLookupTests(Fixture fixture) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task The_lookup_by_stack_and_name_finds_the_namespace_directly_under_that_root()
+    public async Task The_lookup_by_topLevel_and_name_finds_the_namespace_directly_under_that_root()
     {
         Assert.Equal(_child.Id, (await _asOwner.Get(_root.Id, "payments", _org)).Id);
         Assert.Equal(_child.Id, (await _asOwner.Get(_root.Name, "payments", _org)).Id);

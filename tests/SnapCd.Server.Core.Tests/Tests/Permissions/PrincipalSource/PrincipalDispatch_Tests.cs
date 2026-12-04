@@ -16,19 +16,19 @@ namespace SnapCd.Server.Core.Tests.Tests.Permissions.PrincipalSource;
 /// <summary>
 /// Tier C — principal-source dispatch. Proves the role-resolution machinery treats all four
 /// principal sources (direct User, direct ServicePrincipal, GroupMember, NestedGroupMember)
-/// identically when they hold the same role on the same scope. Runs against Stack as the
+/// identically when they hold the same role on the same scope. Runs against top-level Namespace as the
 /// simplest representative entity; the dispatch is shared infrastructure, so passing once
 /// here covers every entity.
 ///
 /// All four positive principals hold OrganizationRole.Owner on Org0 via different mechanisms.
-/// All four CanGet(Stack0) calls must succeed; the no-permission control must fail.
+/// All four CanGet(TopLevel0) calls must succeed; the no-permission control must fail.
 /// </summary>
 [Collection("NewRoleBasedSharedFixture")]
 public class PrincipalDispatch_Tests : IAsyncLifetime
 {
     private readonly Fixture _fixture;
     private SnapCdDbContext _dbContext = null!;
-    private NamespaceTestActions _stackActions = null!;
+    private NamespaceTestActions _topLevelActions = null!;
 
     public PrincipalDispatch_Tests(Fixture fixture)
     {
@@ -38,7 +38,7 @@ public class PrincipalDispatch_Tests : IAsyncLifetime
     public Task InitializeAsync()
     {
         _dbContext = _fixture.CreateDbContext();
-        _stackActions = new NamespaceTestActions(_fixture, _dbContext);
+        _topLevelActions = new NamespaceTestActions(_fixture, _dbContext);
         return Task.CompletedTask;
     }
 
@@ -49,39 +49,39 @@ public class PrincipalDispatch_Tests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task User_DirectRoleAssignment_CanReadStack0()
+    public async Task User_DirectRoleAssignment_CanReadTopLevel0()
     {
         var principal = _fixture.OrganizationPrincipals["0"][OrganizationRole.Owner].DirectUser;
-        await _stackActions.CanGet(principal.Id, PrincipalDiscriminator.User, _fixture.Stacks["00"].Id);
+        await _topLevelActions.CanGet(principal.Id, PrincipalDiscriminator.User, _fixture.TopLevels["00"].Id);
     }
 
     [Fact]
-    public async Task ServicePrincipal_DirectRoleAssignment_CanReadStack0()
+    public async Task ServicePrincipal_DirectRoleAssignment_CanReadTopLevel0()
     {
         var principal = _fixture.OrganizationPrincipals["0"][OrganizationRole.Owner].DirectServicePrincipal;
-        await _stackActions.CanGet(principal.Id, PrincipalDiscriminator.ServicePrincipal, _fixture.Stacks["00"].Id);
+        await _topLevelActions.CanGet(principal.Id, PrincipalDiscriminator.ServicePrincipal, _fixture.TopLevels["00"].Id);
     }
 
     [Fact]
-    public async Task User_ViaGroupMembership_CanReadStack0()
+    public async Task User_ViaGroupMembership_CanReadTopLevel0()
     {
         var principal = _fixture.OrganizationPrincipals["0"][OrganizationRole.Owner].GroupUser;
-        await _stackActions.CanGet(principal.Id, PrincipalDiscriminator.User, _fixture.Stacks["00"].Id);
+        await _topLevelActions.CanGet(principal.Id, PrincipalDiscriminator.User, _fixture.TopLevels["00"].Id);
     }
 
     [Fact]
-    public async Task User_ViaNestedGroupMembership_CanReadStack0()
+    public async Task User_ViaNestedGroupMembership_CanReadTopLevel0()
     {
         var principal = _fixture.OrganizationPrincipals["0"][OrganizationRole.Owner].NestedGroupUser;
-        await _stackActions.CanGet(principal.Id, PrincipalDiscriminator.User, _fixture.Stacks["00"].Id);
+        await _topLevelActions.CanGet(principal.Id, PrincipalDiscriminator.User, _fixture.TopLevels["00"].Id);
     }
 
     [Fact]
-    public async Task User_NoRoleAnywhere_CannotReadStack0()
+    public async Task User_NoRoleAnywhere_CannotReadTopLevel0()
     {
-        await _stackActions.CannotGet(
+        await _topLevelActions.CannotGet(
             _fixture.NoPermissionUser.Id,
             PrincipalDiscriminator.User,
-            _fixture.Stacks["00"].Id);
+            _fixture.TopLevels["00"].Id);
     }
 }
