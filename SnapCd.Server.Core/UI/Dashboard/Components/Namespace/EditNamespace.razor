@@ -102,6 +102,62 @@
                               Variant="Variant.Outlined"/>
             </MudItem>
 
+            <MudItem md="12">
+                <MudSelect Disabled="@(!_canSave)" T="OutputSetDownstreamRestriction?" Label="Default Withhold Outputs From Downstream"
+                           @bind-Value="Namespace.DefaultOutputSetDownstreamRestriction"
+                           Variant="Variant.Outlined">
+                    <MudSelectItem T="OutputSetDownstreamRestriction?" Value="@((OutputSetDownstreamRestriction?)null)">Not set</MudSelectItem>
+                    <MudSelectItem T="OutputSetDownstreamRestriction?" Value="@((OutputSetDownstreamRestriction?)OutputSetDownstreamRestriction.SensitiveOnly)">Sensitive Outputs</MudSelectItem>
+                    <MudSelectItem T="OutputSetDownstreamRestriction?" Value="@((OutputSetDownstreamRestriction?)OutputSetDownstreamRestriction.All)">Every Output</MudSelectItem>
+                </MudSelect>
+            </MudItem>
+
+            <MudItem md="12">
+                <MudSelect Disabled="@(!_canSave)" T="OutputRestrictionExemption?" Label="Default Not Withheld From"
+                           @bind-Value="Namespace.DefaultOutputRestrictionExemption"
+                           Variant="Variant.Outlined">
+                    <MudSelectItem T="OutputRestrictionExemption?" Value="@((OutputRestrictionExemption?)null)">Not set</MudSelectItem>
+                    <MudSelectItem T="OutputRestrictionExemption?" Value="@((OutputRestrictionExemption?)OutputRestrictionExemption.OwnNamespaceAndDescendants)">Modules in the same Namespace or below it</MudSelectItem>
+                    <MudSelectItem T="OutputRestrictionExemption?" Value="@((OutputRestrictionExemption?)OutputRestrictionExemption.OwnNamespace)">Modules in the same Namespace</MudSelectItem>
+                    <MudSelectItem T="OutputRestrictionExemption?" Value="@((OutputRestrictionExemption?)OutputRestrictionExemption.Nobody)">Nobody</MudSelectItem>
+                </MudSelect>
+            </MudItem>
+
+            <MudItem md="12">
+                <MudSwitch Disabled="@(!_canSave)" T="bool" @bind-Value="Namespace.IgnoreInheritedExtraFiles" Label="Ignore Inherited Extra Files"
+                           Color="Color.Secondary"/>
+            </MudItem>
+
+            <MudItem md="12">
+                <MudSwitch Disabled="@(!_canSave)" T="bool" @bind-Value="Namespace.IgnoreInheritedFlags" Label="Ignore Inherited Flags"
+                           Color="Color.Secondary"/>
+            </MudItem>
+
+            <MudItem md="12">
+                <MudSwitch Disabled="@(!_canSave)" T="bool" @bind-Value="Namespace.IgnoreInheritedHooks" Label="Ignore Inherited Hooks"
+                           Color="Color.Secondary"/>
+            </MudItem>
+
+            <MudItem md="12">
+                <MudSwitch Disabled="@(!_canSave)" T="bool" @bind-Value="Namespace.IgnoreInheritedPolicies" Label="Ignore Inherited Policies"
+                           Color="Color.Secondary"/>
+            </MudItem>
+
+            <MudItem md="12">
+                <MudSwitch Disabled="@(!_canSave)" T="bool" @bind-Value="Namespace.IgnoreInheritedMissions" Label="Ignore Inherited Missions"
+                           Color="Color.Secondary"/>
+            </MudItem>
+
+            <MudItem md="12">
+                <MudSwitch Disabled="@(!_canSave)" T="bool" @bind-Value="Namespace.IgnoreInheritedIntegrationEvents" Label="Ignore Inherited Integration Events"
+                           Color="Color.Secondary"/>
+            </MudItem>
+
+            <MudItem md="12">
+                <MudSwitch Disabled="@(!_canSave)" T="bool" @bind-Value="Namespace.IgnoreInheritedTriggerPaths" Label="Ignore Inherited Trigger Paths"
+                           Color="Color.Secondary"/>
+            </MudItem>
+
             <!-- Hooks -->
             <MudItem md="12">
                 <MudExpansionPanels>
