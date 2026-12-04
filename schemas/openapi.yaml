@@ -42093,6 +42093,27 @@ components:
           type: boolean
           description: If this is set to true, any Additional Trigger Paths inherited from this Module's Namespaces will not
             apply to this specific Module.
+        ignoreNamespaceExtraFiles:
+          type:
+          - 'null'
+          - boolean
+          description: Deprecated. Use `ignoreInheritedExtraFiles`. Where this is sent it is used in place of that field.
+            Never returned.
+          deprecated: true
+        ignoreNamespaceFlags:
+          type:
+          - 'null'
+          - boolean
+          description: Deprecated. Use `ignoreInheritedFlags`. Where this is sent it is used in place of that field. Never
+            returned.
+          deprecated: true
+        ignoreNamespaceHooks:
+          type:
+          - 'null'
+          - boolean
+          description: Deprecated. Use `ignoreInheritedHooks`. Where this is sent it is used in place of that field. Never
+            returned.
+          deprecated: true
         cleanInitEnabled:
           type:
           - 'null'
@@ -44038,6 +44059,27 @@ components:
           type: boolean
           description: If this is set to true, any Additional Trigger Paths inherited from this Module's Namespaces will not
             apply to this specific Module.
+        ignoreNamespaceExtraFiles:
+          type:
+          - 'null'
+          - boolean
+          description: Deprecated. Use `ignoreInheritedExtraFiles`. Where this is sent it is used in place of that field.
+            Never returned.
+          deprecated: true
+        ignoreNamespaceFlags:
+          type:
+          - 'null'
+          - boolean
+          description: Deprecated. Use `ignoreInheritedFlags`. Where this is sent it is used in place of that field. Never
+            returned.
+          deprecated: true
+        ignoreNamespaceHooks:
+          type:
+          - 'null'
+          - boolean
+          description: Deprecated. Use `ignoreInheritedHooks`. Where this is sent it is used in place of that field. Never
+            returned.
+          deprecated: true
         cleanInitEnabled:
           type:
           - 'null'
@@ -44879,6 +44921,27 @@ components:
           type: boolean
           description: If this is set to true, any Additional Trigger Paths inherited from this Module's Namespaces will not
             apply to this specific Module.
+        ignoreNamespaceExtraFiles:
+          type:
+          - 'null'
+          - boolean
+          description: Deprecated. Use `ignoreInheritedExtraFiles`. Where this is sent it is used in place of that field.
+            Never returned.
+          deprecated: true
+        ignoreNamespaceFlags:
+          type:
+          - 'null'
+          - boolean
+          description: Deprecated. Use `ignoreInheritedFlags`. Where this is sent it is used in place of that field. Never
+            returned.
+          deprecated: true
+        ignoreNamespaceHooks:
+          type:
+          - 'null'
+          - boolean
+          description: Deprecated. Use `ignoreInheritedHooks`. Where this is sent it is used in place of that field. Never
+            returned.
+          deprecated: true
         cleanInitEnabled:
           type:
           - 'null'
@@ -49566,5 +49629,5 @@ x-snapcd-permission-coverage:
   documented: 665
   skipped: 21
 x-snapcd-schema-doc-coverage:
-  documented: 1654
+  documented: 1663
   missing: 0

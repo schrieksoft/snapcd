@@ -31,9 +31,9 @@ public static class ModuleMapper
             OutputRestrictionExemption = dto.OutputRestrictionExemption,
             RunnerId = dto.RunnerId,
             RunnerInstanceName = dto.RunnerInstanceName,
-            IgnoreInheritedExtraFiles = dto.IgnoreInheritedExtraFiles,
-            IgnoreInheritedFlags = dto.IgnoreInheritedFlags,
-            IgnoreInheritedHooks = dto.IgnoreInheritedHooks,
+            IgnoreInheritedExtraFiles = dto.IgnoreNamespaceExtraFiles ?? dto.IgnoreInheritedExtraFiles,
+            IgnoreInheritedFlags = dto.IgnoreNamespaceFlags ?? dto.IgnoreInheritedFlags,
+            IgnoreInheritedHooks = dto.IgnoreNamespaceHooks ?? dto.IgnoreInheritedHooks,
             CleanInitEnabled = dto.CleanInitEnabled,
             ApplyApprovalThreshold = dto.ApplyApprovalThreshold,
             DestroyApprovalThreshold = dto.DestroyApprovalThreshold,
@@ -113,9 +113,9 @@ public static class ModuleMapper
         entity.OutputRestrictionExemption = dto.OutputRestrictionExemption;
         entity.RunnerId = dto.RunnerId;
         entity.RunnerInstanceName = dto.RunnerInstanceName;
-        entity.IgnoreInheritedExtraFiles = dto.IgnoreInheritedExtraFiles;
-        entity.IgnoreInheritedFlags = dto.IgnoreInheritedFlags;
-        entity.IgnoreInheritedHooks = dto.IgnoreInheritedHooks;
+        entity.IgnoreInheritedExtraFiles = dto.IgnoreNamespaceExtraFiles ?? dto.IgnoreInheritedExtraFiles;
+        entity.IgnoreInheritedFlags = dto.IgnoreNamespaceFlags ?? dto.IgnoreInheritedFlags;
+        entity.IgnoreInheritedHooks = dto.IgnoreNamespaceHooks ?? dto.IgnoreInheritedHooks;
         entity.CleanInitEnabled = dto.CleanInitEnabled;
         entity.ApplyApprovalThreshold = dto.ApplyApprovalThreshold;
         entity.DestroyApprovalThreshold = dto.DestroyApprovalThreshold;

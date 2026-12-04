@@ -90,6 +90,16 @@ public class ModuleCreateDto
     /// <summary>If this is set to true, any Additional Trigger Paths inherited from this Module's Namespaces will not apply to this specific Module.</summary>
     public bool IgnoreInheritedTriggerPaths { get; set; }
 
+    /// <summary>Deprecated. Use `ignoreInheritedExtraFiles`. Where this is sent it is used in place of that field. Never returned.</summary>
+    [DeprecatedField]
+    public bool? IgnoreNamespaceExtraFiles { get; set; }
+    /// <summary>Deprecated. Use `ignoreInheritedFlags`. Where this is sent it is used in place of that field. Never returned.</summary>
+    [DeprecatedField]
+    public bool? IgnoreNamespaceFlags { get; set; }
+    /// <summary>Deprecated. Use `ignoreInheritedHooks`. Where this is sent it is used in place of that field. Never returned.</summary>
+    [DeprecatedField]
+    public bool? IgnoreNamespaceHooks { get; set; }
+
     /// <summary>Setting will remove all .terraform* files and folders (state files, locks, downloaded providers, downloaded modules etc.) and perform a clean init every time the Module is executed. Setting this will override any default value set on the Module's parent Namespace.</summary>
     public bool? CleanInitEnabled { get; set; }
 
