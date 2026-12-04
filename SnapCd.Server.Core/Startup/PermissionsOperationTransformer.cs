@@ -7,6 +7,7 @@
 // for terms covering either use.
 
 using System.Text;
+using SnapCd.Server.Core.Misc.Helpers;
 using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.AspNetCore.OpenApi;
@@ -41,6 +42,10 @@ public class PermissionsOperationTransformer : IOpenApiOperationTransformer
         return Task.CompletedTask;
     }
 
+    // A deprecated role still grants what its replacement does, and the document names only the replacement.
+    private static readonly HashSet<string> DeprecatedOrganizationRoleNames =
+        DeprecatedOrganizationRoles.Replacement.Keys.Select(role => role.ToString()).ToHashSet();
+
     private static IEnumerable<string> QualifiedRoles(PermissionDoc doc)
     {
         // "Organization.Owner", "Stack.Contributor", ... — dimension order and
@@ -48,7 +53,9 @@ public class PermissionsOperationTransformer : IOpenApiOperationTransformer
         return doc.RolesByDimension.SelectMany(kv =>
         {
             var label = Capitalize(kv.Key);
-            return kv.Value.Select(role => $"{label}.{role}");
+            return kv.Value
+                .Where(role => kv.Key != "organization" || !DeprecatedOrganizationRoleNames.Contains(role))
+                .Select(role => $"{label}.{role}");
         });
     }
 
