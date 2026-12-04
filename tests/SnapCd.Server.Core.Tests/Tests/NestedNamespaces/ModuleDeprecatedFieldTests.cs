@@ -63,3 +63,32 @@ public class ModuleDeprecatedFieldTests
         Assert.Null(dto.IgnoreNamespaceHooks);
     }
 }
+
+/// <summary>Each of the seven inheritance switches on a Module is carried in from the API and back out.</summary>
+public class ModuleSwitchMappingTests
+{
+    private static readonly System.Reflection.PropertyInfo[] Switches = typeof(ModuleCreateDto).GetProperties()
+        .Where(p => p.Name.StartsWith("IgnoreInherited")).ToArray();
+
+    [Fact]
+    public void Every_switch_is_carried_on_create_on_update_and_on_read()
+    {
+        Assert.Equal(7, Switches.Length);
+
+        foreach (var property in Switches)
+        {
+            var create = new ModuleCreateDto();
+            property.SetValue(create, true);
+            var created = ModuleMapper.ToEntity(create, Guid.NewGuid());
+            Assert.True((bool)typeof(Module).GetProperty(property.Name)!.GetValue(created)!, $"{property.Name} on create");
+
+            var update = new ModuleUpdateDto();
+            property.SetValue(update, true);
+            var updated = new Module();
+            ModuleMapper.UpdateEntity(updated, update);
+            Assert.True((bool)typeof(Module).GetProperty(property.Name)!.GetValue(updated)!, $"{property.Name} on update");
+
+            Assert.True((bool)property.GetValue(ModuleMapper.ToDto(updated))!, $"{property.Name} on read");
+        }
+    }
+}

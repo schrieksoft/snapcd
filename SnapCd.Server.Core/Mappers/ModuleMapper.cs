@@ -34,6 +34,10 @@ public static class ModuleMapper
             IgnoreInheritedExtraFiles = dto.IgnoreNamespaceExtraFiles ?? dto.IgnoreInheritedExtraFiles,
             IgnoreInheritedFlags = dto.IgnoreNamespaceFlags ?? dto.IgnoreInheritedFlags,
             IgnoreInheritedHooks = dto.IgnoreNamespaceHooks ?? dto.IgnoreInheritedHooks,
+            IgnoreInheritedPolicies = dto.IgnoreInheritedPolicies,
+            IgnoreInheritedMissions = dto.IgnoreInheritedMissions,
+            IgnoreInheritedIntegrationEvents = dto.IgnoreInheritedIntegrationEvents,
+            IgnoreInheritedTriggerPaths = dto.IgnoreInheritedTriggerPaths,
             CleanInitEnabled = dto.CleanInitEnabled,
             ApplyApprovalThreshold = dto.ApplyApprovalThreshold,
             DestroyApprovalThreshold = dto.DestroyApprovalThreshold,
@@ -71,6 +75,10 @@ public static class ModuleMapper
             IgnoreInheritedExtraFiles = entity.IgnoreInheritedExtraFiles,
             IgnoreInheritedFlags = entity.IgnoreInheritedFlags,
             IgnoreInheritedHooks = entity.IgnoreInheritedHooks,
+            IgnoreInheritedPolicies = entity.IgnoreInheritedPolicies,
+            IgnoreInheritedMissions = entity.IgnoreInheritedMissions,
+            IgnoreInheritedIntegrationEvents = entity.IgnoreInheritedIntegrationEvents,
+            IgnoreInheritedTriggerPaths = entity.IgnoreInheritedTriggerPaths,
             CleanInitEnabled = entity.CleanInitEnabled,
             ApplyApprovalThreshold = entity.ApplyApprovalThreshold,
             DestroyApprovalThreshold = entity.DestroyApprovalThreshold,
@@ -116,6 +124,10 @@ public static class ModuleMapper
         entity.IgnoreInheritedExtraFiles = dto.IgnoreNamespaceExtraFiles ?? dto.IgnoreInheritedExtraFiles;
         entity.IgnoreInheritedFlags = dto.IgnoreNamespaceFlags ?? dto.IgnoreInheritedFlags;
         entity.IgnoreInheritedHooks = dto.IgnoreNamespaceHooks ?? dto.IgnoreInheritedHooks;
+        entity.IgnoreInheritedPolicies = dto.IgnoreInheritedPolicies;
+        entity.IgnoreInheritedMissions = dto.IgnoreInheritedMissions;
+        entity.IgnoreInheritedIntegrationEvents = dto.IgnoreInheritedIntegrationEvents;
+        entity.IgnoreInheritedTriggerPaths = dto.IgnoreInheritedTriggerPaths;
         entity.CleanInitEnabled = dto.CleanInitEnabled;
         entity.ApplyApprovalThreshold = dto.ApplyApprovalThreshold;
         entity.DestroyApprovalThreshold = dto.DestroyApprovalThreshold;
