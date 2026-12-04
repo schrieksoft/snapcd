@@ -9923,6 +9923,8 @@ paths:
       - ModuleInputFromNamespace
       summary: Get a single ModuleInputFromNamespace
       description: |-
+        Deprecated. Use nothing in its place: a Module receives the inputs of the Namespaces above it without selecting them.
+
         ##### Required permissions
 
         ---
@@ -9973,6 +9975,7 @@ paths:
             text/json:
               schema:
                 $ref: '#/components/schemas/ModuleInputFromNamespaceReadDto'
+      deprecated: true
       x-snapcd-permissions:
         verb: Read
         anyOf:
@@ -9994,6 +9997,8 @@ paths:
       - ModuleInputFromNamespace
       summary: Get a single ModuleInputFromNamespace
       description: |-
+        Deprecated. Use nothing in its place: a Module receives the inputs of the Namespaces above it without selecting them.
+
         ##### Required permissions
 
         ---
@@ -10039,6 +10044,7 @@ paths:
             text/json:
               schema:
                 $ref: '#/components/schemas/ModuleInputFromNamespaceReadDto'
+      deprecated: true
       x-snapcd-permissions:
         verb: Read
         anyOf:
@@ -10059,6 +10065,8 @@ paths:
       - ModuleInputFromNamespace
       summary: Update an existing ModuleInputFromNamespace
       description: |-
+        Deprecated. Use nothing in its place: a Module receives the inputs of the Namespaces above it without selecting them.
+
         ##### Required permissions
 
         ---
@@ -10112,6 +10120,7 @@ paths:
             text/json:
               schema:
                 $ref: '#/components/schemas/ModuleInputFromNamespaceReadDto'
+      deprecated: true
       x-snapcd-permissions:
         verb: Update
         anyOf:
@@ -10127,6 +10136,8 @@ paths:
       - ModuleInputFromNamespace
       summary: Delete a ModuleInputFromNamespace
       description: |-
+        Deprecated. Use nothing in its place: a Module receives the inputs of the Namespaces above it without selecting them.
+
         ##### Required permissions
 
         ---
@@ -10157,6 +10168,7 @@ paths:
       responses:
         '200':
           description: OK
+      deprecated: true
       x-snapcd-permissions:
         verb: Delete
         anyOf:
@@ -10173,6 +10185,8 @@ paths:
       - ModuleInputFromNamespace
       summary: Create a new ModuleInputFromNamespace
       description: |-
+        Deprecated. Use nothing in its place: a Module receives the inputs of the Namespaces above it without selecting them.
+
         ##### Required permissions
 
         ---
@@ -10219,6 +10233,7 @@ paths:
             text/json:
               schema:
                 $ref: '#/components/schemas/ModuleInputFromNamespaceReadDto'
+      deprecated: true
       x-snapcd-permissions:
         verb: Create
         anyOf:
@@ -10235,6 +10250,8 @@ paths:
       - ModuleInputFromNamespace
       summary: Get a single ModuleInputFromNamespace
       description: |-
+        Deprecated. Use nothing in its place: a Module receives the inputs of the Namespaces above it without selecting them.
+
         ##### Required permissions
 
         ---
@@ -10285,6 +10302,7 @@ paths:
             text/json:
               schema:
                 $ref: '#/components/schemas/ModuleInputMetadataReadDto'
+      deprecated: true
       x-snapcd-permissions:
         verb: ReadMetadata
         anyOf:
@@ -42242,8 +42260,9 @@ components:
           items:
             type: string
             format: uuid
-          description: Every Stack the client is holding, which holds every Module in its Namespaces; those not yet held are
-            held now.
+          description: Deprecated. Use `namespaceIds` with the id of the top-level Namespace. Every Stack the client is holding,
+            which holds every Module in its Namespaces; those not yet held are held now.
+          deprecated: true
         heartbeatIntervalSeconds:
           pattern: ^-?(?:0|[1-9]\d*)$
           type:
@@ -42307,7 +42326,9 @@ components:
           items:
             type: string
             format: uuid
-          description: 'Stacks that could not be held: the caller may not update them.'
+          description: 'Deprecated, with `stackIds` on the request. Stacks that could not be held: the caller may not update
+            them.'
+          deprecated: true
       description: The holds as the server applied them.
     ModuleHoldTimingDto:
       type: object
@@ -44994,8 +45015,9 @@ components:
           type:
           - 'null'
           - string
-          description: ID of the Namespace's parent Stack.
+          description: Deprecated. Use `parentNamespaceId`, which this is read as when that is unset.
           format: uuid
+          deprecated: true
         parentNamespaceId:
           type:
           - 'null'
@@ -45397,9 +45419,10 @@ components:
           type: string
           description: Name of the Namespace Input. Must be unique in combination with `namespaceId`.
         usageMode:
-          description: 'No longer has any effect: every Namespace Input reaches every Module in the Namespace and below it,
-            whatever this is set to. Accepted and stored so that existing clients keep working. To keep an input from a Module
-            or a Namespace, declare an Unset input of the same name there.'
+          description: 'Deprecated. No longer has any effect: every Namespace Input reaches every Module in the Namespace
+            and below it, whatever this is set to. Accepted and stored so that existing clients keep working. To keep an input
+            from a Module or a Namespace, declare an Unset input of the same name there.'
+          deprecated: true
           $ref: '#/components/schemas/NamespaceInputUsageMode'
         inputKind:
           description: The kind of input.
@@ -45424,9 +45447,10 @@ components:
           type: string
           description: Name of the Namespace Input. Must be unique in combination with `namespaceId`.
         usageMode:
-          description: 'No longer has any effect: every Namespace Input reaches every Module in the Namespace and below it,
-            whatever this is set to. Accepted and stored so that existing clients keep working. To keep an input from a Module
-            or a Namespace, declare an Unset input of the same name there.'
+          description: 'Deprecated. No longer has any effect: every Namespace Input reaches every Module in the Namespace
+            and below it, whatever this is set to. Accepted and stored so that existing clients keep working. To keep an input
+            from a Module or a Namespace, declare an Unset input of the same name there.'
+          deprecated: true
           $ref: '#/components/schemas/NamespaceInputUsageMode'
         inputKind:
           description: The kind of input.
@@ -45451,9 +45475,10 @@ components:
           type: string
           description: Name of the Namespace Input. Must be unique in combination with `namespaceId`.
         usageMode:
-          description: 'No longer has any effect: every Namespace Input reaches every Module in the Namespace and below it,
-            whatever this is set to. Accepted and stored so that existing clients keep working. To keep an input from a Module
-            or a Namespace, declare an Unset input of the same name there.'
+          description: 'Deprecated. No longer has any effect: every Namespace Input reaches every Module in the Namespace
+            and below it, whatever this is set to. Accepted and stored so that existing clients keep working. To keep an input
+            from a Module or a Namespace, declare an Unset input of the same name there.'
+          deprecated: true
           $ref: '#/components/schemas/NamespaceInputUsageMode'
         inputKind:
           description: The kind of input.
@@ -45477,9 +45502,10 @@ components:
           type: string
           description: Name of the Namespace Input. Must be unique in combination with `namespaceId`.
         usageMode:
-          description: 'No longer has any effect: every Namespace Input reaches every Module in the Namespace and below it,
-            whatever this is set to. Accepted and stored so that existing clients keep working. To keep an input from a Module
-            or a Namespace, declare an Unset input of the same name there.'
+          description: 'Deprecated. No longer has any effect: every Namespace Input reaches every Module in the Namespace
+            and below it, whatever this is set to. Accepted and stored so that existing clients keep working. To keep an input
+            from a Module or a Namespace, declare an Unset input of the same name there.'
+          deprecated: true
           $ref: '#/components/schemas/NamespaceInputUsageMode'
         inputKind:
           description: The kind of input.
@@ -45507,9 +45533,10 @@ components:
           type: string
           description: Name of the Namespace Input. Must be unique in combination with `namespaceId`.
         usageMode:
-          description: 'No longer has any effect: every Namespace Input reaches every Module in the Namespace and below it,
-            whatever this is set to. Accepted and stored so that existing clients keep working. To keep an input from a Module
-            or a Namespace, declare an Unset input of the same name there.'
+          description: 'Deprecated. No longer has any effect: every Namespace Input reaches every Module in the Namespace
+            and below it, whatever this is set to. Accepted and stored so that existing clients keep working. To keep an input
+            from a Module or a Namespace, declare an Unset input of the same name there.'
+          deprecated: true
           $ref: '#/components/schemas/NamespaceInputUsageMode'
         inputKind:
           description: The kind of input.
@@ -45537,9 +45564,10 @@ components:
           type: string
           description: Name of the Namespace Input. Must be unique in combination with `namespaceId`.
         usageMode:
-          description: 'No longer has any effect: every Namespace Input reaches every Module in the Namespace and below it,
-            whatever this is set to. Accepted and stored so that existing clients keep working. To keep an input from a Module
-            or a Namespace, declare an Unset input of the same name there.'
+          description: 'Deprecated. No longer has any effect: every Namespace Input reaches every Module in the Namespace
+            and below it, whatever this is set to. Accepted and stored so that existing clients keep working. To keep an input
+            from a Module or a Namespace, declare an Unset input of the same name there.'
+          deprecated: true
           $ref: '#/components/schemas/NamespaceInputUsageMode'
         inputKind:
           description: The kind of input.
@@ -45564,9 +45592,10 @@ components:
           type: string
           description: Name of the Namespace Input. Must be unique in combination with `namespaceId`.
         usageMode:
-          description: 'No longer has any effect: every Namespace Input reaches every Module in the Namespace and below it,
-            whatever this is set to. Accepted and stored so that existing clients keep working. To keep an input from a Module
-            or a Namespace, declare an Unset input of the same name there.'
+          description: 'Deprecated. No longer has any effect: every Namespace Input reaches every Module in the Namespace
+            and below it, whatever this is set to. Accepted and stored so that existing clients keep working. To keep an input
+            from a Module or a Namespace, declare an Unset input of the same name there.'
+          deprecated: true
           $ref: '#/components/schemas/NamespaceInputUsageMode'
         inputKind:
           description: The kind of input.
@@ -45595,9 +45624,10 @@ components:
           type: string
           description: Name of the Namespace Input. Must be unique in combination with `namespaceId`.
         usageMode:
-          description: 'No longer has any effect: every Namespace Input reaches every Module in the Namespace and below it,
-            whatever this is set to. Accepted and stored so that existing clients keep working. To keep an input from a Module
-            or a Namespace, declare an Unset input of the same name there.'
+          description: 'Deprecated. No longer has any effect: every Namespace Input reaches every Module in the Namespace
+            and below it, whatever this is set to. Accepted and stored so that existing clients keep working. To keep an input
+            from a Module or a Namespace, declare an Unset input of the same name there.'
+          deprecated: true
           $ref: '#/components/schemas/NamespaceInputUsageMode'
         inputKind:
           description: The kind of input.
@@ -45626,9 +45656,10 @@ components:
           type: string
           description: Name of the Namespace Input. Must be unique in combination with `namespaceId`.
         usageMode:
-          description: 'No longer has any effect: every Namespace Input reaches every Module in the Namespace and below it,
-            whatever this is set to. Accepted and stored so that existing clients keep working. To keep an input from a Module
-            or a Namespace, declare an Unset input of the same name there.'
+          description: 'Deprecated. No longer has any effect: every Namespace Input reaches every Module in the Namespace
+            and below it, whatever this is set to. Accepted and stored so that existing clients keep working. To keep an input
+            from a Module or a Namespace, declare an Unset input of the same name there.'
+          deprecated: true
           $ref: '#/components/schemas/NamespaceInputUsageMode'
         inputKind:
           description: The kind of input.
@@ -45660,9 +45691,10 @@ components:
           type: string
           description: Name of the Namespace Input. Must be unique in combination with `namespaceId`.
         usageMode:
-          description: 'No longer has any effect: every Namespace Input reaches every Module in the Namespace and below it,
-            whatever this is set to. Accepted and stored so that existing clients keep working. To keep an input from a Module
-            or a Namespace, declare an Unset input of the same name there.'
+          description: 'Deprecated. No longer has any effect: every Namespace Input reaches every Module in the Namespace
+            and below it, whatever this is set to. Accepted and stored so that existing clients keep working. To keep an input
+            from a Module or a Namespace, declare an Unset input of the same name there.'
+          deprecated: true
           $ref: '#/components/schemas/NamespaceInputUsageMode'
         inputKind:
           description: The kind of input.
@@ -45683,9 +45715,10 @@ components:
           type: string
           description: Name of the Namespace Input. Must be unique in combination with `namespaceId`.
         usageMode:
-          description: 'No longer has any effect: every Namespace Input reaches every Module in the Namespace and below it,
-            whatever this is set to. Accepted and stored so that existing clients keep working. To keep an input from a Module
-            or a Namespace, declare an Unset input of the same name there.'
+          description: 'Deprecated. No longer has any effect: every Namespace Input reaches every Module in the Namespace
+            and below it, whatever this is set to. Accepted and stored so that existing clients keep working. To keep an input
+            from a Module or a Namespace, declare an Unset input of the same name there.'
+          deprecated: true
           $ref: '#/components/schemas/NamespaceInputUsageMode'
         inputKind:
           description: The kind of input.
@@ -45706,9 +45739,10 @@ components:
           type: string
           description: Name of the Namespace Input. Must be unique in combination with `namespaceId`.
         usageMode:
-          description: 'No longer has any effect: every Namespace Input reaches every Module in the Namespace and below it,
-            whatever this is set to. Accepted and stored so that existing clients keep working. To keep an input from a Module
-            or a Namespace, declare an Unset input of the same name there.'
+          description: 'Deprecated. No longer has any effect: every Namespace Input reaches every Module in the Namespace
+            and below it, whatever this is set to. Accepted and stored so that existing clients keep working. To keep an input
+            from a Module or a Namespace, declare an Unset input of the same name there.'
+          deprecated: true
           $ref: '#/components/schemas/NamespaceInputUsageMode'
         inputKind:
           description: The kind of input.
@@ -45842,8 +45876,9 @@ components:
           type:
           - 'null'
           - string
-          description: ID of the Stack this Namespace belongs to.
+          description: Deprecated. ID of the top-level Namespace above this one.
           format: uuid
+          deprecated: true
       description: Name and id of a Namespace, for callers who may discover it without reading it.
     NamespaceMissionCreateDto:
       type: object
@@ -46442,8 +46477,9 @@ components:
           type:
           - 'null'
           - string
-          description: ID of the Namespace's parent Stack.
+          description: Deprecated. Use `parentNamespaceId`, which this is read as when that is unset.
           format: uuid
+          deprecated: true
         parentNamespaceId:
           type:
           - 'null'
@@ -47226,8 +47262,9 @@ components:
           type:
           - 'null'
           - string
-          description: ID of the Namespace's parent Stack.
+          description: Deprecated. Use `parentNamespaceId`, which this is read as when that is unset.
           format: uuid
+          deprecated: true
         parentNamespaceId:
           type:
           - 'null'

@@ -21,6 +21,7 @@ namespace SnapCd.Server.Core.Controllers.Crud;
 
 [Route(ControllerEndpoints.ModuleInputFromNamespace)]
 [Authorize("BearerPolicy")]
+[DeprecatedRoute("nothing in its place: a Module receives the inputs of the Namespaces above it without selecting them")]
 public class ModuleInputFromNamespaceController : BaseController
 {
     private readonly ModuleInputFromNamespaceServiceFactory _factory;

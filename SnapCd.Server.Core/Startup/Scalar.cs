@@ -68,6 +68,7 @@ public static class Scalar
             options.AddDocumentTransformer<PermissionsCoverageDocumentTransformer>();
             options.AddDocumentTransformer<SchemaXmlDocsDocumentTransformer>();
             options.AddDocumentTransformer<SchemaDocsCoverageDocumentTransformer>();
+            options.AddDocumentTransformer<DeprecatedFieldsDocumentTransformer>();
         });
 
         return services;

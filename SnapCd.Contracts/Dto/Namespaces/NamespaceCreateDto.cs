@@ -15,7 +15,8 @@ public class NamespaceCreateDto
     /// <summary>Name of the Namespace. Must be unique among the Namespaces with the same parent.</summary>
     public string Name { get; set; } = null!;
 
-    /// <summary>ID of the Namespace's parent Stack.</summary>
+    /// <summary>Deprecated. Use `parentNamespaceId`, which this is read as when that is unset.</summary>
+    [DeprecatedField]
     public Guid? StackId { get; set; }
 
     /// <summary>ID of the Namespace this one sits inside. Leave unset for a Namespace at the top level.</summary>

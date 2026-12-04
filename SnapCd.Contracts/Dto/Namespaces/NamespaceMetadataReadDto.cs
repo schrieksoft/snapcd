@@ -18,6 +18,7 @@ public class NamespaceMetadataReadDto : IDto
     /// <summary>Name of the Namespace.</summary>
     public string Name { get; set; } = null!;
 
-    /// <summary>ID of the Stack this Namespace belongs to.</summary>
+    /// <summary>Deprecated. ID of the top-level Namespace above this one.</summary>
+    [DeprecatedField]
     public Guid? StackId { get; set; }
 }

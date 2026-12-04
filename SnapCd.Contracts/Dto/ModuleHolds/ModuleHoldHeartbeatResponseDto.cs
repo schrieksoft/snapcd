@@ -26,6 +26,7 @@ public class ModuleHoldHeartbeatResponseDto
     /// <summary>Namespaces that could not be held: the caller may not update them.</summary>
     public List<Guid> NotHeldNamespaceIds { get; set; } = [];
 
-    /// <summary>Stacks that could not be held: the caller may not update them.</summary>
+    /// <summary>Deprecated, with `stackIds` on the request. Stacks that could not be held: the caller may not update them.</summary>
+    [DeprecatedField]
     public List<Guid> NotHeldStackIds { get; set; } = [];
 }

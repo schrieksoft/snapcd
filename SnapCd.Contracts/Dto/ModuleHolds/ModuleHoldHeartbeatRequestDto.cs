@@ -17,7 +17,8 @@ public class ModuleHoldHeartbeatRequestDto
     /// <summary>Every Namespace the client is holding, which holds every Module in it; those not yet held are held now.</summary>
     public List<Guid> NamespaceIds { get; set; } = [];
 
-    /// <summary>Every Stack the client is holding, which holds every Module in its Namespaces; those not yet held are held now.</summary>
+    /// <summary>Deprecated. Use `namespaceIds` with the id of the top-level Namespace. Every Stack the client is holding, which holds every Module in its Namespaces; those not yet held are held now.</summary>
+    [DeprecatedField]
     public List<Guid> StackIds { get; set; } = [];
 
     /// <summary>How often the client sends a heartbeat; when unset the server's default is used. Kept within the server's limits.</summary>
