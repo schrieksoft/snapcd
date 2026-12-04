@@ -14,12 +14,12 @@ using SnapCd.Server.Core.Entities.Interfaces;
 namespace SnapCd.Server.Core.Entities.Definition;
 
 /// <summary>
-/// A colour a user has assigned to a Stack, Namespace or Module. Personal (per user) and
+/// A colour a user has assigned to a Namespace or Module. Personal (per user) and
 /// org-scoped: it is a private visual aid — most usefully for picking a namespace's modules
 /// out of a dependency graph that spans many of them — and is never visible to other users.
 ///
 /// The target is referenced by TargetType + TargetId without a foreign key, for the same
-/// reason as <see cref="UserFavorite"/>: cascade FKs to Stack/Namespace/Module would create
+/// reason as <see cref="UserFavorite"/>: cascade FKs to Namespace/Module would create
 /// multiple cascade paths (rejected by SQL Server), so colours whose target has been deleted
 /// are simply filtered out at read time.
 ///

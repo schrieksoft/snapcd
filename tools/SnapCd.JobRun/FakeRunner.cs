@@ -531,7 +531,6 @@ public class FakeRunner(
             ModuleId = ModuleId,
             Timestamp = DateTimeOffset.UtcNow,
             BatchTimeStamp = DateTimeOffset.UtcNow,
-            StackName = "jobrun",
             NamespaceName = "jobrun",
             Level = LogEventLevel.Information,
             Message = $"{task}: running under jobrun",

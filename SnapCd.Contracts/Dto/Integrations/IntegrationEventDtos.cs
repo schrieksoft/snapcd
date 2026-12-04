@@ -11,7 +11,7 @@ using SnapCd.Contracts.Interfaces;
 namespace SnapCd.Contracts.Dto.Integrations;
 
 /// <summary>One trigger→integration subscription on a scope (the "demand" side). Shared across the four
-/// scope tables — <see cref="Scope"/> says which, <see cref="ScopeId"/> is the stack/namespace/module id
+/// scope tables — <see cref="Scope"/> says which, <see cref="ScopeId"/> is the namespace/module id
 /// (null for Organization scope).</summary>
 public class IntegrationEventDto : IDto
 {

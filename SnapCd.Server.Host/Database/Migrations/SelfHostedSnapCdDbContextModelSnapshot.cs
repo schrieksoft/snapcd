@@ -6553,7 +6553,7 @@ namespace SnapCd.Server.Host.Database.Migrations
                         .ValueGeneratedOnAddOrUpdate()
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)")
-                        .HasComputedColumnSql("CASE [Discriminator] WHEN N'NamespaceSecret' THEN N'Namespace' WHEN N'ModuleSecret' THEN N'Module' ELSE N'Stack' END", true);
+                        .HasComputedColumnSql("CASE [Discriminator] WHEN N'ModuleSecret' THEN N'Module' ELSE N'Namespace' END", true);
 
                     b.HasKey("Id", "OrganizationId");
 

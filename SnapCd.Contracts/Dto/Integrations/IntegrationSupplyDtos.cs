@@ -11,13 +11,13 @@ using SnapCd.Contracts.Interfaces;
 namespace SnapCd.Contracts.Dto.Integrations;
 
 /// <summary>One supply assignment of an integration to a scope. Shared across all three scope tables —
-/// <see cref="Scope"/> says which, <see cref="ScopeId"/> is the stack/namespace/module id.</summary>
+/// <see cref="Scope"/> says which, <see cref="ScopeId"/> is the namespace/module id.</summary>
 public class IntegrationSupplyDto : IDto
 {
     /// <summary>Unique ID of the Integration Supply.</summary>
     public Guid Id { get; set; }
     public IntegrationSupplyScope Scope { get; set; }
-    /// <summary>ID of the Stack, Namespace or Module the Integration is supplied to.</summary>
+    /// <summary>ID of the Namespace or Module the Integration is supplied to.</summary>
     public Guid ScopeId { get; set; }
 }
 
@@ -25,6 +25,6 @@ public class IntegrationSupplyDto : IDto
 public class IntegrationSupplyCreateDto
 {
     public IntegrationSupplyScope Scope { get; set; }
-    /// <summary>ID of the Stack, Namespace or Module the Integration is supplied to.</summary>
+    /// <summary>ID of the Namespace or Module the Integration is supplied to.</summary>
     public Guid ScopeId { get; set; }
 }

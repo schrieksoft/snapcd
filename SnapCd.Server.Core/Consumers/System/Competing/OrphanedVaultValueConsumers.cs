@@ -36,7 +36,7 @@ public class NamespaceDeletedVaultConsumer(OrphanedVaultValueSweeper sweeper)
 
         // A Namespace that carries a Stack's id may still hold values written under the Stack's name.
         await sweeper.SweepPrefix(
-            RemoteSecretName.OwnerPrefix(SecretScope.Stack, organizationId, context.Message.Data.Id),
+            RemoteSecretName.StackOwnerPrefix(organizationId, context.Message.Data.Id),
             organizationId,
             VaultKind.Input,
             context.CancellationToken);

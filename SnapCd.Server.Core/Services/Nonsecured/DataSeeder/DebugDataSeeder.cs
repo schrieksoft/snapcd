@@ -164,8 +164,8 @@ public class DebugDataSeeder : ProductionDataSeeder
 
         var users = new (Guid Id, string Name)[]
         {
-            (DebugTopLevelReaderUserId, "stackreader@preseeded.io"),
-            (DebugTopLevelMetadataReaderUserId, "stackmetadatareader@preseeded.io"),
+            (DebugTopLevelReaderUserId, "namespacereader@preseeded.io"),
+            (DebugTopLevelMetadataReaderUserId, "namespacemetadatareader@preseeded.io"),
             (DebugInfraOwnerUserId, "infraowner@preseeded.io"),
             (DebugInfraOwnerNoMetadataUserId, "infraowner-no-metadata@preseeded.io"),
             (DebugInfraReaderUserId, "infrareader@preseeded.io"),
@@ -183,12 +183,12 @@ public class DebugDataSeeder : ProductionDataSeeder
             });
 
         // Reader on the default top-level Namespace: reads it and everything under it, and nothing else.
-        var topLevelReader = await userManager.FindByNameAsync("stackreader@preseeded.io");
+        var topLevelReader = await userManager.FindByNameAsync("namespacereader@preseeded.io");
         if (topLevelReader != null)
             AddTopLevelRole(dbContext, topLevelReader.Id, _preseededTopLevelId, NamespaceRole.Reader);
 
         // MetadataReader on the same Namespace: names and ids only, so no Configuration tab.
-        var metadataReader = await userManager.FindByNameAsync("stackmetadatareader@preseeded.io");
+        var metadataReader = await userManager.FindByNameAsync("namespacemetadatareader@preseeded.io");
         if (metadataReader != null)
             AddTopLevelRole(dbContext, metadataReader.Id, _preseededTopLevelId, NamespaceRole.MetadataReader);
 
@@ -810,7 +810,7 @@ public class DebugDataSeeder : ProductionDataSeeder
     {
         var dbContext = asyncServiceScope.ServiceProvider.GetRequiredService<SnapCdDbContext>();
 
-        await CreatePreseededTopLevelSecret(asyncServiceScope, DebugTopLevelSecretId, "debug-stack", "debug-secret-value", DebugEntityId, PreseededOrganizationId);
+        await CreatePreseededTopLevelSecret(asyncServiceScope, DebugTopLevelSecretId, "debug-top-level", "debug-secret-value", DebugEntityId, PreseededOrganizationId);
 
         var existingNamespaceSecret = await dbContext.Secrets
             .OfType<NamespaceSecret>()

@@ -46,7 +46,6 @@ public enum QueuedReason
 
 public enum SecretScope
 {
-    Stack,
     Namespace,
     Module
 }

@@ -160,8 +160,8 @@ public class GuidRouteConstraintTests
     [InlineData("Runner/ByName/my-runner", "Runner/ByName/{name}")]
     [InlineData("Runner/Metadata/{guid}", "Runner/Metadata/{id:guid}")]
     [InlineData("Runner/{guid}", "Runner/{id:guid}")]
-    [InlineData("Namespace/Metadata/{guid}/my-namespace", "Namespace/Metadata/{stackId:guid}/{name}")]
-    [InlineData("Namespace/Metadata/ByName/my-stack/my-namespace", "Namespace/Metadata/ByName/{stackName}/{name}")]
+    [InlineData("Namespace/Metadata/{guid}/my-namespace", "Namespace/Metadata/{parentNamespaceId:guid}/{name}")]
+    [InlineData("Namespace/Metadata/ByName/my-top-level/my-namespace", "Namespace/Metadata/ByName/{topLevelName}/{name}")]
     public async Task A_complete_path_still_reaches_its_route(string path, string expectedRoute)
     {
         using var host = await StartHostAsync();

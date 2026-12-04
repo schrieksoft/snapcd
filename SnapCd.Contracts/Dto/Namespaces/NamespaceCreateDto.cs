@@ -12,7 +12,7 @@ namespace SnapCd.Contracts.Dto.Namespaces;
 public class NamespaceCreateDto
 {
 
-    /// <summary>Name of the Namespace. Must be unique in combination with `stack_id`.</summary>
+    /// <summary>Name of the Namespace. Must be unique among the Namespaces with the same parent.</summary>
     public string Name { get; set; } = null!;
 
     /// <summary>ID of the Namespace's parent Stack.</summary>
@@ -86,7 +86,7 @@ public class NamespaceCreateDto
     /// <summary>Determines which binary will be used during deployment. Must be one of 'OpenTofu', 'Terraform' or 'Pulumi'. Setting this to 'OpenTofu' will use `tofu`. Setting it to 'Terraform' will use `terraform`. Setting this to 'Pulumi' will use `pulumi`. All modules in this Namespace will use this value, unless explicitly overriden on the Module itself.</summary>
     public StateManagementEngine? DefaultEngine { get; set; }
 
-    /// <summary>Behaviour with respect to applying modules within the Namespace if any of the fields on the Namespace resource (or any of its Param, Env Var or Extra File resources) has changed. Must be one of 'TriggerAllImmediately' or 'DoNotTrigger'. Setting to 'TriggerAllImmediately' will trigger *all* Modules within the Stack to run an apply Job simultaneously. Setting to 'DoNotTrigger' will do nothing. The default (and recommended) setting is 'DoNotTrigger'.</summary>
+    /// <summary>Behaviour with respect to applying modules within the Namespace if any of the fields on the Namespace resource (or any of its Param, Env Var or Extra File resources) has changed. Must be one of 'TriggerAllImmediately' or 'DoNotTrigger'. Setting to 'TriggerAllImmediately' will trigger *all* Modules within the Namespace and the Namespaces below it to run an apply Job simultaneously. Setting to 'DoNotTrigger' will do nothing. The default (and recommended) setting is 'DoNotTrigger'.</summary>
     public NamespaceTriggerBehaviour? TriggerBehaviourOnModified { get; set; }
 
     /// <summary>Setting this to true will periodically trigger an Apply job to check for drift in the deployed infrastructure. All modules in this Namespace will use this value, unless explicitly overriden on the Module itself.</summary>

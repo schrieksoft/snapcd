@@ -38,7 +38,7 @@ Fields you'll use:
   don't rely on `Level` alone — read the `Message` content.
 - `Source` *(0=Runner, 1=Server)* — usually `Runner` for these logs.
 
-Ignore the rest (`JobId`, `BatchTimeStamp`, the `Stack`/`Namespace`/`Module`
+Ignore the rest (`JobId`, `BatchTimeStamp`, the `Namespace`/`Module`
 ids and names, `Tags`).
 
 **How to find the plan.** **Filter to `TaskName == "Plan"`.** Within that

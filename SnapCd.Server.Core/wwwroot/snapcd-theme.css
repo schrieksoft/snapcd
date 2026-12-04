@@ -149,7 +149,7 @@ h1:focus {
   font-family: var(--snap-font-mono, monospace);
 }
 
-/* Stack/namespace/module lists: expanded panel content shows the page background;
+/* Namespace/module lists: expanded panel content shows the page background;
    only the panel header keeps the surface color */
 .tree-list .mud-expand-panel,
 .namespace-list .mud-expand-panel,
@@ -164,7 +164,7 @@ h1:focus {
 }
 
 /* Compact rows: MudBlazor defaults these headers to min-height 48px / padding
-   16px 24px, which is too airy for a dense stack > namespace > module tree.
+   16px 24px, which is too airy for a dense namespace > module tree.
    Halve the vertical padding and let the row size to its content. */
 .tree-list .mud-expand-panel > .mud-expand-panel-header,
 .namespace-list .mud-expand-panel > .mud-expand-panel-header,
@@ -176,8 +176,8 @@ h1:focus {
 
 /* Nested lists run flush to the right edge. MudBlazor's default gutters put
    24px of padding on BOTH sides of a panel's content, so each nesting level
-   (stack > namespace > module) inset its child another 24px: the stack row
-   reached the edge, the namespace row stopped 24px short, the module row 48px.
+   (namespace > namespace > module) inset its child another 24px: the top row
+   reached the edge, the row below stopped 24px short, the one below that 48px.
    Keep the left gutter — that is the indent that shows depth — and drop the
    right one, at both the content and the header, so every row runs flush. */
 .tree-list .mud-expand-panel-content,
@@ -332,8 +332,8 @@ body.dark-mode .scalar-card {
   cursor: pointer;
 }
 
-/* Section label above ListStacks / ListNamespaces / ListModules. The same rule
-   serves all three so a nested list (stack > namespace > module) reads as the
+/* Section label above ListNamespaces / ListModules. The same rule
+   serves both so a nested list (namespace > module) reads as the
    same kind of heading at every depth. */
 .list-heading {
   font-size: 11px;

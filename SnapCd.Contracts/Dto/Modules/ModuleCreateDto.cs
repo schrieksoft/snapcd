@@ -96,7 +96,7 @@ public class ModuleCreateDto
     /// <summary>Determines which binary will be used during deployment. Must be one of 'OpenTofu', 'Terraform' or 'Pulumi'. Setting this to 'OpenTofu' will use `tofu`. Setting it to 'Terraform' will use `terraform`. Setting this to 'Pulumi' will use `pulumi`. Setting this will override any default value set on the Module's parent Namespace.</summary>
     public StateManagementEngine? Engine { get; set; }
 
-    /// <summary>Defaults to 'true'. If 'true', the Module will automatically be applied when its definition changes. A definition change results from fields on the Module itself, on any of its Inputs (Param or Env Var) or Extra Files being altered. So too changes to its Namespace (including Inputs and Extra Files) or Stack. Note however that Namespace and Stack changes are not notified by default. This behaviour can be changed in `snapcd_namespace` and `snapcd_stack` resource definitions.</summary>
+    /// <summary>Defaults to 'true'. If 'true', the Module will automatically be applied when its definition changes. A definition change results from fields on the Module itself, on any of its Inputs (Param or Env Var) or Extra Files being altered. So too changes to its Namespace or a Namespace above it (including Inputs and Extra Files). Note however that Namespace changes are not notified by default. This behaviour can be changed in the `snapcd_namespace` resource definition.</summary>
     public bool TriggerOnDefinitionChanged { get; set; }
 
     /// <summary>Defaults to 'true'. If 'true', the Module will automatically be applied when any Outputs from other Modules that it references as Inputs (Param or Env Var) have changed.</summary>

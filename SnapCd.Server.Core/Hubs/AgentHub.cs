@@ -32,7 +32,7 @@ namespace SnapCd.Server.Core.Hubs;
 
 /// <summary>
 /// SignalR hub the SnapCd.Agent orchestrator connects to. Server pushes domain events
-/// (ModuleJob.*, Module.*, Stack.*, Secret.Rotated, Mission.*) to subscribed agents.
+/// (ModuleJob.*, Module.*, Secret.Rotated, Mission.*) to subscribed agents.
 /// Outbound calls go via REST + MCP, not via hub methods — see ai-agent.md.
 /// </summary>
 [Authorize(AuthenticationSchemes = "Bearer")]

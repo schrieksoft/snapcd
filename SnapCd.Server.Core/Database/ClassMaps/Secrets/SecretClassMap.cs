@@ -38,7 +38,7 @@ public class SecretClassMap : IEntityTypeConfiguration<Secret>
             .HasConversion<string>()
             .HasMaxLength(50)
             .HasComputedColumnSql(
-                "CASE [Discriminator] WHEN N'NamespaceSecret' THEN N'Namespace' WHEN N'ModuleSecret' THEN N'Module' ELSE N'Stack' END",
+                "CASE [Discriminator] WHEN N'ModuleSecret' THEN N'Module' ELSE N'Namespace' END",
                 stored: true);
     }
 }

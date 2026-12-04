@@ -7450,7 +7450,7 @@ paths:
         - Namespace.Reader
         - Module.Owner
         - Module.Reader
-  /api/{organizationId}/Module/ByName/{stackName}/{namespaceName}/{moduleName}:
+  /api/{organizationId}/Module/ByName/{topLevelName}/{namespaceName}/{moduleName}:
     get:
       tags:
       - Module
@@ -7481,7 +7481,7 @@ paths:
         schema:
           type: string
           format: uuid
-      - name: stackName
+      - name: topLevelName
         in: path
         required: true
         schema:
@@ -7676,7 +7676,7 @@ paths:
         - Module.MetadataReader
         - Module.Owner
         - Module.Reader
-  /api/{organizationId}/Module/Metadata/ByName/{stackName}/{namespaceName}/{moduleName}:
+  /api/{organizationId}/Module/Metadata/ByName/{topLevelName}/{namespaceName}/{moduleName}:
     get:
       tags:
       - Module
@@ -7711,7 +7711,7 @@ paths:
         schema:
           type: string
           format: uuid
-      - name: stackName
+      - name: topLevelName
         in: path
         required: true
         schema:
@@ -19633,7 +19633,7 @@ paths:
         - Namespace.Contributor
         - Namespace.Owner
         - Namespace.Reader
-  /api/{organizationId}/Namespace/{stackId}/{name}:
+  /api/{organizationId}/Namespace/{parentNamespaceId}/{name}:
     get:
       tags:
       - Namespace
@@ -19662,9 +19662,9 @@ paths:
         schema:
           type: string
           format: uuid
-      - name: stackId
+      - name: parentNamespaceId
         in: path
-        description: Stack ID
+        description: ParentNamespace ID
         required: true
         schema:
           type: string
@@ -19690,7 +19690,7 @@ paths:
         - Namespace.Contributor
         - Namespace.Owner
         - Namespace.Reader
-  /api/{organizationId}/Namespace/Metadata/{stackId}/{name}:
+  /api/{organizationId}/Namespace/Metadata/{parentNamespaceId}/{name}:
     get:
       tags:
       - Namespace
@@ -19724,9 +19724,9 @@ paths:
         schema:
           type: string
           format: uuid
-      - name: stackId
+      - name: parentNamespaceId
         in: path
-        description: Stack ID
+        description: ParentNamespace ID
         required: true
         schema:
           type: string
@@ -19840,7 +19840,7 @@ paths:
         reverseInheritedAnyOf:
         - Namespace.*
         - Module.*
-  /api/{organizationId}/Namespace/Metadata/ByName/{stackName}/{name}:
+  /api/{organizationId}/Namespace/Metadata/ByName/{topLevelName}/{name}:
     get:
       tags:
       - Namespace
@@ -19874,7 +19874,7 @@ paths:
         schema:
           type: string
           format: uuid
-      - name: stackName
+      - name: topLevelName
         in: path
         required: true
         schema:
@@ -41903,7 +41903,7 @@ components:
           $ref: '#/components/schemas/IntegrationSupplyScope'
         scopeId:
           type: string
-          description: ID of the Stack, Namespace or Module the Integration is supplied to.
+          description: ID of the Namespace or Module the Integration is supplied to.
           format: uuid
       description: 'Create payload: assign the integration to one scope target.'
     IntegrationSupplyDto:
@@ -41917,11 +41917,11 @@ components:
           $ref: '#/components/schemas/IntegrationSupplyScope'
         scopeId:
           type: string
-          description: ID of the Stack, Namespace or Module the Integration is supplied to.
+          description: ID of the Namespace or Module the Integration is supplied to.
           format: uuid
       description: |-
         One supply assignment of an integration to a scope. Shared across all three scope tables —
-                    IntegrationSupplyScope IntegrationSupplyDto.Scope says which, Guid IntegrationSupplyDto.ScopeId is the stack/namespace/module id.
+                    IntegrationSupplyScope IntegrationSupplyDto.Scope says which, Guid IntegrationSupplyDto.ScopeId is the namespace/module id.
     IntegrationSupplyScope:
       enum:
       - Stack
@@ -42242,9 +42242,9 @@ components:
           type: boolean
           description: Defaults to 'true'. If 'true', the Module will automatically be applied when its definition changes.
             A definition change results from fields on the Module itself, on any of its Inputs (Param or Env Var) or Extra
-            Files being altered. So too changes to its Namespace (including Inputs and Extra Files) or Stack. Note however
-            that Namespace and Stack changes are not notified by default. This behaviour can be changed in `snapcd_namespace`
-            and `snapcd_stack` resource definitions.
+            Files being altered. So too changes to its Namespace or a Namespace above it (including Inputs and Extra Files).
+            Note however that Namespace changes are not notified by default. This behaviour can be changed in the `snapcd_namespace`
+            resource definition.
         triggerOnUpstreamOutputChanged:
           type: boolean
           description: Defaults to 'true'. If 'true', the Module will automatically be applied when any Outputs from other
@@ -42552,7 +42552,8 @@ components:
       type: object
       properties:
         definitionName:
-          description: Name of the Definition from which to get take the input.
+          description: Name of the Definition from which to take the input. `StackId` and `StackName` are deprecated; they
+            give the id and the name of the top-level Namespace.
           $ref: '#/components/schemas/DefinitionInputType'
         moduleId:
           type: string
@@ -42573,7 +42574,8 @@ components:
           description: Unique ID of the Module Input (From Definition).
           format: uuid
         definitionName:
-          description: Name of the Definition from which to get take the input.
+          description: Name of the Definition from which to take the input. `StackId` and `StackName` are deprecated; they
+            give the id and the name of the top-level Namespace.
           $ref: '#/components/schemas/DefinitionInputType'
         moduleId:
           type: string
@@ -42594,7 +42596,8 @@ components:
           description: Unique ID of the Module Input (From Definition).
           format: uuid
         definitionName:
-          description: Name of the Definition from which to get take the input.
+          description: Name of the Definition from which to take the input. `StackId` and `StackName` are deprecated; they
+            give the id and the name of the top-level Namespace.
           $ref: '#/components/schemas/DefinitionInputType'
         moduleId:
           type: string
@@ -44181,9 +44184,9 @@ components:
           type: boolean
           description: Defaults to 'true'. If 'true', the Module will automatically be applied when its definition changes.
             A definition change results from fields on the Module itself, on any of its Inputs (Param or Env Var) or Extra
-            Files being altered. So too changes to its Namespace (including Inputs and Extra Files) or Stack. Note however
-            that Namespace and Stack changes are not notified by default. This behaviour can be changed in `snapcd_namespace`
-            and `snapcd_stack` resource definitions.
+            Files being altered. So too changes to its Namespace or a Namespace above it (including Inputs and Extra Files).
+            Note however that Namespace changes are not notified by default. This behaviour can be changed in the `snapcd_namespace`
+            resource definition.
         triggerOnUpstreamOutputChanged:
           type: boolean
           description: Defaults to 'true'. If 'true', the Module will automatically be applied when any Outputs from other
@@ -45022,9 +45025,9 @@ components:
           type: boolean
           description: Defaults to 'true'. If 'true', the Module will automatically be applied when its definition changes.
             A definition change results from fields on the Module itself, on any of its Inputs (Param or Env Var) or Extra
-            Files being altered. So too changes to its Namespace (including Inputs and Extra Files) or Stack. Note however
-            that Namespace and Stack changes are not notified by default. This behaviour can be changed in `snapcd_namespace`
-            and `snapcd_stack` resource definitions.
+            Files being altered. So too changes to its Namespace or a Namespace above it (including Inputs and Extra Files).
+            Note however that Namespace changes are not notified by default. This behaviour can be changed in the `snapcd_namespace`
+            resource definition.
         triggerOnUpstreamOutputChanged:
           type: boolean
           description: Defaults to 'true'. If 'true', the Module will automatically be applied when any Outputs from other
@@ -45131,7 +45134,7 @@ components:
       properties:
         name:
           type: string
-          description: Name of the Namespace. Must be unique in combination with `stack_id`.
+          description: Name of the Namespace. Must be unique among the Namespaces with the same parent.
         stackId:
           type:
           - 'null'
@@ -45346,14 +45349,15 @@ components:
           - type: 'null'
           - description: Behaviour with respect to applying modules within the Namespace if any of the fields on the Namespace
               resource (or any of its Param, Env Var or Extra File resources) has changed. Must be one of 'TriggerAllImmediately'
-              or 'DoNotTrigger'. Setting to 'TriggerAllImmediately' will trigger *all* Modules within the Stack to run an
-              apply Job simultaneously. Setting to 'DoNotTrigger' will do nothing. The default (and recommended) setting is
-              'DoNotTrigger'.
+              or 'DoNotTrigger'. Setting to 'TriggerAllImmediately' will trigger *all* Modules within the Namespace and the
+              Namespaces below it to run an apply Job simultaneously. Setting to 'DoNotTrigger' will do nothing. The default
+              (and recommended) setting is 'DoNotTrigger'.
             $ref: '#/components/schemas/NamespaceTriggerBehaviour'
           description: Behaviour with respect to applying modules within the Namespace if any of the fields on the Namespace
             resource (or any of its Param, Env Var or Extra File resources) has changed. Must be one of 'TriggerAllImmediately'
-            or 'DoNotTrigger'. Setting to 'TriggerAllImmediately' will trigger *all* Modules within the Stack to run an apply
-            Job simultaneously. Setting to 'DoNotTrigger' will do nothing. The default (and recommended) setting is 'DoNotTrigger'.
+            or 'DoNotTrigger'. Setting to 'TriggerAllImmediately' will trigger *all* Modules within the Namespace and the
+            Namespaces below it to run an apply Job simultaneously. Setting to 'DoNotTrigger' will do nothing. The default
+            (and recommended) setting is 'DoNotTrigger'.
         defaultDriftCheckEnabled:
           type:
           - 'null'
@@ -45527,7 +45531,8 @@ components:
       type: object
       properties:
         definitionName:
-          description: Name of the Definition from which to get take the input.
+          description: Name of the Definition from which to take the input. `StackId` and `StackName` are deprecated; they
+            give the id and the name of the top-level Namespace.
           $ref: '#/components/schemas/DefinitionInputType'
         namespaceId:
           type: string
@@ -45553,7 +45558,8 @@ components:
           description: Unique ID of the Namespace Input (From Definition).
           format: uuid
         definitionName:
-          description: Name of the Definition from which to get take the input.
+          description: Name of the Definition from which to take the input. `StackId` and `StackName` are deprecated; they
+            give the id and the name of the top-level Namespace.
           $ref: '#/components/schemas/DefinitionInputType'
         namespaceId:
           type: string
@@ -45579,7 +45585,8 @@ components:
           description: Unique ID of the Namespace Input (From Definition).
           format: uuid
         definitionName:
-          description: Name of the Definition from which to get take the input.
+          description: Name of the Definition from which to take the input. `StackId` and `StackName` are deprecated; they
+            give the id and the name of the top-level Namespace.
           $ref: '#/components/schemas/DefinitionInputType'
         namespaceId:
           type: string
@@ -46575,7 +46582,7 @@ components:
           format: int32
         name:
           type: string
-          description: Name of the Namespace. Must be unique in combination with `stack_id`.
+          description: Name of the Namespace. Must be unique among the Namespaces with the same parent.
         stackId:
           type:
           - 'null'
@@ -46790,14 +46797,15 @@ components:
           - type: 'null'
           - description: Behaviour with respect to applying modules within the Namespace if any of the fields on the Namespace
               resource (or any of its Param, Env Var or Extra File resources) has changed. Must be one of 'TriggerAllImmediately'
-              or 'DoNotTrigger'. Setting to 'TriggerAllImmediately' will trigger *all* Modules within the Stack to run an
-              apply Job simultaneously. Setting to 'DoNotTrigger' will do nothing. The default (and recommended) setting is
-              'DoNotTrigger'.
+              or 'DoNotTrigger'. Setting to 'TriggerAllImmediately' will trigger *all* Modules within the Namespace and the
+              Namespaces below it to run an apply Job simultaneously. Setting to 'DoNotTrigger' will do nothing. The default
+              (and recommended) setting is 'DoNotTrigger'.
             $ref: '#/components/schemas/NamespaceTriggerBehaviour'
           description: Behaviour with respect to applying modules within the Namespace if any of the fields on the Namespace
             resource (or any of its Param, Env Var or Extra File resources) has changed. Must be one of 'TriggerAllImmediately'
-            or 'DoNotTrigger'. Setting to 'TriggerAllImmediately' will trigger *all* Modules within the Stack to run an apply
-            Job simultaneously. Setting to 'DoNotTrigger' will do nothing. The default (and recommended) setting is 'DoNotTrigger'.
+            or 'DoNotTrigger'. Setting to 'TriggerAllImmediately' will trigger *all* Modules within the Namespace and the
+            Namespaces below it to run an apply Job simultaneously. Setting to 'DoNotTrigger' will do nothing. The default
+            (and recommended) setting is 'DoNotTrigger'.
         defaultDriftCheckEnabled:
           type:
           - 'null'
@@ -47358,7 +47366,7 @@ components:
           format: uuid
         name:
           type: string
-          description: Name of the Namespace. Must be unique in combination with `stack_id`.
+          description: Name of the Namespace. Must be unique among the Namespaces with the same parent.
         stackId:
           type:
           - 'null'
@@ -47573,14 +47581,15 @@ components:
           - type: 'null'
           - description: Behaviour with respect to applying modules within the Namespace if any of the fields on the Namespace
               resource (or any of its Param, Env Var or Extra File resources) has changed. Must be one of 'TriggerAllImmediately'
-              or 'DoNotTrigger'. Setting to 'TriggerAllImmediately' will trigger *all* Modules within the Stack to run an
-              apply Job simultaneously. Setting to 'DoNotTrigger' will do nothing. The default (and recommended) setting is
-              'DoNotTrigger'.
+              or 'DoNotTrigger'. Setting to 'TriggerAllImmediately' will trigger *all* Modules within the Namespace and the
+              Namespaces below it to run an apply Job simultaneously. Setting to 'DoNotTrigger' will do nothing. The default
+              (and recommended) setting is 'DoNotTrigger'.
             $ref: '#/components/schemas/NamespaceTriggerBehaviour'
           description: Behaviour with respect to applying modules within the Namespace if any of the fields on the Namespace
             resource (or any of its Param, Env Var or Extra File resources) has changed. Must be one of 'TriggerAllImmediately'
-            or 'DoNotTrigger'. Setting to 'TriggerAllImmediately' will trigger *all* Modules within the Stack to run an apply
-            Job simultaneously. Setting to 'DoNotTrigger' will do nothing. The default (and recommended) setting is 'DoNotTrigger'.
+            or 'DoNotTrigger'. Setting to 'TriggerAllImmediately' will trigger *all* Modules within the Namespace and the
+            Namespaces below it to run an apply Job simultaneously. Setting to 'DoNotTrigger' will do nothing. The default
+            (and recommended) setting is 'DoNotTrigger'.
         defaultDriftCheckEnabled:
           type:
           - 'null'
@@ -49470,7 +49479,7 @@ components:
           $ref: '#/components/schemas/ColorTargetType'
         targetId:
           type: string
-          description: ID of the Stack, Namespace or Module the colour applies to.
+          description: ID of the Namespace or Module the colour applies to.
           format: uuid
         color:
           type:
@@ -49489,7 +49498,7 @@ components:
           $ref: '#/components/schemas/ColorTargetType'
         targetId:
           type: string
-          description: ID of the Stack, Namespace or Module the colour applies to.
+          description: ID of the Namespace or Module the colour applies to.
           format: uuid
         color:
           type:
@@ -49504,7 +49513,7 @@ components:
           $ref: '#/components/schemas/FavoriteTargetType'
         targetId:
           type: string
-          description: ID of the Stack, Namespace or Module being favourited.
+          description: ID of the Namespace or Module being favourited.
           format: uuid
       description: |-
         DTO for creating a new UserFavorite (POST operations). Favorites are personal: the favorite is
@@ -49520,7 +49529,7 @@ components:
           $ref: '#/components/schemas/FavoriteTargetType'
         targetId:
           type: string
-          description: ID of the Stack, Namespace or Module being favourited.
+          description: ID of the Namespace or Module being favourited.
           format: uuid
       description: DTO for UserFavorite responses (GET operations).
     UserMetadataReadDto:

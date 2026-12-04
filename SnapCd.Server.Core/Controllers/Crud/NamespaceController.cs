@@ -42,12 +42,12 @@ public class NamespaceController : GenericCrudController<
     {
     }
 
-    [HttpGet("{stackId:guid}/{name}")]
-    public async Task<IActionResult> Get(Guid organizationId, Guid stackId, string name)
+    [HttpGet("{parentNamespaceId:guid}/{name}")]
+    public async Task<IActionResult> Get(Guid organizationId, Guid parentNamespaceId, string name)
     {
         try
         {
-            var namespaceDto = await Service.Get(stackId, name, organizationId);
+            var namespaceDto = await Service.Get(parentNamespaceId, name, organizationId);
             return Ok(namespaceDto);
         }
 
@@ -65,13 +65,13 @@ public class NamespaceController : GenericCrudController<
         }
     }
 
-    [HttpGet("Metadata/{stackId:guid}/{name}")]
+    [HttpGet("Metadata/{parentNamespaceId:guid}/{name}")]
     [PermissionSource(Repository = typeof(NamespaceSecuredRepository), Verb = PermissionVerb.ReadMetadata)]
-    public async Task<ActionResult<NamespaceMetadataReadDto>> GetMetadata(Guid organizationId, Guid stackId, string name)
+    public async Task<ActionResult<NamespaceMetadataReadDto>> GetMetadata(Guid organizationId, Guid parentNamespaceId, string name)
     {
         try
         {
-            return Ok(await Service.GetMetadata(stackId, name, organizationId));
+            return Ok(await Service.GetMetadata(parentNamespaceId, name, organizationId));
         }
         catch (EntityNotFoundException e)
         {
@@ -109,13 +109,13 @@ public class NamespaceController : GenericCrudController<
         }
     }
 
-    [HttpGet("Metadata/ByName/{stackName}/{name}")]
+    [HttpGet("Metadata/ByName/{topLevelName}/{name}")]
     [PermissionSource(Repository = typeof(NamespaceSecuredRepository), Verb = PermissionVerb.ReadMetadata)]
-    public async Task<ActionResult<NamespaceMetadataReadDto>> GetMetadata(Guid organizationId, string stackName, string name)
+    public async Task<ActionResult<NamespaceMetadataReadDto>> GetMetadata(Guid organizationId, string topLevelName, string name)
     {
         try
         {
-            return Ok(await Service.GetMetadata(stackName, name, organizationId));
+            return Ok(await Service.GetMetadata(topLevelName, name, organizationId));
         }
         catch (EntityNotFoundException e)
         {

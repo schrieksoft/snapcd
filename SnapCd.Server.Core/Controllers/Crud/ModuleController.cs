@@ -193,12 +193,12 @@ public class ModuleController : GenericCrudController<
         }
     }
 
-    [HttpGet("ByName/{stackName}/{namespaceName}/{moduleName}")]
-    public async Task<ActionResult<ModuleReadDto>> GetByName(Guid organizationId, string stackName, string namespaceName, string moduleName)
+    [HttpGet("ByName/{topLevelName}/{namespaceName}/{moduleName}")]
+    public async Task<ActionResult<ModuleReadDto>> GetByName(Guid organizationId, string topLevelName, string namespaceName, string moduleName)
     {
         try
         {
-            var moduleDto = await Service.GetByName(stackName, namespaceName, moduleName, organizationId);
+            var moduleDto = await Service.GetByName(topLevelName, namespaceName, moduleName, organizationId);
             return Ok(moduleDto);
         }
         catch (EntityNotFoundException e)
@@ -259,13 +259,13 @@ public class ModuleController : GenericCrudController<
         }
     }
 
-    [HttpGet("Metadata/ByName/{stackName}/{namespaceName}/{moduleName}")]
+    [HttpGet("Metadata/ByName/{topLevelName}/{namespaceName}/{moduleName}")]
     [PermissionSource(Repository = typeof(ModuleSecuredRepository), Verb = PermissionVerb.ReadMetadata)]
-    public async Task<ActionResult<ModuleMetadataReadDto>> GetMetadata(Guid organizationId, string stackName, string namespaceName, string moduleName)
+    public async Task<ActionResult<ModuleMetadataReadDto>> GetMetadata(Guid organizationId, string topLevelName, string namespaceName, string moduleName)
     {
         try
         {
-            return Ok(await Service.GetMetadata(stackName, namespaceName, moduleName, organizationId));
+            return Ok(await Service.GetMetadata(topLevelName, namespaceName, moduleName, organizationId));
         }
         catch (EntityNotFoundException e)
         {

@@ -95,6 +95,10 @@ public static class RemoteSecretName
     public static string OwnerPrefix(SecretScope scope, Guid organizationId, Guid ownerId) =>
         $"{Prefix(scope)}--{organizationId}--{ownerId}--";
 
+    /// <summary>Every name written for one owner while that owner was a Stack.</summary>
+    public static string StackOwnerPrefix(Guid organizationId, Guid ownerId) =>
+        $"stack--{organizationId}--{ownerId}--";
+
     /// <summary>
     /// A Module's sensitive output. The name carries no OutputSet, so every apply rewrites one
     /// value rather than adding another.
@@ -149,7 +153,6 @@ public static class RemoteSecretName
     {
         SecretScope.Module => "module",
         SecretScope.Namespace => "namespace",
-        SecretScope.Stack => "stack",
         _ => throw new InvalidOperationException($"Unknown secret scope: {scope}")
     };
 }

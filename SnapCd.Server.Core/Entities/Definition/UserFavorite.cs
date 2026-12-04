@@ -15,7 +15,7 @@ namespace SnapCd.Server.Core.Entities.Definition;
 
 /// <summary>
 /// A user's starred item. Personal (per user) and org-scoped. The target is referenced by
-/// TargetType + TargetId without a foreign key: cascade FKs to Stack/Namespace/Module would create
+/// TargetType + TargetId without a foreign key: cascade FKs to Namespace/Module would create
 /// multiple cascade paths (rejected by SQL Server), so favorites whose target has been deleted are
 /// simply filtered out at read time when resolving through the secured target queries.
 /// </summary>

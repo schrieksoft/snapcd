@@ -207,7 +207,7 @@ public static class MissionTestBenchScenarios
             }).ToArray()),
 
         new Scenario(
-            Title: "Destroy: removed staging stack",
+            Title: "Destroy: removed staging environment",
             Header: "Destroy complete! Resources: 7 destroyed.",
             ErrorText: null,
             Phases: Prelude.Concat(new[]

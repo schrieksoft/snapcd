@@ -165,7 +165,9 @@ public enum PrincipalDiscriminator
 
 public enum DefinitionInputType
 {
+    /// <summary>Deprecated. The id of the top-level Namespace.</summary>
     StackId,
+    /// <summary>Deprecated. The name of the top-level Namespace.</summary>
     StackName,
     NamespaceId,
     NamespaceName,
