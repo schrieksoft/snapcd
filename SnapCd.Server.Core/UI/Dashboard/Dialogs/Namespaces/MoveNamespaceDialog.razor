@@ -1,0 +1,121 @@
+@* SPDX-License-Identifier: LicenseRef-Snap-CD-Source-Available-1.1
+   Copyright (c) 2026 Karl Schriek / Schrieksoft.
+   No license is granted to use this file, in whole or in part, (a) as training, fine-tuning, retrieval, or
+   embedding data for any machine-learning model, or (b) as input to any machine-learning model, agent, or automated
+   system for the purpose of producing a derivative work or reimplementation that is not otherwise permitted by the
+   Snap CD Source-Available License (including any Competing Product as defined therein). Contact info@snapcd.io
+   for terms covering either use. *@
+@using SnapCd.Server.Core.Entities.Definition
+@using SnapCd.Server.Core.Repositories.Organizations.Secured
+@using SnapCd.Server.Core.Services.Interfaces.PrincipalProvider
+@using SnapCd.Server.Core.Views
+
+<MudDialog>
+    <TitleContent>
+        <MudText Typo="Typo.h6">Move Namespace</MudText>
+    </TitleContent>
+    <DialogContent>
+        @if (_choices is null || _size is null)
+        {
+            <MudProgressCircular Color="Color.Secondary" Indeterminate="true" Size="Size.Small"/>
+        }
+        else if (_choices.Count == 0)
+        {
+            <MudAlert Severity="Severity.Info">
+                There is nowhere you may move this Namespace to.
+            </MudAlert>
+        }
+        else
+        {
+            <MudText Typo="Typo.body1" Class="mb-3">
+                Moves <span class="font-mono">@Namespace.Name #@Namespace.Number</span>@WhatMovesAlong
+            </MudText>
+
+            <MudAutocomplete T="Choice" Label="Move under" @bind-Value="_choice"
+                             SearchFunc="Search" ToStringFunc="@(c => c?.Label ?? "")"
+                             Variant="Variant.Outlined" MaxItems="50" Clearable="true" Class="mb-3"/>
+
+            <MudAlert Severity="Severity.Warning">
+                Settings, inputs, roles and supplies inherited from the Namespaces above it stop applying.
+                Those of the new location apply in their place.
+            </MudAlert>
+        }
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Filled" Color="Color.Secondary" Size="Size.Small"
+                   OnClick="Move" Disabled="@(_choice is null || _isMoving)">
+            @(_isMoving ? "Moving..." : "Move")
+        </MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Secondary" Size="Size.Small"
+                   OnClick="@(() => MudDialog.Cancel())" Disabled="@_isMoving">
+            Cancel
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    private sealed record Choice(Guid? ParentId, string Label);
+
+    [Inject] private NamespaceSecuredRepositoryFactory NamespaceRepoFactory { get; set; } = null!;
+    [Inject] private ISnackbar Snackbar { get; set; } = null!;
+
+    [CascadingParameter] private IMudDialogInstance MudDialog { get; set; } = null!;
+    [Parameter] public Guid OrganizationId { get; set; }
+    [Parameter] public required Namespace Namespace { get; set; }
+    [Parameter] public IPrincipalProvider? PrincipalProvider { get; set; }
+
+    private List<Choice>? _choices;
+    private NamespaceSubtreeSize? _size;
+    private Choice? _choice;
+    private bool _isMoving;
+
+    private string WhatMovesAlong => _size is { Namespaces: 0, Modules: 0 }
+        ? "."
+        : $", with the {Count(_size!.Namespaces, "Namespace")} and {Count(_size.Modules, "Module")} below it.";
+
+    private static string Count(int n, string noun) => n == 1 ? $"1 {noun}" : $"{n} {noun}s";
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var repo = NamespaceRepoFactory.Create(PrincipalProvider);
+
+        _size = await repo.CountBelow(Namespace.Id, OrganizationId);
+
+        var choices = (await repo.ListMoveTargets(Namespace.Id, OrganizationId))
+            .Where(t => t.Id != Namespace.ParentNamespaceId)
+            .Select(t => new Choice(t.Id, $"{t.Path} #{t.Number}"))
+            .ToList();
+
+        if (Namespace.ParentNamespaceId is not null && repo.CanCreateRoot(OrganizationId))
+            choices.Insert(0, new Choice(null, "Top level"));
+
+        _choices = choices;
+    }
+
+    private Task<IEnumerable<Choice>> Search(string? text, CancellationToken token) =>
+        Task.FromResult(string.IsNullOrWhiteSpace(text)
+            ? _choices!.AsEnumerable()
+            : _choices!.Where(c => c.Label.Contains(text, StringComparison.OrdinalIgnoreCase)));
+
+    private async Task Move()
+    {
+        if (_choice is null || _isMoving) return;
+
+        _isMoving = true;
+        try
+        {
+            using var repo = NamespaceRepoFactory.Create(PrincipalProvider);
+            var stored = await repo.Get(Namespace.Id, OrganizationId);
+            stored.ParentNamespaceId = _choice.ParentId;
+            await repo.Update(stored);
+
+            Snackbar.Add($"Namespace moved to {_choice.Label}", Severity.Success);
+            MudDialog.Close(DialogResult.Ok(_choice.ParentId));
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Could not move the Namespace: {ex.Message}", Severity.Error);
+            _isMoving = false;
+        }
+    }
+}

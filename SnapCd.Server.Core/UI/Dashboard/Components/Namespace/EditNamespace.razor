@@ -13,6 +13,7 @@
 @using SnapCd.Server.Core.Repositories.Organizations.Secured
 @using SnapCd.Server.Core.Services.Interfaces.PrincipalProvider
 @using SnapCd.Server.Core.UI.Dashboard.Components.Licensing
+@using SnapCd.Server.Core.UI.Dashboard.Dialogs.Namespaces
 @using NameValidator = SnapCd.Server.Core.Services.Utils.NameValidator
 @inject IJSRuntime JsRuntime
 @implements IDisposable
@@ -40,6 +41,12 @@
                                   OnAdornmentClick="@(() => CopyId("Parent Namespace ID", parentId))"/>
                 </MudItem>
             }
+            <MudItem md="12">
+                <MudTooltip Text="@SaveDisabledReason" Disabled="@(SaveDisabledReason is null)">
+                    <MudButton Variant="Variant.Filled" Color="Color.Secondary" Size="Size.Small"
+                               Disabled="@(!_canSave)" OnClick="OpenMoveDialog">Move</MudButton>
+                </MudTooltip>
+            </MudItem>
 
             <!-- Core Properties -->
             <MudItem md="12">
@@ -436,6 +443,7 @@
     [Inject] private NamespaceInputFromSecretSecuredRepositoryFactory<NamespaceEnvVarFromSecret> NamespaceEnvVarFromSecretSecuredRepositoryFactory { get; set; } = null!;
 
     [Inject] private ISnackbar Snackbar { get; set; } = null!;
+    [Inject] private IDialogService DialogService { get; set; } = null!;
     private MudForm? _form;
 
     private EditNamespaceInputTab<NamespaceParamFromDefinition, NamespaceInputFromDefinitionSecuredRepositoryFactory<NamespaceParamFromDefinition>>? _paramsDefRef;
@@ -487,6 +495,24 @@
         using var repo = NamespaceSecuredRepositoryFactory.Create(PrincipalProvider);
         await repo.Update(Namespace);
         Snackbar.Add("Namespace updated successfully", Severity.Success);
+        await OnSaved.InvokeAsync();
+    }
+
+    private async Task OpenMoveDialog()
+    {
+        var parameters = new DialogParameters<MoveNamespaceDialog>
+        {
+            { x => x.Namespace, Namespace },
+            { x => x.OrganizationId, OrganizationId },
+            { x => x.PrincipalProvider, PrincipalProvider }
+        };
+        var options = new DialogOptions { CloseButton = true, MaxWidth = MaxWidth.Small, FullWidth = true, CloseOnEscapeKey = true };
+        var dialog = await DialogService.ShowAsync<MoveNamespaceDialog>("Move Namespace", parameters, options);
+        var result = await dialog.Result;
+
+        if (result is null || result.Canceled) return;
+
+        Namespace.ParentNamespaceId = (Guid?)result.Data;
         await OnSaved.InvokeAsync();
     }
 

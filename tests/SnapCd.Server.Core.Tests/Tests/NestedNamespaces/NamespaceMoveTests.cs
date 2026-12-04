@@ -123,6 +123,59 @@ public class NamespaceMoveTests(Fixture fixture) : IAsyncLifetime
         Assert.Equal([to.Id], await _scenario.AncestorsOf(moved.Id));
     }
 
+    [Fact]
+    public async Task The_places_to_move_to_leave_out_the_namespace_and_what_is_below_it()
+    {
+        var top = await _scenario.AddNamespace();
+        var moved = await _scenario.AddNamespace(top.Id);
+        var below = await _scenario.AddNamespace(moved.Id);
+        var elsewhere = await _scenario.AddNamespace();
+        var inside = await _scenario.AddNamespace(elsewhere.Id);
+
+        var targets = await _scenario.NamespaceRepositoryFor(_owner).ListMoveTargets(moved.Id, _scenario.OrganizationId);
+        var ids = targets.Select(t => t.Id).ToHashSet();
+
+        Assert.Contains(top.Id, ids);
+        Assert.Contains(elsewhere.Id, ids);
+        Assert.Contains(inside.Id, ids);
+        Assert.DoesNotContain(moved.Id, ids);
+        Assert.DoesNotContain(below.Id, ids);
+        Assert.Equal($"{elsewhere.Name} / {inside.Name}", targets.Single(t => t.Id == inside.Id).Path);
+        Assert.Equal(inside.Number, targets.Single(t => t.Id == inside.Id).Number);
+    }
+
+    [Fact]
+    public async Task The_places_to_move_to_are_only_those_the_principal_may_nest_under()
+    {
+        var moved = await _scenario.AddNamespace();
+        var allowed = await _scenario.AddNamespace();
+        var refused = await _scenario.AddNamespace();
+        var user = await _scenario.AddUser();
+        await _scenario.Grant(user.Id, moved.Id, NamespaceRole.Owner);
+        await _scenario.Grant(user.Id, allowed.Id, NamespaceRole.NestedNamespaceCreator);
+
+        var ids = (await _scenario.NamespaceRepositoryFor(user.Id).ListMoveTargets(moved.Id, _scenario.OrganizationId))
+            .Select(t => t.Id).ToList();
+
+        Assert.Contains(allowed.Id, ids);
+        Assert.DoesNotContain(refused.Id, ids);
+    }
+
+    [Fact]
+    public async Task What_moves_along_is_counted_at_every_level_below()
+    {
+        var moved = await _scenario.AddNamespace();
+        var child = await _scenario.AddNamespace(moved.Id);
+        var grandchild = await _scenario.AddNamespace(child.Id);
+        await _scenario.AddModule(moved.Id);
+        await _scenario.AddModule(grandchild.Id);
+
+        var size = await _scenario.NamespaceRepositoryFor(_owner).CountBelow(moved.Id, _scenario.OrganizationId);
+
+        Assert.Equal(2, size.Namespaces);
+        Assert.Equal(2, size.Modules);
+    }
+
     /// <summary>A line of Namespaces, each under the one before. Returns the last.</summary>
     private async Task<Guid> Chain(int length)
     {

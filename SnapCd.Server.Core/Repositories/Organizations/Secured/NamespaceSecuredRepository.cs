@@ -194,6 +194,53 @@ public class NamespaceSecuredRepository : GenericSecuredRepository<Namespace, Na
             .Any(n => n.Id == parentNamespaceId && n.OrganizationId == organizationId);
     }
 
+    /// <summary>The Namespaces this one may be moved under: those the principal may nest under, less itself and what is below it.</summary>
+    public async Task<List<NamespaceMoveTarget>> ListMoveTargets(Guid namespaceId, Guid organizationId)
+    {
+        var db = Repository.DbContext;
+        var nest = NestPermissionMap;
+
+        var targets = await RoleQueryDispatch(organizationId, nest.OrganizationRoles, nest.NamespaceRoles, [])
+            .Where(n => n.OrganizationId == organizationId
+                        && !db.NamespaceAncestors.Any(a => a.NamespaceId == n.Id && a.AncestorNamespaceId == namespaceId))
+            .Select(n => new { n.Id, n.Number })
+            .Distinct()
+            .ToListAsync();
+
+        var targetIds = targets.Select(t => t.Id).ToList();
+        var above = await db.NamespaceAncestors
+            .Where(a => a.OrganizationId == organizationId && targetIds.Contains(a.NamespaceId))
+            .Select(a => new { a.NamespaceId, a.AncestorNamespaceId, a.Depth })
+            .ToListAsync();
+
+        var stepIds = above.Select(a => a.AncestorNamespaceId).Distinct().ToList();
+        var names = (await ListMetadata(organizationId, q => q.Where(x => stepIds.Contains(x.Id))))
+            .ToDictionary(x => x.Id, x => x.Name);
+        var steps = above.ToLookup(a => a.NamespaceId);
+
+        return targets
+            .Select(t => new NamespaceMoveTarget(t.Id, t.Number, string.Join(" / ", steps[t.Id]
+                .OrderByDescending(a => a.Depth)
+                .Select(a => names.GetValueOrDefault(a.AncestorNamespaceId) ?? "…"))))
+            .OrderBy(t => t.Path, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+    }
+
+    /// <summary>The Namespaces and Modules below a Namespace the principal may read, counted whether or not each is readable.</summary>
+    public async Task<NamespaceSubtreeSize> CountBelow(Guid namespaceId, Guid organizationId)
+    {
+        if (!CanRead(namespaceId, organizationId))
+            throw new PrincipalNotAuthorizedException(
+                $"Namespace with ID {namespaceId} not found or {PrincipalDiscriminator} with ID {PrincipalProvider.GetSubject(organizationId)} does not have permission to read it.");
+
+        var db = Repository.DbContext;
+        var under = db.NamespaceAncestors.Where(a => a.OrganizationId == organizationId && a.AncestorNamespaceId == namespaceId);
+
+        return new NamespaceSubtreeSize(
+            await under.CountAsync(a => a.Depth > 0),
+            await db.Modules.CountAsync(m => m.OrganizationId == organizationId && under.Any(a => a.NamespaceId == m.NamespaceId)));
+    }
+
     private void EnsureCanNestUnder(Guid parentNamespaceId, Guid organizationId)
     {
         if (!CanNestUnder(parentNamespaceId, organizationId))
