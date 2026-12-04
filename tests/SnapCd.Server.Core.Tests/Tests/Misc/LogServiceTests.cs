@@ -228,6 +228,19 @@ public class LogServiceTests : IAsyncLifetime
     #region JSON Handling Tests
 
     [Fact]
+    public async Task GetLogEntries_ReadsAStoredLogThatCarriesStackFields()
+    {
+        var job = await _dbContext.ModuleJobs.FindAsync(_testJob1.Id, _testJob1.OrganizationId);
+        job!.Logs = $$"""
+            [{"JobId":"{{_testJob1.Id}}","ModuleId":"{{_testJob1.ModuleId}}","StackId":"{{Guid.NewGuid()}}","StackName":"old-stack","NamespaceName":"old-namespace","Message":"kept","TaskName":"Init"}]
+            """;
+        await _dbContext.SaveChangesAsync();
+
+        var read = Assert.Single(await _logService.GetLogEntries(_testJob1.Id));
+        Assert.Equal("kept", read.Message);
+    }
+
+    [Fact]
     public async Task AddLogEntries_WithCorruptedExistingJson_ReportsItAndKeepsNewLines()
     {
         // Arrange
@@ -597,7 +610,7 @@ public class LogServiceTests : IAsyncLifetime
 
         var module = await verify.Modules
             .Where(m => m.Id == _testJob1.ModuleId)
-            .Select(m => new { m.Name, m.NamespaceId, NamespaceName = m.Namespace.Name, StackId = m.Namespace.ParentNamespace!.Id, StackName = m.Namespace.ParentNamespace.Name })
+            .Select(m => new { m.Name, m.NamespaceId, NamespaceName = m.Namespace.Name })
             .SingleAsync();
 
         var read = Assert.Single(await _logService.GetLogEntries(_testJob1.Id));
@@ -607,8 +620,6 @@ public class LogServiceTests : IAsyncLifetime
         Assert.Equal(module.Name, read.ModuleName);
         Assert.Equal(module.NamespaceId, read.NamespaceId);
         Assert.Equal(module.NamespaceName, read.NamespaceName);
-        Assert.Equal(module.StackId, read.StackId);
-        Assert.Equal(module.StackName, read.StackName);
     }
 
     [Fact]
@@ -744,7 +755,6 @@ public class LogServiceTests : IAsyncLifetime
                 Timestamp = line.Timestamp,
                 BatchTimeStamp = line.BatchTimeStamp,
                 ModuleId = line.ModuleId,
-                StackName = line.StackName,
                 NamespaceName = line.NamespaceName,
                 ModuleName = line.ModuleName,
                 Level = line.Level,
@@ -858,7 +868,6 @@ public class LogServiceTests : IAsyncLifetime
             LogCorrelationId = logCorrelationId,
             LogCorrelationDiscriminator = logCorrelationDiscriminator,
             ModuleId = moduleId ?? Guid.NewGuid(),
-            StackName = "TestStack",
             NamespaceName = "TestNamespace"
         };
     }

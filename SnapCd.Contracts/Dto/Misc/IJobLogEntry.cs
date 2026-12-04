@@ -27,9 +27,7 @@ public interface IJobLogEntry
 
     // Written as Serilog context by the stream and read back by the sink, so the names have to
     // agree. Declared here rather than nameof'd off a type parameter, which C# does not allow.
-    Guid? StackId { get; set; }
     Guid? NamespaceId { get; set; }
-    string StackName { get; set; }
     string NamespaceName { get; set; }
     string? ModuleName { get; set; }
     LogEventLevel Level { get; set; }

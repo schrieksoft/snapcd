@@ -140,8 +140,6 @@ public class JobLogReader<TJob, TChunk, TLogEntry>
                 ModuleName = context?.ModuleName,
                 NamespaceId = context?.NamespaceId,
                 NamespaceName = context?.NamespaceName!,
-                StackId = context?.StackId,
-                StackName = context?.StackName!,
                 Timestamp = line.Timestamp,
                 BatchTimeStamp = chunk.BatchTimeStamp,
                 TaskName = line.TaskName!,
@@ -164,20 +162,16 @@ public class JobLogReader<TJob, TChunk, TLogEntry>
 
     private record ChunkPayload(long Sequence, Guid ModuleId, DateTimeOffset BatchTimeStamp, byte[] Payload);
 
-    private record ModuleContext(string ModuleName, Guid NamespaceId, string NamespaceName, Guid StackId, string StackName);
+    private record ModuleContext(string ModuleName, Guid NamespaceId, string NamespaceName);
 
     private static async Task<Dictionary<Guid, ModuleContext>> ModuleContexts(SnapCdDbContext _dbContext, List<Guid> moduleIds)
     {
-        var roots = NamespaceRoot.Of(_dbContext);
-
         return await _dbContext.Modules
             .Where(m => moduleIds.Contains(m.Id))
             .Select(m => new
             {
                 m.Id,
-                Context = new ModuleContext(m.Name, m.NamespaceId, m.Namespace.Name,
-                    roots.Where(r => r.NamespaceId == m.NamespaceId).Select(r => r.Id).First(),
-                    roots.Where(r => r.NamespaceId == m.NamespaceId).Select(r => r.Name).First())
+                Context = new ModuleContext(m.Name, m.NamespaceId, m.Namespace.Name)
             })
             .ToDictionaryAsync(m => m.Id, m => m.Context);
     }
@@ -212,7 +206,6 @@ public class JobLogReader<TJob, TChunk, TLogEntry>
         ModuleId = moduleId,
         ModuleName = context?.ModuleName,
         NamespaceName = context?.NamespaceName!,
-        StackName = context?.StackName!,
         TaskName = JobLogs.DefaultTaskName,
         Level = LogEventLevel.Error,
         Message = "Part of this log could not be read.",
