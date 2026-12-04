@@ -24,4 +24,26 @@ public class NamespaceDependencyGraphDto : IDependencyGraphDto
     Guid IDependencyGraphDto.ScopeId => NamespaceId;
 
     string IDependencyGraphDto.ScopeName => NamespaceName;
+
+    /// <summary>The Modules outside the scope that have to run before one inside it can, however many steps away.</summary>
+    public List<DependencyGraphNodeStateDto> ModulesElsewhereThatRunFirst()
+    {
+        var byId = NodeStates.ToDictionary(n => n.ModuleId);
+        var reached = new HashSet<Guid>();
+        var pending = new Stack<DependencyGraphNodeStateDto>(NodeStates.Where(n => ScopeNamespaceIds.Contains(n.NamespaceId)));
+
+        while (pending.Count > 0)
+            foreach (var edge in pending.Pop().IncomingEdges)
+                if (byId.TryGetValue(edge.ModuleId, out var before) && reached.Add(before.ModuleId))
+                    pending.Push(before);
+
+        return NodeStates.Where(n => reached.Contains(n.ModuleId) && !ScopeNamespaceIds.Contains(n.NamespaceId)).ToList();
+    }
+
+    /// <summary>The Modules outside the scope that nothing inside it waits for.</summary>
+    public List<DependencyGraphNodeStateDto> ModulesElsewhereLeftAlone()
+    {
+        var first = ModulesElsewhereThatRunFirst().Select(n => n.ModuleId).ToHashSet();
+        return NodeStates.Where(n => !ScopeNamespaceIds.Contains(n.NamespaceId) && !first.Contains(n.ModuleId)).ToList();
+    }
 }

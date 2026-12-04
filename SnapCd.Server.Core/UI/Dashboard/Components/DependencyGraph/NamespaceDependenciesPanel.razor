@@ -317,8 +317,8 @@
     private List<DependencyGraphNodeStateDto> _modulesToDestroy = new();
     private List<DependencyGraphNodeStateDto> _alreadyDestroyedModules = new();
     private List<DependencyGraphNodeStateDto> _dependentModulesToDestroy = new();
-    private List<DependencyGraphNodeStateDto> _externalDependentModulesForApply = new(); // ModuleB - always uninvolved in apply
-    private List<DependencyGraphNodeStateDto> _externalPrerequisiteModulesForDestroy = new(); // ModuleA - always uninvolved in destroy
+    private List<DependencyGraphNodeStateDto> _modulesElsewhereLeftAloneByApply = new();
+    private List<DependencyGraphNodeStateDto> _modulesElsewhereLeftAloneByDestroy = new();
     private Dictionary<Guid, bool> _modulePermissions = new();
 
     private int _runnableApplyCount => _modulesToApply
@@ -391,19 +391,8 @@
                 .Where(n => scope.Contains(n.NamespaceId) && n.LatestActualState == ActualStateHeadline.Applied)
                 .ToList();
 
-            // External modules that namespace modules depend on (must be applied first)
-            _externalModulesToApply = dependencyGraph.NodeStates
-                .Where(n => !scope.Contains(n.NamespaceId) &&
-                            n.OutgoingEdges.Any(e =>
-                                dependencyGraph.NodeStates.Any(ns => ns.ModuleId == e.ModuleId && scope.Contains(ns.NamespaceId))))
-                .ToList();
-
-            // External modules that depend on namespace modules (always uninvolved in apply)
-            _externalDependentModulesForApply = dependencyGraph.NodeStates
-                .Where(n => !scope.Contains(n.NamespaceId) &&
-                            n.IncomingEdges.Any(e =>
-                                dependencyGraph.NodeStates.Any(ns => ns.ModuleId == e.ModuleId && scope.Contains(ns.NamespaceId))))
-                .ToList();
+            _externalModulesToApply = dependencyGraph.ModulesElsewhereThatRunFirst();
+            _modulesElsewhereLeftAloneByApply = dependencyGraph.ModulesElsewhereLeftAlone();
 
             await LoadModulePermissions(dependencyGraph.NodeStates);
         }
@@ -433,19 +422,8 @@
                 .Where(n => scope.Contains(n.NamespaceId) && n.LatestActualState == ActualStateHeadline.Destroyed)
                 .ToList();
 
-            // External modules that depend on namespace modules (must be destroyed first)
-            _dependentModulesToDestroy = dependencyGraph.NodeStates
-                .Where(n => !scope.Contains(n.NamespaceId) &&
-                            n.OutgoingEdges.Any(e =>
-                                dependencyGraph.NodeStates.Any(ns => ns.ModuleId == e.ModuleId && scope.Contains(ns.NamespaceId))))
-                .ToList();
-
-            // External modules that namespace modules depend on (always uninvolved in destroy)
-            _externalPrerequisiteModulesForDestroy = dependencyGraph.NodeStates
-                .Where(n => !scope.Contains(n.NamespaceId) &&
-                            n.IncomingEdges.Any(e =>
-                                dependencyGraph.NodeStates.Any(ns => ns.ModuleId == e.ModuleId && scope.Contains(ns.NamespaceId))))
-                .ToList();
+            _dependentModulesToDestroy = dependencyGraph.ModulesElsewhereThatRunFirst();
+            _modulesElsewhereLeftAloneByDestroy = dependencyGraph.ModulesElsewhereLeftAlone();
 
             await LoadModulePermissions(dependencyGraph.NodeStates);
         }
@@ -658,8 +636,6 @@
 
         if (_showDestroyComponent)
         {
-            // For destroy graph: 
-            // 1. If _destroyDependentModules is OFF, mark dependent modules as uninvolved
             if (!_destroyDependentModules && _dependentModulesToDestroy.Any())
             {
                 foreach (var module in _dependentModulesToDestroy)
@@ -668,16 +644,13 @@
                 }
             }
 
-            // 2. Modules that namespace modules depend on (prerequisites) are ALWAYS uninvolved in destroy
-            foreach (var module in _externalPrerequisiteModulesForDestroy)
+            foreach (var module in _modulesElsewhereLeftAloneByDestroy)
             {
                 uninvolvedModuleIds.Add(module.ModuleId);
             }
         }
         else if (_showApplyComponent)
         {
-            // For apply graph:
-            // 1. If _applyExternalModules is OFF, mark prerequisite modules as uninvolved
             if (!_applyExternalModules && _externalModulesToApply.Any())
             {
                 foreach (var module in _externalModulesToApply)
@@ -686,8 +659,7 @@
                 }
             }
 
-            // 2. Modules that depend on namespace modules (dependents) are ALWAYS uninvolved in apply
-            foreach (var module in _externalDependentModulesForApply)
+            foreach (var module in _modulesElsewhereLeftAloneByApply)
             {
                 uninvolvedModuleIds.Add(module.ModuleId);
             }
