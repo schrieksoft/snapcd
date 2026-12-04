@@ -35,7 +35,7 @@
                               Validation="@((string s) => NameValidator.Validate(s, "Namespace"))"/>
             </MudItem>
 
-            <MudItem md="12">
+            <MudItem md="8">
                 <MudSelect Disabled="@(!_canCreate)" T="StateManagementEngine?" Label="Default Engine" @bind-Value="NewNamespace.DefaultEngine"
                            Variant="Variant.Outlined">
                     <MudSelectItem T="StateManagementEngine?" Value="@((StateManagementEngine?)null)">Default (OpenTofu)</MudSelectItem>
@@ -44,6 +44,8 @@
                     <MudSelectItem T="StateManagementEngine?" Value="@((StateManagementEngine?)StateManagementEngine.Pulumi)">Pulumi</MudSelectItem>
                 </MudSelect>
             </MudItem>
+            <NamespacePin @bind-Plain="NewNamespace.OverrideOnEngine"
+                          IsSet="@(NewNamespace.DefaultEngine is not null)" Disabled="@(!_canCreate)"/>
 
             <EeApprovalFieldsNamespace
                 DefaultApplyApprovalThreshold="@NewNamespace.DefaultApplyApprovalThreshold"
@@ -53,9 +55,18 @@
                 DefaultStateMigrationApprovalThreshold="@NewNamespace.DefaultStateMigrationApprovalThreshold"
                 DefaultStateMigrationApprovalThresholdChanged="@(v => NewNamespace.DefaultStateMigrationApprovalThreshold = v)"
                 DefaultApprovalTimeoutMinutes="@NewNamespace.DefaultApprovalTimeoutMinutes"
-                DefaultApprovalTimeoutMinutesChanged="@(v => NewNamespace.DefaultApprovalTimeoutMinutes = v)"/>
+                DefaultApprovalTimeoutMinutesChanged="@(v => NewNamespace.DefaultApprovalTimeoutMinutes = v)"
+                OverrideOnApplyApprovalThreshold="@NewNamespace.OverrideOnApplyApprovalThreshold"
+                OverrideOnApplyApprovalThresholdChanged="@(v => NewNamespace.OverrideOnApplyApprovalThreshold = v)"
+                OverrideOnDestroyApprovalThreshold="@NewNamespace.OverrideOnDestroyApprovalThreshold"
+                OverrideOnDestroyApprovalThresholdChanged="@(v => NewNamespace.OverrideOnDestroyApprovalThreshold = v)"
+                OverrideOnStateMigrationApprovalThreshold="@NewNamespace.OverrideOnStateMigrationApprovalThreshold"
+                OverrideOnStateMigrationApprovalThresholdChanged="@(v => NewNamespace.OverrideOnStateMigrationApprovalThreshold = v)"
+                OverrideOnApprovalTimeoutMinutes="@NewNamespace.OverrideOnApprovalTimeoutMinutes"
+                OverrideOnApprovalTimeoutMinutesChanged="@(v => NewNamespace.OverrideOnApprovalTimeoutMinutes = v)"
+                Disabled="@(!_canCreate)"/>
 
-            <MudItem md="12">
+            <MudItem md="8">
                 <MudText Typo="Typo.body1">Default Clean Init Enabled</MudText>
                 <MudRadioGroup T="bool?" @bind-Value="NewNamespace.DefaultCleanInitEnabled">
                     <MudRadio Value="@((bool?)null)" Color="Color.Secondary">null</MudRadio>
@@ -63,8 +74,10 @@
                     <MudRadio Value="@((bool?)false)" Color="Color.Secondary">false</MudRadio>
                 </MudRadioGroup>
             </MudItem>
+            <NamespacePin @bind-Ordered="NewNamespace.OverrideOnCleanInitEnabled" TightenText="May only turn it on"
+                          IsSet="@(NewNamespace.DefaultCleanInitEnabled is not null)" Disabled="@(!_canCreate)"/>
 
-            <MudItem md="12">
+            <MudItem md="8">
                 <MudText Typo="Typo.body1">Default Trigger Path Filter Enabled</MudText>
                 <MudRadioGroup T="bool?" @bind-Value="NewNamespace.DefaultTriggerPathFilterEnabled">
                     <MudRadio Value="@((bool?)null)" Color="Color.Secondary">null</MudRadio>
@@ -72,8 +85,10 @@
                     <MudRadio Value="@((bool?)false)" Color="Color.Secondary">false</MudRadio>
                 </MudRadioGroup>
             </MudItem>
+            <NamespacePin @bind-Ordered="NewNamespace.OverrideOnTriggerPathFilterEnabled" TightenText="May only turn it on"
+                          IsSet="@(NewNamespace.DefaultTriggerPathFilterEnabled is not null)" Disabled="@(!_canCreate)"/>
 
-            <MudItem md="12">
+            <MudItem md="8">
                 <MudText Typo="Typo.body1">Default Drift Check Enabled</MudText>
                 <MudRadioGroup T="bool?" @bind-Value="NewNamespace.DefaultDriftCheckEnabled">
                     <MudRadio Value="@((bool?)null)" Color="Color.Secondary">null</MudRadio>
@@ -81,14 +96,18 @@
                     <MudRadio Value="@((bool?)false)" Color="Color.Secondary">false</MudRadio>
                 </MudRadioGroup>
             </MudItem>
+            <NamespacePin @bind-Ordered="NewNamespace.OverrideOnDriftCheckEnabled" TightenText="May only turn it on"
+                          IsSet="@(NewNamespace.DefaultDriftCheckEnabled is not null)" Disabled="@(!_canCreate)"/>
 
-            <MudItem md="12">
+            <MudItem md="8">
                 <MudTextField Disabled="@(!_canCreate)" T="int?" Label="Default Drift Check Interval Minutes"
                               @bind-Value="NewNamespace.DefaultDriftCheckIntervalMinutes"
                               Variant="Variant.Outlined"/>
             </MudItem>
+            <NamespacePin @bind-Plain="NewNamespace.OverrideOnDriftCheckIntervalMinutes"
+                          IsSet="@(NewNamespace.DefaultDriftCheckIntervalMinutes is not null)" Disabled="@(!_canCreate)"/>
 
-            <MudItem md="12">
+            <MudItem md="8">
                 <MudSelect Disabled="@(!_canCreate)" T="OutputSetDownstreamRestriction?" Label="Default Withhold Outputs From Downstream"
                            @bind-Value="NewNamespace.DefaultOutputSetDownstreamRestriction"
                            Variant="Variant.Outlined">
@@ -97,8 +116,10 @@
                     <MudSelectItem T="OutputSetDownstreamRestriction?" Value="@((OutputSetDownstreamRestriction?)OutputSetDownstreamRestriction.All)">Every Output</MudSelectItem>
                 </MudSelect>
             </MudItem>
+            <NamespacePin @bind-Ordered="NewNamespace.OverrideOnOutputSetDownstreamRestriction" TightenText="May only withhold more"
+                          IsSet="@(NewNamespace.DefaultOutputSetDownstreamRestriction is not null)" Disabled="@(!_canCreate)"/>
 
-            <MudItem md="12">
+            <MudItem md="8">
                 <MudSelect Disabled="@(!_canCreate)" T="OutputRestrictionExemption?" Label="Default Not Withheld From"
                            @bind-Value="NewNamespace.DefaultOutputRestrictionExemption"
                            Variant="Variant.Outlined">
@@ -108,6 +129,8 @@
                     <MudSelectItem T="OutputRestrictionExemption?" Value="@((OutputRestrictionExemption?)OutputRestrictionExemption.Nobody)">Nobody</MudSelectItem>
                 </MudSelect>
             </MudItem>
+            <NamespacePin @bind-Ordered="NewNamespace.OverrideOnOutputRestrictionExemption" TightenText="May only exempt fewer"
+                          IsSet="@(NewNamespace.DefaultOutputRestrictionExemption is not null)" Disabled="@(!_canCreate)"/>
 
             <MudItem md="12">
                 <MudSwitch Disabled="@(!_canCreate)" T="bool" @bind-Value="NewNamespace.IgnoreInheritedExtraFiles" Label="Ignore Inherited Extra Files"
@@ -287,6 +310,8 @@
                 }
             }
             else throw new Exception("Form is null");
+
+            NamespacePins.ClearPinsOnNothing(NewNamespace);
 
             using var repo = NamespaceSecuredRepositoryFactory.Create(PrincipalProvider);
             var createdNamespace = await repo.Create(NewNamespace);

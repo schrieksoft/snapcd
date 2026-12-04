@@ -5,34 +5,44 @@
    system for the purpose of producing a derivative work or reimplementation that is not otherwise permitted by the
    Snap CD Source-Available License (including any Competing Product as defined therein). Contact info@snapcd.io
    for terms covering either use. *@
+@using SnapCd.Contracts
+@using SnapCd.Server.Core.UI.Dashboard.Components.Namespace
 
-<MudItem md="12">
+<MudItem md="8">
     <MudTextField T="int?" Label="Default Approval Threshold (Apply)"
                   Value="@DefaultApplyApprovalThreshold"
                   ValueChanged="@DefaultApplyApprovalThresholdChanged"
                   Variant="Variant.Outlined"/>
 </MudItem>
+<NamespacePin Ordered="@OverrideOnApplyApprovalThreshold" OrderedChanged="@OverrideOnApplyApprovalThresholdChanged" TightenText="May only raise it"
+              IsSet="@(DefaultApplyApprovalThreshold is not null)" Disabled="@Disabled"/>
 
-<MudItem md="12">
+<MudItem md="8">
     <MudTextField T="int?" Label="Default Approval Threshold (Destroy)"
                   Value="@DefaultDestroyApprovalThreshold"
                   ValueChanged="@DefaultDestroyApprovalThresholdChanged"
                   Variant="Variant.Outlined"/>
 </MudItem>
+<NamespacePin Ordered="@OverrideOnDestroyApprovalThreshold" OrderedChanged="@OverrideOnDestroyApprovalThresholdChanged" TightenText="May only raise it"
+              IsSet="@(DefaultDestroyApprovalThreshold is not null)" Disabled="@Disabled"/>
 
-<MudItem md="12">
+<MudItem md="8">
     <MudTextField T="int?" Label="Default Approval Threshold (State Migration)"
                   Value="@DefaultStateMigrationApprovalThreshold"
                   ValueChanged="@DefaultStateMigrationApprovalThresholdChanged"
                   Variant="Variant.Outlined"/>
 </MudItem>
+<NamespacePin Ordered="@OverrideOnStateMigrationApprovalThreshold" OrderedChanged="@OverrideOnStateMigrationApprovalThresholdChanged" TightenText="May only raise it"
+              IsSet="@(DefaultStateMigrationApprovalThreshold is not null)" Disabled="@Disabled"/>
 
-<MudItem md="12">
+<MudItem md="8">
     <MudTextField T="int?" Label="Default Approval Timeout Minutes"
                   Value="@DefaultApprovalTimeoutMinutes"
                   ValueChanged="@DefaultApprovalTimeoutMinutesChanged"
                   Variant="Variant.Outlined"/>
 </MudItem>
+<NamespacePin Plain="@OverrideOnApprovalTimeoutMinutes" PlainChanged="@OverrideOnApprovalTimeoutMinutesChanged"
+              IsSet="@(DefaultApprovalTimeoutMinutes is not null)" Disabled="@Disabled"/>
 
 @code {
     [Parameter] public int? DefaultApplyApprovalThreshold { get; set; }
@@ -46,4 +56,18 @@
 
     [Parameter] public int? DefaultApprovalTimeoutMinutes { get; set; }
     [Parameter] public EventCallback<int?> DefaultApprovalTimeoutMinutesChanged { get; set; }
+
+    [Parameter] public OrderedOverridePolicy? OverrideOnApplyApprovalThreshold { get; set; }
+    [Parameter] public EventCallback<OrderedOverridePolicy?> OverrideOnApplyApprovalThresholdChanged { get; set; }
+
+    [Parameter] public OrderedOverridePolicy? OverrideOnDestroyApprovalThreshold { get; set; }
+    [Parameter] public EventCallback<OrderedOverridePolicy?> OverrideOnDestroyApprovalThresholdChanged { get; set; }
+
+    [Parameter] public OrderedOverridePolicy? OverrideOnStateMigrationApprovalThreshold { get; set; }
+    [Parameter] public EventCallback<OrderedOverridePolicy?> OverrideOnStateMigrationApprovalThresholdChanged { get; set; }
+
+    [Parameter] public OverridePolicy? OverrideOnApprovalTimeoutMinutes { get; set; }
+    [Parameter] public EventCallback<OverridePolicy?> OverrideOnApprovalTimeoutMinutesChanged { get; set; }
+
+    [Parameter] public bool Disabled { get; set; }
 }

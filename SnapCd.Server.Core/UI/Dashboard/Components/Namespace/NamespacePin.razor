@@ -1,0 +1,43 @@
+@* SPDX-License-Identifier: LicenseRef-Snap-CD-Source-Available-1.1
+   Copyright (c) 2026 Karl Schriek / Schrieksoft.
+   No license is granted to use this file, in whole or in part, (a) as training, fine-tuning, retrieval, or
+   embedding data for any machine-learning model, or (b) as input to any machine-learning model, agent, or automated
+   system for the purpose of producing a derivative work or reimplementation that is not otherwise permitted by the
+   Snap CD Source-Available License (including any Competing Product as defined therein). Contact info@snapcd.io
+   for terms covering either use. *@
+@using SnapCd.Contracts
+
+@* What Namespaces and Modules below may do with the default beside this. No middle choice without TightenText. *@
+<MudItem md="4">
+    <MudSelect T="string" Label="Below this Namespace" Value="@Shown" ValueChanged="Changed"
+               Disabled="@(Disabled || !IsSet)" Variant="Variant.Outlined">
+        <MudSelectItem T="string" Value="@Allowed">May set their own</MudSelectItem>
+        @if (TightenText is not null)
+        {
+            <MudSelectItem T="string" Value="@nameof(OrderedOverridePolicy.OnlyStricter)">@TightenText</MudSelectItem>
+        }
+        <MudSelectItem T="string" Value="@nameof(OverridePolicy.Forbidden)">May not change it</MudSelectItem>
+    </MudSelect>
+</MudItem>
+
+@code {
+    private const string Allowed = "";
+
+    [Parameter] public OrderedOverridePolicy? Ordered { get; set; }
+    [Parameter] public EventCallback<OrderedOverridePolicy?> OrderedChanged { get; set; }
+    [Parameter] public OverridePolicy? Plain { get; set; }
+    [Parameter] public EventCallback<OverridePolicy?> PlainChanged { get; set; }
+
+    /// <summary>The wording of "may only tighten" for this setting. Null for a setting whose values have no order.</summary>
+    [Parameter] public string? TightenText { get; set; }
+
+    /// <summary>Whether the default beside this has a value. A pin on nothing pins nothing.</summary>
+    [Parameter] public bool IsSet { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+
+    private string Shown => !IsSet ? Allowed : TightenText is null ? Plain?.ToString() ?? Allowed : Ordered?.ToString() ?? Allowed;
+
+    private Task Changed(string value) => TightenText is null
+        ? PlainChanged.InvokeAsync(value == Allowed ? null : OverridePolicy.Forbidden)
+        : OrderedChanged.InvokeAsync(value == Allowed ? null : Enum.Parse<OrderedOverridePolicy>(value));
+}
