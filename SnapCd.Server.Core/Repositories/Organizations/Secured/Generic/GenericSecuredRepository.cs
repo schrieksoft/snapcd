@@ -165,7 +165,7 @@ public abstract class GenericSecuredRepository<TEntity, TDto, TMetadata, TReposi
     {
         if (!CanCreate(entity.ParentId(), entity.OrganizationId))
             throw new PrincipalNotAuthorizedException(
-                $"{GetParentEntityName()} with ID {entity.Id} not found or {PrincipalDiscriminator} with ID {PrincipalProvider.GetSubject(entity.OrganizationId)} does not have permission to create a {typeof(TEntity).Name} within it");
+                $"{GetParentEntityName()} with ID {entity.ParentId()} not found or {PrincipalDiscriminator} with ID {PrincipalProvider.GetSubject(entity.OrganizationId)} does not have permission to create a {typeof(TEntity).Name} within it");
 
         if (inTransaction)
             return await Repository.Create(entity);
