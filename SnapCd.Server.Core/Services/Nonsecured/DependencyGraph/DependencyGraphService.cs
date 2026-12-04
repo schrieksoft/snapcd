@@ -61,39 +61,6 @@ public class DependencyGraphService : IDisposable
             .ToListAsync();
     }
 
-
-    public virtual async Task<List<Dependency>> ListForDefinedNamespace(Guid namespaceId)
-    {
-        return await DependencyGraphQueries.Dependencies(_dbContext)
-            .Where(e => e.DefinedNamespaceId == namespaceId)
-            .ToListAsync();
-    }
-
-    public virtual async Task<List<Dependency>> ListForReferencedNamespace(Guid namespaceId)
-    {
-        return await DependencyGraphQueries.Dependencies(_dbContext)
-            .Where(e => e.ReferencedNamespaceId == namespaceId)
-            .ToListAsync();
-    }
-
-    /// <summary>Dependencies whose defining Module is in this Namespace or in one below it.</summary>
-    public virtual async Task<List<Dependency>> ListForDefinedUnder(Guid namespaceId)
-    {
-        return await DependencyGraphQueries.Dependencies(_dbContext)
-            .Where(e => _dbContext.NamespaceAncestors.Any(a =>
-                a.NamespaceId == e.DefinedNamespaceId && a.AncestorNamespaceId == namespaceId))
-            .ToListAsync();
-    }
-
-    /// <summary>Dependencies whose referenced Module is in this Namespace or in one below it.</summary>
-    public virtual async Task<List<Dependency>> ListForReferencedUnder(Guid namespaceId)
-    {
-        return await DependencyGraphQueries.Dependencies(_dbContext)
-            .Where(e => _dbContext.NamespaceAncestors.Any(a =>
-                a.NamespaceId == e.ReferencedNamespaceId && a.AncestorNamespaceId == namespaceId))
-            .ToListAsync();
-    }
-
     public async Task<ModuleStateInfo?> GetModuleStateAsync(Guid moduleId)
     {
         // this method is meant to be used in order to update individual module state (e.g. on event triggering that must make a single node in a displayed dependency graph update)

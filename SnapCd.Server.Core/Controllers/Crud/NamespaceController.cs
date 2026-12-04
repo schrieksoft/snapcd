@@ -47,7 +47,7 @@ public class NamespaceController : GenericCrudController<
     {
         try
         {
-            var namespaceDto = await Service.Get(parentNamespaceId, name, organizationId);
+            var namespaceDto = await Service.GetByParent(parentNamespaceId, name, organizationId);
             return Ok(namespaceDto);
         }
 
@@ -71,7 +71,7 @@ public class NamespaceController : GenericCrudController<
     {
         try
         {
-            return Ok(await Service.GetMetadata(parentNamespaceId, name, organizationId));
+            return Ok(await Service.GetMetadataByParent(parentNamespaceId, name, organizationId));
         }
         catch (EntityNotFoundException e)
         {
@@ -153,28 +153,6 @@ public class NamespaceController : GenericCrudController<
         }
     }
 
-    [EndpointSummary("Get a single Namespace by its name and the Namespace it sits in")]
-    [HttpGet("ByParent/{parentNamespaceId:guid}/{name}")]
-    public async Task<ActionResult<NamespaceReadDto>> GetByParent(Guid organizationId, Guid parentNamespaceId, string name)
-    {
-        try
-        {
-            return Ok(await Service.GetByParent(parentNamespaceId, name, organizationId));
-        }
-        catch (EntityNotFoundException e)
-        {
-            return StatusCode(CustomStatusCodes.Status441EntityNotFound, e.Message);
-        }
-        catch (PrincipalNotAuthorizedException e)
-        {
-            return StatusCode(StatusCodes.Status403Forbidden, e.Message);
-        }
-        catch (Exception e)
-        {
-            return StatusCode(StatusCodes.Status500InternalServerError, e.Message);
-        }
-    }
-
     [EndpointSummary("Get a single Namespace that sits in no other, by its name")]
     [HttpGet("Root/{name}")]
     public async Task<ActionResult<NamespaceReadDto>> GetRoot(Guid organizationId, string name)
@@ -205,29 +183,6 @@ public class NamespaceController : GenericCrudController<
         try
         {
             return Ok(await Service.GetMetadataByNumber(number, organizationId));
-        }
-        catch (EntityNotFoundException e)
-        {
-            return StatusCode(CustomStatusCodes.Status441EntityNotFound, e.Message);
-        }
-        catch (PrincipalNotAuthorizedException e)
-        {
-            return StatusCode(StatusCodes.Status403Forbidden, e.Message);
-        }
-        catch (Exception e)
-        {
-            return StatusCode(StatusCodes.Status500InternalServerError, e.Message);
-        }
-    }
-
-    [EndpointSummary("Get the metadata of a single Namespace by its name and the Namespace it sits in")]
-    [HttpGet("Metadata/ByParent/{parentNamespaceId:guid}/{name}")]
-    [PermissionSource(Repository = typeof(NamespaceSecuredRepository), Verb = PermissionVerb.ReadMetadata)]
-    public async Task<ActionResult<NamespaceMetadataReadDto>> GetMetadataByParent(Guid organizationId, Guid parentNamespaceId, string name)
-    {
-        try
-        {
-            return Ok(await Service.GetMetadataByParent(parentNamespaceId, name, organizationId));
         }
         catch (EntityNotFoundException e)
         {

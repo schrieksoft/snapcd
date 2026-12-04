@@ -6,6 +6,7 @@
 // Snap CD Source-Available License (including any Competing Product as defined therein). Contact info@snapcd.io
 // for terms covering either use.
 
+using Microsoft.EntityFrameworkCore;
 using SnapCd.Server.Core.Entities.Definition;
 using SnapCd.Server.Core.Services.Nonsecured.DependencyGraph;
 using SnapCd.Server.Core.Tests.Infrastructure;
@@ -59,7 +60,7 @@ public class ModuleAddressTests(Fixture fixture) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task A_dependency_three_levels_down_is_addressed_by_number_and_found_under_every_namespace_above_it()
+    public async Task A_dependency_three_levels_down_is_addressed_by_number()
     {
         var top = await _scenario.AddNamespace();
         var middle = await _scenario.AddNamespace(top.Id);
@@ -79,14 +80,10 @@ public class ModuleAddressTests(Fixture fixture) : IAsyncLifetime
 
         var graph = new DependencyGraphService(fixture.CreateDbContext());
 
-        var underTop = Assert.Single(await graph.ListForDefinedUnder(top.Id), d => d.DefinedModuleId == consumer.Id);
-        Assert.Equal(ModuleAddress.Of(bottom.Number, consumer.Name), underTop.DefinedDisplayName);
-        Assert.Equal(ModuleAddress.Label(bottom.Name, bottom.Number, consumer.Name), underTop.DefinedLabel);
-        Assert.Equal(ModuleAddress.Of(elsewhere.Number, producer.Name), underTop.ReferencedDisplayName);
-
-        Assert.Contains(await graph.ListForDefinedUnder(bottom.Id), d => d.DefinedModuleId == consumer.Id);
-        Assert.DoesNotContain(await graph.ListForDefinedUnder(elsewhere.Id), d => d.DefinedModuleId == consumer.Id);
-        Assert.Contains(await graph.ListForReferencedUnder(elsewhere.Id), d => d.DefinedModuleId == consumer.Id);
+        var dependency = await DependencyGraphQueries.Dependencies(fixture.CreateDbContext()).SingleAsync(d => d.DefinedModuleId == consumer.Id);
+        Assert.Equal(ModuleAddress.Of(bottom.Number, consumer.Name), dependency.DefinedDisplayName);
+        Assert.Equal(ModuleAddress.Label(bottom.Name, bottom.Number, consumer.Name), dependency.DefinedLabel);
+        Assert.Equal(ModuleAddress.Of(elsewhere.Number, producer.Name), dependency.ReferencedDisplayName);
 
         var state = await graph.GetModuleStateAsync(consumer.Id);
         Assert.Equal(ModuleAddress.Of(bottom.Number, consumer.Name), state!.DisplayName);

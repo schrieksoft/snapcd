@@ -180,16 +180,6 @@ public class NamespaceRepository : GenericRepository<Namespace, NamespaceReadDto
         return await CheckQuotaWithServiceAsync(entity.OrganizationId, nameof(Settings.QuotaLimits.NamespaceQuota), currentCount);
     }
 
-    public async Task<Namespace> Get(Guid parentNamespaceId, string name, Guid organizationId)
-    {
-        var @namespace = await DbContext.Namespaces
-            .SingleOrDefaultAsync(i => i.Name == name && i.ParentNamespaceId == parentNamespaceId && i.OrganizationId == organizationId);
-
-        if (@namespace == null) throw new EntityNotFoundException($"Namespace with name {name} not found.");
-
-        return @namespace;
-    }
-
     public async Task<Namespace> Get(string topLevelName, string name, Guid organizationId)
     {
         var @namespace = await DbContext.Namespaces

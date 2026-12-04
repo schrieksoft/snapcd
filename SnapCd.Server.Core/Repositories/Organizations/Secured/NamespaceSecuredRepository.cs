@@ -544,17 +544,6 @@ public class NamespaceSecuredRepository : GenericSecuredRepository<Namespace, Na
 
     #region public methods
 
-    public async Task<Namespace> Get(Guid parentNamespaceId, string name, Guid organizationId)
-    {
-        var @namespace = await Repository.Get(parentNamespaceId, name, organizationId);
-
-        if (!CanRead(@namespace.Id, organizationId))
-            throw new PrincipalNotAuthorizedException(
-                $"{nameof(Namespace)} with ID {@namespace.Id} not found or {PrincipalDiscriminator} with ID {PrincipalProvider.GetSubject(organizationId)} does not have permission to read it.");
-
-        return @namespace;
-    }
-
     public async Task<Namespace> Get(string topLevelName, string name, Guid organizationId)
     {
         var @namespace = await Repository.Get(topLevelName, name, organizationId);
@@ -621,13 +610,6 @@ public class NamespaceSecuredRepository : GenericSecuredRepository<Namespace, Na
             async () => (await Repository.GetRoot(name, organizationId)).Id,
             id => Repository.GetMetadata(id, organizationId),
             $"name \"{name}\" and nothing above it");
-
-    public Task<NamespaceMetadata> GetMetadata(Guid parentNamespaceId, string name, Guid organizationId)
-        => GetMetadataByKey(
-            organizationId,
-            async () => (await Repository.Get(parentNamespaceId, name, organizationId)).Id,
-            id => Repository.GetMetadata(id, organizationId),
-            $"parent {parentNamespaceId} and name \"{name}\"");
 
     public Task<NamespaceMetadata> GetMetadata(string topLevelName, string name, Guid organizationId)
         => GetMetadataByKey(
