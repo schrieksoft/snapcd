@@ -124,14 +124,13 @@ public class IntegrationEventDispatcher :
         ctx["moduleId"] = moduleId.ToString();
         ctx["jobId"] = jobId?.ToString() ?? "";
 
-        var roots = NamespaceRoot.Of(_dbContext);
         var moduleScope = await _dbContext.Modules
             .Where(m => m.Id == moduleId && m.OrganizationId == organizationId)
-            .Select(m => new { m.Name, NamespaceName = m.Namespace.Name, NamespaceNumber = m.Namespace.Number, StackName = roots.Where(r => r.NamespaceId == m.NamespaceId).Select(r => r.Name).First() })
+            .Select(m => new { m.Name, NamespaceName = m.Namespace.Name, NamespaceNumber = m.Namespace.Number })
             .FirstOrDefaultAsync(ct);
         ctx["moduleName"] = moduleScope?.Name ?? "";
         ctx["namespaceName"] = moduleScope?.NamespaceName ?? "";
-        ctx["stackName"] = moduleScope?.StackName ?? "";
+        ctx["namespaceNumber"] = moduleScope?.NamespaceNumber.ToString() ?? "";
 
         if (moduleScope is not null && jobId is not null)
         {

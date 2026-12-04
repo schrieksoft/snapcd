@@ -24,16 +24,16 @@ public static class IntegrationTemplateRenderer
 
     public static string DefaultTemplate(IntegrationTrigger trigger) => trigger switch
     {
-        IntegrationTrigger.JobFailed => "❌ {{jobType}} failed on *{{moduleName}}* ({{stackName}}/{{namespaceName}})\n{{jobUrl}}",
-        IntegrationTrigger.JobSucceeded => "✅ {{jobType}} succeeded on *{{moduleName}}* ({{stackName}}/{{namespaceName}})\n{{jobUrl}}",
-        IntegrationTrigger.JobAwaitingApproval => "⏳ *{{moduleName}}* is awaiting approval ({{stackName}}/{{namespaceName}})\n{{jobUrl}}",
-        IntegrationTrigger.JobCancelled => "🚫 {{jobType}} on *{{moduleName}}* was cancelled ({{stackName}}/{{namespaceName}})\n{{jobUrl}}",
-        IntegrationTrigger.JobApproved => "👍 {{jobType}} on *{{moduleName}}* was approved ({{stackName}}/{{namespaceName}})\n{{jobUrl}}",
-        IntegrationTrigger.JobDeclined => "👎 {{jobType}} on *{{moduleName}}* was declined ({{stackName}}/{{namespaceName}})\n{{jobUrl}}",
-        IntegrationTrigger.MissionStarted => "🛰️ {{missionType}} started on *{{moduleName}}* ({{stackName}}/{{namespaceName}})",
-        IntegrationTrigger.MissionMilestoneReported => "🛰️ {{missionType}} on *{{moduleName}}* ({{stackName}}/{{namespaceName}}): {{message}}",
-        IntegrationTrigger.MissionCompleted => "🏁 {{missionType}} completed on *{{moduleName}}* ({{stackName}}/{{namespaceName}})",
-        IntegrationTrigger.MissionFaulted => "💥 {{missionType}} faulted on *{{moduleName}}* ({{stackName}}/{{namespaceName}})",
-        _ => "{{trigger}} on *{{moduleName}}* ({{stackName}}/{{namespaceName}})\n{{jobUrl}}"
+        IntegrationTrigger.JobFailed => "❌ {{jobType}} failed on *{{moduleName}}* ({{namespaceName}} #{{namespaceNumber}})\n{{jobUrl}}",
+        IntegrationTrigger.JobSucceeded => "✅ {{jobType}} succeeded on *{{moduleName}}* ({{namespaceName}} #{{namespaceNumber}})\n{{jobUrl}}",
+        IntegrationTrigger.JobAwaitingApproval => "⏳ *{{moduleName}}* is awaiting approval ({{namespaceName}} #{{namespaceNumber}})\n{{jobUrl}}",
+        IntegrationTrigger.JobCancelled => "🚫 {{jobType}} on *{{moduleName}}* was cancelled ({{namespaceName}} #{{namespaceNumber}})\n{{jobUrl}}",
+        IntegrationTrigger.JobApproved => "👍 {{jobType}} on *{{moduleName}}* was approved ({{namespaceName}} #{{namespaceNumber}})\n{{jobUrl}}",
+        IntegrationTrigger.JobDeclined => "👎 {{jobType}} on *{{moduleName}}* was declined ({{namespaceName}} #{{namespaceNumber}})\n{{jobUrl}}",
+        IntegrationTrigger.MissionStarted => "🛰️ {{missionType}} started on *{{moduleName}}* ({{namespaceName}} #{{namespaceNumber}})",
+        IntegrationTrigger.MissionMilestoneReported => "🛰️ {{missionType}} on *{{moduleName}}* ({{namespaceName}} #{{namespaceNumber}}): {{message}}",
+        IntegrationTrigger.MissionCompleted => "🏁 {{missionType}} completed on *{{moduleName}}* ({{namespaceName}} #{{namespaceNumber}})",
+        IntegrationTrigger.MissionFaulted => "💥 {{missionType}} faulted on *{{moduleName}}* ({{namespaceName}} #{{namespaceNumber}})",
+        _ => "{{trigger}} on *{{moduleName}}* ({{namespaceName}} #{{namespaceNumber}})\n{{jobUrl}}"
     };
 }
