@@ -53,6 +53,43 @@ public sealed class TreePage(IPage page)
         await Assertions.Expect(PinBar).ToBeVisibleAsync();
     }
 
+    public ILocator CreateTopLevel => page.GetByTestId("tree-create-namespace-top");
+
+    public ILocator CreateNamespaceIn(Namespace parent) => page.GetByTestId($"tree-create-namespace-{parent.Number}");
+
+    public ILocator ChildrenOf(Namespace parent) => page.GetByTestId($"tree-children-{parent.Number}");
+
+    public ILocator PanelTitle => page.GetByTestId("panel-title");
+
+    public ILocator Breadcrumb => page.GetByTestId("breadcrumb");
+
+    public ILocator BreadcrumbStep(Namespace ns) => page.GetByTestId($"breadcrumb-{ns.Number}");
+
+    public ILocator Tab(string key) => page.GetByTestId($"tab-{key}");
+
+    public ILocator NamespaceNameField => page.GetByTestId("namespace-name");
+
+    /// <summary>Opens a section of the Configuration tab by its heading.</summary>
+    public async Task OpenSection(string section)
+    {
+        await Tab("Configure").ClickAsync();
+        await page.GetByTestId($"section-{section}").Locator(".mud-expand-panel-header").First.ClickAsync();
+    }
+
+    /// <summary>Answers the dialog that asks for a name to be typed before it deletes.</summary>
+    public async Task ConfirmByTyping(string text)
+    {
+        await page.GetByTestId("confirm-text").FillAsync(text);
+        await page.GetByTestId("confirm-submit").ClickAsync();
+    }
+
+    /// <summary>Types into a search-as-you-type field and takes the one option that holds the text.</summary>
+    public async Task Choose(string fieldTestId, string text)
+    {
+        await page.GetByTestId(fieldTestId).FillAsync(text);
+        await page.Locator(".mud-popover-open .mud-list-item").Filter(new LocatorFilterOptions { HasText = text }).ClickAsync();
+    }
+
     public ILocator Pager => page.GetByTestId("tree-pager");
 
     public ILocator Snackbar => page.Locator(".mud-snackbar");

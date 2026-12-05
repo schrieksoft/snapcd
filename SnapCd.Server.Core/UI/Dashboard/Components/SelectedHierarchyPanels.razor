@@ -67,7 +67,7 @@ else
 {
     <div class="page-header">
         <div class="d-flex align-center gap-2">
-            <MudText Typo="Typo.h4" Class="page-header-title">
+            <MudText Typo="Typo.h4" Class="page-header-title" data-testid="panel-title">
                 Namespace: @(_namespace != null ? ModuleAddress.Label(_namespace.Name, _namespace.Number) : $"#{Selection.NamespaceNumber}")
             </MudText>
             @if (_namespace != null)

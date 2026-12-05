@@ -36,6 +36,9 @@ public sealed class DashboardFixture : IAsyncLifetime
         await _server.StartAsync(ArtifactsDirectory);
         Data = new DashboardData(_server.ConnectionString);
 
+        // A save takes about two seconds, and the first one after the Server starts close to seven.
+        Assertions.SetDefaultExpectTimeout(15_000);
+
         _playwright = await Playwright.CreateAsync();
         _browser = await _playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions
         {

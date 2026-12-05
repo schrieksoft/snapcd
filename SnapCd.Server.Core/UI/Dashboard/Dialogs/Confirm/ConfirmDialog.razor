@@ -15,7 +15,7 @@
         <MudText>@ContentText</MudText>
         @if (RequireConfirmation && RefusalReason is null)
         {
-            <MudTextField @bind-Value="userInput" Label="Type to confirm" Variant="Variant.Outlined"
+            <MudTextField @bind-Value="userInput" Label="Type to confirm" Variant="Variant.Outlined" data-testid="confirm-text"
                           Immediate="true" Class="mt-4" FullWidth="true" />
         }
     </DialogContent>
@@ -33,6 +33,7 @@
                            Color="Color.Secondary"
                            Size="Size.Small"
                            OnClick="Submit"
+                           data-testid="confirm-submit"
                            Disabled="@(RequireConfirmation && userInput != ConfirmationText)">
                     @ButtonText
                 </MudButton>

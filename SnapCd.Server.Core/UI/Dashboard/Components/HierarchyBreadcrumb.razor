@@ -11,7 +11,7 @@
 
 @if (_steps.Count > 0)
 {
-    <span class="hierarchy-breadcrumb">
+    <span class="hierarchy-breadcrumb" data-testid="breadcrumb">
         <text>In: </text>
         @for (var i = 0; i < _steps.Count; i++)
         {
@@ -20,7 +20,7 @@
             {
                 <text> / </text>
             }
-            <MudLink Href="@($"{HierarchyRoute.ForNamespace(step.Number)}{Query}")">@step.Label</MudLink>
+            <MudLink Href="@($"{HierarchyRoute.ForNamespace(step.Number)}{Query}")" data-testid="@($"breadcrumb-{step.Number}")">@step.Label</MudLink>
         }
     </span>
 }

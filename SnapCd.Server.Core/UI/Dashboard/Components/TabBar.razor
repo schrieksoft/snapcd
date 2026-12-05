@@ -6,6 +6,7 @@
     {
         var isActive = tab.Key == ActiveKey;
         <button class="tab-bar-item @(isActive ? "tab-bar-item--active" : "")"
+                data-testid="@($"tab-{tab.Key}")"
                 @onclick="() => OnTabChanged.InvokeAsync(tab.Key)">
             @tab.Label
         </button>

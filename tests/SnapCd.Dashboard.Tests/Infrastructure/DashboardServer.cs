@@ -91,11 +91,12 @@ public sealed class DashboardServer : IAsyncDisposable
         {
             if (_process!.HasExited)
                 throw new InvalidOperationException(
-                    $"The Server exited with code {_process.ExitCode} before it served a page. See {artifactsDirectory}.");
+                    $"The Server exited with code {_process.ExitCode} before it was ready. See {artifactsDirectory}.");
 
             try
             {
-                var response = await http.GetAsync($"{BaseUrl}/Account/Login");
+                // Ready includes the message bus, which a save in the dashboard waits for.
+                var response = await http.GetAsync($"{BaseUrl}/health/ready");
                 if (response.StatusCode == HttpStatusCode.OK) return;
             }
             catch (HttpRequestException)
@@ -108,7 +109,7 @@ public sealed class DashboardServer : IAsyncDisposable
             await Task.Delay(TimeSpan.FromSeconds(1));
         }
 
-        throw new TimeoutException($"The Server did not serve the login page within {StartupTimeout}. See {artifactsDirectory}.");
+        throw new TimeoutException($"The Server was not ready within {StartupTimeout}. See {artifactsDirectory}.");
     }
 
     private static int FreePort()

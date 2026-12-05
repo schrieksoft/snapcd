@@ -44,13 +44,13 @@
             <MudItem md="12">
                 <MudTooltip Text="@SaveDisabledReason" Disabled="@(SaveDisabledReason is null)">
                     <MudButton Variant="Variant.Filled" Color="Color.Secondary" Size="Size.Small"
-                               Disabled="@(!_canSave)" OnClick="OpenMoveDialog">Move</MudButton>
+                               Disabled="@(!_canSave)" OnClick="OpenMoveDialog" data-testid="namespace-move">Move</MudButton>
                 </MudTooltip>
             </MudItem>
 
             <!-- Core Properties -->
             <MudItem md="12">
-                <MudTextField Disabled="@(!_canSave)" Label="Name" @bind-Value="Namespace.Name"
+                <MudTextField Disabled="@(!_canSave)" Label="Name" @bind-Value="Namespace.Name" data-testid="namespace-name"
                               Variant="Variant.Outlined" Required RequiredError="Name is required"
                               MaxLength="255" Counter="255"
                               Validation="@((string s) => NameValidator.Validate(s, "Namespace"))"/>
@@ -425,7 +425,7 @@
             <!-- Action Buttons -->
             <MudItem md="12">
                 <MudTooltip Text="@SaveDisabledReason" Disabled="@(SaveDisabledReason is null)">
-                    <MudButton Variant="Variant.Filled" Color="Color.Secondary" Disabled="@(!_canSave)" OnClick="SaveNamespace" Size="Size.Small">Save</MudButton>
+                    <MudButton Variant="Variant.Filled" Color="Color.Secondary" Disabled="@(!_canSave)" OnClick="SaveNamespace" Size="Size.Small" data-testid="namespace-save">Save</MudButton>
                 </MudTooltip>
                 <MudButton Variant="Variant.Filled" Color="Color.Secondary" OnClick="OnCancel" Size="Size.Small">Cancel</MudButton>
             </MudItem>

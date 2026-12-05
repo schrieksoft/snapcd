@@ -31,7 +31,7 @@
                 Moves <span class="font-mono">@Namespace.Name #@Namespace.Number</span>@WhatMovesAlong
             </MudText>
 
-            <MudAutocomplete T="Choice" Label="Move under" @bind-Value="_choice"
+            <MudAutocomplete T="Choice" Label="Move under" @bind-Value="_choice" data-testid="move-target"
                              SearchFunc="Search" ToStringFunc="@(c => c?.Label ?? "")"
                              Variant="Variant.Outlined" MaxItems="50" Clearable="true" Class="mb-3"/>
 
@@ -43,7 +43,7 @@
     </DialogContent>
     <DialogActions>
         <MudButton Variant="Variant.Filled" Color="Color.Secondary" Size="Size.Small"
-                   OnClick="Move" Disabled="@(_choice is null || _isMoving)">
+                   OnClick="Move" Disabled="@(_choice is null || _isMoving)" data-testid="move-confirm">
             @(_isMoving ? "Moving..." : "Move")
         </MudButton>
         <MudButton Variant="Variant.Filled" Color="Color.Secondary" Size="Size.Small"

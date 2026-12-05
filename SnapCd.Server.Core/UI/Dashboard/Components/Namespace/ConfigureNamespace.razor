@@ -15,7 +15,7 @@
 @using SnapCd.Server.Core.Views.Metadata
 
 <MudExpansionPanels MultiExpansion="false">
-    <MudExpansionPanel Expanded="@IsSection(Section.Edit)"
+    <MudExpansionPanel Expanded="@IsSection(Section.Edit)" data-testid="section-edit"
                        ExpandedChanged="@(e => HandleSectionChanged(Section.Edit, e))">
         <TitleContent>
             <div class="d-flex align-center gap-2">
@@ -102,7 +102,7 @@
         </ChildContent>
     </MudExpansionPanel>
 
-    <MudExpansionPanel Expanded="@IsSection(Section.Delete)"
+    <MudExpansionPanel Expanded="@IsSection(Section.Delete)" data-testid="section-delete"
                        ExpandedChanged="@(e => HandleSectionChanged(Section.Delete, e))">
         <TitleContent>
             <div class="d-flex align-center gap-2">
@@ -185,6 +185,7 @@
                                        Color="Color.Secondary"
                                        Size="Size.Small"
                                        OnClick="DeleteNamespace"
+                                       data-testid="delete-confirm"
                                        Disabled="@(!_noBlockingDependencies || _isDeleting)">
                                 @if (_isDeleting)
                                 {
