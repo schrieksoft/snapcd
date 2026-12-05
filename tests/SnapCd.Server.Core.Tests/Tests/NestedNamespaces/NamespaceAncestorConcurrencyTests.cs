@@ -7,7 +7,9 @@
 // for terms covering either use.
 
 using Microsoft.EntityFrameworkCore;
+using SnapCd.Contracts;
 using SnapCd.Server.Core.Entities.Definition;
+using SnapCd.Server.Core.Entities.Definition.RoleAssignments.Org;
 using SnapCd.Server.Core.Tests.Infrastructure;
 
 namespace SnapCd.Server.Core.Tests.Tests.NestedNamespaces;
@@ -91,6 +93,88 @@ public class NamespaceAncestorConcurrencyTests(Fixture fixture) : IAsyncLifetime
             Environment.NewLine + string.Join(Environment.NewLine, failures.Take(5)));
 
         Assert.Equal(0, await _scenario.RowsTheRepairWrites());
+    }
+
+    [Fact]
+    public async Task Namespaces_created_while_others_are_deleted_all_succeed()
+    {
+        var user = await _scenario.AddUser();
+        var failures = new List<string>();
+        var created = new List<Namespace>();
+        var sync = new object();
+
+        for (var round = 1; round <= Rounds; round++)
+        {
+            var doomed = new List<Namespace>();
+            var neighbours = new List<Guid>();
+            for (var i = 0; i < Workers / 2; i++)
+            {
+                // SQL Server orders a uniqueidentifier by its last bytes first, so these two ids are adjacent in every index.
+                var bytes = Guid.NewGuid().ToByteArray();
+                bytes[15] = 0x80;
+                var doomedId = new Guid(bytes);
+                bytes[15] = 0x7F;
+                neighbours.Add(new Guid(bytes));
+
+                var ns = await _scenario.AddNamespace(configure: n => n.Id = doomedId);
+                await _scenario.Grant(user.Id, ns.Id, NamespaceRole.Owner);
+                doomed.Add(ns);
+            }
+
+            using var gate = new SemaphoreSlim(0, Workers);
+            var thisRound = round;
+
+            var writers = Enumerable.Range(0, Workers).Select(async worker =>
+            {
+                await using var db = fixture.CreateDbContext();
+                await db.Database.OpenConnectionAsync();
+                await gate.WaitAsync();
+
+                try
+                {
+                    if (worker % 2 == 0)
+                    {
+                        db.Namespaces.Remove(doomed[worker / 2]);
+                        await db.SaveChangesAsync();
+                        return;
+                    }
+
+                    var ns = new Namespace
+                    {
+                        Id = neighbours[worker / 2],
+                        Name = $"nested_{Guid.NewGuid():N}",
+                        OrganizationId = _scenario.OrganizationId,
+                        CreatedDateTime = DateTime.UtcNow
+                    };
+
+                    db.Namespaces.Add(ns);
+                    db.UserNamespaceRoleAssignments.Add(new UserNamespaceRoleAssignment
+                    {
+                        Id = Guid.NewGuid(),
+                        OrganizationId = _scenario.OrganizationId,
+                        NamespaceId = ns.Id,
+                        UserId = user.Id,
+                        RoleName = NamespaceRole.Owner
+                    });
+                    await db.SaveChangesAsync();
+                    lock (sync) created.Add(ns);
+                }
+                catch (Exception e)
+                {
+                    var cause = e.GetBaseException();
+                    lock (sync) failures.Add($"round {thisRound} worker {worker}: {cause.GetType().Name} {cause.Message}");
+                }
+            }).ToArray();
+
+            gate.Release(Workers);
+            await Task.WhenAll(writers);
+        }
+
+        foreach (var ns in created) _scenario.Track(ns);
+
+        Assert.True(failures.Count == 0,
+            $"{failures.Count} of {Workers * Rounds} writes failed:{Environment.NewLine}" +
+            string.Join(Environment.NewLine, failures.Take(5)));
     }
 
     [Fact]
