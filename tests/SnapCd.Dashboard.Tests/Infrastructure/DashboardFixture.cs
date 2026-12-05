@@ -97,8 +97,9 @@ public sealed class DashboardFixture : IAsyncLifetime
             await test(page);
             await context.Tracing.StopAsync();
         }
-        catch
+        catch (Exception failure)
         {
+            await File.WriteAllTextAsync(Path.Combine(ArtifactsDirectory, $"{name}.txt"), $"At {page.Url}{Environment.NewLine}{failure}");
             await page.ScreenshotAsync(new PageScreenshotOptions { Path = Path.Combine(ArtifactsDirectory, $"{name}.png"), FullPage = true });
             await context.Tracing.StopAsync(new TracingStopOptions { Path = Path.Combine(ArtifactsDirectory, $"{name}.trace.zip") });
             throw;

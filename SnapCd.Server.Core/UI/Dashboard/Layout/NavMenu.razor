@@ -78,7 +78,7 @@
                     @if (_generalIsAllowedToNavigateMap[link.PageType])
                     {
                         <MudNavLink Href="@GetNavigationUrl(link.Href)" Match="@link.Match"
-                                    Icon="@link.Icon">@link.Text</MudNavLink>
+                                    Icon="@link.Icon" data-testid="@($"nav-{link.Href}")">@link.Text</MudNavLink>
                     }
 
                     @* Starred items sit below the tree *@

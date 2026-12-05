@@ -119,6 +119,6 @@ public class TreePinTests(DashboardFixture dashboard) : DashboardTest(dashboard)
         await Expect(tree.Tree).ToBeVisibleAsync();
         await Expect(tree.TopLevelRows).Not.ToHaveCountAsync(0);
         await Expect(tree.PinBar).ToHaveCountAsync(0);
-        Assert.Null(await tree.Page.EvaluateAsync<string?>("localStorage.getItem('snapcd.tree.pin')"));
+        await tree.Page.WaitForFunctionAsync("localStorage.getItem('snapcd.tree.pin') === null");
     });
 }

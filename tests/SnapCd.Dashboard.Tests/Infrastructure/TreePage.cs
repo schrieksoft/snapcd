@@ -81,6 +81,23 @@ public sealed class TreePage(IPage page)
         await page.Locator(".mud-popover-open .mud-list-item").First.ClickAsync();
     }
 
+    public ILocator SearchTerms => page.GetByTestId("tree-search-terms");
+
+    public ILocator PageNumber(int number) => page.GetByTestId($"page-{number}");
+
+    /// <summary>Searches the tree the way a person does: the magnifier, the level, the text, Enter.</summary>
+    public async Task Search(string level, string text)
+    {
+        await page.GetByTestId("tree-search-toggle").ClickAsync();
+        await page.Locator(".mud-select:has([data-testid='tree-search-scope'])").First.ClickAsync();
+        await page.Locator(".mud-popover-open .mud-list-item").GetByText(level, new LocatorGetByTextOptions { Exact = true }).ClickAsync();
+        await Assertions.Expect(page.Locator(".mud-select:has([data-testid='tree-search-scope'])").First).ToContainTextAsync(level);
+        await Assertions.Expect(page.Locator(".mud-popover-open .mud-list-item")).ToHaveCountAsync(0);
+        await page.GetByTestId("tree-search-input").FillAsync(text);
+        await page.GetByTestId("tree-search-input").PressAsync("Enter");
+        await Assertions.Expect(SearchTerms).ToContainTextAsync(text);
+    }
+
     public ILocator NamespaceNameField => page.GetByTestId("namespace-name");
 
     /// <summary>Opens a section of the Configuration tab by its heading.</summary>
@@ -105,6 +122,36 @@ public sealed class TreePage(IPage page)
     {
         await page.GetByTestId(fieldTestId).FillAsync(text);
         await page.Locator(".mud-popover-open .mud-list-item").Filter(new LocatorFilterOptions { HasText = text }).ClickAsync();
+
+        // The list can open again a moment after a choice, and then it covers what is below. Closed twice running means it has settled.
+        var options = page.Locator(".mud-popover-open .mud-list-item");
+        var closedInARow = 0;
+        for (var attempt = 0; attempt < 40 && closedInARow < 2; attempt++)
+        {
+            if (await options.CountAsync() == 0)
+            {
+                closedInARow++;
+            }
+            else
+            {
+                closedInARow = 0;
+                await page.GetByTestId(fieldTestId).FocusAsync();
+                await page.GetByTestId(fieldTestId).BlurAsync();
+            }
+
+            await page.WaitForTimeoutAsync(250);
+        }
+
+        await Assertions.Expect(options).ToHaveCountAsync(0);
+    }
+
+    /// <summary>Turns the top level to a page and waits until its rows have replaced the ones shown before.</summary>
+    public async Task TurnToPage(int number)
+    {
+        var firstRowBefore = await TopLevelRows.First.GetAttributeAsync("data-testid");
+        await PageNumber(number).ClickAsync();
+        await Assertions.Expect(PageNumber(number)).ToHaveAttributeAsync("data-current", "true");
+        await Assertions.Expect(TopLevelRows.First).Not.ToHaveAttributeAsync("data-testid", firstRowBefore!);
     }
 
     public ILocator Pager => page.GetByTestId("tree-pager");

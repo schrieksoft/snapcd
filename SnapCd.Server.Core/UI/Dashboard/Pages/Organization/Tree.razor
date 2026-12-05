@@ -68,7 +68,7 @@
 
                 @if (_searchTerms.Any())
                 {
-                    <div class="search-chips-header mb-2">
+                    <div class="search-chips-header mb-2" data-testid="tree-search-terms">
                         @foreach (var term in _searchTerms)
                         {
                             <MudChip T="string"
@@ -83,7 +83,7 @@
                 @if (_showSearch)
                 {
                     <div class="search-input-container mb-2">
-                        <MudSelect @bind-Value="_searchScope"
+                        <MudSelect @bind-Value="_searchScope" data-testid="tree-search-scope"
                                    Label="Search in"
                                    Variant="Variant.Outlined"
                                    Dense="true"
@@ -92,7 +92,7 @@
                             <MudSelectItem Value="@SearchScope.Namespace">Namespaces</MudSelectItem>
                             <MudSelectItem Value="@SearchScope.Module">Modules</MudSelectItem>
                         </MudSelect>
-                        <MudTextField @bind-Value="_searchInput"
+                        <MudTextField @bind-Value="_searchInput" data-testid="tree-search-input"
                                       Label="Search across namespaces and modules"
                                       HelperText="Press Enter to search (minimum 2 characters)"
                                       Variant="Variant.Outlined"
@@ -119,6 +119,7 @@
                             <MudIconButton Icon="@SnapCdIcons.Search"
                                            Color="@(_showSearch ? Color.Secondary : Color.Primary)"
                                            Size="Size.Small"
+                                           data-testid="tree-search-toggle"
                                            OnClick="@(() => _showSearch = !_showSearch)"/>
                         </MudTooltip>
                     </HeadingActions>

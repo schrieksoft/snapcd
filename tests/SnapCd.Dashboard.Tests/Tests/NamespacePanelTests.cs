@@ -92,8 +92,12 @@ public class NamespacePanelTests(DashboardFixture dashboard) : DashboardTest(das
         await tree.Page.GetByTestId("move-confirm").ClickAsync();
 
         await Expect(tree.ChildrenOf(oldParent).GetByTestId($"tree-namespace-{moving.Number}")).ToHaveCountAsync(0);
-        await tree.Expand(newParent);
+        await Expect(tree.Snackbar.First).ToContainTextAsync("moved");
+
+        // By address, because the new parent may be on another page of the top level.
+        await tree.OpenNamespace(moving);
         await Expect(tree.ChildrenOf(newParent).GetByTestId($"tree-namespace-{moving.Number}")).ToBeVisibleAsync();
+        await Expect(tree.BreadcrumbStep(newParent)).ToBeVisibleAsync();
         await using var db = Data.CreateDbContext();
         Assert.Equal(newParent.Id, (await db.Namespaces.SingleAsync(n => n.Id == moving.Id)).ParentNamespaceId);
     });
