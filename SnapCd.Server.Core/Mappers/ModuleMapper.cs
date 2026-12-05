@@ -28,7 +28,7 @@ public static class ModuleMapper
             SourceType = dto.SourceType,
             SourceRevisionType = dto.SourceRevisionType,
             OutputSetDownstreamRestriction = dto.OutputSetDownstreamRestriction,
-            OutputRestrictionExemption = dto.OutputRestrictionExemption,
+            OutputSetDownstreamRestrictionExemption = dto.OutputSetDownstreamRestrictionExemption,
             RunnerId = dto.RunnerId,
             RunnerInstanceName = dto.RunnerInstanceName,
             IgnoreInheritedExtraFiles = dto.IgnoreNamespaceExtraFiles ?? dto.IgnoreInheritedExtraFiles,
@@ -69,7 +69,7 @@ public static class ModuleMapper
             SourceType = entity.SourceType,
             SourceRevisionType = entity.SourceRevisionType,
             OutputSetDownstreamRestriction = entity.OutputSetDownstreamRestriction,
-            OutputRestrictionExemption = entity.OutputRestrictionExemption,
+            OutputSetDownstreamRestrictionExemption = entity.OutputSetDownstreamRestrictionExemption,
             RunnerId = entity.RunnerId,
             RunnerInstanceName = entity.RunnerInstanceName,
             IgnoreInheritedExtraFiles = entity.IgnoreInheritedExtraFiles,
@@ -118,7 +118,7 @@ public static class ModuleMapper
         entity.SourceType = dto.SourceType;
         entity.SourceRevisionType = dto.SourceRevisionType;
         entity.OutputSetDownstreamRestriction = dto.OutputSetDownstreamRestriction;
-        entity.OutputRestrictionExemption = dto.OutputRestrictionExemption;
+        entity.OutputSetDownstreamRestrictionExemption = dto.OutputSetDownstreamRestrictionExemption;
         entity.RunnerId = dto.RunnerId;
         entity.RunnerInstanceName = dto.RunnerInstanceName;
         entity.IgnoreInheritedExtraFiles = dto.IgnoreNamespaceExtraFiles ?? dto.IgnoreInheritedExtraFiles;

@@ -45,8 +45,8 @@ public static class OutputReadability
             {
                 Output = o,
                 Restriction = o.OutputSet.Module.Resolved!.OutputSetDownstreamRestriction,
-                Exemption = o.OutputSet.Module.Resolved!.OutputRestrictionExemption,
-                ExemptFrom = o.OutputSet.Module.Resolved!.OutputRestrictionExemptionNamespaceId,
+                Exemption = o.OutputSet.Module.Resolved!.OutputSetDownstreamRestrictionExemption,
+                ExemptFrom = o.OutputSet.Module.Resolved!.OutputSetDownstreamRestrictionExemptionNamespaceId,
             })
             .Where(x =>
                 // Supplied outright: the whole Output Set, to the Module or to its Namespace.
@@ -89,10 +89,10 @@ public static class OutputReadability
                         && r.OutputName == x.Output.Name))
 
                 // Withheld, but the consumer sits where the exemption allows.
-                || (x.Exemption == OutputRestrictionExemption.OwnNamespace
+                || (x.Exemption == OutputSetDownstreamRestrictionExemption.OwnNamespace
                     && x.ExemptFrom != null
                     && consumingNamespaceId.Contains(x.ExemptFrom.Value))
-                || (x.Exemption == OutputRestrictionExemption.OwnNamespaceAndDescendants
+                || (x.Exemption == OutputSetDownstreamRestrictionExemption.OwnNamespaceAndDescendants
                     && dbContext.NamespaceAncestors.Any(a =>
                         a.OrganizationId == organizationId
                         && consumingNamespaceId.Contains(a.NamespaceId)
@@ -163,13 +163,13 @@ public static class OutputReadability
                             && r.OutputName == outputName)))
 
                     // Withheld, but the consumer sits where the exemption allows.
-                    || (producer.Resolved!.OutputRestrictionExemption == OutputRestrictionExemption.OwnNamespace
-                        && m.NamespaceId == producer.Resolved!.OutputRestrictionExemptionNamespaceId)
-                    || (producer.Resolved!.OutputRestrictionExemption == OutputRestrictionExemption.OwnNamespaceAndDescendants
+                    || (producer.Resolved!.OutputSetDownstreamRestrictionExemption == OutputSetDownstreamRestrictionExemption.OwnNamespace
+                        && m.NamespaceId == producer.Resolved!.OutputSetDownstreamRestrictionExemptionNamespaceId)
+                    || (producer.Resolved!.OutputSetDownstreamRestrictionExemption == OutputSetDownstreamRestrictionExemption.OwnNamespaceAndDescendants
                         && dbContext.NamespaceAncestors.Any(a =>
                             a.OrganizationId == organizationId
                             && a.NamespaceId == m.NamespaceId
-                            && a.AncestorNamespaceId == producer.Resolved!.OutputRestrictionExemptionNamespaceId)))))
+                            && a.AncestorNamespaceId == producer.Resolved!.OutputSetDownstreamRestrictionExemptionNamespaceId)))))
             .Select(m => m.Id);
     }
 }

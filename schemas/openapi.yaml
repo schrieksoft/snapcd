@@ -40501,13 +40501,13 @@ components:
           description: Withholds this Module's Outputs from downstream Modules unless they are explicitly supplied. Leave
             unset to take the value from the Namespaces above it. 'All' withholds every Output; 'SensitiveOnly' withholds
             only the secret ones.
-        outputRestrictionExemption:
+        outputSetDownstreamRestrictionExemption:
           oneOf:
           - type: 'null'
           - description: Who the restriction does not apply to. 'OwnNamespace' exempts consumers in this Module's Namespace,
               'OwnNamespaceAndDescendants' also exempts those below it, 'Nobody' exempts no one. Leave unset to take the value
               from the Namespaces above it.
-            $ref: '#/components/schemas/OutputRestrictionExemption'
+            $ref: '#/components/schemas/OutputSetDownstreamRestrictionExemption'
           description: Who the restriction does not apply to. 'OwnNamespace' exempts consumers in this Module's Namespace,
             'OwnNamespaceAndDescendants' also exempts those below it, 'Nobody' exempts no one. Leave unset to take the value
             from the Namespaces above it.
@@ -42467,13 +42467,13 @@ components:
           description: Withholds this Module's Outputs from downstream Modules unless they are explicitly supplied. Leave
             unset to take the value from the Namespaces above it. 'All' withholds every Output; 'SensitiveOnly' withholds
             only the secret ones.
-        outputRestrictionExemption:
+        outputSetDownstreamRestrictionExemption:
           oneOf:
           - type: 'null'
           - description: Who the restriction does not apply to. 'OwnNamespace' exempts consumers in this Module's Namespace,
               'OwnNamespaceAndDescendants' also exempts those below it, 'Nobody' exempts no one. Leave unset to take the value
               from the Namespaces above it.
-            $ref: '#/components/schemas/OutputRestrictionExemption'
+            $ref: '#/components/schemas/OutputSetDownstreamRestrictionExemption'
           description: Who the restriction does not apply to. 'OwnNamespace' exempts consumers in this Module's Namespace,
             'OwnNamespaceAndDescendants' also exempts those below it, 'Nobody' exempts no one. Leave unset to take the value
             from the Namespaces above it.
@@ -43329,13 +43329,13 @@ components:
           description: Withholds this Module's Outputs from downstream Modules unless they are explicitly supplied. Leave
             unset to take the value from the Namespaces above it. 'All' withholds every Output; 'SensitiveOnly' withholds
             only the secret ones.
-        outputRestrictionExemption:
+        outputSetDownstreamRestrictionExemption:
           oneOf:
           - type: 'null'
           - description: Who the restriction does not apply to. 'OwnNamespace' exempts consumers in this Module's Namespace,
               'OwnNamespaceAndDescendants' also exempts those below it, 'Nobody' exempts no one. Leave unset to take the value
               from the Namespaces above it.
-            $ref: '#/components/schemas/OutputRestrictionExemption'
+            $ref: '#/components/schemas/OutputSetDownstreamRestrictionExemption'
           description: Who the restriction does not apply to. 'OwnNamespace' exempts consumers in this Module's Namespace,
             'OwnNamespaceAndDescendants' also exempts those below it, 'Nobody' exempts no one. Leave unset to take the value
             from the Namespaces above it.
@@ -43603,13 +43603,13 @@ components:
             $ref: '#/components/schemas/OutputSetDownstreamRestriction'
           description: What Modules below this Namespace give to consumers outside it. Must be 'All' or 'SensitiveOnly'. Unset
             places no restriction.
-        defaultOutputRestrictionExemption:
+        defaultOutputSetDownstreamRestrictionExemption:
           oneOf:
           - type: 'null'
           - description: Who the downstream restriction does not apply to. 'OwnNamespace' exempts consumers in this Namespace,
               'OwnNamespaceAndDescendants' also exempts those below it, 'Nobody' exempts no one. Unset takes the value from
               the Namespaces above it.
-            $ref: '#/components/schemas/OutputRestrictionExemption'
+            $ref: '#/components/schemas/OutputSetDownstreamRestrictionExemption'
           description: Who the downstream restriction does not apply to. 'OwnNamespace' exempts consumers in this Namespace,
             'OwnNamespaceAndDescendants' also exempts those below it, 'Nobody' exempts no one. Unset takes the value from
             the Namespaces above it.
@@ -43716,7 +43716,7 @@ components:
             $ref: '#/components/schemas/OrderedOverridePolicy'
           description: Whether a Namespace or Module below this one may set its own downstream output restriction. 'Forbidden'
             uses this Namespace's value throughout its subtree; 'OnlyStricter' allows one that withholds more.
-        overrideOnOutputRestrictionExemption:
+        overrideOnOutputSetDownstreamRestrictionExemption:
           oneOf:
           - type: 'null'
           - description: Whether a Namespace or Module below this one may set its own output restriction exemption. 'Forbidden'
@@ -45065,13 +45065,13 @@ components:
             $ref: '#/components/schemas/OutputSetDownstreamRestriction'
           description: What Modules below this Namespace give to consumers outside it. Must be 'All' or 'SensitiveOnly'. Unset
             places no restriction.
-        defaultOutputRestrictionExemption:
+        defaultOutputSetDownstreamRestrictionExemption:
           oneOf:
           - type: 'null'
           - description: Who the downstream restriction does not apply to. 'OwnNamespace' exempts consumers in this Namespace,
               'OwnNamespaceAndDescendants' also exempts those below it, 'Nobody' exempts no one. Unset takes the value from
               the Namespaces above it.
-            $ref: '#/components/schemas/OutputRestrictionExemption'
+            $ref: '#/components/schemas/OutputSetDownstreamRestrictionExemption'
           description: Who the downstream restriction does not apply to. 'OwnNamespace' exempts consumers in this Namespace,
             'OwnNamespaceAndDescendants' also exempts those below it, 'Nobody' exempts no one. Unset takes the value from
             the Namespaces above it.
@@ -45178,7 +45178,7 @@ components:
             $ref: '#/components/schemas/OrderedOverridePolicy'
           description: Whether a Namespace or Module below this one may set its own downstream output restriction. 'Forbidden'
             uses this Namespace's value throughout its subtree; 'OnlyStricter' allows one that withholds more.
-        overrideOnOutputRestrictionExemption:
+        overrideOnOutputSetDownstreamRestrictionExemption:
           oneOf:
           - type: 'null'
           - description: Whether a Namespace or Module below this one may set its own output restriction exemption. 'Forbidden'
@@ -45850,13 +45850,13 @@ components:
             $ref: '#/components/schemas/OutputSetDownstreamRestriction'
           description: What Modules below this Namespace give to consumers outside it. Must be 'All' or 'SensitiveOnly'. Unset
             places no restriction.
-        defaultOutputRestrictionExemption:
+        defaultOutputSetDownstreamRestrictionExemption:
           oneOf:
           - type: 'null'
           - description: Who the downstream restriction does not apply to. 'OwnNamespace' exempts consumers in this Namespace,
               'OwnNamespaceAndDescendants' also exempts those below it, 'Nobody' exempts no one. Unset takes the value from
               the Namespaces above it.
-            $ref: '#/components/schemas/OutputRestrictionExemption'
+            $ref: '#/components/schemas/OutputSetDownstreamRestrictionExemption'
           description: Who the downstream restriction does not apply to. 'OwnNamespace' exempts consumers in this Namespace,
             'OwnNamespaceAndDescendants' also exempts those below it, 'Nobody' exempts no one. Unset takes the value from
             the Namespaces above it.
@@ -45963,7 +45963,7 @@ components:
             $ref: '#/components/schemas/OrderedOverridePolicy'
           description: Whether a Namespace or Module below this one may set its own downstream output restriction. 'Forbidden'
             uses this Namespace's value throughout its subtree; 'OnlyStricter' allows one that withholds more.
-        overrideOnOutputRestrictionExemption:
+        overrideOnOutputSetDownstreamRestrictionExemption:
           oneOf:
           - type: 'null'
           - description: Whether a Namespace or Module below this one may set its own output restriction exemption. 'Forbidden'
@@ -46467,7 +46467,12 @@ components:
           description: Whether the supply also reaches the Modules in every Namespace below this one. Defaults to `false`,
             which reaches only the Modules directly in the Namespace.
       description: DTO for updating an existing OutputNamespaceSupply (PUT operations).
-    OutputRestrictionExemption:
+    OutputSetDownstreamRestriction:
+      enum:
+      - All
+      - SensitiveOnly
+      - null
+    OutputSetDownstreamRestrictionExemption:
       enum:
       - OwnNamespaceAndDescendants
       - OwnNamespace
@@ -46475,11 +46480,6 @@ components:
       - null
       description: Who a downstream output restriction does not apply to. Null takes the value from above; Nobody states the
         same outcome explicitly, so that it can be set on a Module or pinned on a Namespace.
-    OutputSetDownstreamRestriction:
-      enum:
-      - All
-      - SensitiveOnly
-      - null
     OutputSetModuleSupplyCreateDto:
       type: object
       properties:

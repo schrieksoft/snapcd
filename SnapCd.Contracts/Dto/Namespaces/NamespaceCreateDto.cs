@@ -26,7 +26,7 @@ public class NamespaceCreateDto
     public OutputSetDownstreamRestriction? DefaultOutputSetDownstreamRestriction { get; set; }
 
     /// <summary>Who the downstream restriction does not apply to. 'OwnNamespace' exempts consumers in this Namespace, 'OwnNamespaceAndDescendants' also exempts those below it, 'Nobody' exempts no one. Unset takes the value from the Namespaces above it.</summary>
-    public OutputRestrictionExemption? DefaultOutputRestrictionExemption { get; set; }
+    public OutputSetDownstreamRestrictionExemption? DefaultOutputSetDownstreamRestrictionExemption { get; set; }
 
     /// <summary>If this is set to true, any Extra Files inherited from the Namespaces above this one will not be used.</summary>
     public bool IgnoreInheritedExtraFiles { get; set; }
@@ -64,7 +64,7 @@ public class NamespaceCreateDto
     /// <summary>Whether a Namespace or Module below this one may set its own downstream output restriction. 'Forbidden' uses this Namespace's value throughout its subtree; 'OnlyStricter' allows one that withholds more.</summary>
     public OrderedOverridePolicy? OverrideOnOutputSetDownstreamRestriction { get; set; }
     /// <summary>Whether a Namespace or Module below this one may set its own output restriction exemption. 'Forbidden' uses this Namespace's value throughout its subtree; 'OnlyStricter' allows one that exempts fewer consumers.</summary>
-    public OrderedOverridePolicy? OverrideOnOutputRestrictionExemption { get; set; }
+    public OrderedOverridePolicy? OverrideOnOutputSetDownstreamRestrictionExemption { get; set; }
 
     /// <summary>Setting will remove all .terraform* files and folders (state files, locks, downloaded providers, downloaded modules etc.) and perform a clean init every time the Module is executed. All modules in this Namespace will use this value, unless explicitly overriden on the Module itself.</summary>
     public bool? DefaultCleanInitEnabled { get; set; }

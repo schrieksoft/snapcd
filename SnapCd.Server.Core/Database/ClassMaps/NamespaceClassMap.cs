@@ -40,7 +40,7 @@ public class NamespaceClassMap : IEntityTypeConfiguration<Namespace>
             .HasMaxLength(50);
 
         entity
-            .Property(d => d.DefaultOutputRestrictionExemption)
+            .Property(d => d.DefaultOutputSetDownstreamRestrictionExemption)
             .HasConversion<string>()
             .HasMaxLength(50);
 
@@ -97,7 +97,7 @@ public class NamespaceClassMap : IEntityTypeConfiguration<Namespace>
             .HasMaxLength(50);
 
         entity
-            .Property(d => d.OverrideOnOutputRestrictionExemption)
+            .Property(d => d.OverrideOnOutputSetDownstreamRestrictionExemption)
             .HasConversion<string>()
             .HasMaxLength(50);
 

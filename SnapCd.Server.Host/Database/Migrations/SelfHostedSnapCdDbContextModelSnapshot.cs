@@ -1752,11 +1752,11 @@ namespace SnapCd.Server.Host.Database.Migrations
                     b.Property<Guid>("NamespaceId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<string>("OutputRestrictionExemption")
+                    b.Property<string>("OutputSetDownstreamRestriction")
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
-                    b.Property<string>("OutputSetDownstreamRestriction")
+                    b.Property<string>("OutputSetDownstreamRestrictionExemption")
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
@@ -3493,11 +3493,11 @@ namespace SnapCd.Server.Host.Database.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
-                    b.Property<string>("DefaultOutputRestrictionExemption")
+                    b.Property<string>("DefaultOutputSetDownstreamRestriction")
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
-                    b.Property<string>("DefaultOutputSetDownstreamRestriction")
+                    b.Property<string>("DefaultOutputSetDownstreamRestrictionExemption")
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
@@ -3581,11 +3581,11 @@ namespace SnapCd.Server.Host.Database.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
-                    b.Property<string>("OverrideOnOutputRestrictionExemption")
+                    b.Property<string>("OverrideOnOutputSetDownstreamRestriction")
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
-                    b.Property<string>("OverrideOnOutputSetDownstreamRestriction")
+                    b.Property<string>("OverrideOnOutputSetDownstreamRestrictionExemption")
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
@@ -9720,16 +9720,16 @@ namespace SnapCd.Server.Host.Database.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
-                    b.Property<string>("OutputRestrictionExemption")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.Property<Guid?>("OutputRestrictionExemptionNamespaceId")
-                        .HasColumnType("uniqueidentifier");
-
                     b.Property<string>("OutputSetDownstreamRestriction")
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("OutputSetDownstreamRestrictionExemption")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<Guid?>("OutputSetDownstreamRestrictionExemptionNamespaceId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<int?>("StateMigrationApprovalThreshold")
                         .HasColumnType("int");
@@ -9739,7 +9739,7 @@ namespace SnapCd.Server.Host.Database.Migrations
 
                     b.HasKey("ModuleId", "OrganizationId");
 
-                    b.HasIndex("OutputRestrictionExemptionNamespaceId", "OrganizationId");
+                    b.HasIndex("OutputSetDownstreamRestrictionExemptionNamespaceId", "OrganizationId");
 
                     b.ToTable("ModuleResolvedSettings", (string)null);
 
@@ -13032,7 +13032,7 @@ namespace SnapCd.Server.Host.Database.Migrations
 
                     b.HasOne("SnapCd.Server.Core.Entities.Definition.Namespace", null)
                         .WithMany()
-                        .HasForeignKey("OutputRestrictionExemptionNamespaceId", "OrganizationId")
+                        .HasForeignKey("OutputSetDownstreamRestrictionExemptionNamespaceId", "OrganizationId")
                         .OnDelete(DeleteBehavior.NoAction);
                 });
 

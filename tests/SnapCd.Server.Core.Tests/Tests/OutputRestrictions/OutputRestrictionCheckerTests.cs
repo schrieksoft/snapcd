@@ -72,7 +72,7 @@ public class OutputRestrictionCheckerTests : IAsyncLifetime
     public async Task An_exemption_for_the_own_namespace_lets_a_module_in_it_read()
     {
         await SetRestriction(OutputSetDownstreamRestriction.All);
-        await SetExemption(OutputRestrictionExemption.OwnNamespace);
+        await SetExemption(OutputSetDownstreamRestrictionExemption.OwnNamespace);
 
         // The consumer shares the producer's Namespace.
         var readable = await Checker().FilterReadable(await ProducerOutputs(), _consumerId, _organizationId);
@@ -84,7 +84,7 @@ public class OutputRestrictionCheckerTests : IAsyncLifetime
     public async Task An_exemption_for_the_own_namespace_still_withholds_from_another_namespace()
     {
         await SetRestriction(OutputSetDownstreamRestriction.All);
-        await SetExemption(OutputRestrictionExemption.OwnNamespace);
+        await SetExemption(OutputSetDownstreamRestrictionExemption.OwnNamespace);
 
         var outsider = _fixture.Modules["0010"].Id;
 
@@ -97,7 +97,7 @@ public class OutputRestrictionCheckerTests : IAsyncLifetime
     public async Task An_exemption_for_descendants_reaches_a_module_in_a_child_namespace()
     {
         await SetRestriction(OutputSetDownstreamRestriction.All);
-        await SetExemption(OutputRestrictionExemption.OwnNamespaceAndDescendants);
+        await SetExemption(OutputSetDownstreamRestrictionExemption.OwnNamespaceAndDescendants);
 
         var child = _fixture.Namespaces["001"];
         var outsider = _fixture.Modules["0010"].Id;
@@ -120,7 +120,7 @@ public class OutputRestrictionCheckerTests : IAsyncLifetime
     public async Task An_exemption_for_the_own_namespace_alone_does_not_reach_a_child_namespace()
     {
         await SetRestriction(OutputSetDownstreamRestriction.All);
-        await SetExemption(OutputRestrictionExemption.OwnNamespace);
+        await SetExemption(OutputSetDownstreamRestrictionExemption.OwnNamespace);
 
         var child = _fixture.Namespaces["001"];
         var outsider = _fixture.Modules["0010"].Id;
@@ -154,7 +154,7 @@ public class OutputRestrictionCheckerTests : IAsyncLifetime
     public async Task Nobody_withholds_even_from_the_own_namespace()
     {
         await SetRestriction(OutputSetDownstreamRestriction.All);
-        await SetExemption(OutputRestrictionExemption.Nobody);
+        await SetExemption(OutputSetDownstreamRestrictionExemption.Nobody);
 
         var readable = await Checker().FilterReadable(await ProducerOutputs(), _consumerId, _organizationId);
 
@@ -166,8 +166,8 @@ public class OutputRestrictionCheckerTests : IAsyncLifetime
     {
         await SetRestriction(null);
         await SetNamespaceRestriction(_fixture.Namespaces["000"].Id,
-            OutputSetDownstreamRestriction.All, OutputRestrictionExemption.OwnNamespace);
-        await SetExemption(OutputRestrictionExemption.Nobody);
+            OutputSetDownstreamRestriction.All, OutputSetDownstreamRestrictionExemption.OwnNamespace);
+        await SetExemption(OutputSetDownstreamRestrictionExemption.Nobody);
 
         try
         {
@@ -185,7 +185,7 @@ public class OutputRestrictionCheckerTests : IAsyncLifetime
     public async Task An_exemption_refuses_a_named_read_from_outside_and_allows_one_from_inside()
     {
         await SetRestriction(OutputSetDownstreamRestriction.All);
-        await SetExemption(OutputRestrictionExemption.OwnNamespace);
+        await SetExemption(OutputSetDownstreamRestrictionExemption.OwnNamespace);
 
         await Checker().EnsureReadable(_consumerId, [(_producerId, "vpc_id")], _organizationId);
 
@@ -202,7 +202,7 @@ public class OutputRestrictionCheckerTests : IAsyncLifetime
     {
         await SetRestriction(null);
         await SetNamespaceRestriction(_fixture.Namespaces["000"].Id,
-            OutputSetDownstreamRestriction.All, OutputRestrictionExemption.OwnNamespace);
+            OutputSetDownstreamRestriction.All, OutputSetDownstreamRestrictionExemption.OwnNamespace);
 
         try
         {
@@ -245,25 +245,25 @@ public class OutputRestrictionCheckerTests : IAsyncLifetime
         }
     }
 
-    private async Task SetExemption(OutputRestrictionExemption? exemption)
+    private async Task SetExemption(OutputSetDownstreamRestrictionExemption? exemption)
     {
         await using var db = _fixture.CreateDbContext();
         await db.Modules
             .Where(m => m.Id == _producerId)
-            .ExecuteUpdateAsync(s => s.SetProperty(m => m.OutputRestrictionExemption, exemption));
+            .ExecuteUpdateAsync(s => s.SetProperty(m => m.OutputSetDownstreamRestrictionExemption, exemption));
     }
 
     private async Task SetNamespaceRestriction(
         Guid namespaceId,
         OutputSetDownstreamRestriction? restriction,
-        OutputRestrictionExemption? exemption)
+        OutputSetDownstreamRestrictionExemption? exemption)
     {
         await using var db = _fixture.CreateDbContext();
         await db.Namespaces
             .Where(n => n.Id == namespaceId)
             .ExecuteUpdateAsync(s => s
                 .SetProperty(n => n.DefaultOutputSetDownstreamRestriction, restriction)
-                .SetProperty(n => n.DefaultOutputRestrictionExemption, exemption));
+                .SetProperty(n => n.DefaultOutputSetDownstreamRestrictionExemption, exemption));
     }
 
     private readonly Dictionary<Guid, Guid?> _fixtureParents = new();

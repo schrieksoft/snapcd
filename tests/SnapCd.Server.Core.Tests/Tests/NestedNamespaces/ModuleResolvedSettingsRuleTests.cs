@@ -48,7 +48,7 @@ public class ModuleResolvedSettingsRuleTests(Fixture fixture) : IAsyncLifetime
     private static OverridePolicy? Unordered(Pin pin) => pin == Pin.Forbidden ? OverridePolicy.Forbidden : null;
     private static StateManagementEngine? Engine(int? v) => v switch { 1 => StateManagementEngine.Terraform, 2 => StateManagementEngine.Pulumi, _ => null };
     private static OutputSetDownstreamRestriction? Restriction(int? v) => v switch { 1 => OutputSetDownstreamRestriction.SensitiveOnly, 2 => OutputSetDownstreamRestriction.All, _ => null };
-    private static OutputRestrictionExemption? Exemption(int? v) => v switch { 1 => OutputRestrictionExemption.OwnNamespaceAndDescendants, 2 => OutputRestrictionExemption.OwnNamespace, _ => null };
+    private static OutputSetDownstreamRestrictionExemption? Exemption(int? v) => v switch { 1 => OutputSetDownstreamRestrictionExemption.OwnNamespaceAndDescendants, 2 => OutputSetDownstreamRestrictionExemption.OwnNamespace, _ => null };
 
     private const int ExemptionIndex = 10;
 
@@ -86,10 +86,10 @@ public class ModuleResolvedSettingsRuleTests(Fixture fixture) : IAsyncLifetime
             (n, v, p) => { n.DefaultOutputSetDownstreamRestriction = Restriction(v); n.OverrideOnOutputSetDownstreamRestriction = Ordered(p); },
             (m, v) => m.OutputSetDownstreamRestriction = Restriction(v),
             r => r.OutputSetDownstreamRestriction switch { OutputSetDownstreamRestriction.SensitiveOnly => 1, OutputSetDownstreamRestriction.All => 2, _ => null }),
-        new("OutputRestrictionExemption", true,
-            (n, v, p) => { n.DefaultOutputRestrictionExemption = Exemption(v); n.OverrideOnOutputRestrictionExemption = Ordered(p); },
-            (m, v) => m.OutputRestrictionExemption = Exemption(v),
-            r => r.OutputRestrictionExemption switch { OutputRestrictionExemption.OwnNamespaceAndDescendants => 1, OutputRestrictionExemption.OwnNamespace => 2, _ => null })
+        new("OutputSetDownstreamRestrictionExemption", true,
+            (n, v, p) => { n.DefaultOutputSetDownstreamRestrictionExemption = Exemption(v); n.OverrideOnOutputSetDownstreamRestrictionExemption = Ordered(p); },
+            (m, v) => m.OutputSetDownstreamRestrictionExemption = Exemption(v),
+            r => r.OutputSetDownstreamRestrictionExemption switch { OutputSetDownstreamRestrictionExemption.OwnNamespaceAndDescendants => 1, OutputSetDownstreamRestrictionExemption.OwnNamespace => 2, _ => null })
     ];
 
     private sealed record Link(Guid NamespaceId, int?[] Values, Pin[] Pins);
@@ -181,8 +181,8 @@ public class ModuleResolvedSettingsRuleTests(Fixture fixture) : IAsyncLifetime
                 if (expected != stored)
                     mismatches.Add($"{Describe(chain, s)} {Settings[s].Name}: walk {Show(expected)}, stored {Show(stored)}");
 
-                if (s == ExemptionIndex && declaredBy != row.OutputRestrictionExemptionNamespaceId)
-                    mismatches.Add($"{Describe(chain, s)} exemption set on: walk {declaredBy}, stored {row.OutputRestrictionExemptionNamespaceId}");
+                if (s == ExemptionIndex && declaredBy != row.OutputSetDownstreamRestrictionExemptionNamespaceId)
+                    mismatches.Add($"{Describe(chain, s)} exemption set on: walk {declaredBy}, stored {row.OutputSetDownstreamRestrictionExemptionNamespaceId}");
             }
         }
 

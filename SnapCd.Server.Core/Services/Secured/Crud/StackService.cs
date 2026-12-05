@@ -38,7 +38,7 @@ public class StackService(NamespaceSecuredRepository namespaces) : IDisposable
             TriggerBehaviourOnModified = (NamespaceTriggerBehaviour?)dto.TriggerBehaviourOnModified,
             // What a Stack's boundary was: everything inside reads everything inside, nothing outside does.
             DefaultOutputSetDownstreamRestriction = OutputSetDownstreamRestriction.All,
-            DefaultOutputRestrictionExemption = OutputRestrictionExemption.OwnNamespaceAndDescendants
+            DefaultOutputSetDownstreamRestrictionExemption = OutputSetDownstreamRestrictionExemption.OwnNamespaceAndDescendants
         });
 
         return ToDto(root);

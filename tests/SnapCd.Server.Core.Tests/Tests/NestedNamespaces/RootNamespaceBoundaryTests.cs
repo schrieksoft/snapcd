@@ -30,7 +30,7 @@ public class RootNamespaceBoundaryTests(Fixture fixture) : IAsyncLifetime
         _root = await _scenario.AddNamespace(configure: n =>
         {
             n.DefaultOutputSetDownstreamRestriction = OutputSetDownstreamRestriction.All;
-            n.DefaultOutputRestrictionExemption = OutputRestrictionExemption.OwnNamespaceAndDescendants;
+            n.DefaultOutputSetDownstreamRestrictionExemption = OutputSetDownstreamRestrictionExemption.OwnNamespaceAndDescendants;
         });
 
         var producerNamespace = await _scenario.AddNamespace(_root.Id);

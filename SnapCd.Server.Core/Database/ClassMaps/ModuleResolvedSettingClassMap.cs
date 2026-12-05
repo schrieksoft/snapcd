@@ -32,12 +32,12 @@ public class ModuleResolvedSettingClassMap : IEntityTypeConfiguration<ModuleReso
         entity
             .HasOne<Namespace>()
             .WithMany()
-            .HasForeignKey(e => new { e.OutputRestrictionExemptionNamespaceId, e.OrganizationId })
+            .HasForeignKey(e => new { e.OutputSetDownstreamRestrictionExemptionNamespaceId, e.OrganizationId })
             .HasPrincipalKey(n => new { n.Id, n.OrganizationId })
             .OnDelete(DeleteBehavior.NoAction);
 
         entity.Property(e => e.Engine).HasConversion<string>().HasMaxLength(50);
         entity.Property(e => e.OutputSetDownstreamRestriction).HasConversion<string>().HasMaxLength(50);
-        entity.Property(e => e.OutputRestrictionExemption).HasConversion<string>().HasMaxLength(50);
+        entity.Property(e => e.OutputSetDownstreamRestrictionExemption).HasConversion<string>().HasMaxLength(50);
     }
 }

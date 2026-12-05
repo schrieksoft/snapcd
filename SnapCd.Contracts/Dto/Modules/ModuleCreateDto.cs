@@ -50,7 +50,7 @@ public class ModuleCreateDto
     public OutputSetDownstreamRestriction? OutputSetDownstreamRestriction { get; set; }
 
     /// <summary>Who the restriction does not apply to. 'OwnNamespace' exempts consumers in this Module's Namespace, 'OwnNamespaceAndDescendants' also exempts those below it, 'Nobody' exempts no one. Leave unset to take the value from the Namespaces above it.</summary>
-    public OutputRestrictionExemption? OutputRestrictionExemption { get; set; }
+    public OutputSetDownstreamRestrictionExemption? OutputSetDownstreamRestrictionExemption { get; set; }
 
     /// <summary>Defaults to 'OnFirstApply'. Controls when the Module should wait for dependencies during apply operations. Valid values are 'Always', 'Never', or 'OnFirstApply'. 'Always' means the Module will always wait for Modules its depends on to reach the 'Applied' state before applying. 'Never' means dependencies are ignored. 'OnFirstApply' means the Module will wait for dependencies only on its first apply.</summary>
     public WaitForApplyDependencies WaitForApplyDependencies { get; set; } = WaitForApplyDependencies.OnFirstApply;

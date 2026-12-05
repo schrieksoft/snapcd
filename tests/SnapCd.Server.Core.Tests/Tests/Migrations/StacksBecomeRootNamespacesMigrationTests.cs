@@ -104,9 +104,13 @@ public class StacksBecomeRootNamespacesMigrationTests : IAsyncLifetime
             await db.Database.ExecuteSqlRawAsync(
                 $"ALTER TABLE dbo.Namespaces ADD CONSTRAINT DF_Test_Namespaces_StackId DEFAULT '{stack}' FOR StackId");
 
-            db.Namespaces.Add(new Namespace { Id = sameName, OrganizationId = org, Name = "prod", CreatedDateTime = DateTime.UtcNow });
-            db.Namespaces.Add(new Namespace { Id = other, OrganizationId = org, Name = "network", CreatedDateTime = DateTime.UtcNow });
-            await db.SaveChangesAsync();
+            // By hand: at this migration two of the columns the model writes have their earlier names.
+            foreach (var (id, name) in new[] { (sameName, "prod"), (other, "network") })
+                await db.Database.ExecuteSqlRawAsync(
+                    "INSERT INTO dbo.Namespaces (Id, OrganizationId, Name, TriggerBehaviourOnModified, CreatedBy, CreatedByPrincipalDiscriminator, " +
+                    "CreatedDateTime, ModifiedBy, ModifiedByPrincipalDiscriminator, ModifiedDateTime) " +
+                    "VALUES ({0}, {1}, {2}, N'DoNotTrigger', {3}, N'User', SYSUTCDATETIME(), {3}, N'User', SYSUTCDATETIME())",
+                    id, org, name, Guid.Empty);
 
             // By hand: at this migration the scope is still a column the application writes.
             await db.Database.ExecuteSqlRawAsync(
@@ -164,21 +168,23 @@ public class StacksBecomeRootNamespacesMigrationTests : IAsyncLifetime
 
         await using (var db = Context())
         {
-            var root = await db.Namespaces.AsNoTracking().SingleAsync(n => n.Id == stack);
+            // Read by column: the model names two columns this migration does not have yet.
+            var root = await db.Namespaces.Where(n => n.Id == stack).Select(n => new { n.Name, n.ParentNamespaceId }).SingleAsync();
             Assert.Equal("prod", root.Name);
             Assert.Null(root.ParentNamespaceId);
 
-            Assert.Equal(stack, (await db.Namespaces.AsNoTracking().SingleAsync(n => n.Id == sameName)).ParentNamespaceId);
-            Assert.Equal(stack, (await db.Namespaces.AsNoTracking().SingleAsync(n => n.Id == other)).ParentNamespaceId);
+            Assert.Equal(stack, await db.Namespaces.Where(n => n.Id == sameName).Select(n => n.ParentNamespaceId).SingleAsync());
+            Assert.Equal(stack, await db.Namespaces.Where(n => n.Id == other).Select(n => n.ParentNamespaceId).SingleAsync());
             Assert.Equal(stack, await db.NamespaceSecrets.Where(s => s.Id == secret).Select(s => s.NamespaceId).SingleAsync());
             Assert.Equal(1, await db.NamespaceAncestors.CountAsync(a => a.NamespaceId == other && a.AncestorNamespaceId == stack && a.Depth == 1));
 
             // Two Namespaces with one name under one parent are still refused.
-            db.Namespaces.Add(new Namespace
-            {
-                Id = Guid.NewGuid(), OrganizationId = org, ParentNamespaceId = stack, Name = "network", CreatedDateTime = DateTime.UtcNow
-            });
-            await Assert.ThrowsAnyAsync<DbUpdateException>(() => db.SaveChangesAsync());
+            var refused = await Assert.ThrowsAsync<SqlException>(() => db.Database.ExecuteSqlRawAsync(
+                "INSERT INTO dbo.Namespaces (Id, OrganizationId, ParentNamespaceId, Name, TriggerBehaviourOnModified, CreatedBy, " +
+                "CreatedByPrincipalDiscriminator, CreatedDateTime, ModifiedBy, ModifiedByPrincipalDiscriminator, ModifiedDateTime) " +
+                "VALUES ({0}, {1}, {2}, N'network', N'DoNotTrigger', {3}, N'User', SYSUTCDATETIME(), {3}, N'User', SYSUTCDATETIME())",
+                Guid.NewGuid(), org, stack, Guid.Empty));
+            Assert.Contains("duplicate", refused.Message, StringComparison.OrdinalIgnoreCase);
         }
 
         await Migrate(ScopeFromType);
@@ -195,7 +201,7 @@ public class StacksBecomeRootNamespacesMigrationTests : IAsyncLifetime
         await using (var db = Context())
         {
             Assert.False(await db.Namespaces.AnyAsync(n => n.Id == stack));
-            Assert.Null((await db.Namespaces.AsNoTracking().SingleAsync(n => n.Id == other)).ParentNamespaceId);
+            Assert.Null(await db.Namespaces.Where(n => n.Id == other).Select(n => n.ParentNamespaceId).SingleAsync());
             Assert.Equal(stack, await db.Database
                 .SqlQueryRaw<Guid>("SELECT StackId AS Value FROM dbo.Secrets WHERE Id = {0} AND Discriminator = N'StackSecret'", secret)
                 .SingleAsync());

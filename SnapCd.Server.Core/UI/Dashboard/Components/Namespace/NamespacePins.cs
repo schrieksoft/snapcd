@@ -23,6 +23,6 @@ public static class NamespacePins
         if (n.DefaultDriftCheckEnabled is null) n.OverrideOnDriftCheckEnabled = null;
         if (n.DefaultDriftCheckIntervalMinutes is null) n.OverrideOnDriftCheckIntervalMinutes = null;
         if (n.DefaultOutputSetDownstreamRestriction is null) n.OverrideOnOutputSetDownstreamRestriction = null;
-        if (n.DefaultOutputRestrictionExemption is null) n.OverrideOnOutputRestrictionExemption = null;
+        if (n.DefaultOutputSetDownstreamRestrictionExemption is null) n.OverrideOnOutputSetDownstreamRestrictionExemption = null;
     }
 }

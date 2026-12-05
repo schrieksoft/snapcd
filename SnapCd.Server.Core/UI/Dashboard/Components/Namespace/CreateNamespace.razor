@@ -120,17 +120,17 @@
                           IsSet="@(NewNamespace.DefaultOutputSetDownstreamRestriction is not null)" Disabled="@(!_canCreate)"/>
 
             <MudItem md="8">
-                <MudSelect Disabled="@(!_canCreate)" T="OutputRestrictionExemption?" Label="Default Not Withheld From"
-                           @bind-Value="NewNamespace.DefaultOutputRestrictionExemption"
+                <MudSelect Disabled="@(!_canCreate)" T="OutputSetDownstreamRestrictionExemption?" Label="Default Not Withheld From"
+                           @bind-Value="NewNamespace.DefaultOutputSetDownstreamRestrictionExemption"
                            Variant="Variant.Outlined">
-                    <MudSelectItem T="OutputRestrictionExemption?" Value="@((OutputRestrictionExemption?)null)">Not set</MudSelectItem>
-                    <MudSelectItem T="OutputRestrictionExemption?" Value="@((OutputRestrictionExemption?)OutputRestrictionExemption.OwnNamespaceAndDescendants)">Modules in the same Namespace or below it</MudSelectItem>
-                    <MudSelectItem T="OutputRestrictionExemption?" Value="@((OutputRestrictionExemption?)OutputRestrictionExemption.OwnNamespace)">Modules in the same Namespace</MudSelectItem>
-                    <MudSelectItem T="OutputRestrictionExemption?" Value="@((OutputRestrictionExemption?)OutputRestrictionExemption.Nobody)">Nobody</MudSelectItem>
+                    <MudSelectItem T="OutputSetDownstreamRestrictionExemption?" Value="@((OutputSetDownstreamRestrictionExemption?)null)">Not set</MudSelectItem>
+                    <MudSelectItem T="OutputSetDownstreamRestrictionExemption?" Value="@((OutputSetDownstreamRestrictionExemption?)OutputSetDownstreamRestrictionExemption.OwnNamespaceAndDescendants)">Modules in the same Namespace or below it</MudSelectItem>
+                    <MudSelectItem T="OutputSetDownstreamRestrictionExemption?" Value="@((OutputSetDownstreamRestrictionExemption?)OutputSetDownstreamRestrictionExemption.OwnNamespace)">Modules in the same Namespace</MudSelectItem>
+                    <MudSelectItem T="OutputSetDownstreamRestrictionExemption?" Value="@((OutputSetDownstreamRestrictionExemption?)OutputSetDownstreamRestrictionExemption.Nobody)">Nobody</MudSelectItem>
                 </MudSelect>
             </MudItem>
-            <NamespacePin @bind-Ordered="NewNamespace.OverrideOnOutputRestrictionExemption" TightenText="May only exempt fewer"
-                          IsSet="@(NewNamespace.DefaultOutputRestrictionExemption is not null)" Disabled="@(!_canCreate)"/>
+            <NamespacePin @bind-Ordered="NewNamespace.OverrideOnOutputSetDownstreamRestrictionExemption" TightenText="May only exempt fewer"
+                          IsSet="@(NewNamespace.DefaultOutputSetDownstreamRestrictionExemption is not null)" Disabled="@(!_canCreate)"/>
 
             <MudItem md="12">
                 <MudSwitch Disabled="@(!_canCreate)" T="bool" @bind-Value="NewNamespace.IgnoreInheritedExtraFiles" Label="Ignore Inherited Extra Files"

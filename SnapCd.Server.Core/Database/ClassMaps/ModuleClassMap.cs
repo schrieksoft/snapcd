@@ -87,7 +87,7 @@ public class ModuleClassMap : IEntityTypeConfiguration<Module>
             .HasMaxLength(50);
 
         entity
-            .Property(d => d.OutputRestrictionExemption)
+            .Property(d => d.OutputSetDownstreamRestrictionExemption)
             .HasConversion<string>()
             .HasMaxLength(50);
 

@@ -145,7 +145,7 @@ public enum OrderedOverridePolicy
 /// Who a downstream output restriction does not apply to. Null takes the value from above; Nobody
 /// states the same outcome explicitly, so that it can be set on a Module or pinned on a Namespace.
 /// </summary>
-public enum OutputRestrictionExemption
+public enum OutputSetDownstreamRestrictionExemption
 {
     /// <summary>Modules in the Namespace that carries the restriction, or in any Namespace below it.</summary>
     OwnNamespaceAndDescendants,

@@ -103,15 +103,15 @@
             </MudItem>
 
             <MudItem md="12">
-                <MudSelect Disabled="@(!_canUpdate)" T="OutputRestrictionExemption?" Label="Not Withheld From"
-                           @bind-Value="Module.OutputRestrictionExemption"
+                <MudSelect Disabled="@(!_canUpdate)" T="OutputSetDownstreamRestrictionExemption?" Label="Not Withheld From"
+                           @bind-Value="Module.OutputSetDownstreamRestrictionExemption"
                            Variant="Variant.Outlined">
-                    <MudSelectItem T="OutputRestrictionExemption?" Value="@((OutputRestrictionExemption?)null)">Use Namespace Default</MudSelectItem>
-                    <MudSelectItem T="OutputRestrictionExemption?" Value="@((OutputRestrictionExemption?)OutputRestrictionExemption.OwnNamespaceAndDescendants)">Modules in the same Namespace or below it</MudSelectItem>
-                    <MudSelectItem T="OutputRestrictionExemption?" Value="@((OutputRestrictionExemption?)OutputRestrictionExemption.OwnNamespace)">Modules in the same Namespace</MudSelectItem>
-                    <MudSelectItem T="OutputRestrictionExemption?" Value="@((OutputRestrictionExemption?)OutputRestrictionExemption.Nobody)">Nobody</MudSelectItem>
+                    <MudSelectItem T="OutputSetDownstreamRestrictionExemption?" Value="@((OutputSetDownstreamRestrictionExemption?)null)">Use Namespace Default</MudSelectItem>
+                    <MudSelectItem T="OutputSetDownstreamRestrictionExemption?" Value="@((OutputSetDownstreamRestrictionExemption?)OutputSetDownstreamRestrictionExemption.OwnNamespaceAndDescendants)">Modules in the same Namespace or below it</MudSelectItem>
+                    <MudSelectItem T="OutputSetDownstreamRestrictionExemption?" Value="@((OutputSetDownstreamRestrictionExemption?)OutputSetDownstreamRestrictionExemption.OwnNamespace)">Modules in the same Namespace</MudSelectItem>
+                    <MudSelectItem T="OutputSetDownstreamRestrictionExemption?" Value="@((OutputSetDownstreamRestrictionExemption?)OutputSetDownstreamRestrictionExemption.Nobody)">Nobody</MudSelectItem>
                 </MudSelect>
-                <InheritedOrSet Own="@Show(_savedOwn?.OutputRestrictionExemption)" Applied="@Show(_applied?.OutputRestrictionExemption)"/>
+                <InheritedOrSet Own="@Show(_savedOwn?.OutputSetDownstreamRestrictionExemption)" Applied="@Show(_applied?.OutputSetDownstreamRestrictionExemption)"/>
             </MudItem>
 
             @* *@
@@ -748,7 +748,7 @@
             DriftCheckEnabled = Module.DriftCheckEnabled,
             DriftCheckIntervalMinutes = Module.DriftCheckIntervalMinutes,
             OutputSetDownstreamRestriction = Module.OutputSetDownstreamRestriction,
-            OutputRestrictionExemption = Module.OutputRestrictionExemption
+            OutputSetDownstreamRestrictionExemption = Module.OutputSetDownstreamRestrictionExemption
         };
     }
 
@@ -758,8 +758,8 @@
         bool b => b ? "true" : "false",
         OutputSetDownstreamRestriction.SensitiveOnly => "Sensitive Outputs",
         OutputSetDownstreamRestriction.All => "Every Output",
-        OutputRestrictionExemption.OwnNamespaceAndDescendants => "Modules in the same Namespace or below it",
-        OutputRestrictionExemption.OwnNamespace => "Modules in the same Namespace",
+        OutputSetDownstreamRestrictionExemption.OwnNamespaceAndDescendants => "Modules in the same Namespace or below it",
+        OutputSetDownstreamRestrictionExemption.OwnNamespace => "Modules in the same Namespace",
         _ => value.ToString()
     };
 

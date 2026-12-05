@@ -126,22 +126,22 @@ public class ModuleResolvedSettingsMaintenanceTests(Fixture fixture) : IAsyncLif
     public async Task An_exemption_records_the_namespace_it_was_set_on()
     {
         var root = await _scenario.AddNamespace(
-            configure: n => n.DefaultOutputRestrictionExemption = OutputRestrictionExemption.OwnNamespaceAndDescendants);
+            configure: n => n.DefaultOutputSetDownstreamRestrictionExemption = OutputSetDownstreamRestrictionExemption.OwnNamespaceAndDescendants);
         var child = await _scenario.AddNamespace(root.Id);
         var inherits = await _scenario.AddModule(child.Id);
-        var setsItsOwn = await _scenario.AddModule(child.Id, m => m.OutputRestrictionExemption = OutputRestrictionExemption.OwnNamespace);
+        var setsItsOwn = await _scenario.AddModule(child.Id, m => m.OutputSetDownstreamRestrictionExemption = OutputSetDownstreamRestrictionExemption.OwnNamespace);
 
-        Assert.Equal(root.Id, (await Row(inherits.Id)).OutputRestrictionExemptionNamespaceId);
-        Assert.Equal(child.Id, (await Row(setsItsOwn.Id)).OutputRestrictionExemptionNamespaceId);
+        Assert.Equal(root.Id, (await Row(inherits.Id)).OutputSetDownstreamRestrictionExemptionNamespaceId);
+        Assert.Equal(child.Id, (await Row(setsItsOwn.Id)).OutputSetDownstreamRestrictionExemptionNamespaceId);
     }
 
     [Fact]
     public async Task A_namespace_holding_a_module_whose_exemption_it_set_can_be_deleted()
     {
         var ns = await _scenario.AddNamespace(
-            configure: n => n.DefaultOutputRestrictionExemption = OutputRestrictionExemption.OwnNamespace);
+            configure: n => n.DefaultOutputSetDownstreamRestrictionExemption = OutputSetDownstreamRestrictionExemption.OwnNamespace);
         var module = await _scenario.AddModule(ns.Id);
-        Assert.Equal(ns.Id, (await Row(module.Id)).OutputRestrictionExemptionNamespaceId);
+        Assert.Equal(ns.Id, (await Row(module.Id)).OutputSetDownstreamRestrictionExemptionNamespaceId);
 
         await _scenario.NamespaceRepositoryFor(_owner).Delete(ns.Id, _scenario.OrganizationId);
 

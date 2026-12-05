@@ -106,7 +106,7 @@ public class Namespace : AuditBase, IEntity, ICreationTrackable
     public OutputSetDownstreamRestriction? DefaultOutputSetDownstreamRestriction { get; set; }
 
     /// <summary>Who that restriction does not apply to. Null withholds from every unsupplied consumer.</summary>
-    public OutputRestrictionExemption? DefaultOutputRestrictionExemption { get; set; }
+    public OutputSetDownstreamRestrictionExemption? DefaultOutputSetDownstreamRestrictionExemption { get; set; }
 
     // Stop inheriting a collection from the Namespaces above this one. The same switches a Module
     // has, so a Namespace part way up a tree can start fresh.
@@ -130,7 +130,7 @@ public class Namespace : AuditBase, IEntity, ICreationTrackable
     public OrderedOverridePolicy? OverrideOnStateMigrationApprovalThreshold { get; set; }
     public OrderedOverridePolicy? OverrideOnDriftCheckEnabled { get; set; }
     public OrderedOverridePolicy? OverrideOnOutputSetDownstreamRestriction { get; set; }
-    public OrderedOverridePolicy? OverrideOnOutputRestrictionExemption { get; set; }
+    public OrderedOverridePolicy? OverrideOnOutputSetDownstreamRestrictionExemption { get; set; }
 
     // No order runs from permissive to strict on these, so an override is allowed or it is not.
     // An engine is a choice, not a degree; a timeout or an interval is stricter in neither direction.

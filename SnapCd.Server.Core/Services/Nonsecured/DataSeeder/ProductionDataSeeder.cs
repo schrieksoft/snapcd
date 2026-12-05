@@ -564,7 +564,7 @@ public class ProductionDataSeeder : IDataSeeder
                 OrganizationId = organizationId,
                 Name = name,
                 DefaultOutputSetDownstreamRestriction = OutputSetDownstreamRestriction.All,
-                DefaultOutputRestrictionExemption = OutputRestrictionExemption.OwnNamespaceAndDescendants,
+                DefaultOutputSetDownstreamRestrictionExemption = OutputSetDownstreamRestrictionExemption.OwnNamespaceAndDescendants,
                 CreatedDateTime = DateTime.UtcNow
             });
         }

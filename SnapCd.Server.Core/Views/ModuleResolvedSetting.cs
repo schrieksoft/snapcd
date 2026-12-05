@@ -31,8 +31,8 @@ public class ModuleResolvedSetting
     public bool? DriftCheckEnabled { get; set; }
     public int? DriftCheckIntervalMinutes { get; set; }
     public OutputSetDownstreamRestriction? OutputSetDownstreamRestriction { get; set; }
-    public OutputRestrictionExemption? OutputRestrictionExemption { get; set; }
+    public OutputSetDownstreamRestrictionExemption? OutputSetDownstreamRestrictionExemption { get; set; }
 
     /// <summary>The Namespace the exemption was set on, or the Module's own where the Module set it. "Own Namespace" means this one.</summary>
-    public Guid? OutputRestrictionExemptionNamespaceId { get; set; }
+    public Guid? OutputSetDownstreamRestrictionExemptionNamespaceId { get; set; }
 }

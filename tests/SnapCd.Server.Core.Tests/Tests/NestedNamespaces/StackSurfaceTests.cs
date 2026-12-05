@@ -41,7 +41,7 @@ public class StackSurfaceTests(Fixture fixture) : IAsyncLifetime
         Assert.Equal(stack.Name, root.Name);
         Assert.Equal(NamespaceTriggerBehaviour.TriggerAllImmediately, root.TriggerBehaviourOnModified);
         Assert.Equal(OutputSetDownstreamRestriction.All, root.DefaultOutputSetDownstreamRestriction);
-        Assert.Equal(OutputRestrictionExemption.OwnNamespaceAndDescendants, root.DefaultOutputRestrictionExemption);
+        Assert.Equal(OutputSetDownstreamRestrictionExemption.OwnNamespaceAndDescendants, root.DefaultOutputSetDownstreamRestrictionExemption);
         Assert.Equal(StackTriggerBehaviour.TriggerAllImmediately, stack.TriggerBehaviourOnModified);
     }
 

@@ -34,7 +34,7 @@ public static class NamespaceMapper
             // A caller that names only a Stack means the top-level Namespace of that id.
             ParentNamespaceId = dto.ParentNamespaceId ?? dto.StackId,
             DefaultOutputSetDownstreamRestriction = dto.DefaultOutputSetDownstreamRestriction,
-            DefaultOutputRestrictionExemption = dto.DefaultOutputRestrictionExemption,
+            DefaultOutputSetDownstreamRestrictionExemption = dto.DefaultOutputSetDownstreamRestrictionExemption,
             IgnoreInheritedExtraFiles = dto.IgnoreInheritedExtraFiles,
             IgnoreInheritedFlags = dto.IgnoreInheritedFlags,
             IgnoreInheritedHooks = dto.IgnoreInheritedHooks,
@@ -52,7 +52,7 @@ public static class NamespaceMapper
             OverrideOnDriftCheckEnabled = dto.OverrideOnDriftCheckEnabled,
             OverrideOnDriftCheckIntervalMinutes = dto.OverrideOnDriftCheckIntervalMinutes,
             OverrideOnOutputSetDownstreamRestriction = dto.OverrideOnOutputSetDownstreamRestriction,
-            OverrideOnOutputRestrictionExemption = dto.OverrideOnOutputRestrictionExemption,
+            OverrideOnOutputSetDownstreamRestrictionExemption = dto.OverrideOnOutputSetDownstreamRestrictionExemption,
         };
     }
 
@@ -75,7 +75,7 @@ public static class NamespaceMapper
             ParentNamespaceId = entity.ParentNamespaceId,
             Number = entity.Number,
             DefaultOutputSetDownstreamRestriction = entity.DefaultOutputSetDownstreamRestriction,
-            DefaultOutputRestrictionExemption = entity.DefaultOutputRestrictionExemption,
+            DefaultOutputSetDownstreamRestrictionExemption = entity.DefaultOutputSetDownstreamRestrictionExemption,
             IgnoreInheritedExtraFiles = entity.IgnoreInheritedExtraFiles,
             IgnoreInheritedFlags = entity.IgnoreInheritedFlags,
             IgnoreInheritedHooks = entity.IgnoreInheritedHooks,
@@ -93,7 +93,7 @@ public static class NamespaceMapper
             OverrideOnDriftCheckEnabled = entity.OverrideOnDriftCheckEnabled,
             OverrideOnDriftCheckIntervalMinutes = entity.OverrideOnDriftCheckIntervalMinutes,
             OverrideOnOutputSetDownstreamRestriction = entity.OverrideOnOutputSetDownstreamRestriction,
-            OverrideOnOutputRestrictionExemption = entity.OverrideOnOutputRestrictionExemption,
+            OverrideOnOutputSetDownstreamRestrictionExemption = entity.OverrideOnOutputSetDownstreamRestrictionExemption,
         };
     }
 
@@ -124,7 +124,7 @@ public static class NamespaceMapper
         if (dto.ParentNamespaceId != null || dto.StackId == null)
             entity.ParentNamespaceId = dto.ParentNamespaceId;
         entity.DefaultOutputSetDownstreamRestriction = dto.DefaultOutputSetDownstreamRestriction;
-        entity.DefaultOutputRestrictionExemption = dto.DefaultOutputRestrictionExemption;
+        entity.DefaultOutputSetDownstreamRestrictionExemption = dto.DefaultOutputSetDownstreamRestrictionExemption;
         entity.IgnoreInheritedExtraFiles = dto.IgnoreInheritedExtraFiles;
         entity.IgnoreInheritedFlags = dto.IgnoreInheritedFlags;
         entity.IgnoreInheritedHooks = dto.IgnoreInheritedHooks;
@@ -142,6 +142,6 @@ public static class NamespaceMapper
         entity.OverrideOnDriftCheckEnabled = dto.OverrideOnDriftCheckEnabled;
         entity.OverrideOnDriftCheckIntervalMinutes = dto.OverrideOnDriftCheckIntervalMinutes;
         entity.OverrideOnOutputSetDownstreamRestriction = dto.OverrideOnOutputSetDownstreamRestriction;
-        entity.OverrideOnOutputRestrictionExemption = dto.OverrideOnOutputRestrictionExemption;
+        entity.OverrideOnOutputSetDownstreamRestrictionExemption = dto.OverrideOnOutputSetDownstreamRestrictionExemption;
     }
 }
