@@ -28,6 +28,8 @@
                 else
                 {
                     <MudLink Class="@($"my-auto cursor-pointer page-number{(CurrentPage == item ? " page-number-current" : "")}")"
+                             data-testid="@($"page-{item}")"
+                             data-current="@(CurrentPage == item ? "true" : "false")"
                              OnClick="() => GoToPage(item)">
                         @item
                     </MudLink>

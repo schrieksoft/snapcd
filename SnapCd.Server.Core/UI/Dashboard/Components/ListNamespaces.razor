@@ -27,6 +27,7 @@ else if (_namespaces.Count == 0)
                 <MudIconButton Icon="@SnapCdIcons.Add"
                                Color="Color.Secondary"
                                Size="Size.Small"
+                               data-testid="@($"tree-create-namespace-{CreateTestIdSuffix}")"
                                OnClick="RequestCreate"/>
             </MudTooltip>
         </div>
@@ -42,16 +43,20 @@ else
                 <MudIconButton Icon="@SnapCdIcons.Add"
                                Color="Color.Secondary"
                                Size="Size.Small"
+                               data-testid="@($"tree-create-namespace-{CreateTestIdSuffix}")"
                                OnClick="RequestCreate"/>
             </MudTooltip>
         }
         @HeadingActions
     </div>
 
-    <div class="@(IsTop ? "tree-list tree-scroll" : "namespace-list")">
+    <div class="@(IsTop ? "tree-list tree-scroll" : "namespace-list")" data-testid="@(IsTop ? "tree-top-level" : $"tree-children-{ParentNumber}")">
         @foreach (var ns in _namespaces)
         {
-            <MudExpansionPanel @key="ns.Id" Expanded="_expandedNamespaces.Contains(ns.Id)" ExpandedChanged="@(open => SetExpanded(ns.Id, open))" Class="@(IsSelected(ns) ? "mb-1 tree-node-selected" : "mb-1")">
+            <MudExpansionPanel @key="ns.Id" Expanded="_expandedNamespaces.Contains(ns.Id)" ExpandedChanged="@(open => SetExpanded(ns.Id, open))" Class="@(IsSelected(ns) ? "mb-1 tree-node-selected" : "mb-1")"
+                               data-testid="@($"tree-namespace-{ns.Number}")"
+                               data-selected="@(IsSelected(ns) ? "true" : "false")"
+                               data-expanded="@(_expandedNamespaces.Contains(ns.Id) ? "true" : "false")">
                 <TitleContent>
                     <div class="tree-row">
                         @if (OnPinRequested.HasDelegate)
@@ -60,6 +65,8 @@ else
                                 <MudIconButton Icon="@Icons.Material.Filled.PushPin"
                                                Size="Size.Small"
                                                Class="@(IsPinned(ns) ? "tree-pin tree-pin-on" : "tree-pin")"
+                                               data-testid="@($"tree-pin-{ns.Number}")"
+                                               data-pinned="@(IsPinned(ns) ? "true" : "false")"
                                                OnClick="@(() => TogglePin(ns))"/>
                             </MudTooltip>
                         }
@@ -103,7 +110,7 @@ else
 
     @if (IsTop && _totalPages > 1)
     {
-        <div class="tree-pager">
+        <div class="tree-pager" data-testid="tree-pager">
             <Pagination CurrentPage="_currentPage"
                         TotalPages="_totalPages"
                         PageChanged="HandlePageChanged"/>
@@ -116,6 +123,7 @@ else
                    Color="Color.Secondary"
                    Size="Size.Small"
                    OnClick="ShowMore"
+                   data-testid="@($"tree-more-namespaces-{ParentNumber}")"
                    Class="mt-1 mb-2">
             Show more (@(_total - _namespaces.Count) remaining)
         </MudButton>
@@ -149,6 +157,8 @@ else
     [Parameter] public RenderFragment? HeadingActions { get; set; }
 
     private bool IsTop => ParentNamespaceId is null;
+
+    private string CreateTestIdSuffix => ParentNumber?.ToString() ?? "top";
 
     private Task RequestCreate() => OnCreateRequested.InvokeAsync(
         ParentNamespaceId is { } parent ? HierarchyCreation.OfNamespace(parent) : HierarchyCreation.OfTopLevel());
@@ -188,6 +198,7 @@ else
     private RenderFragment NamespaceTitle(NamespaceMetadata ns) => !OnSelected.HasDelegate
         ? @<MudLink Href="@HierarchyRoute.ForNamespace(ns.Number)">@GetHighlightedNamespaceName(ns.Name)</MudLink>
         : @<span class="tree-node-name"
+                data-testid="@($"tree-namespace-name-{ns.Number}")"
                 @onclick="@(() => OnSelected.InvokeAsync(HierarchySelection.OfNamespace(ns.Number)))"
                 @onclick:stopPropagation="true">
                @GetHighlightedNamespaceName(ns.Name)

@@ -20,6 +20,7 @@
                 <MudIconButton Icon="@SnapCdIcons.Add"
                                Color="Color.Secondary"
                                Size="Size.Small"
+                               data-testid="@($"tree-create-module-{NamespaceNumber}")"
                                OnClick="@(() => OnCreateRequested.InvokeAsync(HierarchyCreation.OfModule(NamespaceId)))"/>
             </MudTooltip>
         }
@@ -33,7 +34,9 @@
 <div class="module-list">
     @foreach (var module in _paginatedModules)
     {
-        <MudExpansionPanel @key="module.Id" Disabled="true" HideIcon="true" Class="@(IsSelected(module.Name) ? "mb-1 tree-leaf tree-node-selected" : "mb-1 tree-leaf")">
+        <MudExpansionPanel @key="module.Id" Disabled="true" HideIcon="true" Class="@(IsSelected(module.Name) ? "mb-1 tree-leaf tree-node-selected" : "mb-1 tree-leaf")"
+                           data-testid="@($"tree-module-{NamespaceNumber}-{module.Name}")"
+                           data-selected="@(IsSelected(module.Name) ? "true" : "false")">
             <TitleContent>
                 @ModuleTitle(module)
             </TitleContent>
@@ -49,6 +52,7 @@
                Color="Color.Secondary"
                Size="Size.Small"
                OnClick="ShowMore"
+               data-testid="@($"tree-more-modules-{NamespaceNumber}")"
                Class="mt-1 mb-2">
         Show more (@(_total - _paginatedModules.Count) remaining)
     </MudButton>
@@ -88,6 +92,7 @@
     private RenderFragment ModuleTitle(ModuleMetadata module) => !OnSelected.HasDelegate
         ? @<MudLink Href="@HierarchyRoute.ForModule(NamespaceNumber, module.Name)">@GetHighlightedModuleName(module.Name)</MudLink>
         : @<span class="tree-node-name"
+                data-testid="@($"tree-module-name-{NamespaceNumber}-{module.Name}")"
                 @onclick="@(() => OnSelected.InvokeAsync(HierarchySelection.OfModule(NamespaceNumber, module.Name)))"
                 @onclick:stopPropagation="true">
                @GetHighlightedModuleName(module.Name)

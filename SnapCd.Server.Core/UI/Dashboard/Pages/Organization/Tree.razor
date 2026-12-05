@@ -54,12 +54,13 @@
             <div class="tree-column" data-testid="tree">
                 @if (_pin != null)
                 {
-                    <div class="pin-bar">
+                    <div class="pin-bar" data-testid="tree-pin-bar">
                         <MudIcon Icon="@Icons.Material.Filled.PushPin" Size="Size.Small"/>
-                        <span class="pin-bar-label">@_pinLabel</span>
+                        <span class="pin-bar-label" data-testid="tree-pin-label">@_pinLabel</span>
                         <MudTooltip Text="Clear the pin">
                             <MudIconButton Icon="@SnapCdIcons.Close"
                                            Size="Size.Small"
+                                           data-testid="tree-pin-clear"
                                            OnClick="ClearPin"/>
                         </MudTooltip>
                     </div>

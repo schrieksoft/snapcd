@@ -6,24 +6,19 @@
 // Snap CD Source-Available License (including any Competing Product as defined therein). Contact info@snapcd.io
 // for terms covering either use.
 
-using System.Runtime.CompilerServices;
-using Microsoft.Playwright;
 using SnapCd.Dashboard.Tests.Infrastructure;
 using static Microsoft.Playwright.Assertions;
 
 namespace SnapCd.Dashboard.Tests.Tests;
 
-[Collection(DashboardCollection.Name)]
-public class SignInTests(DashboardFixture dashboard)
+public class SignInTests(DashboardFixture dashboard) : DashboardTest(dashboard)
 {
     [Fact]
-    public Task The_tree_page_opens_for_a_signed_in_user() => Run(async page =>
+    public Task The_tree_page_opens_for_a_signed_in_user() => OnTree(async tree =>
     {
-        await page.GotoAsync("/Tree");
+        await tree.Open();
 
-        await Expect(page.GetByTestId("tree")).ToBeVisibleAsync();
-        await Expect(page).ToHaveTitleAsync("Tree");
+        await Expect(tree.Tree).ToBeVisibleAsync();
+        await Expect(tree.Page).ToHaveTitleAsync("Tree");
     });
-
-    private Task Run(Func<IPage, Task> test, [CallerMemberName] string name = "") => dashboard.RunAsync(name, test);
 }

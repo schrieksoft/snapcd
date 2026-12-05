@@ -29,10 +29,12 @@ public sealed class DashboardFixture : IAsyncLifetime
 
     public string ArtifactsDirectory { get; } = Paths.NewArtifactsDirectory();
     public string BaseUrl => _server.BaseUrl;
+    public DashboardData Data { get; private set; } = null!;
 
     public async Task InitializeAsync()
     {
         await _server.StartAsync(ArtifactsDirectory);
+        Data = new DashboardData(_server.ConnectionString);
 
         _playwright = await Playwright.CreateAsync();
         _browser = await _playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions
