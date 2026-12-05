@@ -41,7 +41,7 @@
 
             <!-- Core Properties -->
             <MudItem md="12">
-                <MudTextField Disabled="@(!_canUpdate)" Label="Name" @bind-Value="Module.Name"
+                <MudTextField Disabled="@(!_canUpdate)" Label="Name" @bind-Value="Module.Name" data-testid="module-name"
                               Variant="Variant.Outlined" Required RequiredError="Name is required"
                               MaxLength="255" Counter="255"
                               Validation="@((string s) => NameValidator.Validate(s, "Module"))"/>
@@ -633,7 +633,7 @@
             <!-- Action Buttons -->
             <MudItem md="12">
                 <MudTooltip Text="@SaveDisabledReason" Disabled="@(SaveDisabledReason is null)">
-                    <MudButton Variant="Variant.Filled" Color="Color.Secondary" OnClick="SaveModule" Size="Size.Small" Disabled="@(!_canUpdate)">Save</MudButton>
+                    <MudButton Variant="Variant.Filled" Color="Color.Secondary" OnClick="SaveModule" Size="Size.Small" Disabled="@(!_canUpdate)" data-testid="module-save">Save</MudButton>
                 </MudTooltip>
                 <MudButton Variant="Variant.Filled" Color="Color.Secondary" OnClick="OnCancel" Size="Size.Small">Cancel</MudButton>
             </MudItem>

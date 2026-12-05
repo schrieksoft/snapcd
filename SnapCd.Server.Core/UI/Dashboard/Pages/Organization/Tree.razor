@@ -282,6 +282,7 @@
 
     private HierarchyPin? _pin;
     private IJSObjectReference? _pinModule;
+    private bool _pinChosen;
 
     private IReadOnlyList<int>? _pinPath;
     private string? _pinLabel;
@@ -289,6 +290,7 @@
     /// <summary>Narrows the tree to one Namespace, remembered in this browser.</summary>
     private async Task HandlePinRequested(HierarchyPin? pin)
     {
+        _pinChosen = true;
         _pin = pin;
         await ResolvePin();
         await SavePin();
@@ -323,7 +325,12 @@
         {
             _pinModule ??= await JS.InvokeAsync<IJSObjectReference>(
                 "import", "./_content/SnapCd.Server.Core/snapcd-pin.js");
-            _pin = HierarchyPin.FromStorageValue(await _pinModule.InvokeAsync<string?>("read"));
+            var stored = HierarchyPin.FromStorageValue(await _pinModule.InvokeAsync<string?>("read"));
+
+            // A pin chosen while storage was being read is the newer of the two.
+            if (_pinChosen) return;
+
+            _pin = stored;
         }
         catch (JSException)
         {

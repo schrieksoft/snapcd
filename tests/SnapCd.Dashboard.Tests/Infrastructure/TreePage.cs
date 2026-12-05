@@ -51,6 +51,9 @@ public sealed class TreePage(IPage page)
         await NamespaceRow(ns).HoverAsync();
         await PinButton(ns).ClickAsync();
         await Assertions.Expect(PinBar).ToBeVisibleAsync();
+
+        // The bar shows before the pin is written to the browser, and a reload sooner than that loses it.
+        await page.WaitForFunctionAsync($"localStorage.getItem('snapcd.tree.pin') === 'namespace:{ns.Number}'");
     }
 
     public ILocator CreateTopLevel => page.GetByTestId("tree-create-namespace-top");
@@ -67,6 +70,17 @@ public sealed class TreePage(IPage page)
 
     public ILocator Tab(string key) => page.GetByTestId($"tab-{key}");
 
+    public ILocator CreateModuleIn(Namespace ns) => page.GetByTestId($"tree-create-module-{ns.Number}");
+
+    public ILocator ModuleRowNamed(Namespace ns, string name) => page.GetByTestId($"tree-module-{ns.Number}-{name}");
+
+    /// <summary>Opens a dropdown and takes its first option.</summary>
+    public async Task SelectFirst(string fieldTestId)
+    {
+        await page.Locator($".mud-select:has([data-testid='{fieldTestId}'])").First.ClickAsync();
+        await page.Locator(".mud-popover-open .mud-list-item").First.ClickAsync();
+    }
+
     public ILocator NamespaceNameField => page.GetByTestId("namespace-name");
 
     /// <summary>Opens a section of the Configuration tab by its heading.</summary>
@@ -82,6 +96,9 @@ public sealed class TreePage(IPage page)
         await page.GetByTestId("confirm-text").FillAsync(text);
         await page.GetByTestId("confirm-submit").ClickAsync();
     }
+
+    /// <summary>Answers the dialog that only asks for a yes.</summary>
+    public Task Confirm() => page.GetByTestId("confirm-submit").ClickAsync();
 
     /// <summary>Types into a search-as-you-type field and takes the one option that holds the text.</summary>
     public async Task Choose(string fieldTestId, string text)

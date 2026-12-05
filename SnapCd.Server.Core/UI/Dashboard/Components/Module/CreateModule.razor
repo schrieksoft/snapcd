@@ -30,14 +30,14 @@
         <MudGrid Class="pa-4">
             <!-- Core Properties -->
             <MudItem md="12">
-                <MudTextField Disabled="@(!_canCreate)" Label="Name" @bind-Value="NewModule.Name"
+                <MudTextField Disabled="@(!_canCreate)" Label="Name" @bind-Value="NewModule.Name" data-testid="module-name"
                               Variant="Variant.Outlined" Required RequiredError="Name is required"
                               MaxLength="255" Counter="255"
                               Validation="@((string s) => NameValidator.Validate(s, "Module"))"/>
             </MudItem>
 
             <MudItem md="12">
-                <MudTextField Disabled="@(!_canCreate)" Label="Source Url" @bind-Value="NewModule.SourceUrl" Required
+                <MudTextField Disabled="@(!_canCreate)" Label="Source Url" @bind-Value="NewModule.SourceUrl" Required data-testid="module-source-url"
                               RequiredError="Source Url is required"
                               Variant="Variant.Outlined" MaxLength="800"/>
             </MudItem>
@@ -48,14 +48,14 @@
             </MudItem>
 
             <MudItem md="12">
-                <MudTextField Disabled="@(!_canCreate)" Label="Source Revision" @bind-Value="NewModule.SourceRevision" Required
+                <MudTextField Disabled="@(!_canCreate)" Label="Source Revision" @bind-Value="NewModule.SourceRevision" Required data-testid="module-source-revision"
                               RequiredError="Source Revision is required"
                               Variant="Variant.Outlined" MaxLength="255"/>
             </MudItem>
 
 
             <MudItem md="12">
-                <MudSelect Disabled="@(!_canCreate)" T="Guid" Label="Runner" @bind-Value="NewModule.RunnerId"
+                <MudSelect Disabled="@(!_canCreate)" T="Guid" Label="Runner" @bind-Value="NewModule.RunnerId" data-testid="module-runner"
                            Variant="Variant.Outlined" Required="true" RequiredError="Runner is required">
                     @foreach (var runner in _availableRunners)
                     {
@@ -348,7 +348,8 @@
                     <MudButton ButtonType="ButtonType.Submit"
                                Variant="Variant.Filled"
                                Color="Color.Secondary"
-                               Size="Size.Small">
+                               Size="Size.Small"
+                               data-testid="module-create">
                         Create
                     </MudButton>
                 }

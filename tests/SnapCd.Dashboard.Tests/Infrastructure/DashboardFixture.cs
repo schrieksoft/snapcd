@@ -35,6 +35,7 @@ public sealed class DashboardFixture : IAsyncLifetime
     {
         await _server.StartAsync(ArtifactsDirectory);
         Data = new DashboardData(_server.ConnectionString);
+        await Data.SupplySeededRunnerToAllModules();
 
         // A save takes about two seconds, and the first one after the Server starts close to seven.
         Assertions.SetDefaultExpectTimeout(15_000);

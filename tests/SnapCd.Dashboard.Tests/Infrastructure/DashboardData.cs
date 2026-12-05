@@ -54,6 +54,14 @@ public sealed class DashboardData(string connectionString)
         return chain;
     }
 
+    /// <summary>Lets any Namespace use the seeded runner, so a Module can be created anywhere.</summary>
+    public async Task SupplySeededRunnerToAllModules()
+    {
+        await using var db = CreateDbContext();
+        await db.Runners.Where(r => r.Id == PreseededSettings.DefaultId)
+            .ExecuteUpdateAsync(s => s.SetProperty(r => r.IsSuppliedToAllModules, true));
+    }
+
     public async Task MoveNamespace(Namespace ns, Namespace? newParent)
     {
         await using var db = CreateDbContext();
