@@ -1,0 +1,130 @@
+// SPDX-License-Identifier: LicenseRef-Snap-CD-Source-Available-1.1
+// Copyright (c) 2026 Karl Schriek / Schrieksoft.
+// No license is granted to use this file, in whole or in part, (a) as training, fine-tuning, retrieval, or
+// embedding data for any machine-learning model, or (b) as input to any machine-learning model, agent, or automated
+// system for the purpose of producing a derivative work or reimplementation that is not otherwise permitted by the
+// Snap CD Source-Available License (including any Competing Product as defined therein). Contact info@snapcd.io
+// for terms covering either use.
+
+using Microsoft.Playwright;
+
+namespace SnapCd.Dashboard.Tests.Infrastructure;
+
+[CollectionDefinition(Name)]
+public sealed class DashboardCollection : ICollectionFixture<DashboardFixture>
+{
+    public const string Name = "Dashboard";
+}
+
+/// <summary>
+/// One Server, one browser and one signed-in session for every test in the collection.
+/// </summary>
+public sealed class DashboardFixture : IAsyncLifetime
+{
+    private readonly DashboardServer _server = new();
+    private IPlaywright _playwright = null!;
+    private IBrowser _browser = null!;
+    private string _signedInState = "";
+    private readonly object _browserLogLock = new();
+
+    public string ArtifactsDirectory { get; } = Paths.NewArtifactsDirectory();
+    public string BaseUrl => _server.BaseUrl;
+
+    public async Task InitializeAsync()
+    {
+        await _server.StartAsync(ArtifactsDirectory);
+
+        _playwright = await Playwright.CreateAsync();
+        _browser = await _playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions
+        {
+            Headless = Environment.GetEnvironmentVariable("DASHBOARD_TESTS_HEADED") != "1",
+            // Unset means the Chromium build that Playwright installs; "chrome" means the Chrome already on the machine.
+            Channel = Environment.GetEnvironmentVariable("DASHBOARD_TESTS_BROWSER_CHANNEL")
+        });
+
+        _signedInState = Path.Combine(ArtifactsDirectory, "signed-in.json");
+        await SignInAsync();
+    }
+
+    private async Task SignInAsync()
+    {
+        await using var context = await _browser.NewContextAsync(new BrowserNewContextOptions { BaseURL = BaseUrl });
+        var page = await context.NewPageAsync();
+        RecordBrowserLog(page, "sign-in");
+
+        try
+        {
+            // No return address: the default landing page is what selects the organization.
+            await page.GotoAsync("/Account/Login");
+            await page.Locator("input[name='Input.Email']").FillAsync(DashboardServer.AdminEmail);
+            await page.Locator("input[name='Input.Password']").FillAsync(_server.AdminPassword);
+            await page.GetByTestId("sign-in").ClickAsync();
+            await page.WaitForURLAsync("**/Dashboard");
+            await page.GotoAsync("/Tree");
+            await page.GetByTestId("tree").WaitForAsync();
+        }
+        catch (Exception e)
+        {
+            await page.ScreenshotAsync(new PageScreenshotOptions { Path = Path.Combine(ArtifactsDirectory, "sign-in.png"), FullPage = true });
+            await File.WriteAllTextAsync(Path.Combine(ArtifactsDirectory, "sign-in.html"), await page.ContentAsync());
+            throw new InvalidOperationException($"Sign-in did not reach the tree. The browser is at {page.Url}. See {ArtifactsDirectory}.", e);
+        }
+
+        await context.StorageStateAsync(new BrowserContextStorageStateOptions { Path = _signedInState });
+    }
+
+    /// <summary>Runs a test in its own signed-in browser context, keeping a trace and a screenshot when it fails.</summary>
+    public async Task RunAsync(string name, Func<IPage, Task> test)
+    {
+        await using var context = await _browser.NewContextAsync(new BrowserNewContextOptions
+        {
+            BaseURL = BaseUrl,
+            StorageStatePath = _signedInState,
+            ViewportSize = new ViewportSize { Width = 1600, Height = 1000 }
+        });
+        await context.Tracing.StartAsync(new TracingStartOptions { Screenshots = true, Snapshots = true });
+        var page = await context.NewPageAsync();
+        RecordBrowserLog(page, name);
+
+        try
+        {
+            await test(page);
+            await context.Tracing.StopAsync();
+        }
+        catch
+        {
+            await page.ScreenshotAsync(new PageScreenshotOptions { Path = Path.Combine(ArtifactsDirectory, $"{name}.png"), FullPage = true });
+            await context.Tracing.StopAsync(new TracingStopOptions { Path = Path.Combine(ArtifactsDirectory, $"{name}.trace.zip") });
+            throw;
+        }
+    }
+
+    /// <summary>Console errors, page errors and failed requests, appended to one file for the whole run.</summary>
+    private void RecordBrowserLog(IPage page, string name)
+    {
+        var file = Path.Combine(ArtifactsDirectory, "browser.log");
+
+        void Write(string line)
+        {
+            lock (_browserLogLock) File.AppendAllText(file, $"{DateTime.UtcNow:HH:mm:ss.fff} [{name}] {line}{Environment.NewLine}");
+        }
+
+        page.Console += (_, message) =>
+        {
+            if (message.Type is "error" or "warning") Write($"console {message.Type}: {message.Text}");
+        };
+        page.PageError += (_, error) => Write($"page error: {error}");
+        page.RequestFailed += (_, request) => Write($"request failed: {request.Method} {request.Url} {request.Failure}");
+        page.Response += (_, response) =>
+        {
+            if (response.Status >= 400) Write($"HTTP {response.Status}: {response.Request.Method} {response.Url}");
+        };
+    }
+
+    public async Task DisposeAsync()
+    {
+        if (_browser != null) await _browser.DisposeAsync();
+        _playwright?.Dispose();
+        await _server.DisposeAsync();
+    }
+}

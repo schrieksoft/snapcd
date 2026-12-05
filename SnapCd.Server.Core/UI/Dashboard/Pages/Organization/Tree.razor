@@ -51,7 +51,7 @@
 
     <div class="split-layout" @ref="_splitLayout">
         <div class="@($"split-pane split-pane-tree {(_treeCollapsed ? "split-pane-collapsed" : "")}")">
-            <div class="tree-column">
+            <div class="tree-column" data-testid="tree">
                 @if (_pin != null)
                 {
                     <div class="pin-bar">
