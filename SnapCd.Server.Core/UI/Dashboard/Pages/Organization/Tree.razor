@@ -132,6 +132,7 @@
                                      Selection="_selection"
                                      Creation="_creation"
                                      OnChanged="HandleSelectionChanged"
+                                     OnSaved="HandleSelectionSaved"
                                      OnCreated="HandleCreated"
                                      OnCreateCancelled="HandleCreateCanceled"/>
         </div>
@@ -466,11 +467,19 @@
     /// <summary>A create form replaces whatever the column was showing until it closes.</summary>
     private void HandleCreateRequested(HierarchyCreation creation) => _creation = creation;
 
-    /// <summary>A panel renamed or deleted what it was showing, so the tree and the panels reload.</summary>
+    /// <summary>A panel deleted what it was showing, so nothing is selected and the tree reloads.</summary>
     private async Task HandleSelectionChanged()
     {
         _selection = null;
         _treeRevision++;
+    }
+
+    /// <summary>A panel saved what it shows, which stays selected. A move changes the way down to it.</summary>
+    private async Task HandleSelectionSaved()
+    {
+        _treeRevision++;
+        if (_selection is { } kept)
+            _selectionPath = await PathTo(kept.NamespaceNumber);
     }
 
     private async Task HandleCreated()

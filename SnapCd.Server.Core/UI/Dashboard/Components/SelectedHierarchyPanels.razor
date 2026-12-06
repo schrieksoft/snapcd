@@ -78,7 +78,7 @@ else
         @if (_namespace != null)
         {
             <MudText Typo="Typo.body2" Class="mud-text-secondary">
-                <HierarchyBreadcrumb NamespaceNumber="_namespace.Number"/>
+                <HierarchyBreadcrumb @key="_saves" NamespaceNumber="_namespace.Number"/>
             </MudText>
         }
     </div>
@@ -102,7 +102,7 @@ else
                 <ConfigureNamespace Namespace="_namespace"
                                     PrincipalProvider="_principalProvider"
                                     OnNamespaceDeleted="OnChanged"
-                                    OnNamespaceSaved="OnChanged"/>
+                                    OnNamespaceSaved="HandleNamespaceSaved"/>
             }
         </div>
     }
@@ -112,8 +112,11 @@ else
     /// <summary>What the tree has selected, or null while nothing is.</summary>
     [Parameter] public HierarchySelection? Selection { get; set; }
 
-    /// <summary>Raised when the panel changes the selected thing, so the tree can reload.</summary>
+    /// <summary>Raised when the panel deletes the selected thing, so the tree can reload.</summary>
     [Parameter] public EventCallback OnChanged { get; set; }
+
+    /// <summary>Raised when the panel saves the selected thing, which stays selected.</summary>
+    [Parameter] public EventCallback OnSaved { get; set; }
 
     /// <summary>A level the tree asked to create at, which takes the column while it is set.</summary>
     [Parameter] public HierarchyCreation? Creation { get; set; }
@@ -151,6 +154,9 @@ else
     ];
 
     private HierarchySelection? _loadedFor;
+
+    // A move changes the trail above the Namespace while its number stays the same.
+    private int _saves;
 
     protected override void OnInitialized()
     {
@@ -210,6 +216,18 @@ else
         // A tab the principal cannot see must not stay open across a change of selection.
         if (_showing == PanelType.Configure && !_canReadForConfiguration)
             _showing = PanelType.Dependencies;
+    }
+
+    private async Task HandleNamespaceSaved()
+    {
+        if (Selection is { ModuleName: null } selection)
+        {
+            using var repo = NamespaceRepoFactory.Create();
+            _namespace = await repo.GetMetadataByNumber(selection.NamespaceNumber, OrganizationId);
+        }
+
+        _saves++;
+        await OnSaved.InvokeAsync();
     }
 
     private void HandleTabChanged(string key)

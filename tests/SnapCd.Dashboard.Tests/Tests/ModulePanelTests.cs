@@ -69,6 +69,8 @@ public class ModulePanelTests(DashboardFixture dashboard) : DashboardTest(dashbo
         await tree.Page.GetByTestId("module-save").ClickAsync();
 
         await Expect(tree.ModuleRowNamed(chain[1], renamed)).ToBeVisibleAsync();
+        await Expect(tree.ModuleRowNamed(chain[1], renamed)).ToHaveAttributeAsync("data-selected", "true");
+        await Expect(tree.PanelTitle).ToContainTextAsync(renamed);
         await Expect(tree.ModuleRow(chain[1], module)).ToHaveCountAsync(0);
         await Expect(tree.NamespaceRow(chain[0])).ToHaveAttributeAsync("data-expanded", "true");
     });

@@ -116,7 +116,7 @@ public class MoveNamespaceDialogTests(DashboardFixture dashboard) : DashboardTes
         Assert.Equal(oldParent.Id, (await db.Namespaces.SingleAsync(n => n.Id == moving.Id)).ParentNamespaceId);
     });
 
-    [Fact(Skip = "After a move the tree drops the selection, so the Namespace is not on screen until its new parent is opened.")]
+    [Fact]
     public Task After_a_move_the_namespace_stays_selected_and_its_trail_shows_the_new_parent() => OnTree(async tree =>
     {
         var oldParent = await Data.AddNamespace();
@@ -130,5 +130,29 @@ public class MoveNamespaceDialogTests(DashboardFixture dashboard) : DashboardTes
         await Expect(tree.NamespaceRow(moving)).ToHaveAttributeAsync("data-selected", "true");
         await Expect(tree.ChildrenOf(newParent).GetByTestId($"tree-namespace-{moving.Number}")).ToBeVisibleAsync();
         await Expect(tree.BreadcrumbStep(newParent)).ToBeVisibleAsync();
+    });
+
+    [Fact]
+    public Task A_save_after_a_move_keeps_the_new_parent() => OnTree(async tree =>
+    {
+        var oldParent = await Data.AddNamespace();
+        var newParent = await Data.AddNamespace();
+        var moving = await Data.AddNamespace(oldParent);
+        var renamed = DashboardData.UniqueName("after-move");
+
+        await tree.OpenMoveDialog(moving);
+        await tree.Choose("move-target", newParent.Name);
+        await tree.Page.GetByTestId("move-confirm").ClickAsync();
+        await Expect(tree.BreadcrumbStep(newParent)).ToBeVisibleAsync();
+
+        await tree.OpenSection("edit");
+        await tree.NamespaceNameField.FillAsync(renamed);
+        await tree.Page.GetByTestId("namespace-save").ClickAsync();
+        await Expect(tree.PanelTitle).ToContainTextAsync(renamed);
+
+        await using var db = Data.CreateDbContext();
+        var saved = await db.Namespaces.AsNoTracking().SingleAsync(n => n.Id == moving.Id);
+        Assert.Equal(newParent.Id, saved.ParentNamespaceId);
+        Assert.Equal(renamed, saved.Name);
     });
 }
