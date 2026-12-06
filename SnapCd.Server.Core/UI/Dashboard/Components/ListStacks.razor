@@ -19,6 +19,18 @@
 }
 else if (_stacks.Count == 0)
 {
+    @if (OnCreateRequested.HasDelegate && !SearchTerms.Any())
+    {
+        <div class="list-heading-row">
+            <div class="list-heading">Stacks</div>
+            <MudTooltip Text="Create a stack">
+                <MudIconButton Icon="@SnapCdIcons.Add"
+                               Color="Color.Secondary"
+                               Size="Size.Small"
+                               OnClick="@(() => OnCreateRequested.InvokeAsync(HierarchyCreation.OfStack()))"/>
+            </MudTooltip>
+        </div>
+    }
     <MudText Typo="Typo.body2" Class="mt-2">No stacks yet, or you do not have permission to see any.</MudText>
 }
 else
