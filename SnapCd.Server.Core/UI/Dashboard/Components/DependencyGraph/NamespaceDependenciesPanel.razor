@@ -27,14 +27,14 @@
             <MudButton Variant="Variant.Filled"
                        Color="Color.Secondary"
                        Size="Size.Small"
-                       OnClick="ShowApplyComponent">
+                       OnClick="ShowApplyComponent" data-testid="apply-all">
                 Apply All
             </MudButton>
 
             <MudButton Variant="Variant.Filled"
                        Color="Color.Secondary"
                        Size="Size.Small"
-                       OnClick="ShowDestroyComponent">
+                       OnClick="ShowDestroyComponent" data-testid="destroy-all">
                 Destroy All
             </MudButton>
         </MudStack>
@@ -49,7 +49,7 @@
             <MudText Typo="Typo.body1" Class="mb-2">
                 Modules in this namespace and the namespaces below it that will be applied:
             </MudText>
-            <div class="d-flex flex-column gap-1 mb-3">
+            <div class="d-flex flex-column gap-1 mb-3" data-testid="apply-list">
                 @foreach (var module in _modulesToApply)
                 {
                     <div class="d-flex align-center gap-2">
@@ -73,7 +73,7 @@
             <MudText Typo="Typo.body1" Class="mb-2">
                 Modules in this namespace and the namespaces below it that are already applied:
             </MudText>
-            <div class="d-flex flex-column gap-1 mb-3">
+            <div class="d-flex flex-column gap-1 mb-3" data-testid="apply-already-list">
                 @foreach (var module in _alreadyAppliedModules)
                 {
                     <div class="d-flex align-center gap-2">
@@ -99,12 +99,12 @@
             </MudText>
 
             <MudCheckBox T="bool"
-                         @bind-Value="_applyExternalModules"
+                         @bind-Value="_applyExternalModules" data-testid="apply-elsewhere"
                          Label="Also apply these prerequisite modules"
                          Color="Color.Secondary"
                          Class="mb-3"/>
 
-            <div class="d-flex flex-column gap-1 mb-3">
+            <div class="d-flex flex-column gap-1 mb-3" data-testid="apply-elsewhere-list">
                 @foreach (var module in _externalModulesToApply)
                 {
                     <div class="d-flex align-center gap-2">
@@ -130,7 +130,7 @@
                 <MudButton Variant="Variant.Filled"
                            Color="Color.Secondary"
                            Size="Size.Small"
-                           OnClick="ExecuteApply"
+                           OnClick="ExecuteApply" data-testid="apply-run"
                            Disabled="@(_isApplying || _runnableApplyCount == 0)">
                     @if (_isApplying)
                     {
@@ -145,7 +145,7 @@
 
             <MudTooltip Text="The apply is already under way and cannot be called off here." Disabled="@(!_isApplying)">
                 <MudButton Variant="Variant.Filled" Color="Color.Secondary" Size="Size.Small"
-                           OnClick="CancelApply"
+                           OnClick="CancelApply" data-testid="apply-cancel"
                            Disabled="@_isApplying">
                     Cancel
                 </MudButton>
@@ -162,7 +162,7 @@
             <MudText Typo="Typo.body1" Class="mb-2">
                 <strong>Modules in this namespace and the namespaces below it that are already destroyed:</strong>
             </MudText>
-            <div class="d-flex flex-column gap-1 mb-3">
+            <div class="d-flex flex-column gap-1 mb-3" data-testid="destroy-list">
                 @foreach (var module in _alreadyDestroyedModules)
                 {
                     <div class="d-flex align-center gap-2">
@@ -186,7 +186,7 @@
             <MudText Typo="Typo.body1" Class="mb-2">
                 <strong>Modules in this namespace and the namespaces below it that will be destroyed:</strong>
             </MudText>
-            <div class="d-flex flex-column gap-1 mb-3">
+            <div class="d-flex flex-column gap-1 mb-3" data-testid="destroy-already-list">
                 @foreach (var module in _modulesToDestroy)
                 {
                     <div class="d-flex align-center gap-2">
@@ -212,12 +212,12 @@
             </MudText>
 
             <MudCheckBox T="bool"
-                         @bind-Value="_destroyDependentModules"
+                         @bind-Value="_destroyDependentModules" data-testid="destroy-elsewhere"
                          Label="Also destroy these dependent modules"
                          Color="Color.Secondary"
                          Class="mb-3"/>
 
-            <div class="d-flex flex-column gap-1 mb-3">
+            <div class="d-flex flex-column gap-1 mb-3" data-testid="destroy-elsewhere-list">
                 @foreach (var module in _dependentModulesToDestroy)
                 {
                     <div class="d-flex align-center gap-2">
@@ -242,7 +242,7 @@
             Enter <strong>DESTROY</strong> in the box below to confirm:
         </MudText>
 
-        <MudTextField T="string"
+        <MudTextField T="string" data-testid="destroy-confirmation"
                       Value="_destroyConfirmationText"
                       ValueChanged="@((string value) =>
                                     {
@@ -268,7 +268,7 @@
                 <MudButton Variant="Variant.Filled"
                            Color="Color.Secondary"
                            Size="Size.Small"
-                           OnClick="ExecuteDestroy"
+                           OnClick="ExecuteDestroy" data-testid="destroy-run"
                            Disabled="@(_isDestroying || _runnableDestroyCount == 0)">
                     @if (_isDestroying)
                     {
@@ -283,7 +283,7 @@
 
             <MudTooltip Text="The destroy is already under way and cannot be called off here." Disabled="@(!_isDestroying)">
                 <MudButton Variant="Variant.Filled" Color="Color.Secondary" Size="Size.Small"
-                           OnClick="CancelDestroy"
+                           OnClick="CancelDestroy" data-testid="destroy-cancel"
                            Disabled="@_isDestroying">
                     Cancel
                 </MudButton>

@@ -48,6 +48,8 @@
                     var nsColor = GetColor(nsId);
                     var namespaceClass = GetNamespaceCardClass(namespaceGroup.Key);
                     <MudCard Elevation="1" Class="@($"mb-1 dag-namespace-card {namespaceClass}")"
+                             data-testid="@($"graph-namespace-{namespaceGroup.First().NamespaceNumber}")"
+                             data-outside="@(IsExternalNamespace(namespaceGroup.Key) ? "true" : "false")"
                              Style="@(nsColor != null ? $"--ns-color: {nsColor};" : "")">
                         <MudCardHeader Class="pa-2 pb-1">
                             <CardHeaderContent>
@@ -72,7 +74,9 @@
 
                                     @if (hasDeps)
                                     {
-                                        <MudExpansionPanels Elevation="0" Class="ma-0 dag-module-panel">
+                                        <MudExpansionPanels Elevation="0" Class="ma-0 dag-module-panel"
+                                                            data-testid="@($"graph-module-{nodeState.NamespaceNumber}-{nodeState.ModuleName}")"
+                                                            data-uninvolved="@(isUninvolved ? "true" : "false")">
                                             <MudExpansionPanel Class="pa-0" Style="@moduleStyle">
                                                 <TitleContent>
                                                     <div style="display: flex; align-items: center; justify-content: space-between; gap: 4px;">
@@ -151,7 +155,9 @@
                                     }
                                     else
                                     {
-                                        <div class="dag-module-nodeps" style="@moduleStyle">
+                                        <div class="dag-module-nodeps" style="@moduleStyle"
+                                             data-testid="@($"graph-module-{nodeState.NamespaceNumber}-{nodeState.ModuleName}")"
+                                             data-uninvolved="@(isUninvolved ? "true" : "false")">
                                             <div style="display: flex; align-items: center; justify-content: space-between; gap: 4px;">
                                                 <MudLink Href="@(HierarchyRoute.ForDisplayName(nodeState.DisplayName))"
                                                          Typo="Typo.caption" Class="font-weight-medium"

@@ -98,6 +98,15 @@ public sealed class TreePage(IPage page)
         await Assertions.Expect(SearchTerms).ToContainTextAsync(text);
     }
 
+    public ILocator Graph => page.GetByTestId("graph");
+
+    public ILocator GraphModule(Namespace ns, Module module) => Graph.GetByTestId($"graph-module-{ns.Number}-{module.Name}");
+
+    public ILocator GraphNamespace(Namespace ns) => Graph.GetByTestId($"graph-namespace-{ns.Number}");
+
+    /// <summary>Flips a switch or a checkbox by the label that carries it.</summary>
+    public Task Flip(string testId) => page.Locator($"label:has([data-testid='{testId}'])").First.ClickAsync();
+
     public ILocator NamespaceNameField => page.GetByTestId("namespace-name");
 
     /// <summary>Opens a section of the Configuration tab by its heading.</summary>
@@ -117,32 +126,22 @@ public sealed class TreePage(IPage page)
     /// <summary>Answers the dialog that only asks for a yes.</summary>
     public Task Confirm() => page.GetByTestId("confirm-submit").ClickAsync();
 
-    /// <summary>Types into a search-as-you-type field and takes the one option that holds the text.</summary>
+    /// <summary>
+    /// Types into a search-as-you-type field and takes the one option that holds the text, by keyboard.
+    /// A click on the option hands the focus back to the field, which opens the list again.
+    /// </summary>
     public async Task Choose(string fieldTestId, string text)
     {
-        await page.GetByTestId(fieldTestId).FillAsync(text);
-        await page.Locator(".mud-popover-open .mud-list-item").Filter(new LocatorFilterOptions { HasText = text }).ClickAsync();
-
-        // The list can open again a moment after a choice, and then it covers what is below. Closed twice running means it has settled.
+        var field = page.GetByTestId(fieldTestId);
         var options = page.Locator(".mud-popover-open .mud-list-item");
-        var closedInARow = 0;
-        for (var attempt = 0; attempt < 40 && closedInARow < 2; attempt++)
-        {
-            if (await options.CountAsync() == 0)
-            {
-                closedInARow++;
-            }
-            else
-            {
-                closedInARow = 0;
-                await page.GetByTestId(fieldTestId).FocusAsync();
-                await page.GetByTestId(fieldTestId).BlurAsync();
-            }
 
-            await page.WaitForTimeoutAsync(250);
-        }
+        await field.FillAsync(text);
+        await Assertions.Expect(options).ToHaveCountAsync(1);
+        await Assertions.Expect(options).ToContainTextAsync(text);
+        await field.PressAsync("Enter");
 
-        await Assertions.Expect(options).ToHaveCountAsync(0);
+        // The list sometimes opens once more with the chosen entry. It covers nothing a test clicks next, so it is left.
+        await Assertions.Expect(field).ToHaveValueAsync(new System.Text.RegularExpressions.Regex(System.Text.RegularExpressions.Regex.Escape(text)));
     }
 
     /// <summary>Turns the top level to a page and waits until its rows have replaced the ones shown before.</summary>

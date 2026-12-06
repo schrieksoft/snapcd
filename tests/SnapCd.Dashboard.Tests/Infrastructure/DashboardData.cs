@@ -62,6 +62,17 @@ public sealed class DashboardData(string connectionString)
             .ExecuteUpdateAsync(s => s.SetProperty(r => r.IsSuppliedToAllModules, true));
     }
 
+    /// <summary>Makes <paramref name="module"/> wait for <paramref name="dependsOn"/>.</summary>
+    public async Task AddDependency(Module module, Module dependsOn)
+    {
+        await using var db = CreateDbContext();
+        db.DependsOnModules.Add(new DependsOnModule
+        {
+            Id = Guid.NewGuid(), OrganizationId = OrganizationId, ModuleId = module.Id, DependsOnModuleId = dependsOn.Id
+        });
+        await db.SaveChangesAsync();
+    }
+
     public async Task MoveNamespace(Namespace ns, Namespace? newParent)
     {
         await using var db = CreateDbContext();

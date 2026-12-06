@@ -16,17 +16,17 @@
 else if (Graph != null)
 {
     <MudStack Row="true" Class="graph-toggles">
-        <MudSwitch @bind-Value="_onlyThisNamespace" Color="Color.Secondary">
+        <MudSwitch @bind-Value="_onlyThisNamespace" Color="Color.Secondary" data-testid="graph-only-this">
             Only this namespace
         </MudSwitch>
         @if (_onlyThisNamespace)
         {
-            <MudSwitch @bind-Value="_includeNested" Color="Color.Secondary">
+            <MudSwitch @bind-Value="_includeNested" Color="Color.Secondary" data-testid="graph-include-nested">
                 Include nested namespaces
             </MudSwitch>
         }
         <MudTooltip Text="@GetToggleTooltipText()">
-            <MudSwitch Color="Color.Secondary" Value="ShowDestroyGraph"
+            <MudSwitch Color="Color.Secondary" Value="ShowDestroyGraph" data-testid="graph-destroy"
                        ValueChanged="@(async (bool val) => await OnShowDestroyGraphChanged(val))"
                        Disabled="DisableDirectionToggle">
                 Show Destroy Graph
@@ -34,7 +34,7 @@ else if (Graph != null)
         </MudTooltip>
     </MudStack>
 
-    <div @ref="ScrollContainer" data-dag-scroll class="dag-scroll">
+    <div @ref="ScrollContainer" data-dag-scroll class="dag-scroll" data-testid="graph">
         <NamespaceDependencyGraphExecutionFlow DependencyGraphWithStates="GetFilteredGraph()"
                                                UninvolvedModuleIds="UninvolvedModuleIds"
                                                PrimaryNamespaceIds="Graph.ScopeNamespaceIds"/>
