@@ -20,6 +20,18 @@
 }
 else if (_namespaces.Count == 0)
 {
+    @if (OnCreateRequested.HasDelegate && !SearchTerms.Any())
+    {
+        <div class="list-heading-row">
+            <div class="list-heading">Namespaces</div>
+            <MudTooltip Text="Create a namespace">
+                <MudIconButton Icon="@SnapCdIcons.Add"
+                               Color="Color.Secondary"
+                               Size="Size.Small"
+                               OnClick="@(() => OnCreateRequested.InvokeAsync(HierarchyCreation.OfNamespace(StackId)))"/>
+            </MudTooltip>
+        </div>
+    }
     <MudText Typo="Typo.body2" Class="mt-2">No namespaces yet, or you do not have permission to see any.</MudText>
 }
 else
