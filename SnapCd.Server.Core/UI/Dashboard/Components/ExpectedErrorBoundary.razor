@@ -6,6 +6,7 @@
    Snap CD Source-Available License (including any Competing Product as defined therein). Contact info@snapcd.io
    for terms covering either use. *@
 @using EntityFramework.Exceptions.Common
+@using Microsoft.AspNetCore.Components.Routing
 @using SnapCd.Server.Core.Misc.Exceptions
 @using SnapCd.Server.Core.Services.Utils.Dashboard
 
@@ -47,7 +48,18 @@
     </MudAlert>
 }
 
-@ChildContent
+@if (!_stopped)
+{
+    @ChildContent
+}
+else if (!Detached)
+{
+    <MudAlert Severity="Severity.Error" Class="ma-4" data-testid="page-stopped">
+        <MudText Typo="Typo.body2">This page keeps failing and has been stopped.</MudText>
+        <MudButton Variant="Variant.Filled" Color="Color.Secondary" Size="Size.Small" Class="mt-2"
+                   OnClick="TryAgain">Try again</MudButton>
+    </MudAlert>
+}
 
 <style>
     .error-report {
@@ -66,19 +78,58 @@
     /// <summary>Hand the report to the body boundary. For a boundary outside the layout, which has nowhere to render an alert.</summary>
     [Parameter] public bool Detached { get; set; }
 
+    private const int MaxErrorsInARow = 3;
+    private static readonly TimeSpan InARow = TimeSpan.FromSeconds(2);
+
     private string? _report;
     private bool _reportExpanded;
+    private DateTime _lastErrorAt;
+    private int _errorsInARow;
+    private bool _stopped;
 
     protected override void OnInitialized()
     {
+        NavigationManager.LocationChanged += RestartOnNavigation;
         if (!Detached)
             Relay.OnReport += ShowRelayedReport;
     }
 
     public void Dispose()
     {
+        NavigationManager.LocationChanged -= RestartOnNavigation;
         if (!Detached)
             Relay.OnReport -= ShowRelayedReport;
+    }
+
+    private void RestartOnNavigation(object? sender, LocationChangedEventArgs e)
+    {
+        if (_stopped)
+            _ = InvokeAsync(TryAgain);
+    }
+
+    private void TryAgain()
+    {
+        _stopped = false;
+        _errorsInARow = 0;
+        Recover();
+    }
+
+    // Rebuilding content that fails as it starts fails again at once, with nothing to end it.
+    private void RecoverUnlessFailingInARow()
+    {
+        var now = DateTime.UtcNow;
+        _errorsInARow = now - _lastErrorAt < InARow ? _errorsInARow + 1 : 1;
+        _lastErrorAt = now;
+
+        if (_errorsInARow > MaxErrorsInARow)
+        {
+            _stopped = true;
+            Logger.LogWarning("Stopped rebuilding {Page} after {Count} errors in a row",
+                NavigationManager.ToBaseRelativePath(NavigationManager.Uri), _errorsInARow);
+            return;
+        }
+
+        Recover();
     }
 
     private Task ShowRelayedReport(string report) => InvokeAsync(() =>
@@ -130,20 +181,21 @@
             {
                 var report = _report;
                 _report = null;
-                Recover();
+                RecoverUnlessFailingInARow();
                 return Relay.Report(report);
             }
 
-            Recover();
+            RecoverUnlessFailingInARow();
 
             return Task.CompletedTask;
         }
 
         _report = null;
+        Logger.LogDebug(exception, "Expected error shown to the user");
         Snackbar.Add(exception.Message, severity.Value);
 
         // The base latches the error, so without this the next one is swallowed silently.
-        Recover();
+        RecoverUnlessFailingInARow();
 
         return Task.CompletedTask;
     }
