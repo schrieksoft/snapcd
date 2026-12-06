@@ -144,6 +144,52 @@ public sealed class TreePage(IPage page)
         await Assertions.Expect(field).ToHaveValueAsync(new System.Text.RegularExpressions.Regex(System.Text.RegularExpressions.Regex.Escape(text)));
     }
 
+    /// <summary>A dropdown on a form, by the label printed on it. Form fields are found by label; the tree and the panels by id.</summary>
+    public ILocator SelectLabelled(string label) =>
+        page.Locator($"div.mud-select:has(label:text-is(\"{label}\"))").First;
+
+    /// <summary>The "Below this Namespace" dropdown that sits beside the default with this label.</summary>
+    public ILocator PinBeside(string defaultLabel) =>
+        page.Locator($".mud-grid-item:has(label:text-is(\"{defaultLabel}\")) + .mud-grid-item div.mud-select").First;
+
+    public ILocator SwitchLabelled(string label) =>
+        page.Locator("label.mud-switch").Filter(new LocatorFilterOptions { Has = page.GetByText(label, new PageGetByTextOptions { Exact = true }) });
+
+    /// <summary>Picks an option of a dropdown and waits until the dropdown shows it.</summary>
+    public async Task Pick(ILocator select, string option)
+    {
+        await select.ClickAsync();
+        await OpenOptions.GetByText(option, new LocatorGetByTextOptions { Exact = true }).ClickAsync();
+        await Assertions.Expect(select).ToContainTextAsync(option);
+        await Assertions.Expect(OpenOptions).ToHaveCountAsync(0);
+    }
+
+    /// <summary>The options a dropdown offers, read by opening it and closing it again.</summary>
+    public async Task<IReadOnlyList<string>> OptionsOf(ILocator select)
+    {
+        await select.ClickAsync();
+        await Assertions.Expect(OpenOptions.First).ToBeVisibleAsync();
+        var texts = await OpenOptions.AllInnerTextsAsync();
+        await page.Locator(".mud-overlay").Last.ClickAsync(new LocatorClickOptions { Position = new Position { X = 2, Y = 2 } });
+        await Assertions.Expect(OpenOptions).ToHaveCountAsync(0);
+        return texts.Select(t => t.Trim()).ToList();
+    }
+
+    /// <summary>The line under a Module's setting that says whether the value is its own or inherited.</summary>
+    public ILocator InheritedLine(string fieldLabel) =>
+        page.Locator($".mud-grid-item:has(label:text-is(\"{fieldLabel}\")) [data-testid='inherited-or-set']");
+
+    public ILocator OpenOptions => page.Locator(".mud-popover-open .mud-list-item");
+
+    /// <summary>Opens the move dialog of the Namespace the address names.</summary>
+    public async Task OpenMoveDialog(Namespace ns)
+    {
+        await OpenNamespace(ns);
+        await OpenSection("edit");
+        await page.GetByTestId("namespace-move").ClickAsync();
+        await Assertions.Expect(page.GetByTestId("move-summary")).ToBeVisibleAsync();
+    }
+
     /// <summary>Turns the top level to a page and waits until its rows have replaced the ones shown before.</summary>
     public async Task TurnToPage(int number)
     {

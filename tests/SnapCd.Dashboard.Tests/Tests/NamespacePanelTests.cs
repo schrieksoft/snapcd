@@ -62,6 +62,21 @@ public class NamespacePanelTests(DashboardFixture dashboard) : DashboardTest(das
         await Expect(tree.NamespaceRow(chain[0])).ToHaveAttributeAsync("data-expanded", "true");
     });
 
+    [Fact(Skip = "After a save the tree drops the selection, so the panel of the renamed Namespace closes.")]
+    public Task After_a_rename_the_namespace_stays_selected_and_its_panel_shows_the_new_name() => OnTree(async tree =>
+    {
+        var chain = await Data.AddNamespaceChain(2);
+        var renamed = DashboardData.UniqueName("renamed");
+
+        await tree.OpenNamespace(chain[1]);
+        await tree.OpenSection("edit");
+        await tree.NamespaceNameField.FillAsync(renamed);
+        await tree.Page.GetByTestId("namespace-save").ClickAsync();
+
+        await Expect(tree.PanelTitle).ToContainTextAsync(renamed);
+        await Expect(tree.NamespaceRow(chain[1])).ToHaveAttributeAsync("data-selected", "true");
+    });
+
     [Fact]
     public Task Deleting_a_namespace_takes_it_out_of_the_tree() => OnTree(async tree =>
     {

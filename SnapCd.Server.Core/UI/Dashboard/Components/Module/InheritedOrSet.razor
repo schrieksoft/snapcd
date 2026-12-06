@@ -8,7 +8,7 @@
 @* Says whether a Module's setting is its own or comes from a Namespace above. Own is the saved value, not the one being edited. *@
 @if (Text is not null)
 {
-    <MudText Typo="Typo.caption" Class="mud-text-secondary d-block mt-1">@Text</MudText>
+    <MudText Typo="Typo.caption" Class="mud-text-secondary d-block mt-1" data-testid="inherited-or-set">@Text</MudText>
 }
 
 @code {

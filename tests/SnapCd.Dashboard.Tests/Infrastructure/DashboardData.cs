@@ -28,7 +28,7 @@ public sealed class DashboardData(string connectionString)
 
     public static string UniqueName(string prefix) => $"{prefix}-{Guid.NewGuid():N}"[..(prefix.Length + 9)];
 
-    public async Task<Namespace> AddNamespace(Namespace? parent = null, string? name = null)
+    public async Task<Namespace> AddNamespace(Namespace? parent = null, string? name = null, Action<Namespace>? configure = null)
     {
         var ns = new Namespace
         {
@@ -38,6 +38,7 @@ public sealed class DashboardData(string connectionString)
             ParentNamespaceId = parent?.Id,
             CreatedDateTime = DateTime.UtcNow
         };
+        configure?.Invoke(ns);
 
         await using var db = CreateDbContext();
         db.Namespaces.Add(ns);
@@ -86,7 +87,7 @@ public sealed class DashboardData(string connectionString)
         await db.Namespaces.Where(n => n.Id == ns.Id).ExecuteDeleteAsync();
     }
 
-    public async Task<Module> AddModule(Namespace ns, string? name = null)
+    public async Task<Module> AddModule(Namespace ns, string? name = null, Action<Module>? configure = null)
     {
         var module = new Module
         {
@@ -109,6 +110,8 @@ public sealed class DashboardData(string connectionString)
             DesiredStateHeadline = DesiredStateHeadline.Applied,
             QueuedDesiredStateHeadline = null
         };
+
+        configure?.Invoke(module);
 
         await using var db = CreateDbContext();
         db.Modules.Add(module);
