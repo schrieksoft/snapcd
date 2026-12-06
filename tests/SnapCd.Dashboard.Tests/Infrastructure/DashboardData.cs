@@ -6,9 +6,13 @@
 // Snap CD Source-Available License (including any Competing Product as defined therein). Contact info@snapcd.io
 // for terms covering either use.
 
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using SnapCd.Contracts;
 using SnapCd.Server.Core.Entities.Definition;
+using SnapCd.Server.Core.Entities.Definition.Missions;
+using SnapCd.Server.Core.Entities.Definition.RoleAssignments.Org;
+using SnapCd.Server.Core.Entities.Definition.Secrets.Scoped;
 using SnapCd.Server.Core.Entities.Sagas;
 using SnapCd.Server.Core.Settings.DataSeeder;
 using SnapCd.Server.Core.StateMachine.Gatekeeping;
@@ -70,6 +74,64 @@ public sealed class DashboardData(string connectionString)
         db.DependsOnModules.Add(new DependsOnModule
         {
             Id = Guid.NewGuid(), OrganizationId = OrganizationId, ModuleId = module.Id, DependsOnModuleId = dependsOn.Id
+        });
+        await db.SaveChangesAsync();
+    }
+
+    public async Task AddSecret(Namespace ns, string name)
+    {
+        await using var db = CreateDbContext();
+        db.Add(new NamespaceSecret { Id = Guid.NewGuid(), OrganizationId = OrganizationId, NamespaceId = ns.Id, Name = name });
+        await db.SaveChangesAsync();
+    }
+
+    /// <summary>A mission of the seeded agent on a Namespace.</summary>
+    public async Task AddMission(Namespace ns)
+    {
+        await using var db = CreateDbContext();
+        var agentId = await db.Agents.Select(a => a.Id).FirstAsync();
+        db.Add(new NamespaceMission
+        {
+            Id = Guid.NewGuid(), OrganizationId = OrganizationId, NamespaceId = ns.Id, AgentId = agentId,
+            MissionType = Enum.GetValues<MissionType>()[0]
+        });
+        await db.SaveChangesAsync();
+    }
+
+    /// <summary>A member of the organization with no role in it, and the password to sign in with.</summary>
+    public async Task<(User User, string Password)> AddUser()
+    {
+        var email = $"{UniqueName("user")}@snapcd.test";
+        var password = $"Pw-{Guid.NewGuid():N}-A1!";
+        var user = new User
+        {
+            Id = Guid.NewGuid(),
+            UserName = email,
+            NormalizedUserName = email.ToUpperInvariant(),
+            Email = email,
+            NormalizedEmail = email.ToUpperInvariant(),
+            EmailConfirmed = true,
+            SecurityStamp = Guid.NewGuid().ToString("N"),
+            CreatedDateTime = DateTime.UtcNow
+        };
+        user.PasswordHash = new PasswordHasher<User>().HashPassword(user, password);
+
+        await using var db = CreateDbContext();
+        db.Users.Add(user);
+        db.OrganizationUsers.Add(new OrganizationUser
+        {
+            Id = Guid.NewGuid(), UserId = user.Id, OrganizationId = OrganizationId, JoinedAt = DateTime.UtcNow, InvitationCompleted = true
+        });
+        await db.SaveChangesAsync();
+        return (user, password);
+    }
+
+    public async Task Grant(User user, Namespace ns, NamespaceRole role)
+    {
+        await using var db = CreateDbContext();
+        db.UserNamespaceRoleAssignments.Add(new UserNamespaceRoleAssignment
+        {
+            Id = Guid.NewGuid(), OrganizationId = OrganizationId, NamespaceId = ns.Id, UserId = user.Id, RoleName = role
         });
         await db.SaveChangesAsync();
     }

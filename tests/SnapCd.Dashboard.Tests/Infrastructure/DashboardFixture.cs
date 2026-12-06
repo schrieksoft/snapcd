@@ -62,10 +62,7 @@ public sealed class DashboardFixture : IAsyncLifetime
         {
             // No return address: the default landing page is what selects the organization.
             await page.GotoAsync("/Account/Login");
-            await page.Locator("input[name='Input.Email']").FillAsync(DashboardServer.AdminEmail);
-            await page.Locator("input[name='Input.Password']").FillAsync(_server.AdminPassword);
-            await page.GetByTestId("sign-in").ClickAsync();
-            await page.WaitForURLAsync("**/Dashboard");
+            await FillSignInFormAsync(page, DashboardServer.AdminEmail, _server.AdminPassword);
             await page.GotoAsync("/Tree");
             await page.GetByTestId("tree").WaitForAsync();
         }
@@ -79,13 +76,32 @@ public sealed class DashboardFixture : IAsyncLifetime
         await context.StorageStateAsync(new BrowserContextStorageStateOptions { Path = _signedInState });
     }
 
+    private static async Task FillSignInFormAsync(IPage page, string email, string password)
+    {
+        await page.Locator("input[name='Input.Email']").FillAsync(email);
+        await page.Locator("input[name='Input.Password']").FillAsync(password);
+        await page.GetByTestId("sign-in").ClickAsync();
+        await page.WaitForURLAsync("**/Dashboard");
+    }
+
+    /// <summary>Runs a test as another user, signed in through the form in a browser context of their own.</summary>
+    public Task RunAsAsync(string name, string email, string password, Func<IPage, Task> test) =>
+        RunInContextAsync(name, storageState: null, async page =>
+        {
+            await page.GotoAsync("/Account/Login");
+            await FillSignInFormAsync(page, email, password);
+            await test(page);
+        });
+
     /// <summary>Runs a test in its own signed-in browser context, keeping a trace and a screenshot when it fails.</summary>
-    public async Task RunAsync(string name, Func<IPage, Task> test)
+    public Task RunAsync(string name, Func<IPage, Task> test) => RunInContextAsync(name, _signedInState, test);
+
+    private async Task RunInContextAsync(string name, string? storageState, Func<IPage, Task> test)
     {
         await using var context = await _browser.NewContextAsync(new BrowserNewContextOptions
         {
             BaseURL = BaseUrl,
-            StorageStatePath = _signedInState,
+            StorageStatePath = storageState,
             ViewportSize = new ViewportSize { Width = 1600, Height = 1000 }
         });
         await context.Tracing.StartAsync(new TracingStartOptions { Screenshots = true, Snapshots = true });

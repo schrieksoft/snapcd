@@ -158,8 +158,13 @@ public sealed class TreePage(IPage page)
     /// <summary>Picks an option of a dropdown and waits until the dropdown shows it.</summary>
     public async Task Pick(ILocator select, string option)
     {
+        // The list opens beside the dropdown, and one near the bottom edge opens outside the window.
+        await select.EvaluateAsync("e => e.scrollIntoView({ block: 'center' })");
         await select.ClickAsync();
-        await OpenOptions.GetByText(option, new LocatorGetByTextOptions { Exact = true }).ClickAsync();
+        // Sent as an event, not a pointer click: a list that opens partly outside the window cannot be scrolled to.
+        var entry = OpenOptions.Filter(new LocatorFilterOptions { Has = page.GetByText(option, new PageGetByTextOptions { Exact = true }) });
+        await Assertions.Expect(entry).ToHaveCountAsync(1);
+        await entry.DispatchEventAsync("click");
         await Assertions.Expect(select).ToContainTextAsync(option);
         await Assertions.Expect(OpenOptions).ToHaveCountAsync(0);
     }
@@ -167,6 +172,7 @@ public sealed class TreePage(IPage page)
     /// <summary>The options a dropdown offers, read by opening it and closing it again.</summary>
     public async Task<IReadOnlyList<string>> OptionsOf(ILocator select)
     {
+        await select.EvaluateAsync("e => e.scrollIntoView({ block: 'center' })");
         await select.ClickAsync();
         await Assertions.Expect(OpenOptions.First).ToBeVisibleAsync();
         var texts = await OpenOptions.AllInnerTextsAsync();
@@ -179,6 +185,25 @@ public sealed class TreePage(IPage page)
     public ILocator InheritedLine(string fieldLabel) =>
         page.Locator($".mud-grid-item:has(label:text-is(\"{fieldLabel}\")) [data-testid='inherited-or-set']");
 
+    /// <summary>The Namespaces whose settings are listed as inherited, by number, in the order shown.</summary>
+    public ILocator InheritedGroups => page.GetByTestId("inherited-group");
+
+    public ILocator InheritedLink(Namespace ns) => page.GetByTestId($"inherited-link-{ns.Number}");
+
+    public ILocator TabNamed(string text) => page.Locator(".mud-tab").Filter(new LocatorFilterOptions { HasText = text });
+
+    /// <summary>A collapsible part of a form, by the heading printed on it.</summary>
+    public ILocator FormPart(string heading) => page.Locator(".mud-expand-panel").Filter(new LocatorFilterOptions
+    {
+        Has = page.Locator("> .mud-expand-panel-header").GetByText(heading, new LocatorGetByTextOptions { Exact = true })
+    }).Last;
+
+    public async Task OpenFormPart(string heading)
+    {
+        await FormPart(heading).Locator("> .mud-expand-panel-header").ClickAsync();
+        await Assertions.Expect(FormPart(heading).Locator(".mud-tab").First).ToBeVisibleAsync();
+    }
+
     public ILocator OpenOptions => page.Locator(".mud-popover-open .mud-list-item");
 
     /// <summary>Opens the move dialog of the Namespace the address names.</summary>
@@ -188,6 +213,46 @@ public sealed class TreePage(IPage page)
         await OpenSection("edit");
         await page.GetByTestId("namespace-move").ClickAsync();
         await Assertions.Expect(page.GetByTestId("move-summary")).ToBeVisibleAsync();
+    }
+
+    /// <summary>
+    /// Selects the first top-level row by clicking its name. A click just after the page was turned is sometimes
+    /// lost by the dashboard; it is clicked once more, and the retry is written down so the rate stays known.
+    /// </summary>
+    public async Task SelectFirstTopLevelRow(string artifactsDirectory)
+    {
+        var row = TopLevelRows.First;
+        await row.Locator("[data-testid^='tree-namespace-name-']").ClickAsync();
+
+        try
+        {
+            await Assertions.Expect(row).ToHaveAttributeAsync("data-selected", "true", new LocatorAssertionsToHaveAttributeOptions { Timeout = 4000 });
+        }
+        catch (PlaywrightException)
+        {
+            await File.AppendAllTextAsync(Path.Combine(artifactsDirectory, "lost-clicks.txt"), $"{DateTime.UtcNow:O} a click on a top-level row was lost{Environment.NewLine}");
+            await TopLevelRows.First.Locator("[data-testid^='tree-namespace-name-']").ClickAsync();
+            await Assertions.Expect(TopLevelRows.First).ToHaveAttributeAsync("data-selected", "true");
+        }
+    }
+
+    /// <summary>
+    /// How many top-level rows the first page holds, once the tree has counted the rows that fit.
+    /// It opens with ten and loads again when it has measured its height.
+    /// </summary>
+    public async Task<int> SettledTopLevelRowCount()
+    {
+        var last = -1;
+        var sameInARow = 0;
+        for (var attempt = 0; attempt < 60 && sameInARow < 4; attempt++)
+        {
+            var now = await TopLevelRows.CountAsync();
+            sameInARow = now == last && now > 0 ? sameInARow + 1 : 0;
+            last = now;
+            await page.WaitForTimeoutAsync(250);
+        }
+
+        return last;
     }
 
     /// <summary>Turns the top level to a page and waits until its rows have replaced the ones shown before.</summary>

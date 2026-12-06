@@ -21,6 +21,8 @@
         <MudIconButton Icon="@SnapCdIcons.Star"
                        Color="@(_favoriteId != null ? Color.Secondary : Color.Primary)"
                        Size="Size.Small"
+                       data-testid="favorite-toggle"
+                       data-starred="@(_favoriteId != null ? "true" : "false")"
                        OnClick="Toggle"/>
     </MudTooltip>
 }

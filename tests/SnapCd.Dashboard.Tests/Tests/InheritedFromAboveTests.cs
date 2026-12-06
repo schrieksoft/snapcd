@@ -1,0 +1,124 @@
+// SPDX-License-Identifier: LicenseRef-Snap-CD-Source-Available-1.1
+// Copyright (c) 2026 Karl Schriek / Schrieksoft.
+// No license is granted to use this file, in whole or in part, (a) as training, fine-tuning, retrieval, or
+// embedding data for any machine-learning model, or (b) as input to any machine-learning model, agent, or automated
+// system for the purpose of producing a derivative work or reimplementation that is not otherwise permitted by the
+// Snap CD Source-Available License (including any Competing Product as defined therein). Contact info@snapcd.io
+// for terms covering either use.
+
+using System.Text.RegularExpressions;
+using SnapCd.Dashboard.Tests.Infrastructure;
+using static Microsoft.Playwright.Assertions;
+
+namespace SnapCd.Dashboard.Tests.Tests;
+
+/// <summary>The tab that lists what the Namespaces above set, on a Module's panel and on a Namespace's.</summary>
+public class InheritedFromAboveTests(DashboardFixture dashboard) : DashboardTest(dashboard)
+{
+    private const string Tab = "Inherited from the namespaces above";
+
+    [Fact]
+    public Task A_module_three_levels_down_lists_the_secrets_of_each_namespace_above_nearest_first() => OnTree(async tree =>
+    {
+        var chain = await Data.AddNamespaceChain(3);
+        await Data.AddSecret(chain[0], "top-secret");
+        await Data.AddSecret(chain[1], "middle-secret");
+        var module = await Data.AddModule(chain[2]);
+
+        await tree.OpenModule(chain[2], module);
+        await tree.OpenSection("secrets");
+        await tree.TabNamed(Tab).ClickAsync();
+
+        await Expect(tree.InheritedGroups).ToHaveCountAsync(2);
+        await Expect(tree.InheritedGroups.Nth(0)).ToHaveAttributeAsync("data-namespace", chain[1].Number.ToString());
+        await Expect(tree.InheritedGroups.Nth(1)).ToHaveAttributeAsync("data-namespace", chain[0].Number.ToString());
+        await Expect(tree.InheritedLink(chain[1])).ToHaveTextAsync($"{chain[1].Name} #{chain[1].Number}");
+        await Expect(tree.Page.GetByText("middle-secret")).ToBeVisibleAsync();
+        await Expect(tree.Page.GetByText("top-secret")).ToBeVisibleAsync();
+    });
+
+    [Fact]
+    public Task The_link_of_a_group_leads_to_that_namespace_and_not_to_the_top_one() => OnTree(async tree =>
+    {
+        var chain = await Data.AddNamespaceChain(3);
+        await Data.AddSecret(chain[0], "top-secret");
+        await Data.AddSecret(chain[1], "middle-secret");
+        var module = await Data.AddModule(chain[2]);
+
+        await tree.OpenModule(chain[2], module);
+        await tree.OpenSection("secrets");
+        await tree.TabNamed(Tab).ClickAsync();
+        await tree.InheritedLink(chain[1]).ClickAsync();
+
+        await Expect(tree.Page).ToHaveURLAsync(new Regex($@"[?&]namespace={chain[1].Number}&action=configure&section=secrets"));
+        await Expect(tree.PanelTitle).ToContainTextAsync($"{chain[1].Name} #{chain[1].Number}");
+        await Expect(tree.NamespaceRow(chain[1])).ToHaveAttributeAsync("data-selected", "true");
+    });
+
+    [Fact(Skip = "A Namespace's panel does not read action and section from the address, so the link lands on the Dependencies tab.")]
+    public Task The_link_of_a_group_opens_the_secrets_of_that_namespace_and_not_of_the_top_one() => OnTree(async tree =>
+    {
+        var chain = await Data.AddNamespaceChain(3);
+        await Data.AddSecret(chain[0], "top-secret");
+        await Data.AddSecret(chain[1], "middle-secret");
+        var module = await Data.AddModule(chain[2]);
+
+        await tree.OpenModule(chain[2], module);
+        await tree.OpenSection("secrets");
+        await tree.TabNamed(Tab).ClickAsync();
+        await tree.InheritedLink(chain[1]).ClickAsync();
+
+        await Expect(tree.Page).ToHaveURLAsync(new Regex($@"[?&]namespace={chain[1].Number}&action=configure&section=secrets"));
+        await Expect(tree.PanelTitle).ToContainTextAsync($"{chain[1].Name} #{chain[1].Number}");
+        await Expect(tree.Page.GetByTestId("section-secrets").GetByText("middle-secret")).ToBeVisibleAsync();
+    });
+
+    [Fact]
+    public Task A_module_lists_the_missions_of_each_namespace_above_nearest_first() => OnTree(async tree =>
+    {
+        var chain = await Data.AddNamespaceChain(3);
+        await Data.AddMission(chain[0]);
+        await Data.AddMission(chain[1]);
+        var module = await Data.AddModule(chain[2]);
+
+        await tree.OpenModule(chain[2], module);
+        await tree.OpenSection("missions");
+        await tree.TabNamed(Tab).ClickAsync();
+
+        await Expect(tree.InheritedGroups).ToHaveCountAsync(2);
+        await Expect(tree.InheritedGroups.Nth(0)).ToHaveAttributeAsync("data-namespace", chain[1].Number.ToString());
+        await Expect(tree.InheritedGroups.Nth(1)).ToHaveAttributeAsync("data-namespace", chain[0].Number.ToString());
+
+        await tree.InheritedLink(chain[1]).ClickAsync();
+        await Expect(tree.Page).ToHaveURLAsync(new Regex($@"[?&]namespace={chain[1].Number}&action=configure&section=missions"));
+    });
+
+    [Fact]
+    public Task A_namespace_lists_the_secrets_of_the_namespaces_above_it() => OnTree(async tree =>
+    {
+        var chain = await Data.AddNamespaceChain(3);
+        await Data.AddSecret(chain[0], "top-secret");
+        await Data.AddSecret(chain[1], "middle-secret");
+
+        await tree.OpenNamespace(chain[2]);
+        await tree.OpenSection("secrets");
+        await tree.TabNamed(Tab).ClickAsync();
+
+        await Expect(tree.InheritedGroups).ToHaveCountAsync(2);
+        await Expect(tree.InheritedGroups.Nth(0)).ToHaveAttributeAsync("data-namespace", chain[1].Number.ToString());
+        await Expect(tree.InheritedGroups.Nth(1)).ToHaveAttributeAsync("data-namespace", chain[0].Number.ToString());
+    });
+
+    [Fact]
+    public Task A_top_level_namespace_has_no_tab_for_what_is_inherited_from_above() => OnTree(async tree =>
+    {
+        var top = await Data.AddNamespace();
+        await Data.AddSecret(top, "own-secret");
+
+        await tree.OpenNamespace(top);
+        await tree.OpenSection("secrets");
+
+        await Expect(tree.Page.GetByTestId("section-secrets").GetByText("own-secret")).ToBeVisibleAsync();
+        await Expect(tree.TabNamed(Tab)).ToHaveCountAsync(0);
+    });
+}

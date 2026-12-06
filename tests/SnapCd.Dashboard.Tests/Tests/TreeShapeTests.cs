@@ -65,7 +65,7 @@ public class TreeShapeTests(DashboardFixture dashboard) : DashboardTest(dashboar
         await tree.Open();
         await Expect(tree.TopLevelRows.First).ToBeVisibleAsync();
         await tree.TurnToPage(2);
-        await tree.TopLevelRows.First.Locator("[data-testid^='tree-namespace-name-']").ClickAsync();
+        await tree.SelectFirstTopLevelRow(Artifacts);
         await tree.OpenSection("edit");
         await tree.NamespaceNameField.FillAsync(DashboardData.UniqueName("mmm"));
         await tree.Page.GetByTestId("namespace-save").ClickAsync();

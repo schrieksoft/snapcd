@@ -14,12 +14,13 @@
 <div style="opacity: 0.6;">
     @foreach (var group in _groups)
     {
-        <MudText Typo="Typo.caption" Class="mb-2">
+        <MudText Typo="Typo.caption" Class="mb-2" data-testid="inherited-group" data-namespace="@(group.Step?.Number.ToString() ?? "hidden")">
             @if (group.Step is { } step)
             {
                 <text>Set on </text>
                 <MudLink Typo="Typo.caption"
                          Style="font-weight: bold; color: var(--snap-accent, #E85D1A); text-decoration: underline;"
+                         data-testid="@($"inherited-link-{step.Number}")"
                          Href="@($"{HierarchyRoute.ForNamespace(step.Number)}&action=configure&section={Section}")">@step.Label</MudLink>
                 <text>. Manage these there.</text>
             }

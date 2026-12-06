@@ -74,7 +74,7 @@
                     module(s).
                 </MudAlert>
                 <MudText Typo="Typo.body1" Class="mb-2">Modules that depend on this module:</MudText>
-                <MudStack Spacing="0" Class="mb-3" AlignItems="AlignItems.Start">
+                <MudStack Spacing="0" Class="mb-3" AlignItems="AlignItems.Start" data-testid="destroy-dependents">
                     @foreach (var dep in _recursiveDependencies)
                     {
                         @if (IsModulePath(dep))

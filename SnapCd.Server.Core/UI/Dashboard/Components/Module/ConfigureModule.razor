@@ -53,7 +53,7 @@
         </ChildContent>
     </MudExpansionPanel>
 
-    <MudExpansionPanel Expanded="@IsSection(Section.Missions)"
+    <MudExpansionPanel Expanded="@IsSection(Section.Missions)" data-testid="section-missions"
                        ExpandedChanged="@(e => HandleSectionChanged(Section.Missions, e))">
         <TitleContent>
             <div class="d-flex align-center gap-2">
@@ -70,7 +70,7 @@
         </ChildContent>
     </MudExpansionPanel>
 
-    <MudExpansionPanel Expanded="@IsSection(Section.IntegrationEvents)"
+    <MudExpansionPanel Expanded="@IsSection(Section.IntegrationEvents)" data-testid="section-integrationevents"
                        ExpandedChanged="@(e => HandleSectionChanged(Section.IntegrationEvents, e))">
         <TitleContent>
             <div class="d-flex align-center gap-2">
@@ -87,7 +87,7 @@
         </ChildContent>
     </MudExpansionPanel>
 
-    <MudExpansionPanel Expanded="@IsSection(Section.Secrets)"
+    <MudExpansionPanel Expanded="@IsSection(Section.Secrets)" data-testid="section-secrets"
                        ExpandedChanged="@(e => HandleSectionChanged(Section.Secrets, e))">
         <TitleContent>
             <div class="d-flex align-center gap-2">

@@ -820,7 +820,7 @@ else
     }
 
     private RenderFragment PathLinks(string ns, int number, string module) =>
-        @<span class="dash-path"><a href="@HierarchyRoute.ForNamespace(number)">@ModuleAddress.Label(ns, number)</a><span class="dash-path-sep">/</span><a href="@HierarchyRoute.ForModule(number, module)">@module</a></span>;
+        @<span class="dash-path" data-testid="@($"home-module-{number}-{module}")"><a href="@HierarchyRoute.ForNamespace(number)" data-testid="home-namespace-link">@ModuleAddress.Label(ns, number)</a><span class="dash-path-sep">/</span><a href="@HierarchyRoute.ForModule(number, module)" data-testid="home-module-link">@module</a></span>;
 
     protected override async Task OnInitializedAsync()
     {

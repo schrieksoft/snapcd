@@ -16,6 +16,11 @@ public abstract class DashboardTest(DashboardFixture dashboard)
 {
     protected DashboardData Data => dashboard.Data;
 
+    protected string Artifacts => dashboard.ArtifactsDirectory;
+
+    protected Task OnTreeAs((SnapCd.Server.Core.Entities.Definition.User User, string Password) who, Func<TreePage, Task> test, [CallerMemberName] string name = "") =>
+        dashboard.RunAsAsync($"{GetType().Name}.{name}", who.User.Email!, who.Password, page => test(new TreePage(page)));
+
     protected Task OnTree(Func<TreePage, Task> test, [CallerMemberName] string name = "") =>
         dashboard.RunAsync($"{GetType().Name}.{name}", page => test(new TreePage(page)));
 }
