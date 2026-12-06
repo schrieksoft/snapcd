@@ -118,4 +118,19 @@ public class SecondUserTests(DashboardFixture dashboard) : DashboardTest(dashboa
             await Expect(tree.Page.GetByText("top-secret")).ToHaveCountAsync(0);
         });
     }
+
+    [Fact]
+    public async Task An_empty_tree_offers_to_create_the_first_namespace()
+    {
+        var who = await Data.AddUser();
+
+        await OnTreeAs(who, async tree =>
+        {
+            await tree.Open();
+
+            await Expect(tree.Page.GetByTestId("tree-empty")).ToBeVisibleAsync();
+            await tree.CreateTopLevel.ClickAsync();
+            await Expect(tree.NamespaceNameField).ToBeVisibleAsync();
+        });
+    }
 }

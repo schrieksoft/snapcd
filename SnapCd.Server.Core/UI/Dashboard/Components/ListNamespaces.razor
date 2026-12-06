@@ -13,10 +13,6 @@
 {
     <MudProgressCircular Indeterminate="true" Color="Color.Primary"/>
 }
-else if (_namespaces.Count == 0 && IsTop)
-{
-    <MudText Typo="Typo.body2" Class="mt-2">No namespaces yet, or you do not have permission to see any.</MudText>
-}
 else if (_namespaces.Count == 0)
 {
     @if (!SearchTerms.Any() && OnCreateRequested.HasDelegate)
@@ -31,6 +27,10 @@ else if (_namespaces.Count == 0)
                                OnClick="RequestCreate"/>
             </MudTooltip>
         </div>
+    }
+    @if (IsTop)
+    {
+        <MudText Typo="Typo.body2" Class="mt-2" data-testid="tree-empty">No namespaces yet, or you do not have permission to see any.</MudText>
     }
 }
 else
