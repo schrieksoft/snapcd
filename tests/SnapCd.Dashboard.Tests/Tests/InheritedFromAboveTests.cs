@@ -94,6 +94,26 @@ public class InheritedFromAboveTests(DashboardFixture dashboard) : DashboardTest
     });
 
     [Fact]
+    public Task A_module_lists_the_events_of_each_namespace_above_nearest_first() => OnTree(async tree =>
+    {
+        var chain = await Data.AddNamespaceChain(3);
+        await Data.AddIntegrationEvent(chain[0]);
+        await Data.AddIntegrationEvent(chain[1]);
+        var module = await Data.AddModule(chain[2]);
+
+        await tree.OpenModule(chain[2], module);
+        await tree.OpenSection("integrationevents");
+        await tree.TabNamed(Tab).ClickAsync();
+
+        await Expect(tree.InheritedGroups).ToHaveCountAsync(2);
+        await Expect(tree.InheritedGroups.Nth(0)).ToHaveAttributeAsync("data-namespace", chain[1].Number.ToString());
+        await Expect(tree.InheritedGroups.Nth(1)).ToHaveAttributeAsync("data-namespace", chain[0].Number.ToString());
+
+        await tree.InheritedLink(chain[1]).ClickAsync();
+        await Expect(tree.Page).ToHaveURLAsync(new Regex($@"[?&]namespace={chain[1].Number}&action=configure&section=integrationevents"));
+    });
+
+    [Fact]
     public Task A_namespace_lists_the_secrets_of_the_namespaces_above_it() => OnTree(async tree =>
     {
         var chain = await Data.AddNamespaceChain(3);

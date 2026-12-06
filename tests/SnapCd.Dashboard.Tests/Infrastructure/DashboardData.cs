@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using SnapCd.Contracts;
 using SnapCd.Server.Core.Entities.Definition;
+using SnapCd.Server.Core.Entities.Definition.IntegrationEvents;
 using SnapCd.Server.Core.Entities.Definition.Missions;
 using SnapCd.Server.Core.Entities.Definition.RoleAssignments.Org;
 using SnapCd.Server.Core.Entities.Definition.Secrets.Scoped;
@@ -133,6 +134,16 @@ public sealed class DashboardData(string connectionString)
         {
             Id = Guid.NewGuid(), OrganizationId = OrganizationId, NamespaceId = ns.Id, UserId = user.Id, RoleName = role
         });
+        await db.SaveChangesAsync();
+    }
+
+    /// <summary>An event of a new Integration on a Namespace.</summary>
+    public async Task AddIntegrationEvent(Namespace ns)
+    {
+        await using var db = CreateDbContext();
+        var integration = new Integration { Id = Guid.NewGuid(), OrganizationId = OrganizationId, Name = UniqueName("integration") };
+        db.Add(integration);
+        db.Add(new NamespaceIntegrationEvent { Id = Guid.NewGuid(), OrganizationId = OrganizationId, IntegrationId = integration.Id, NamespaceId = ns.Id });
         await db.SaveChangesAsync();
     }
 

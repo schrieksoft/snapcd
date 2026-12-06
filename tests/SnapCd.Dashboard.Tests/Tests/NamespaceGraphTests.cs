@@ -173,6 +173,23 @@ public class NamespaceGraphTests(DashboardFixture dashboard) : DashboardTest(das
     });
 
     [Fact]
+    public Task With_fifty_modules_listed_the_graph_is_still_on_screen() => OnTree(async tree =>
+    {
+        var ns = await Data.AddNamespace();
+        for (var i = 0; i < 50; i++)
+            await Data.AddModule(ns, $"mod-{i:D2}");
+
+        await tree.OpenNamespace(ns);
+        await tree.Page.GetByTestId("apply-all").ClickAsync();
+
+        await Expect(tree.Page.GetByTestId("apply-run")).ToContainTextAsync("50 modules");
+        await Expect(tree.Graph).ToBeInViewportAsync();
+        var scrolls = await tree.Page.GetByTestId("apply-list").EvaluateAsync<bool>(
+            "e => { for (let n = e; n; n = n.parentElement) { const s = getComputedStyle(n).overflowY; if ((s === 'auto' || s === 'scroll') && n.scrollHeight > n.clientHeight) return true; } return false; }");
+        Assert.True(scrolls, "Nothing around the list of Modules scrolls.");
+    });
+
+    [Fact]
     public Task Cancel_brings_the_two_buttons_back() => OnTree(async tree =>
     {
         var w = await AddWorld();
