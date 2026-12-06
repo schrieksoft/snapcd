@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using SnapCd.Contracts;
 using SnapCd.Server.Core.Entities.Definition;
+using SnapCd.Server.Core.Entities.Definition.AgentSupplies;
 using SnapCd.Server.Core.Entities.Definition.IntegrationEvents;
 using SnapCd.Server.Core.Entities.Definition.Missions;
 using SnapCd.Server.Core.Entities.Definition.RoleAssignments.Org;
@@ -87,14 +88,44 @@ public sealed class DashboardData(string connectionString)
     }
 
     /// <summary>A mission of the seeded agent on a Namespace.</summary>
-    public async Task AddMission(Namespace ns)
+    public async Task AddMission(Namespace ns, Agent? agent = null)
     {
         await using var db = CreateDbContext();
-        var agentId = await db.Agents.Select(a => a.Id).FirstAsync();
+        var agentId = agent?.Id ?? await db.Agents.Select(a => a.Id).FirstAsync();
         db.Add(new NamespaceMission
         {
             Id = Guid.NewGuid(), OrganizationId = OrganizationId, NamespaceId = ns.Id, AgentId = agentId,
             MissionType = Enum.GetValues<MissionType>()[0]
+        });
+        await db.SaveChangesAsync();
+    }
+
+    /// <summary>An Agent that is supplied to nothing.</summary>
+    public async Task<Agent> AddAgent()
+    {
+        await using var db = CreateDbContext();
+        var principal = new ServicePrincipal
+        {
+            Id = Guid.NewGuid(), OrganizationId = OrganizationId, ClientId = UniqueName("agent-client")
+        };
+        var agent = new Agent
+        {
+            Id = Guid.NewGuid(), OrganizationId = OrganizationId, ServicePrincipalId = principal.Id,
+            Name = UniqueName("agent")
+        };
+        db.Add(principal);
+        db.Add(agent);
+        await db.SaveChangesAsync();
+        return agent;
+    }
+
+    public async Task SupplyAgent(Agent agent, Namespace ns, bool inheritedByDescendants)
+    {
+        await using var db = CreateDbContext();
+        db.Add(new AgentNamespaceSupply
+        {
+            Id = Guid.NewGuid(), OrganizationId = OrganizationId, AgentId = agent.Id, NamespaceId = ns.Id,
+            InheritedByDescendants = inheritedByDescendants
         });
         await db.SaveChangesAsync();
     }

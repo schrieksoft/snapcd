@@ -40,7 +40,7 @@
             </div>
         </TooltipContent>
         <ChildContent>
-            <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined">
+            <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" data-testid="agent-supply" data-supplied="@(_assigned ? "true" : "false")">
                 <MudIcon Icon="@(_assigned ? SnapCdIcons.CheckCircle : SnapCdIcons.Warning)"
                          Size="Size.Small"
                          Color="@(_assigned ? Color.Success : Color.Warning)"
