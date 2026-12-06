@@ -12,6 +12,7 @@ using Microsoft.AspNetCore.Components.Endpoints;
 using SnapCd.Server.Core.Services.Interfaces.Edition;
 using SnapCd.Server.Core.Services.Nonsecured.OrganizationContext;
 using SnapCd.Server.Core.Services.Utils.OrganizationContext;
+using SnapCd.Server.Core.UI.Dashboard.Layout;
 
 namespace SnapCd.Server.Core.Middleware;
 
@@ -99,7 +100,7 @@ public class OrganizationValidationMiddleware
             .OfType<LayoutAttribute>()
             .FirstOrDefault();
 
-        return layoutAttr?.LayoutType?.Name == "OrganizationMainLayout";
+        return typeof(IOrganizationLayout).IsAssignableFrom(layoutAttr?.LayoutType);
     }
 
     private static void RedirectToSelectOrganization(HttpContext context)

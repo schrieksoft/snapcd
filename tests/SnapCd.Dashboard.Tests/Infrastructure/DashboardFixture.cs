@@ -63,6 +63,7 @@ public sealed class DashboardFixture : IAsyncLifetime
             // No return address: the default landing page is what selects the organization.
             await page.GotoAsync("/Account/Login");
             await FillSignInFormAsync(page, DashboardServer.AdminEmail, _server.AdminPassword);
+            await page.WaitForURLAsync("**/Dashboard");
             await page.GotoAsync("/Tree");
             await page.GetByTestId("tree").WaitForAsync();
         }
@@ -81,7 +82,6 @@ public sealed class DashboardFixture : IAsyncLifetime
         await page.Locator("input[name='Input.Email']").FillAsync(email);
         await page.Locator("input[name='Input.Password']").FillAsync(password);
         await page.GetByTestId("sign-in").ClickAsync();
-        await page.WaitForURLAsync("**/Dashboard");
     }
 
     /// <summary>Runs a test as another user, signed in through the form in a browser context of their own.</summary>
@@ -90,6 +90,16 @@ public sealed class DashboardFixture : IAsyncLifetime
         {
             await page.GotoAsync("/Account/Login");
             await FillSignInFormAsync(page, email, password);
+            await page.WaitForURLAsync("**/Dashboard");
+            await test(page);
+        });
+
+    /// <summary>Runs a test in a browser that has never signed in, from the moment the administrator submits the sign-in form.</summary>
+    public Task RunFromSignInAsync(string name, string returnUrl, Func<IPage, Task> test) =>
+        RunInContextAsync(name, storageState: null, async page =>
+        {
+            await page.GotoAsync($"/Account/Login?ReturnUrl={Uri.EscapeDataString(returnUrl)}");
+            await FillSignInFormAsync(page, DashboardServer.AdminEmail, _server.AdminPassword);
             await test(page);
         });
 

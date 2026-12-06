@@ -10,12 +10,13 @@
 @using SnapCd.Server.Core.Repositories.Custom.Secured
 @using SnapCd.Server.Core.Services.Nonsecured.PrincipalProvider
 @using SnapCd.Server.Core.Services.Utils.Notification
+@using SnapCd.Server.Core.Services.Utils.PrincipalProvider
 
 @inject UserFavoriteSecuredRepositoryFactory FavoriteRepoFactory
 @inject FavoritesModifiedNotificationService FavoritesModifiedNotificationService
 @inject HttpContextPrincipalProvider HttpContextPrincipalProvider
 
-@if (_isUser && TargetId != Guid.Empty)
+@if (_principalId != Guid.Empty && TargetId != Guid.Empty)
 {
     <MudTooltip Text="@(_favoriteId != null ? "Unstar" : "Star")">
         <MudIconButton Icon="@SnapCdIcons.Star"
@@ -33,12 +34,14 @@
     [CascadingParameter] public Guid OrganizationId { get; set; }
 
     private Guid? _favoriteId;
-    private bool _isUser;
+    private Guid _principalId;
     private Guid _previousTargetId;
 
     protected override async Task OnInitializedAsync()
     {
-        _isUser = HttpContextPrincipalProvider.GetPrincipalDiscriminatorOrDefault() == PrincipalDiscriminator.User;
+        // The claims can only be read during a request, and the circuit outlives it.
+        var isUser = HttpContextPrincipalProvider.GetPrincipalDiscriminatorOrDefault() == PrincipalDiscriminator.User;
+        _principalId = isUser ? HttpContextPrincipalProvider.GetSubjectOrDefault(OrganizationId) : Guid.Empty;
         await LoadState();
     }
 
@@ -55,17 +58,17 @@
         _previousTargetId = TargetId;
         _favoriteId = null;
 
-        if (!_isUser || TargetId == Guid.Empty || OrganizationId == Guid.Empty)
+        if (_principalId == Guid.Empty || TargetId == Guid.Empty || OrganizationId == Guid.Empty)
             return;
 
-        using var repo = FavoriteRepoFactory.Create();
+        using var repo = FavoriteRepoFactory.Create(Principal());
         var favorite = await repo.GetByTarget(OrganizationId, TargetType, TargetId);
         _favoriteId = favorite?.Id;
     }
 
     private async Task Toggle()
     {
-        using var repo = FavoriteRepoFactory.Create();
+        using var repo = FavoriteRepoFactory.Create(Principal());
 
         if (_favoriteId != null)
         {
@@ -78,6 +81,8 @@
             _favoriteId = favorite.Id;
         }
 
-        await FavoritesModifiedNotificationService.Notify(HttpContextPrincipalProvider.GetSubject(OrganizationId));
+        await FavoritesModifiedNotificationService.Notify(_principalId);
     }
+
+    private LiteralPrincipalProvider Principal() => new(_principalId, PrincipalDiscriminator.User, [OrganizationId]);
 }

@@ -7,6 +7,7 @@
 // for terms covering either use.
 
 using SnapCd.Dashboard.Tests.Infrastructure;
+using System.Text.RegularExpressions;
 using static Microsoft.Playwright.Assertions;
 
 namespace SnapCd.Dashboard.Tests.Tests;
@@ -20,5 +21,12 @@ public class SignInTests(DashboardFixture dashboard) : DashboardTest(dashboard)
 
         await Expect(tree.Tree).ToBeVisibleAsync();
         await Expect(tree.Page).ToHaveTitleAsync("Tree");
+    });
+
+    [Fact]
+    public Task Signing_in_on_a_fresh_browser_with_the_tree_as_return_address_shows_the_tree() => FromSignIn("/Tree", async tree =>
+    {
+        await Expect(tree.Tree).ToBeVisibleAsync();
+        await Expect(tree.Page).ToHaveURLAsync(new Regex("/Tree$"));
     });
 }
