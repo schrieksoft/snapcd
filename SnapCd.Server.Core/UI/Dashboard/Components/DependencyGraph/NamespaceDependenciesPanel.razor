@@ -501,7 +501,7 @@
                 }
                 catch (Exception ex)
                 {
-                    failed.Add(nodeState.DisplayName);
+                    failed.Add(nodeState.Label);
                     Logger.LogError(ex, "Failed to initiate apply for module {ModuleId} ({ModuleName})", nodeState.ModuleId, nodeState.DisplayName);
                 }
             }
@@ -591,7 +591,7 @@
                 }
                 catch (Exception ex)
                 {
-                    failed.Add(nodeState.DisplayName);
+                    failed.Add(nodeState.Label);
                     Logger.LogError(ex, "Failed to initiate destroy for module {ModuleId} ({ModuleName})", nodeState.ModuleId, nodeState.DisplayName);
                 }
             }

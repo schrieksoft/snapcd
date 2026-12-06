@@ -58,20 +58,23 @@ public class TreeShapeTests(DashboardFixture dashboard) : DashboardTest(dashboar
     });
 
     [Fact]
-    public Task Renaming_a_namespace_on_page_two_leaves_the_tree_on_page_two() => OnTree(async tree =>
+    public Task A_namespace_renamed_on_page_two_stays_selected_and_on_screen() => OnTree(async tree =>
     {
         await AddTopLevels(60);
 
         await tree.Open();
-        await Expect(tree.TopLevelRows.First).ToBeVisibleAsync();
+        await tree.SettledTopLevelRowCount();
         await tree.TurnToPage(2);
         await tree.SelectFirstTopLevelRow(Artifacts);
         await tree.OpenSection("edit");
-        await tree.NamespaceNameField.FillAsync(DashboardData.UniqueName("mmm"));
+        var renamed = DashboardData.UniqueName("mmm");
+        await tree.NamespaceNameField.FillAsync(renamed);
         await tree.Page.GetByTestId("namespace-save").ClickAsync();
         await Expect(tree.Snackbar.First).ToContainTextAsync("updated");
 
-        await Expect(tree.PageNumber(2)).ToHaveAttributeAsync("data-current", "true");
+        var selected = tree.TopLevelRows.And(tree.Page.Locator("[data-selected='true']"));
+        await Expect(selected).ToBeVisibleAsync();
+        await Expect(selected).ToContainTextAsync(renamed);
     });
 
     private async Task AddTopLevels(int count)

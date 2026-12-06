@@ -122,7 +122,7 @@ public class ModuleSettingsTests(DashboardFixture dashboard) : DashboardTest(das
         await tree.OpenModule(ns, module);
         await tree.OpenSection("edit");
         await tree.Pick(tree.SelectLabelled("Not Withheld From"), "Nobody");
-        await tree.SwitchLabelled("Ignore Namespace Policies").ClickAsync();
+        await tree.SwitchLabelled("Ignore Inherited Policies").ClickAsync();
         await tree.Page.GetByTestId("module-save").ClickAsync();
         await Expect(tree.Snackbar.First).ToContainTextAsync("updated");
 
@@ -136,7 +136,7 @@ public class ModuleSettingsTests(DashboardFixture dashboard) : DashboardTest(das
         await tree.OpenModule(ns, module);
         await tree.OpenSection("edit");
         await Expect(tree.SelectLabelled("Not Withheld From")).ToContainTextAsync("Nobody");
-        await Expect(tree.SwitchLabelled("Ignore Namespace Policies").Locator("input")).ToBeCheckedAsync();
+        await Expect(tree.SwitchLabelled("Ignore Inherited Policies").Locator("input")).ToBeCheckedAsync();
     });
 
     [Fact]
@@ -152,7 +152,7 @@ public class ModuleSettingsTests(DashboardFixture dashboard) : DashboardTest(das
         await tree.Page.GetByTestId("module-source-revision").FillAsync("main");
         await tree.SelectFirst("module-runner");
         await tree.Pick(tree.SelectLabelled("Not Withheld From"), "Nobody");
-        await tree.SwitchLabelled("Ignore Namespace Policies").ClickAsync();
+        await tree.SwitchLabelled("Ignore Inherited Policies").ClickAsync();
         await tree.Page.GetByTestId("module-create").ClickAsync();
         await Expect(tree.ModuleRowNamed(ns, name)).ToBeVisibleAsync();
 

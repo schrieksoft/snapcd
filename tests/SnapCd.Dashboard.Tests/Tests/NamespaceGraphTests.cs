@@ -133,6 +133,18 @@ public class NamespaceGraphTests(DashboardFixture dashboard) : DashboardTest(das
     });
 
     [Fact]
+    public Task Apply_all_that_cannot_start_names_each_module_by_namespace_name_number_and_module_name() => OnTree(async tree =>
+    {
+        var w = await AddWorld();
+
+        await tree.OpenNamespace(w.Scope);
+        await tree.Page.GetByTestId("apply-all").ClickAsync();
+        await tree.Page.GetByTestId("apply-run").ClickAsync();
+
+        await Expect(tree.Snackbar.First).ToContainTextAsync($"{w.Scope.Name} #{w.Scope.Number} / {w.Here.Name}");
+    });
+
+    [Fact]
     public Task Apply_all_lists_the_module_elsewhere_that_must_run_first_and_ticking_the_box_stops_greying_it() => OnTree(async tree =>
     {
         var w = await AddWorld();
