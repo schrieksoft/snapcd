@@ -19,8 +19,6 @@ using SnapCd.Server.Core.Entities.Definition;
 using SnapCd.Server.Core.Events.Agents;
 using SnapCd.Server.Core.Events.Missions;
 using SnapCd.Server.Core.Events.System;
-using SnapCd.Server.Core.Licensing.Models;
-using SnapCd.Server.Core.Licensing.Services;
 using SnapCd.Server.Core.Misc.Constants;
 using SnapCd.Server.Core.Repositories.Organizations.Nonsecured;
 using SnapCd.Server.Core.Services.Nonsecured.AgentConnectionValidator;
@@ -45,7 +43,6 @@ public class AgentHub : Hub
     private readonly AgentConnectionRepositoryFactory _connectionRepositoryFactory;
     private readonly OpenConnections<AgentHub> _openConnections;
     private readonly AgentConnectionValidator _connectionValidator;
-    private readonly ILicenseInfoProvider _licenseInfoProvider;
     private readonly ModuleJobMissionRunMilestoneRepositoryFactory _milestoneRepositoryFactory;
     private readonly ModuleJobMissionRunRepositoryFactory _runRepositoryFactory;
 
@@ -57,7 +54,6 @@ public class AgentHub : Hub
         IOptions<ServerSettings> serverSettings,
         AgentConnectionRepositoryFactory connectionRepositoryFactory,
         AgentConnectionValidator connectionValidator,
-        ILicenseInfoProvider licenseInfoProvider,
         ModuleJobMissionRunMilestoneRepositoryFactory milestoneRepositoryFactory,
         ModuleJobMissionRunRepositoryFactory runRepositoryFactory)
     {
@@ -68,7 +64,6 @@ public class AgentHub : Hub
         _serverSettings = serverSettings.Value;
         _connectionRepositoryFactory = connectionRepositoryFactory;
         _connectionValidator = connectionValidator;
-        _licenseInfoProvider = licenseInfoProvider;
         _milestoneRepositoryFactory = milestoneRepositoryFactory;
         _runRepositoryFactory = runRepositoryFactory;
     }
@@ -107,14 +102,6 @@ public class AgentHub : Hub
                 return;
             }
 
-            var licenseInfo = await _licenseInfoProvider.GetLicenseInfoAsync(organizationId);
-            if (!licenseInfo.Includes(Feature.AiAgents))
-            {
-                _logger.LogWarning(
-                    "Organization {OrganizationId} does not have AiAgents licensed; refusing agent connection",
-                    organizationId);
-                throw new HubException("AI Agents are not licensed for this organization. Upgrade to Enterprise to use this feature.");
-            }
 
 
             var agent = await _dbContext.Agents

@@ -14,8 +14,6 @@ using SnapCd.Server.Core.Database;
 using SnapCd.Server.Core.Entities.Definition;
 using SnapCd.Server.Core.Events.Missions;
 using SnapCd.Server.Core.Hubs;
-using SnapCd.Server.Core.Licensing.Models;
-using SnapCd.Server.Core.Licensing.Services;
 using SnapCd.Server.Core.Misc.Helpers;
 using SnapCd.Server.Core.Repositories.Organizations.Nonsecured;
 using SnapCd.Server.Core.Services.Utils;
@@ -47,19 +45,17 @@ public class MissionDispatcher
     private readonly IBus _bus;
     private readonly IMessageScheduler _scheduler;
     private readonly ILogger<MissionDispatcher> _logger;
-    private readonly ILicenseInfoProvider _licenseInfoProvider;
     private readonly AgentSupplyResolver _agentSupply;
     private readonly OpenConnections<AgentHub> _openConnections;
     private readonly ServerSettings _serverSettings;
     private readonly AgentConnectionRepositoryFactory _agentConnectionRepositoryFactory;
     private readonly ModuleJobMissionRunRepositoryFactory _runRepositoryFactory;
 
-    public MissionDispatcher(IBus bus, IMessageScheduler scheduler, ILogger<MissionDispatcher> logger, ILicenseInfoProvider licenseInfoProvider, AgentSupplyResolver agentSupply, ModuleJobMissionRunRepositoryFactory runRepositoryFactory, OpenConnections<AgentHub> openConnections, AgentConnectionRepositoryFactory agentConnectionRepositoryFactory, IOptions<ServerSettings> serverSettings)
+    public MissionDispatcher(IBus bus, IMessageScheduler scheduler, ILogger<MissionDispatcher> logger, AgentSupplyResolver agentSupply, ModuleJobMissionRunRepositoryFactory runRepositoryFactory, OpenConnections<AgentHub> openConnections, AgentConnectionRepositoryFactory agentConnectionRepositoryFactory, IOptions<ServerSettings> serverSettings)
     {
         _bus = bus;
         _scheduler = scheduler;
         _logger = logger;
-        _licenseInfoProvider = licenseInfoProvider;
         _agentSupply = agentSupply;
         _openConnections = openConnections;
         _serverSettings = serverSettings.Value;
@@ -77,14 +73,6 @@ public class MissionDispatcher
     public async Task<MissionDispatchOutcome> DispatchAsync(
         SnapCdDbContext db, ModuleJobMission mission, Guid agentId, int attemptNumber, CancellationToken ct)
     {
-        var licenseInfo = await _licenseInfoProvider.GetLicenseInfoAsync(mission.OrganizationId);
-        if (!licenseInfo.Includes(Feature.AiAgents))
-        {
-            _logger.LogInformation(
-                "Mission {MissionType} (job {JobId}) not dispatched: organization {OrganizationId} is not licensed for AiAgents.",
-                mission.MissionType, mission.ModuleJobId, mission.OrganizationId);
-            return MissionDispatchOutcome.NotLicensed;
-        }
 
         var connection = await db.AgentConnections
             .FirstOrDefaultAsync(c => c.AgentId == agentId && c.OrganizationId == mission.OrganizationId, ct);
@@ -200,7 +188,6 @@ public class MissionDispatcherFactory(
     IBus bus,
     IMessageScheduler scheduler,
     ILogger<MissionDispatcher> logger,
-    ILicenseInfoProvider licenseInfoProvider,
     AgentSupplyResolverFactory agentSupplyFactory,
     ModuleJobMissionRunRepositoryFactory runRepositoryFactory,
     OpenConnections<AgentHub> openConnections,
@@ -210,7 +197,7 @@ public class MissionDispatcherFactory(
     public MissionDispatcherScope Create()
     {
         var agentSupply = agentSupplyFactory.Create();
-        var dispatcher = new MissionDispatcher(bus, scheduler, logger, licenseInfoProvider, agentSupply,
+        var dispatcher = new MissionDispatcher(bus, scheduler, logger, agentSupply,
             runRepositoryFactory, openConnections, agentConnectionRepositoryFactory, serverSettings);
         return new MissionDispatcherScope(dispatcher, agentSupply);
     }

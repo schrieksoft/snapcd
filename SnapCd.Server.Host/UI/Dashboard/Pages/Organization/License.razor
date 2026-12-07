@@ -119,28 +119,6 @@ else
                 </tbody>
             </MudSimpleTable>
 
-            <MudText Typo="Typo.h6" Class="mt-6 mb-2">Feature comparison</MudText>
-            <MudSimpleTable Dense="true" Hover="true" Class="mb-4" Style="max-width: 720px;">
-                <thead>
-                    <tr>
-                        <th>Feature</th>
-                        <th style="text-align: center;">Community</th>
-                        <th style="text-align: center;">Lite</th>
-                        <th style="text-align: center;">Enterprise</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var feature in Enum.GetValues<Feature>())
-                    {
-                        <tr>
-                            <td>@FeatureLabel(feature)</td>
-                            <td style="text-align: center;">@RenderTierCell(Tier.Community, feature)</td>
-                            <td style="text-align: center;">@RenderTierCell(Tier.Lite, feature)</td>
-                            <td style="text-align: center;">@RenderTierCell(Tier.Enterprise, feature)</td>
-                        </tr>
-                    }
-                </tbody>
-            </MudSimpleTable>
         }
 
         @if (!_busy && _hasStoredKey && !_replaceMode)
@@ -289,29 +267,6 @@ else
         Tier.Lite => "Lite",
         Tier.Enterprise => "Enterprise",
         _ => tier.ToString()
-    };
-
-    private static string FeatureLabel(Feature feature) => feature switch
-    {
-        Feature.Sso => "SSO",
-        Feature.Turnstile => "Turnstile (anti-spam)",
-        Feature.PremiumMessageBroker => "Premium message broker",
-        Feature.PremiumSecretStore => "Premium secret store",
-        Feature.PremiumEmailProvider => "Premium email provider",
-        Feature.AiAgents => "AI Agents",
-        _ => feature.ToString()
-    };
-
-    private RenderFragment RenderTierCell(Tier tier, Feature feature) => __builder =>
-    {
-        if (tier.Includes(feature))
-        {
-            <MudIcon Icon="@Icons.Material.Filled.CheckCircle" Color="Color.Success" Size="Size.Small" />
-        }
-        else
-        {
-            <span style="opacity: 0.35; font-size: 1.1rem;">—</span>
-        }
     };
 
     private void BeginReplace()

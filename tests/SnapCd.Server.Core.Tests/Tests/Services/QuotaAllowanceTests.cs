@@ -7,6 +7,7 @@
 // for terms covering either use.
 
 using Moq;
+using SnapCd.Server.Core.Licensing.Models;
 using SnapCd.Server.Core.Licensing.Services;
 using SnapCd.Server.Core.Services.Utils;
 using SnapCd.Server.Core.Settings;
@@ -80,5 +81,39 @@ public class QuotaAllowanceTests
         var service = new QuotaService(gating.Object);
 
         Assert.False(await service.IsQuotaExceededAsync(Guid.NewGuid(), nameof(QuotaLimits.ModuleQuota), int.MaxValue));
+    }
+
+    [Fact]
+    public async Task Without_a_licence_the_eleventh_module_is_refused()
+    {
+        var allowance = await ModuleAllowance(LicenseInfo.Unlicensed());
+
+        Assert.False(allowance.IsExceededAt(LicenseInfo.CommunityModuleCap - 1));
+        Assert.True(allowance.IsExceededAt(LicenseInfo.CommunityModuleCap));
+    }
+
+    [Fact]
+    public async Task A_licence_limits_modules_to_the_number_it_carries()
+    {
+        var allowance = await ModuleAllowance(new LicenseInfo { Tier = Tier.Lite, IsValid = true, MaxModules = 25 });
+
+        Assert.False(allowance.IsExceededAt(24));
+        Assert.True(allowance.IsExceededAt(25));
+    }
+
+    [Fact]
+    public async Task A_licence_with_no_number_does_not_limit_modules()
+    {
+        var allowance = await ModuleAllowance(new LicenseInfo { Tier = Tier.Enterprise, IsValid = true, MaxModules = null });
+
+        Assert.False(allowance.IsExceededAt(100_000));
+    }
+
+    private static Task<QuotaAllowance> ModuleAllowance(LicenseInfo licence)
+    {
+        var provider = new Mock<ILicenseInfoProvider>();
+        provider.Setup(p => p.GetLicenseInfoAsync(It.IsAny<Guid>())).ReturnsAsync(licence);
+
+        return new QuotaGatingService(provider.Object).GetAllowanceAsync(Guid.NewGuid(), nameof(QuotaLimits.ModuleQuota));
     }
 }

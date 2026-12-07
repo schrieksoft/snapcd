@@ -19,7 +19,6 @@ using OpenIddict.Abstractions;
 using OpenIddict.Server.AspNetCore;
 using SnapCd.Server.Core.Database;
 using SnapCd.Server.Core.Entities.Definition;
-using SnapCd.Server.Core.Licensing.Models;
 using SnapCd.Server.Core.Licensing.Services;
 using SnapCd.Server.Core.Misc.Exceptions;
 using SnapCd.Server.Core.Misc.ViewModels.Authorization;
@@ -39,7 +38,6 @@ public class AuthorizationController : Controller
     private readonly SignInManager<User> _signInManager;
     private readonly UserManager<User> _userManager;
     private readonly SnapCdDbContext _dbContext;
-    private readonly ILicenseInfoProvider _licenseInfoProvider;
     private readonly FederatedCredentialAuthenticator _federatedAuthenticator;
 
     public AuthorizationController(
@@ -49,7 +47,6 @@ public class AuthorizationController : Controller
         SignInManager<User> signInManager,
         UserManager<User> userManager,
         SnapCdDbContext dbContext,
-        ILicenseInfoProvider licenseInfoProvider,
         FederatedCredentialAuthenticator federatedAuthenticator
     )
     {
@@ -59,7 +56,6 @@ public class AuthorizationController : Controller
         _signInManager = signInManager;
         _userManager = userManager;
         _dbContext = dbContext;
-        _licenseInfoProvider = licenseInfoProvider;
         _federatedAuthenticator = federatedAuthenticator;
     }
 
@@ -445,9 +441,6 @@ public class AuthorizationController : Controller
                 var sp = await _dbContext.ServicePrincipals.FirstOrDefaultAsync(s => s.ClientId == clientId);
                 if (sp is null)
                     return InvalidAgentIdRequest("ServicePrincipal not found for client.");
-                var licenseInfo = await _licenseInfoProvider.GetLicenseInfoAsync(sp.OrganizationId);
-                if (!licenseInfo.Includes(Feature.AiAgents))
-                    return InvalidAgentIdRequest("AI Agents are not licensed for this organization. Upgrade to Enterprise to use this feature.");
             }
 
             // Create the claims-based identity that will be used by OpenIddict to generate tokens.
@@ -518,10 +511,6 @@ public class AuthorizationController : Controller
             if (!Guid.TryParse(agentIdParam, out var parsedAgentId))
                 return InvalidAgentIdRequest("agent_id must be a valid GUID.");
             agentId = parsedAgentId;
-
-            var licenseInfo = await _licenseInfoProvider.GetLicenseInfoAsync(servicePrincipal.OrganizationId);
-            if (!licenseInfo.Includes(Feature.AiAgents))
-                return InvalidAgentIdRequest("AI Agents are not licensed for this organization. Upgrade to Enterprise to use this feature.");
         }
 
         var identity = new ClaimsIdentity(

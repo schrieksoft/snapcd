@@ -129,28 +129,6 @@ public class InheritedFromAboveTests(DashboardFixture dashboard) : DashboardTest
     });
 
     [Fact]
-    public Task The_supplied_badge_of_a_mission_from_above_follows_the_supply_of_the_namespace_it_is_set_on() => OnTree(async tree =>
-    {
-        var chain = await Data.AddNamespaceChain(4);
-        var agent = await Data.AddAgent();
-        await Data.AddMission(chain[1], agent);
-        await Data.AddMission(chain[2], agent);
-        await Data.SupplyAgent(agent, chain[2], inheritedByDescendants: true);
-        var module = await Data.AddModule(chain[3]);
-
-        await tree.OpenModule(chain[3], module);
-        await tree.OpenSection("missions");
-        await tree.TabNamed(Tab).ClickAsync();
-
-        await Expect(tree.InheritedGroups).ToHaveCountAsync(2);
-        await Expect(tree.InheritedGroups.Nth(0)).ToHaveAttributeAsync("data-namespace", chain[2].Number.ToString());
-        var badges = tree.Page.GetByTestId("agent-supply");
-        await Expect(badges).ToHaveCountAsync(2);
-        await Expect(badges.Nth(0)).ToHaveAttributeAsync("data-supplied", "true");
-        await Expect(badges.Nth(1)).ToHaveAttributeAsync("data-supplied", "false");
-    });
-
-    [Fact(Skip = "Stage 12m: the badge answers for the Namespace the mission is set on, and the dispatch asks about the Module.")]
     public Task The_supplied_badge_of_a_mission_from_above_says_whether_it_reaches_this_module() => OnTree(async tree =>
     {
         var chain = await Data.AddNamespaceChain(3);
@@ -164,6 +142,22 @@ public class InheritedFromAboveTests(DashboardFixture dashboard) : DashboardTest
         await tree.TabNamed(Tab).ClickAsync();
 
         await Expect(tree.Page.GetByTestId("agent-supply")).ToHaveAttributeAsync("data-supplied", "true");
+    });
+
+    [Fact]
+    public Task The_supplied_badge_of_a_mission_from_above_says_not_supplied_when_the_supply_stops_above_this_module() => OnTree(async tree =>
+    {
+        var chain = await Data.AddNamespaceChain(3);
+        var agent = await Data.AddAgent();
+        await Data.AddMission(chain[0], agent);
+        await Data.SupplyAgent(agent, chain[0], inheritedByDescendants: false);
+        var module = await Data.AddModule(chain[2]);
+
+        await tree.OpenModule(chain[2], module);
+        await tree.OpenSection("missions");
+        await tree.TabNamed(Tab).ClickAsync();
+
+        await Expect(tree.Page.GetByTestId("agent-supply")).ToHaveAttributeAsync("data-supplied", "false");
     });
 
     [Fact]

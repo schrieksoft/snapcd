@@ -117,8 +117,8 @@
                                           SidecarNameSelector="@(r => r.SidecarName)"
                                           AgentNameLookup="@LookupAgentName"
                                           OrganizationId="OrganizationId"
-                                          Scope="AgentSupplyBadge.SupplyScope.Namespace"
-                                          ScopeId="NamespaceId"/>
+                                          Scope="AgentSupplyBadge.SupplyScope.Module"
+                                          ScopeId="ModuleId"/>
                 </div>
             </MudTabPanel>
         }
@@ -140,8 +140,8 @@
                                           SidecarNameSelector="@(r => r.SidecarName)"
                                           AgentNameLookup="@LookupAgentName"
                                           OrganizationId="OrganizationId"
-                                          Scope="AgentSupplyBadge.SupplyScope.Namespace"
-                                          ScopeId="above.NamespaceId"/>
+                                          Scope="AgentSupplyBadge.SupplyScope.Module"
+                                          ScopeId="ModuleId"/>
                 </InheritedFromAbove>
             </MudTabPanel>
         }
@@ -162,7 +162,8 @@
                                           SidecarNameSelector="@(r => r.SidecarName)"
                                           AgentNameLookup="@LookupAgentName"
                                           OrganizationId="OrganizationId"
-                                          Scope="AgentSupplyBadge.SupplyScope.Organization"/>
+                                          Scope="AgentSupplyBadge.SupplyScope.Module"
+                                          ScopeId="ModuleId"/>
                 </div>
             </MudTabPanel>
         }

@@ -369,17 +369,9 @@ app.UseWhen(ctx => ctx.Request.Path.StartsWithSegments("/mcp"),
     {
         var orgClaim = ctx.User.FindFirst(SnapCd.Server.Core.Misc.Constants.ClaimTypeConstants.OrganizationClaimType)?.Value;
         var firstOrg = orgClaim?.Split(',').FirstOrDefault();
-        if (!Guid.TryParse(firstOrg, out var orgId))
+        if (!Guid.TryParse(firstOrg, out _))
         {
             ctx.Response.StatusCode = StatusCodes.Status401Unauthorized;
-            return;
-        }
-        var licenseInfoProvider = ctx.RequestServices.GetRequiredService<SnapCd.Server.Core.Licensing.Services.ILicenseInfoProvider>();
-        var info = await licenseInfoProvider.GetLicenseInfoAsync(orgId);
-        if (!info.Includes(SnapCd.Server.Core.Licensing.Models.Feature.AiAgents))
-        {
-            ctx.Response.StatusCode = StatusCodes.Status403Forbidden;
-            await ctx.Response.WriteAsync("AI Agents are not licensed for this organization. Upgrade to Enterprise to use the MCP server.");
             return;
         }
         await next();
