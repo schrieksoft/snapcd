@@ -56,7 +56,7 @@
                               Validation="@((string s) => NameValidator.Validate(s, "Namespace"))"/>
             </MudItem>
 
-            <MudItem md="8">
+            <MudItem xs="12" md="8">
                 <MudSelect Disabled="@(!_canSave)" T="StateManagementEngine?" Label="Default Engine" @bind-Value="Namespace.DefaultEngine"
                            Variant="Variant.Outlined">
                     <MudSelectItem T="StateManagementEngine?" Value="@((StateManagementEngine?)null)">Default (OpenTofu)</MudSelectItem>
@@ -87,7 +87,7 @@
                 OverrideOnApprovalTimeoutMinutesChanged="@(v => Namespace.OverrideOnApprovalTimeoutMinutes = v)"
                 Disabled="@(!_canSave)"/>
 
-            <MudItem md="8">
+            <MudItem xs="12" md="8">
                 <MudText Typo="Typo.body1">Default Clean Init Enabled</MudText>
                 <MudRadioGroup T="bool?" @bind-Value="Namespace.DefaultCleanInitEnabled">
                     <MudRadio Value="@((bool?)null)" Color="Color.Secondary">null</MudRadio>
@@ -98,7 +98,7 @@
             <NamespacePin @bind-Ordered="Namespace.OverrideOnCleanInitEnabled" TightenText="May only turn it on"
                           IsSet="@(Namespace.DefaultCleanInitEnabled is not null)" Disabled="@(!_canSave)"/>
 
-            <MudItem md="8">
+            <MudItem xs="12" md="8">
                 <MudText Typo="Typo.body1">Default Trigger Path Filter Enabled</MudText>
                 <MudRadioGroup T="bool?" @bind-Value="Namespace.DefaultTriggerPathFilterEnabled">
                     <MudRadio Value="@((bool?)null)" Color="Color.Secondary">null</MudRadio>
@@ -109,7 +109,7 @@
             <NamespacePin @bind-Ordered="Namespace.OverrideOnTriggerPathFilterEnabled" TightenText="May only turn it on"
                           IsSet="@(Namespace.DefaultTriggerPathFilterEnabled is not null)" Disabled="@(!_canSave)"/>
 
-            <MudItem md="8">
+            <MudItem xs="12" md="8">
                 <MudText Typo="Typo.body1">Default Drift Check Enabled</MudText>
                 <MudRadioGroup T="bool?" @bind-Value="Namespace.DefaultDriftCheckEnabled">
                     <MudRadio Value="@((bool?)null)" Color="Color.Secondary">null</MudRadio>
@@ -120,7 +120,7 @@
             <NamespacePin @bind-Ordered="Namespace.OverrideOnDriftCheckEnabled" TightenText="May only turn it on"
                           IsSet="@(Namespace.DefaultDriftCheckEnabled is not null)" Disabled="@(!_canSave)"/>
 
-            <MudItem md="8">
+            <MudItem xs="12" md="8">
                 <MudTextField Disabled="@(!_canSave)" T="int?" Label="Default Drift Check Interval Minutes"
                               @bind-Value="Namespace.DefaultDriftCheckIntervalMinutes"
                               Variant="Variant.Outlined"/>
@@ -128,7 +128,7 @@
             <NamespacePin @bind-Plain="Namespace.OverrideOnDriftCheckIntervalMinutes"
                           IsSet="@(Namespace.DefaultDriftCheckIntervalMinutes is not null)" Disabled="@(!_canSave)"/>
 
-            <MudItem md="8">
+            <MudItem xs="12" md="8">
                 <MudSelect Disabled="@(!_canSave)" T="OutputSetDownstreamRestriction?" Label="Default Withhold Outputs From Downstream"
                            @bind-Value="Namespace.DefaultOutputSetDownstreamRestriction"
                            Variant="Variant.Outlined">
@@ -140,7 +140,7 @@
             <NamespacePin @bind-Ordered="Namespace.OverrideOnOutputSetDownstreamRestriction" TightenText="May only withhold more"
                           IsSet="@(Namespace.DefaultOutputSetDownstreamRestriction is not null)" Disabled="@(!_canSave)"/>
 
-            <MudItem md="8">
+            <MudItem xs="12" md="8">
                 <MudSelect Disabled="@(!_canSave)" T="OutputSetDownstreamRestrictionExemption?" Label="Default Not Withheld From"
                            @bind-Value="Namespace.DefaultOutputSetDownstreamRestrictionExemption"
                            Variant="Variant.Outlined">

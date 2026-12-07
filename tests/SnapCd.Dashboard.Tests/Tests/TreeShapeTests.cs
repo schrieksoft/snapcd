@@ -40,6 +40,19 @@ public class TreeShapeTests(DashboardFixture dashboard) : DashboardTest(dashboar
     });
 
     [Fact]
+    public Task The_first_rows_listed_are_already_as_many_as_fit() => OnTree(async tree =>
+    {
+        await AddTopLevels(60);
+
+        await tree.Open();
+        await Expect(tree.TopLevelRows.First).ToBeVisibleAsync();
+        var first = await tree.TopLevelRows.CountAsync();
+
+        Assert.NotEqual(10, first);
+        Assert.Equal(first, await tree.SettledTopLevelRowCount());
+    });
+
+    [Fact]
     public Task A_page_turned_by_hand_stays_turned_when_the_window_changes_size() => OnTree(async tree =>
     {
         await AddTopLevels(60);
@@ -49,8 +62,6 @@ public class TreeShapeTests(DashboardFixture dashboard) : DashboardTest(dashboar
         await tree.TurnToPage(2);
         var rowsBefore = await tree.TopLevelRows.CountAsync();
         await tree.Page.SetViewportSizeAsync(1600, 700);
-        // The rows that fit are counted when the page next draws, not when the window changes.
-        await tree.Page.GetByTestId("tree-search-toggle").ClickAsync();
 
         await Expect(tree.TopLevelRows).Not.ToHaveCountAsync(rowsBefore);
         await Expect(tree.PageNumber(2)).ToHaveAttributeAsync("data-current", "true");

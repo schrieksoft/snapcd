@@ -185,7 +185,7 @@ public class NamespaceGraphTests(DashboardFixture dashboard) : DashboardTest(das
     });
 
     [Fact]
-    public Task With_fifty_modules_listed_the_graph_is_still_on_screen() => OnTree(async tree =>
+    public Task With_fifty_modules_listed_the_graph_and_the_buttons_are_still_on_screen() => OnTree(async tree =>
     {
         var ns = await Data.AddNamespace();
         for (var i = 0; i < 50; i++)
@@ -195,6 +195,8 @@ public class NamespaceGraphTests(DashboardFixture dashboard) : DashboardTest(das
         await tree.Page.GetByTestId("apply-all").ClickAsync();
 
         await Expect(tree.Page.GetByTestId("apply-run")).ToContainTextAsync("50 modules");
+        await Expect(tree.Page.GetByTestId("apply-run")).ToBeInViewportAsync(new() { Ratio = 1 });
+        await Expect(tree.Page.GetByTestId("apply-cancel")).ToBeInViewportAsync(new() { Ratio = 1 });
         await Expect(tree.Graph).ToBeInViewportAsync();
         var scrolls = await tree.Page.GetByTestId("apply-list").EvaluateAsync<bool>(
             "e => { for (let n = e; n; n = n.parentElement) { const s = getComputedStyle(n).overflowY; if ((s === 'auto' || s === 'scroll') && n.scrollHeight > n.clientHeight) return true; } return false; }");

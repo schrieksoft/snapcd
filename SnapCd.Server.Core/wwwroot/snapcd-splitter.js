@@ -103,3 +103,22 @@ export function attach(root) {
         }
     });
 }
+
+/** Tells the page when the window has stopped changing size. */
+export function watchResize(dotNetRef) {
+    let timer = null;
+
+    const onResize = () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => dotNetRef.invokeMethodAsync('OnWindowResized'), 150);
+    };
+
+    window.addEventListener('resize', onResize);
+
+    return {
+        dispose: () => {
+            clearTimeout(timer);
+            window.removeEventListener('resize', onResize);
+        }
+    };
+}

@@ -8,7 +8,7 @@
 @using SnapCd.Contracts
 @using SnapCd.Server.Core.UI.Dashboard.Components.Namespace
 
-<MudItem md="8">
+<MudItem xs="12" md="8">
     <MudTextField T="int?" Label="Default Approval Threshold (Apply)"
                   Value="@DefaultApplyApprovalThreshold"
                   ValueChanged="@DefaultApplyApprovalThresholdChanged"
@@ -17,7 +17,7 @@
 <NamespacePin Ordered="@OverrideOnApplyApprovalThreshold" OrderedChanged="@OverrideOnApplyApprovalThresholdChanged" TightenText="May only raise it"
               IsSet="@(DefaultApplyApprovalThreshold is not null)" Disabled="@Disabled"/>
 
-<MudItem md="8">
+<MudItem xs="12" md="8">
     <MudTextField T="int?" Label="Default Approval Threshold (Destroy)"
                   Value="@DefaultDestroyApprovalThreshold"
                   ValueChanged="@DefaultDestroyApprovalThresholdChanged"
@@ -26,7 +26,7 @@
 <NamespacePin Ordered="@OverrideOnDestroyApprovalThreshold" OrderedChanged="@OverrideOnDestroyApprovalThresholdChanged" TightenText="May only raise it"
               IsSet="@(DefaultDestroyApprovalThreshold is not null)" Disabled="@Disabled"/>
 
-<MudItem md="8">
+<MudItem xs="12" md="8">
     <MudTextField T="int?" Label="Default Approval Threshold (State Migration)"
                   Value="@DefaultStateMigrationApprovalThreshold"
                   ValueChanged="@DefaultStateMigrationApprovalThresholdChanged"
@@ -35,7 +35,7 @@
 <NamespacePin Ordered="@OverrideOnStateMigrationApprovalThreshold" OrderedChanged="@OverrideOnStateMigrationApprovalThresholdChanged" TightenText="May only raise it"
               IsSet="@(DefaultStateMigrationApprovalThreshold is not null)" Disabled="@Disabled"/>
 
-<MudItem md="8">
+<MudItem xs="12" md="8">
     <MudTextField T="int?" Label="Default Approval Timeout Minutes"
                   Value="@DefaultApprovalTimeoutMinutes"
                   ValueChanged="@DefaultApprovalTimeoutMinutesChanged"

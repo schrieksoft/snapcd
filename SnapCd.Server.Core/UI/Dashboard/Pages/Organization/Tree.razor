@@ -275,7 +275,8 @@
     // subscriber set while it is enumerating them, so the URL is written after the render.
     private bool _urlPending;
 
-    private int _pageSize = 10;
+    // Nothing is listed until the rows that fit have been counted.
+    private int _pageSize;
 
     private bool _treeCollapsed;
 
@@ -362,6 +363,11 @@
 
     private ElementReference _splitLayout;
     private IJSObjectReference? _splitterModule;
+    private IJSObjectReference? _resizeWatch;
+    private DotNetObjectReference<Tree>? _self;
+
+    [JSInvokable]
+    public Task OnWindowResized() => MeasurePageSize();
 
     // A row is 30px and the heading above the list takes its own space, so how many rows
     // fit is a property of the column's height rather than a number worth fixing in advance.
@@ -398,23 +404,28 @@
             UpdateUrl();
         }
 
-        // Not only on the first render: arriving with a selection applies that selection on a
-        // later pass, and the rows are only worth measuring against once they are in place.
+        // Not only on the first render: the pager takes room once there is more than one page.
         await MeasurePageSize();
     }
 
     public async ValueTask DisposeAsync()
     {
-        if (_splitterModule == null) return;
-
         try
         {
-            await _splitterModule.DisposeAsync();
+            if (_resizeWatch != null)
+            {
+                await _resizeWatch.InvokeVoidAsync("dispose");
+                await _resizeWatch.DisposeAsync();
+            }
+
+            if (_splitterModule != null) await _splitterModule.DisposeAsync();
         }
-        catch (JSDisconnectedException)
+        catch (Exception e) when (e is JSDisconnectedException or OperationCanceledException)
         {
             // The circuit is already gone, so the module went with it.
         }
+
+        _self?.Dispose();
     }
 
     private async Task AttachSplitter()
@@ -424,6 +435,8 @@
             _splitterModule ??= await JS.InvokeAsync<IJSObjectReference>(
                 "import", "./_content/SnapCd.Server.Core/snapcd-splitter.js");
             await _splitterModule.InvokeVoidAsync("attach", _splitLayout);
+            _self ??= DotNetObjectReference.Create(this);
+            _resizeWatch ??= await _splitterModule.InvokeAsync<IJSObjectReference>("watchResize", _self);
         }
         catch (JSException)
         {
@@ -431,10 +444,7 @@
         }
     }
 
-    /// <summary>
-    /// How many rows the column has room for. Measured once: a resize changes the answer,
-    /// but the scroll area absorbs that without a reload.
-    /// </summary>
+    /// <summary>How many rows the column has room for, counted after each render and when the window changes size.</summary>
     private async Task MeasurePageSize()
     {
         double available;

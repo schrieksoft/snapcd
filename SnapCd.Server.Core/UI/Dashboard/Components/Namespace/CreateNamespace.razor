@@ -35,7 +35,7 @@
                               Validation="@((string s) => NameValidator.Validate(s, "Namespace"))"/>
             </MudItem>
 
-            <MudItem md="8">
+            <MudItem xs="12" md="8">
                 <MudSelect Disabled="@(!_canCreate)" T="StateManagementEngine?" Label="Default Engine" @bind-Value="NewNamespace.DefaultEngine"
                            Variant="Variant.Outlined">
                     <MudSelectItem T="StateManagementEngine?" Value="@((StateManagementEngine?)null)">Default (OpenTofu)</MudSelectItem>
@@ -66,7 +66,7 @@
                 OverrideOnApprovalTimeoutMinutesChanged="@(v => NewNamespace.OverrideOnApprovalTimeoutMinutes = v)"
                 Disabled="@(!_canCreate)"/>
 
-            <MudItem md="8">
+            <MudItem xs="12" md="8">
                 <MudText Typo="Typo.body1">Default Clean Init Enabled</MudText>
                 <MudRadioGroup T="bool?" @bind-Value="NewNamespace.DefaultCleanInitEnabled">
                     <MudRadio Value="@((bool?)null)" Color="Color.Secondary">null</MudRadio>
@@ -77,7 +77,7 @@
             <NamespacePin @bind-Ordered="NewNamespace.OverrideOnCleanInitEnabled" TightenText="May only turn it on"
                           IsSet="@(NewNamespace.DefaultCleanInitEnabled is not null)" Disabled="@(!_canCreate)"/>
 
-            <MudItem md="8">
+            <MudItem xs="12" md="8">
                 <MudText Typo="Typo.body1">Default Trigger Path Filter Enabled</MudText>
                 <MudRadioGroup T="bool?" @bind-Value="NewNamespace.DefaultTriggerPathFilterEnabled">
                     <MudRadio Value="@((bool?)null)" Color="Color.Secondary">null</MudRadio>
@@ -88,7 +88,7 @@
             <NamespacePin @bind-Ordered="NewNamespace.OverrideOnTriggerPathFilterEnabled" TightenText="May only turn it on"
                           IsSet="@(NewNamespace.DefaultTriggerPathFilterEnabled is not null)" Disabled="@(!_canCreate)"/>
 
-            <MudItem md="8">
+            <MudItem xs="12" md="8">
                 <MudText Typo="Typo.body1">Default Drift Check Enabled</MudText>
                 <MudRadioGroup T="bool?" @bind-Value="NewNamespace.DefaultDriftCheckEnabled">
                     <MudRadio Value="@((bool?)null)" Color="Color.Secondary">null</MudRadio>
@@ -99,7 +99,7 @@
             <NamespacePin @bind-Ordered="NewNamespace.OverrideOnDriftCheckEnabled" TightenText="May only turn it on"
                           IsSet="@(NewNamespace.DefaultDriftCheckEnabled is not null)" Disabled="@(!_canCreate)"/>
 
-            <MudItem md="8">
+            <MudItem xs="12" md="8">
                 <MudTextField Disabled="@(!_canCreate)" T="int?" Label="Default Drift Check Interval Minutes"
                               @bind-Value="NewNamespace.DefaultDriftCheckIntervalMinutes"
                               Variant="Variant.Outlined"/>
@@ -107,7 +107,7 @@
             <NamespacePin @bind-Plain="NewNamespace.OverrideOnDriftCheckIntervalMinutes"
                           IsSet="@(NewNamespace.DefaultDriftCheckIntervalMinutes is not null)" Disabled="@(!_canCreate)"/>
 
-            <MudItem md="8">
+            <MudItem xs="12" md="8">
                 <MudSelect Disabled="@(!_canCreate)" T="OutputSetDownstreamRestriction?" Label="Default Withhold Outputs From Downstream"
                            @bind-Value="NewNamespace.DefaultOutputSetDownstreamRestriction"
                            Variant="Variant.Outlined">
@@ -119,7 +119,7 @@
             <NamespacePin @bind-Ordered="NewNamespace.OverrideOnOutputSetDownstreamRestriction" TightenText="May only withhold more"
                           IsSet="@(NewNamespace.DefaultOutputSetDownstreamRestriction is not null)" Disabled="@(!_canCreate)"/>
 
-            <MudItem md="8">
+            <MudItem xs="12" md="8">
                 <MudSelect Disabled="@(!_canCreate)" T="OutputSetDownstreamRestrictionExemption?" Label="Default Not Withheld From"
                            @bind-Value="NewNamespace.DefaultOutputSetDownstreamRestrictionExemption"
                            Variant="Variant.Outlined">

@@ -499,6 +499,15 @@ body.dark-mode .scalar-card {
   margin-bottom: 8px;
 }
 
+/* The buttons stay in view while a long list of Modules scrolls above them. */
+.apply-destroy-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  padding: 8px 0;
+  background: var(--mud-palette-background);
+}
+
 /* The graph is as wide and as tall as it needs to be, and scrolls both ways inside the panel. */
 .dag-scroll {
   flex: 1 1 0;

@@ -8,7 +8,7 @@
 @using SnapCd.Contracts
 
 @* What Namespaces and Modules below may do with the default beside this. No middle choice without TightenText. *@
-<MudItem md="4">
+<MudItem xs="12" md="4">
     <MudSelect T="string" Label="Below this Namespace" Value="@Shown" ValueChanged="Changed"
                Disabled="@(Disabled || !IsSet)" Variant="Variant.Outlined">
         <MudSelectItem T="string" Value="@Allowed">May set their own</MudSelectItem>

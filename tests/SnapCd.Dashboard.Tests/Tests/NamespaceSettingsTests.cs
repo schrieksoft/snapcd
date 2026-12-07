@@ -141,4 +141,22 @@ public class NamespaceSettingsTests(DashboardFixture dashboard) : DashboardTest(
         Assert.True(pin.X > theDefault.X + theDefault.Width - 4, "The dropdown is not to the right of its default.");
         Assert.True(theDefault.Width > pin.Width, $"The default is {theDefault.Width} wide and its dropdown {pin.Width}.");
     });
+
+    [Theory]
+    [InlineData(900)]
+    [InlineData(800)]
+    [InlineData(600)]
+    public Task On_a_narrow_window_the_dropdown_drops_below_its_default(int width) => OnTree(async tree =>
+    {
+        var ns = await Data.AddNamespace();
+
+        await tree.Page.SetViewportSizeAsync(width, 1000);
+        await tree.OpenNamespace(ns);
+        await tree.OpenSection("edit");
+        var theDefault = await tree.SelectLabelled(Withhold).BoundingBoxAsync();
+        var pin = await tree.PinBeside(Withhold).BoundingBoxAsync();
+
+        Assert.True(pin!.Y >= theDefault!.Y + theDefault.Height - 4, $"The default ends at {theDefault.Y + theDefault.Height} and its dropdown starts at {pin.Y}.");
+        Assert.True(theDefault.Width > 200, $"The default is {theDefault.Width} wide.");
+    }, $"{nameof(On_a_narrow_window_the_dropdown_drops_below_its_default)}_{width}");
 }

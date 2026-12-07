@@ -125,32 +125,34 @@
 
         <MudDivider Class="my-4"/>
 
-        <MudStack Row>
-            <MudTooltip Text="@(_runnableApplyCount > 0 ? null : "You do not have permission to run jobs on any of these modules.")" Disabled="@(_runnableApplyCount > 0)">
-                <MudButton Variant="Variant.Filled"
-                           Color="Color.Secondary"
-                           Size="Size.Small"
-                           OnClick="ExecuteApply" data-testid="apply-run"
-                           Disabled="@(_isApplying || _runnableApplyCount == 0)">
-                    @if (_isApplying)
-                    {
-                        @:Applying...
-                    }
-                    else
-                    {
-                        @:Apply All (@_runnableApplyCount modules)
-                    }
-                </MudButton>
-            </MudTooltip>
+        <div class="apply-destroy-actions">
+            <MudStack Row>
+                <MudTooltip Text="@(_runnableApplyCount > 0 ? null : "You do not have permission to run jobs on any of these modules.")" Disabled="@(_runnableApplyCount > 0)">
+                    <MudButton Variant="Variant.Filled"
+                               Color="Color.Secondary"
+                               Size="Size.Small"
+                               OnClick="ExecuteApply" data-testid="apply-run"
+                               Disabled="@(_isApplying || _runnableApplyCount == 0)">
+                        @if (_isApplying)
+                        {
+                            @:Applying...
+                        }
+                        else
+                        {
+                            @:Apply All (@_runnableApplyCount modules)
+                        }
+                    </MudButton>
+                </MudTooltip>
 
-            <MudTooltip Text="The apply is already under way and cannot be called off here." Disabled="@(!_isApplying)">
-                <MudButton Variant="Variant.Filled" Color="Color.Secondary" Size="Size.Small"
-                           OnClick="CancelApply" data-testid="apply-cancel"
-                           Disabled="@_isApplying">
-                    Cancel
-                </MudButton>
-            </MudTooltip>
-        </MudStack>
+                <MudTooltip Text="The apply is already under way and cannot be called off here." Disabled="@(!_isApplying)">
+                    <MudButton Variant="Variant.Filled" Color="Color.Secondary" Size="Size.Small"
+                               OnClick="CancelApply" data-testid="apply-cancel"
+                               Disabled="@_isApplying">
+                        Cancel
+                    </MudButton>
+                </MudTooltip>
+            </MudStack>
+        </div>
     }
 
     @if (_showDestroyComponent)
@@ -263,32 +265,34 @@
             </MudAlert>
         }
 
-        <MudStack Row>
-            <MudTooltip Text="@(_runnableDestroyCount > 0 ? null : "You do not have permission to run jobs on any of these modules.")" Disabled="@(_runnableDestroyCount > 0)">
-                <MudButton Variant="Variant.Filled"
-                           Color="Color.Secondary"
-                           Size="Size.Small"
-                           OnClick="ExecuteDestroy" data-testid="destroy-run"
-                           Disabled="@(_isDestroying || _runnableDestroyCount == 0)">
-                    @if (_isDestroying)
-                    {
-                        @:Destroying...
-                    }
-                    else
-                    {
-                        @:Destroy All (@_runnableDestroyCount modules)
-                    }
-                </MudButton>
-            </MudTooltip>
+        <div class="apply-destroy-actions">
+            <MudStack Row>
+                <MudTooltip Text="@(_runnableDestroyCount > 0 ? null : "You do not have permission to run jobs on any of these modules.")" Disabled="@(_runnableDestroyCount > 0)">
+                    <MudButton Variant="Variant.Filled"
+                               Color="Color.Secondary"
+                               Size="Size.Small"
+                               OnClick="ExecuteDestroy" data-testid="destroy-run"
+                               Disabled="@(_isDestroying || _runnableDestroyCount == 0)">
+                        @if (_isDestroying)
+                        {
+                            @:Destroying...
+                        }
+                        else
+                        {
+                            @:Destroy All (@_runnableDestroyCount modules)
+                        }
+                    </MudButton>
+                </MudTooltip>
 
-            <MudTooltip Text="The destroy is already under way and cannot be called off here." Disabled="@(!_isDestroying)">
-                <MudButton Variant="Variant.Filled" Color="Color.Secondary" Size="Size.Small"
-                           OnClick="CancelDestroy" data-testid="destroy-cancel"
-                           Disabled="@_isDestroying">
-                    Cancel
-                </MudButton>
-            </MudTooltip>
-        </MudStack>
+                <MudTooltip Text="The destroy is already under way and cannot be called off here." Disabled="@(!_isDestroying)">
+                    <MudButton Variant="Variant.Filled" Color="Color.Secondary" Size="Size.Small"
+                               OnClick="CancelDestroy" data-testid="destroy-cancel"
+                               Disabled="@_isDestroying">
+                        Cancel
+                    </MudButton>
+                </MudTooltip>
+            </MudStack>
+        </div>
     }
 </div>
 

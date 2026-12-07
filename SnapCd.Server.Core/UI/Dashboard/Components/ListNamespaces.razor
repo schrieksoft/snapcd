@@ -9,7 +9,18 @@
 @using SnapCd.Server.Core.Repositories.Organizations.Secured
 @using SnapCd.Server.Core.Views.Metadata
 
-@if (_namespaces == null)
+@if (_namespaces == null && AwaitingPageSize)
+{
+    @* The same parts as the loaded list, so the room left for rows can be measured before any are fetched.
+       Hidden, because a click here would land on a button that is about to be replaced. *@
+    <div class="list-heading-row" style="visibility: hidden;">
+        <div class="list-heading">Namespaces</div>
+        @HeadingActions
+    </div>
+    <div class="tree-list tree-scroll" data-testid="tree-measuring"></div>
+    <div class="tree-pager"></div>
+}
+else if (_namespaces == null)
 {
     <MudProgressCircular Indeterminate="true" Color="Color.Primary"/>
 }
@@ -158,6 +169,8 @@ else
 
     private bool IsTop => ParentNamespaceId is null;
 
+    private bool AwaitingPageSize => IsTop && PageSize <= 0;
+
     private string CreateTestIdSuffix => ParentNumber?.ToString() ?? "top";
 
     private Task RequestCreate() => OnCreateRequested.InvokeAsync(
@@ -281,6 +294,8 @@ else
 
     public async Task LoadNamespaces(bool resetPage = true, bool keepOpen = false)
     {
+        if (AwaitingPageSize) return;
+
         using var namespaceRepository = NamespaceRepoFactory.Create();
         using var moduleRepository = ModuleRepoFactory.Create();
 
