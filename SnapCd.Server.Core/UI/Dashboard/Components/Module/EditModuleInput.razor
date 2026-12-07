@@ -8,6 +8,7 @@
 
 @typeparam TEntity where TEntity : SnapCd.Server.Core.Entities.Definition.Base.ModuleInput, new()
     @typeparam TSecuredRepositoryFactory where TSecuredRepositoryFactory : IEntitySecuredRepositoryFactory<TEntity>
+@using SnapCd.Server.Core.Views
 @using System.Text.Json
 @using Microsoft.EntityFrameworkCore
 @using SnapCd.Contracts
@@ -101,7 +102,7 @@
                         <MudText Color="Color.Secondary" Typo="Typo.caption">
                             @if (moduleContext != null)
                             {
-                                @($"{moduleContext.Namespace.Name} / {_rootNames.GetValueOrDefault(moduleContext.NamespaceId)}")
+                                @($"{ModuleAddress.Label(moduleContext.Namespace.Name, moduleContext.Namespace.Number)} / {_rootNames.GetValueOrDefault(moduleContext.NamespaceId)}")
                             }
                         </MudText>
                     </ItemTemplate>
@@ -135,7 +136,7 @@
                         <MudText>@moduleContext?.Name</MudText>
                         @if (moduleContext != null)
                         {
-                            var mudTextInput = $"{moduleContext.Namespace.Name} / {_rootNames.GetValueOrDefault(moduleContext.NamespaceId)}";
+                            var mudTextInput = $"{ModuleAddress.Label(moduleContext.Namespace.Name, moduleContext.Namespace.Number)} / {_rootNames.GetValueOrDefault(moduleContext.NamespaceId)}";
                             <MudText Color="Color.Secondary" Typo="Typo.caption">
                                 @mudTextInput
                             </MudText>

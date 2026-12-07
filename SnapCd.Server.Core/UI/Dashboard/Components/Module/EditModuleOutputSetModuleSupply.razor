@@ -134,7 +134,9 @@
                     .Select(x => new ModuleDisplay
                     {
                         Id = x.Id,
-                        DisplayName = x.Namespace.Name + " / " + x.Name
+                        Name = x.Name,
+                        NamespaceName = x.Namespace.Name,
+                        NamespaceNumber = x.Namespace.Number
                     })
             );
         }
@@ -188,6 +190,9 @@
     private class ModuleDisplay
     {
         public Guid Id { get; set; }
-        public string DisplayName { get; set; } = null!;
+        public string Name { get; set; } = null!;
+        public string NamespaceName { get; set; } = null!;
+        public int NamespaceNumber { get; set; }
+        public string DisplayName => ModuleAddress.Label(NamespaceName, NamespaceNumber, Name);
     }
 }

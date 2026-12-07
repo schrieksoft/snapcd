@@ -42,7 +42,7 @@
                                      Required="@(!NamespaceId.HasValue)"
                                      RequiredError="Namespace is required"
                                      SearchFunc="@SearchNamespaces"
-                                     ToStringFunc="@(m => m?.Name ?? string.Empty)"
+                                     ToStringFunc="@(m => m?.QualifiedName ?? string.Empty)"
                                      AdornmentIcon="@SnapCdIcons.Search"
                                      Variant="Variant.Outlined">
                     </MudAutocomplete>

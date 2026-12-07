@@ -19,6 +19,7 @@
 
 @inject HttpContextPrincipalProvider HttpContextPrincipalProvider
 @inject NamespaceSecuredRepositoryFactory NamespaceRepoFactory
+@inject NavigationManager NavigationManager
 
 @* What the tree has selected, as its dependencies or its settings. Keyed on the selection by the
    caller, so changing selection rebuilds this rather than reusing a panel holding the last one. *@
@@ -99,8 +100,11 @@ else
         <div class="panel-scroll">
             @if (_namespace != null)
             {
-                <ConfigureNamespace Namespace="_namespace"
+                <ConfigureNamespace @key="_sectionFromAddress"
+                                    Namespace="_namespace"
                                     PrincipalProvider="_principalProvider"
+                                    InitialSection="@_sectionFromAddress"
+                                    OnSectionChanged="HandleSectionChanged"
                                     OnNamespaceDeleted="OnChanged"
                                     OnNamespaceSaved="HandleNamespaceSaved"/>
             }
@@ -127,6 +131,14 @@ else
     [Parameter] public EventCallback OnCreateCancelled { get; set; }
 
     [CascadingParameter] public Guid OrganizationId { get; set; }
+
+    /// <summary>The tab of a Namespace's panel that the address asks for.</summary>
+    [SupplyParameterFromQuery] public string? Action { get; set; }
+
+    /// <summary>The section of the Configuration tab that the address asks for.</summary>
+    [SupplyParameterFromQuery] public string? Section { get; set; }
+
+    private const string ConfigureAction = "configure";
 
     private enum PanelType
     {
@@ -176,7 +188,11 @@ else
 
         // Blazor calls this after every event the panels raise, a tab click included. Reloading
         // then would refetch on each click and reset the permission the tab list is built from.
-        if (Selection == _loadedFor) return;
+        if (Selection == _loadedFor)
+        {
+            ApplyAddress();
+            return;
+        }
 
         _loadedFor = Selection;
         _namespace = null;
@@ -213,9 +229,50 @@ else
             _loading = false;
         }
 
+        ApplyAddress();
+    }
+
+    private (string? Action, string? Section) _address;
+    private string? _sectionFromAddress;
+
+    /// <summary>Opens the tab and the section the address names, once for each address that arrives.</summary>
+    private void ApplyAddress()
+    {
+        if (Selection is { ModuleName: null } && _address != (Action, Section))
+        {
+            _address = (Action, Section);
+            _showing = string.Equals(Action, ConfigureAction, StringComparison.OrdinalIgnoreCase)
+                ? PanelType.Configure
+                : PanelType.Dependencies;
+            _sectionFromAddress = _showing == PanelType.Configure ? Section : null;
+        }
+
         // A tab the principal cannot see must not stay open across a change of selection.
         if (_showing == PanelType.Configure && !_canReadForConfiguration)
             _showing = PanelType.Dependencies;
+    }
+
+    private void HandleSectionChanged(string? section) => WriteAddress(ConfigureAction, section);
+
+    /// <summary>Puts the open tab and section in the address, so a copied link reopens them.</summary>
+    private void WriteAddress(string? action, string? section)
+    {
+        if (Selection is not { ModuleName: null } selection) return;
+
+        _address = (action, section);
+
+        var kept = System.Web.HttpUtility.ParseQueryString(new Uri(NavigationManager.Uri).Query);
+        kept.Remove("namespace");
+        kept.Remove("module");
+        kept.Remove("action");
+        kept.Remove("section");
+
+        var link = HierarchyRoute.ForNamespace(selection.NamespaceNumber);
+        if (kept.Count > 0) link += $"&{kept}";
+        if (action != null) link += $"&action={action}";
+        if (section != null) link += $"&section={Uri.EscapeDataString(section)}";
+
+        NavigationManager.NavigateTo(link, forceLoad: false, replace: true);
     }
 
     private async Task HandleNamespaceSaved()
@@ -232,6 +289,10 @@ else
 
     private void HandleTabChanged(string key)
     {
-        if (Enum.TryParse<PanelType>(key, out var parsed)) _showing = parsed;
+        if (!Enum.TryParse<PanelType>(key, out var parsed)) return;
+
+        _showing = parsed;
+        _sectionFromAddress = null;
+        WriteAddress(parsed == PanelType.Configure ? ConfigureAction : null, null);
     }
 }

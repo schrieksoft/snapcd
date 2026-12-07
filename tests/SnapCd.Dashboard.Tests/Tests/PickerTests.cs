@@ -42,7 +42,7 @@ public class PickerTests(DashboardFixture dashboard) : DashboardTest(dashboard)
         Assert.True(await db.DependsOnModules.AnyAsync(d => d.ModuleId == source.Id && d.DependsOnModuleId == target.Id));
     });
 
-    [Fact(Skip = "The dependency picker names a Module as namespace.module with its id below, not as namespace #number / module.")]
+    [Fact]
     public Task The_dependency_picker_names_a_module_by_namespace_name_number_and_module_name() => OnTree(async tree =>
     {
         var (one, target, two, source) = await AddTwoModulesInOneTree();
@@ -55,6 +55,21 @@ public class PickerTests(DashboardFixture dashboard) : DashboardTest(dashboard)
         await part.GetByLabel("Depends On Module").FillAsync(target.Name);
 
         await Expect(tree.OpenOptions).ToContainTextAsync($"{one.Name} #{one.Number} / {target.Name}");
+    });
+
+    [Fact]
+    public Task The_picker_of_a_namespace_to_supply_to_names_it_with_its_number() => OnTree(async tree =>
+    {
+        var (one, _, two, source) = await AddTwoModulesInOneTree();
+
+        await tree.OpenModule(two, source);
+        await tree.OpenSection("edit");
+        var part = tree.FormPart("Single Outputs Supplied To");
+        await part.Locator("> .mud-expand-panel-header").ClickAsync();
+        await part.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Add New" }).First.ClickAsync();
+        await part.GetByLabel("Supply To Namespace").FillAsync(one.Name);
+
+        await Expect(tree.OpenOptions).ToContainTextAsync($"{one.Name} #{one.Number}");
     });
 
     private async Task<(Namespace One, Module Target, Namespace Two, Module Source)> AddTwoModulesInOneTree()

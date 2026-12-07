@@ -138,7 +138,8 @@
         public Guid Id { get; set; }
         public string Name { get; set; } = string.Empty;
         public string NamespaceName { get; set; } = string.Empty;
-        public string DisplayName => $"{NamespaceName}.{Name}";
+        public int NamespaceNumber { get; set; }
+        public string DisplayName => ModuleAddress.Label(NamespaceName, NamespaceNumber, Name);
     }
 
     protected override async Task OnInitializedAsync()
@@ -176,7 +177,8 @@
             {
                 Id = m.Id,
                 Name = m.Name,
-                NamespaceName = m.Namespace.Name
+                NamespaceName = m.Namespace.Name,
+                NamespaceNumber = m.Namespace.Number
             })
         );
 
@@ -217,7 +219,8 @@
                     {
                         Id = m.Id,
                         Name = m.Name,
-                        NamespaceName = m.Namespace.Name
+                        NamespaceName = m.Namespace.Name,
+                        NamespaceNumber = m.Namespace.Number
                     })
             );
         }

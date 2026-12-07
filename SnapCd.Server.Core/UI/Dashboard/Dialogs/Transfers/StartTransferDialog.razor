@@ -5,6 +5,7 @@
    system for the purpose of producing a derivative work or reimplementation that is not otherwise permitted by the
    Snap CD Source-Available License (including any Competing Product as defined therein). Contact info@snapcd.io
    for terms covering either use. *@
+@using SnapCd.Server.Core.Views
 @using SnapCd.Server.Core.Entities.Definition
 
 <MudDialog>
@@ -18,7 +19,7 @@
                          @bind-Value="_counterparty"
                          Label="Counterparty module"
                          SearchFunc="@Search"
-                         ToStringFunc="@(m => m?.Name ?? string.Empty)"
+                         ToStringFunc="@(m => m is null ? string.Empty : ModuleAddress.Label(m.Namespace.Name, m.Namespace.Number, m.Name))"
                          ResetValueOnEmptyText="true"
                          CoerceText="true"
                          Required="true"
@@ -26,7 +27,7 @@
                          Class="mb-2"
                          AdornmentIcon="@SnapCdIcons.Search">
             <ItemTemplate Context="module">
-                <MudText>@module?.Name</MudText>
+                <MudText>@(module is null ? string.Empty : ModuleAddress.Label(module.Namespace.Name, module.Namespace.Number, module.Name))</MudText>
                 <MudText Color="Color.Secondary" Typo="Typo.caption">@module?.SourceSubdirectory</MudText>
             </ItemTemplate>
             <NoItemsTemplate>
@@ -72,6 +73,7 @@
         Task.FromResult(Candidates
             .Where(m => string.IsNullOrWhiteSpace(searchText)
                         || m.Name.Contains(searchText, StringComparison.OrdinalIgnoreCase)
+                        || m.Namespace.Name.Contains(searchText, StringComparison.OrdinalIgnoreCase)
                         || m.SourceSubdirectory.Contains(searchText, StringComparison.OrdinalIgnoreCase))
             .Cast<Module?>());
 

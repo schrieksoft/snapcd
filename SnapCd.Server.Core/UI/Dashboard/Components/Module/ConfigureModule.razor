@@ -6,6 +6,7 @@
    Snap CD Source-Available License (including any Competing Product as defined therein). Contact info@snapcd.io
    for terms covering either use. *@
 
+@using SnapCd.Server.Core.Views
 @using Microsoft.EntityFrameworkCore
 @using SnapCd.Server.Core.Entities.Definition
 @using SnapCd.Server.Core.Repositories.Organizations.Secured
@@ -348,7 +349,7 @@
                     id: input.ModuleId,
                     organizationId: OrganizationId
                 );
-                _externalDependencies.Add($"ModuleParamFromOutput on {referencingModule.Namespace.Name}.{referencingModule.Name}");
+                _externalDependencies.Add($"ModuleParamFromOutput on {ModuleAddress.Label(referencingModule.Namespace.Name, referencingModule.Namespace.Number, referencingModule.Name)}");
             }
 
             foreach (var input in referencingEnvVarOutputs)
@@ -358,7 +359,7 @@
                     id: input.ModuleId,
                     organizationId: OrganizationId
                 );
-                _externalDependencies.Add($"ModuleEnvVarFromOutput on {referencingModule.Namespace.Name}.{referencingModule.Name}");
+                _externalDependencies.Add($"ModuleEnvVarFromOutput on {ModuleAddress.Label(referencingModule.Namespace.Name, referencingModule.Namespace.Number, referencingModule.Name)}");
             }
 
             foreach (var set in referencingParamSets)
@@ -368,7 +369,7 @@
                     id: set.ModuleId,
                     organizationId: OrganizationId
                 );
-                _externalDependencies.Add($"ModuleParamFromOutputSet on {referencingModule.Namespace.Name}.{referencingModule.Name}");
+                _externalDependencies.Add($"ModuleParamFromOutputSet on {ModuleAddress.Label(referencingModule.Namespace.Name, referencingModule.Namespace.Number, referencingModule.Name)}");
             }
 
             foreach (var dep in referencingDependencies)
@@ -378,7 +379,7 @@
                     id: dep.ModuleId,
                     organizationId: OrganizationId
                 );
-                _externalDependencies.Add($"DependsOnModule on {referencingModule.Namespace.Name}.{referencingModule.Name}");
+                _externalDependencies.Add($"DependsOnModule on {ModuleAddress.Label(referencingModule.Namespace.Name, referencingModule.Namespace.Number, referencingModule.Name)}");
             }
 
             _internalDependencies.Add("Associated module inputs and configurations");

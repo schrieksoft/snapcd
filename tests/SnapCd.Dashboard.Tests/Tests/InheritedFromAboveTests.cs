@@ -7,6 +7,7 @@
 // for terms covering either use.
 
 using System.Text.RegularExpressions;
+using Microsoft.Playwright;
 using SnapCd.Dashboard.Tests.Infrastructure;
 using static Microsoft.Playwright.Assertions;
 
@@ -55,7 +56,7 @@ public class InheritedFromAboveTests(DashboardFixture dashboard) : DashboardTest
         await Expect(tree.NamespaceRow(chain[1])).ToHaveAttributeAsync("data-selected", "true");
     });
 
-    [Fact(Skip = "A Namespace's panel does not read action and section from the address, so the link lands on the Dependencies tab.")]
+    [Fact]
     public Task The_link_of_a_group_opens_the_secrets_of_that_namespace_and_not_of_the_top_one() => OnTree(async tree =>
     {
         var chain = await Data.AddNamespaceChain(3);
@@ -71,6 +72,40 @@ public class InheritedFromAboveTests(DashboardFixture dashboard) : DashboardTest
         await Expect(tree.Page).ToHaveURLAsync(new Regex($@"[?&]namespace={chain[1].Number}&action=configure&section=secrets"));
         await Expect(tree.PanelTitle).ToContainTextAsync($"{chain[1].Name} #{chain[1].Number}");
         await Expect(tree.Page.GetByTestId("section-secrets").GetByText("middle-secret")).ToBeVisibleAsync();
+    });
+
+    [Fact]
+    public Task The_link_from_a_modules_missions_opens_the_missions_of_its_namespace() => OnTree(async tree =>
+    {
+        var ns = await Data.AddNamespace();
+        await Data.AddMission(ns);
+        var module = await Data.AddModule(ns);
+
+        await tree.OpenModule(ns, module);
+        await tree.OpenSection("missions");
+        await tree.TabNamed("Inherited from Namespace").ClickAsync();
+        await tree.Page.GetByTestId("section-missions").GetByRole(AriaRole.Link, new() { Name = "here" }).ClickAsync();
+
+        await Expect(tree.Page).ToHaveURLAsync(new Regex($@"[?&]namespace={ns.Number}&action=configure&section=missions"));
+        await Expect(tree.PanelTitle).ToContainTextAsync($"{ns.Name} #{ns.Number}");
+        await Expect(tree.Page.GetByTestId("section-missions").GetByText("Agent:")).ToBeVisibleAsync();
+    });
+
+    [Fact]
+    public Task An_open_section_of_a_namespace_is_in_the_address_and_opens_again_from_it() => OnTree(async tree =>
+    {
+        var ns = await Data.AddNamespace();
+        await Data.AddSecret(ns, "kept-secret");
+
+        await tree.OpenNamespace(ns);
+        await tree.OpenSection("secrets");
+        await Expect(tree.Page).ToHaveURLAsync(new Regex($@"[?&]namespace={ns.Number}&action=configure&section=secrets"));
+
+        await tree.Page.ReloadAsync();
+        await Expect(tree.Page.GetByTestId("section-secrets").GetByText("kept-secret")).ToBeVisibleAsync();
+
+        await tree.Tab("Dependencies").ClickAsync();
+        await Expect(tree.Page).Not.ToHaveURLAsync(new Regex("action="));
     });
 
     [Fact]

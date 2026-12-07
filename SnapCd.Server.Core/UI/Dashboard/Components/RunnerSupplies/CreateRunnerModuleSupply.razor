@@ -27,7 +27,7 @@
                                      Required="@(!ModuleId.HasValue)"
                                      RequiredError="Module is required"
                                      SearchFunc="@SearchModules"
-                                     ToStringFunc="@(m => m?.Name ?? string.Empty)"
+                                     ToStringFunc="@(m => m?.QualifiedName ?? string.Empty)"
                                      AdornmentIcon="@SnapCdIcons.Search"
                                      Variant="Variant.Outlined">
                     </MudAutocomplete>

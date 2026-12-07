@@ -181,7 +181,9 @@ public class ProbeWaveReadService : IDisposable
                 OriginModuleId = w.OriginModuleJob.ModuleId,
                 w.OriginModuleJobId,
                 w.CreatedDateTime,
-                OriginModuleName = w.OriginModuleJob.Module.Name
+                OriginModuleName = w.OriginModuleJob.Module.Name,
+                OriginNamespaceName = w.OriginModuleJob.Module.Namespace.Name,
+                OriginNamespaceNumber = w.OriginModuleJob.Module.Namespace.Number
             })
             .FirstOrDefaultAsync();
 
@@ -284,6 +286,8 @@ public class ProbeWaveReadService : IDisposable
             Id = wave.Id,
             OriginModuleId = wave.OriginModuleId,
             OriginModuleName = wave.OriginModuleName,
+            OriginNamespaceName = wave.OriginNamespaceName,
+            OriginNamespaceNumber = wave.OriginNamespaceNumber,
             OriginModuleJobId = wave.OriginModuleJobId,
             CreatedDateTime = wave.CreatedDateTime,
             ModulesOmitted = moduleIds.Count - visibleIds.Count,

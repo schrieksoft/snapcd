@@ -12,6 +12,7 @@
 @typeparam TChunk where TChunk : SnapCd.Server.Core.Entities.Definition.JobLogChunk
 @typeparam TLogEntry where TLogEntry : class, SnapCd.Contracts.Dto.Misc.IJobLogEntry, new()
 
+@using SnapCd.Server.Core.Views
 @using System.Text
 @using System.Text.Json
 @using System.Text.RegularExpressions
@@ -91,7 +92,7 @@ else
                                          Typo="Typo.body2"
                                          Style="font-family: var(--snap-font-mono);"
                                          @onclick:stopPropagation="true">
-                                    @origin.NamespaceName/@origin.ModuleName
+                                    @ModuleAddress.Label(origin.NamespaceName, origin.NamespaceNumber, origin.ModuleName)
                                 </MudLink>
                             </MudStack>
                         }

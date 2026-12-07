@@ -106,7 +106,7 @@
                                          Typo="Typo.body2"
                                          Style="font-family: var(--snap-font-mono);"
                                          @onclick:stopPropagation="true">
-                                    @module.NamespaceName/@module.ModuleName
+                                    @ModuleAddress.Label(module.NamespaceName, module.NamespaceNumber, module.ModuleName)
                                 </MudLink>
                                 <MudText Typo="Typo.body2" Color="@color">@label</MudText>
                                 @if (module.Attempts.FirstOrDefault()?.IsStale == true)
@@ -122,7 +122,7 @@
                             {
                                 <MudText Typo="Typo.body2">
                                     This Module is destroyed, so the outputs it reads from
-                                    @_wave?.OriginModuleName no longer reach anything. There is nothing to predict.
+                                    @_wave?.OriginModuleLabel no longer reach anything. There is nothing to predict.
                                 </MudText>
                             }
                             else if (module.Attempts.Count == 0)
@@ -465,11 +465,11 @@
 
         var refusal = service.CanRerun(_wave.OriginModuleId, OrganizationId)
             ? null
-            : $"You are not allowed to run jobs on {_wave.OriginModuleName}.";
+            : $"You are not allowed to run jobs on {_wave.OriginModuleLabel}.";
 
         var parameters = new DialogParameters<ConfirmDialog>
         {
-            { x => x.ContentText, $"This runs a plan on \"{module.NamespaceName}/{module.ModuleName}\" to predict its outputs again. The earlier prediction stays on the record." },
+            { x => x.ContentText, $"This runs a plan on \"{ModuleAddress.Label(module.NamespaceName, module.NamespaceNumber, module.ModuleName)}\" to predict its outputs again. The earlier prediction stays on the record." },
             { x => x.ButtonText, "Probe again" },
             { x => x.RefusalReason, refusal }
         };

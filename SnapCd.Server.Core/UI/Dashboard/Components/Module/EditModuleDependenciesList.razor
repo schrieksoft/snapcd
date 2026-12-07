@@ -6,6 +6,7 @@
    Snap CD Source-Available License (including any Competing Product as defined therein). Contact info@snapcd.io
    for terms covering either use. *@
 
+@using SnapCd.Server.Core.Views
 @using SnapCd.Server.Core.Entities.Definition
 @using SnapCd.Server.Core.Repositories.Organizations.Secured
 @using SnapCd.Server.Core.Services.Interfaces.PrincipalProvider
@@ -92,12 +93,12 @@ else
             {
                 var modules = await repo.List<ModuleNameDisplay>(OrganizationId,
                     q => q.Where(m => dependencyModuleIds.Contains(m.Id))
-                        .Select(m => new ModuleNameDisplay { Id = m.Id, Name = m.Name, NamespaceName = m.Namespace.Name })
+                        .Select(m => new ModuleNameDisplay { Id = m.Id, Name = m.Name, NamespaceName = m.Namespace.Name, NamespaceNumber = m.Namespace.Number })
                 );
 
                 _moduleNames = modules.ToDictionary(
                     m => m.Id,
-                    m => $"{m.NamespaceName}.{m.Name}"
+                    m => ModuleAddress.Label(m.NamespaceName, m.NamespaceNumber, m.Name)
                 );
             }
             else
@@ -166,6 +167,7 @@ else
         public Guid Id { get; set; }
         public string Name { get; set; } = string.Empty;
         public string NamespaceName { get; set; } = string.Empty;
+        public int NamespaceNumber { get; set; }
     }
 
 }

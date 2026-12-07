@@ -19,6 +19,11 @@ public class ProbeWaveView
     public Guid Id { get; set; }
     public Guid OriginModuleId { get; set; }
     public string OriginModuleName { get; set; } = null!;
+    public string OriginNamespaceName { get; set; } = null!;
+    public int OriginNamespaceNumber { get; set; }
+
+    /// <summary>The origin Module with its Namespace and that Namespace's number, as it is shown.</summary>
+    public string OriginModuleLabel => ModuleAddress.Label(OriginNamespaceName, OriginNamespaceNumber, OriginModuleName);
 
     /// <summary>The job whose plan produced the signals this wave started from.</summary>
     public Guid OriginModuleJobId { get; set; }
