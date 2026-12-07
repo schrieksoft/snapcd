@@ -414,7 +414,7 @@ else
         ExpandToSelection();
     }
 
-    /// <summary>The number on a path down the tree that belongs    /// <summary>The number on the path to the selection that belongs at this level, or null where the path does not pass through it.</summary>
+    /// <summary>The number on a path down the tree that belongs at this level, or null where the path does not pass through it.</summary>
     private int? OnPath(IReadOnlyList<int>? numbers)
     {
         if (numbers is not { Count: > 0 } path) return null;

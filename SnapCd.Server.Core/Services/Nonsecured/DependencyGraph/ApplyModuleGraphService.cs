@@ -70,9 +70,10 @@ public class ApplyModuleGraphService : ModuleGraphServiceBase, IDisposable
     /// </summary>
     public async Task<List<Dependency>> ListRecursiveApplyDependenciesForNamespaces(IReadOnlyCollection<Guid> namespaceIds)
     {
-        // Get all dependencies where the namespace is involved (either as defined or referenced namespace)
+        // A root's rows are its whole chain. The other two terms add the Modules one step away on the other side.
         var recursiveDependencies = await DependencyGraphQueries.RecursiveApply(_dbContext)
-            .Where(rd => namespaceIds.Contains(rd.DefinedNamespaceId)
+            .Where(rd => namespaceIds.Contains(rd.RootNamespaceId)
+                         || namespaceIds.Contains(rd.DefinedNamespaceId)
                          || (rd.ReferencedNamespaceId != null && namespaceIds.Contains(rd.ReferencedNamespaceId.Value)))
             .ToListAsync();
 

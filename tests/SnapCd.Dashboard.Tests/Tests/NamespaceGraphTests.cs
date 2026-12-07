@@ -163,10 +163,10 @@ public class NamespaceGraphTests(DashboardFixture dashboard) : DashboardTest(das
 
         await Expect(tree.GraphModule(w.Elsewhere, w.Prerequisite)).ToHaveAttributeAsync("data-uninvolved", "false");
         await Expect(tree.GraphModule(w.Elsewhere, w.Dependent)).ToHaveAttributeAsync("data-uninvolved", "true");
-        await Expect(tree.Page.GetByTestId("apply-run")).ToContainTextAsync("3 modules");
+        await Expect(tree.Page.GetByTestId("apply-run")).ToContainTextAsync("4 modules");
     });
 
-    [Fact(Skip = "The graph of a Namespace reaches one step outside it, so the Module that a prerequisite needs is left out.")]
+    [Fact]
     public Task Apply_all_lists_every_module_elsewhere_in_the_chain_that_must_run_first() => OnTree(async tree =>
     {
         var w = await AddWorld();
@@ -246,7 +246,7 @@ public class NamespaceGraphTests(DashboardFixture dashboard) : DashboardTest(das
         await Expect(tree.Page.GetByTestId("destroy-elsewhere-list")).ToContainTextAsync("prerequisite");
     });
 
-    [Fact(Skip = "The graph of a Namespace reaches one step outside it, so a Module that depends on a dependent is left out.")]
+    [Fact]
     public Task Destroy_all_lists_every_module_elsewhere_in_the_chain_that_depends_on_these() => OnTree(async tree =>
     {
         var w = await AddWorld();
